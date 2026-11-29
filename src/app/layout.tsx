@@ -70,9 +70,10 @@ export default async function RootLayout({
               <IndexDbProvider>
                 <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
               </IndexDbProvider>
+              {/* Inside the store: the support chat reads the signed-in user from it. */}
+              <ServiceWorker />
             </StoreProvider>
           </RuntimeConfigProvider>
-          <ServiceWorker />
         </ThemeProvider>
       </body>
     </html>
