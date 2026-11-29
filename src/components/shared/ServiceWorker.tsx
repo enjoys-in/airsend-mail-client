@@ -1,10 +1,13 @@
 "use client"
 import { useEffect, Fragment } from 'react';
+import dynamic from "next/dynamic";
 import { Toaster } from "@/components/ui/toaster";
-import { ModeToggle } from "@/components/themes/mode-toggle"; 
+import { ModeToggle } from "@/components/themes/mode-toggle";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
-import { ReportButton } from "@/components/common/report-feature";
 import { registerAppServiceWorker } from "@/lib/sw-url";
+
+// Help & support chat (replaces the old "Report" tab; same support endpoint). Browser-only and loaded after the page.
+const SupportChat = dynamic(() => import("@/components/support/SupportChat"), { ssr: false });
 
 export function ServiceWorker() {
     // Registers the app's service worker (static-file caching + push) once the page has loaded, production only.
@@ -19,16 +22,12 @@ export function ServiceWorker() {
         return () => window.removeEventListener("load", register);
     }, []);
 
-    return () => window.removeEventListener('click', handler);
-    // }, []);
-
-
     return (
         <Fragment>
             <SonnerToaster visibleToasts={5} />
             <Toaster />
             <ModeToggle />
-            <ReportButton />
+            <SupportChat />
         </Fragment>
     );
 }
