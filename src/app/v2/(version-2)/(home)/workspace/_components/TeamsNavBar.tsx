@@ -150,15 +150,15 @@ export default function TeamsNavBar() {
       (selfEmail ? selfEmail.split("@")[0] : "Organizer");
     const activeChannel = activeChannelId ? channels.find((c) => c.id === activeChannelId) : undefined;
 
-    meetingApi.createRoom(title, meetCode, selfEmail || "alex@airsend.io").catch(() => {});
+    meetingApi.createRoom(title, meetCode, selfEmail || undefined).catch(() => {});
 
     const meeting = await addMeeting({
       title,
       description: "Instant meeting started via Teams Bar",
-      teamId: activeTeamId || "t-1",
+      teamId: activeTeamId || "",
       channelId: activeChannelId || undefined,
       channelName: activeChannel?.name,
-      organizerId: currentUserId || "u-self",
+      organizerId: currentUserId || "",
       organizerName: selfName,
       startTime: new Date().toISOString(),
       endTime: new Date(Date.now() + 30 * 60000).toISOString(),
@@ -167,9 +167,9 @@ export default function TeamsNavBar() {
       status: "live",
       attendees: [
         {
-          id: currentUserId || "u-self",
+          id: currentUserId || "self",
           name: selfName,
-          email: selfEmail || "you@airsend.io",
+          email: selfEmail || "",
           status: "accepted",
           isOrganizer: true,
         },
@@ -197,8 +197,8 @@ export default function TeamsNavBar() {
     addTask({
       title: quickTaskTitle.trim(),
       description: "Quick task added from workspace header",
-      assigneeId: currentUserId || "u-self",
-      teamId: activeTeamId || "t-1",
+      assigneeId: currentUserId || "",
+      teamId: activeTeamId || "",
       channelId: activeChannelId || undefined,
       status: "todo",
       priority: "medium",

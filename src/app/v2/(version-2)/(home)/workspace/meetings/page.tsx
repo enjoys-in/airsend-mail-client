@@ -108,7 +108,7 @@ function MeetingsHubContent() {
     let callId = generateMeetCode();
     const newTitle = `${activeTeam?.name || "Team"} Instant Sync`;
     try {
-      const res = await meetingApi.createRoom(newTitle, undefined, currentUserId || "alex@airsend.io");
+      const res = await meetingApi.createRoom(newTitle, undefined, currentUserId || undefined);
       if (res.roomId) {
         callId = res.roomId;
       }
@@ -116,15 +116,14 @@ function MeetingsHubContent() {
       console.warn("[MeetingsHub] Meeting server offline, using generated code:", e);
     }
 
-    startCall(callId, newTitle);
     addMeeting({
       title: newTitle,
       description: "Quick instant sync room",
-      teamId: activeTeamId || "t-1",
+      teamId: activeTeamId || "",
       channelId: selectedChannelId || undefined,
-      channelName: "general",
-      organizerId: currentUserId || "u-self",
-      organizerName: "You",
+      channelName: channels.find((c) => c.id === selectedChannelId)?.name,
+      organizerId: currentUserId || "",
+      organizerName: members.find((m) => m.email?.toLowerCase() === currentUserId?.toLowerCase())?.displayName || (currentUserId ? currentUserId.split("@")[0] : "You"),
       startTime: new Date().toISOString(),
       endTime: new Date(Date.now() + 30 * 60000).toISOString(),
       isOnline: true,
@@ -132,9 +131,9 @@ function MeetingsHubContent() {
       status: "live",
       attendees: [
         {
-          id: currentUserId || "u-self",
-          name: "You",
-          email: currentUserId || "you@airsend.io",
+          id: currentUserId || "self",
+          name: members.find((m) => m.email?.toLowerCase() === currentUserId?.toLowerCase())?.displayName || "You",
+          email: currentUserId || "",
           status: "accepted",
           isOrganizer: true,
         },
@@ -147,7 +146,7 @@ function MeetingsHubContent() {
     if (!title.trim()) return;
     let callId = generateMeetCode();
     try {
-      const res = await meetingApi.createRoom(title.trim(), undefined, currentUserId || "alex@airsend.io");
+      const res = await meetingApi.createRoom(title.trim(), undefined, currentUserId || undefined);
       if (res.roomId) {
         callId = res.roomId;
       }
@@ -158,15 +157,16 @@ function MeetingsHubContent() {
     const startIso = `${meetingDate}T${startTime}:00Z`;
     const endIso = `${meetingDate}T${endTime}:00Z`;
     const chosenChannel = channels.find((c) => c.id === selectedChannelId);
+    const organizerName = members.find((m) => m.email?.toLowerCase() === currentUserId?.toLowerCase())?.displayName || (currentUserId ? currentUserId.split("@")[0] : "You");
 
     addMeeting({
       title: title.trim(),
       description: description.trim() || undefined,
-      teamId: activeTeamId || "t-1",
+      teamId: activeTeamId || "",
       channelId: selectedChannelId !== "none" ? selectedChannelId : undefined,
       channelName: chosenChannel?.name,
-      organizerId: currentUserId || "u-self",
-      organizerName: "You",
+      organizerId: currentUserId || "",
+      organizerName,
       startTime: startIso,
       endTime: endIso,
       isOnline: true,
@@ -174,9 +174,9 @@ function MeetingsHubContent() {
       status: "scheduled",
       attendees: [
         {
-          id: currentUserId || "u-self",
-          name: "You",
-          email: currentUserId || "you@airsend.io",
+          id: currentUserId || "self",
+          name: organizerName,
+          email: currentUserId || "",
           status: "accepted",
           isOrganizer: true,
         },

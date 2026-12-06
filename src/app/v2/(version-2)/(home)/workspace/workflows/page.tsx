@@ -267,14 +267,14 @@ function WorkflowsContent() {
     }
 
     await addWorkflow({
-      teamId: activeTeamId || "t-1",
+      teamId: activeTeamId || "",
       name: flowName.trim() || `${selectedTrigger.replace(/_/g, " ")} Flow`,
       description: flowDescription.trim() || "Configured via AirSend Workflows",
       triggerType: selectedTrigger,
       triggerConfig,
       actions: [{ type: selectedActionType, config: actionConfig }],
       isActive: true,
-      createdBy: currentUserId || "alex@airsend.io",
+      createdBy: currentUserId || "",
     });
 
     setBuilderOpen(false);
@@ -283,17 +283,17 @@ function WorkflowsContent() {
 
   const handleTestTrigger = async (wf: WorkflowType) => {
     setTestExecutingId(wf.id);
-    const email = currentUserId || "alex@airsend.io";
+    const email = currentUserId || "";
     try {
       await workspaceApi.triggerWorkflow(
-        wf.teamId || "t-1",
+        wf.teamId || activeTeamId || "",
         wf.triggerType,
         {
           test_event: true,
           subject: "Test email subject",
           content: "Test workflow message payload",
           from: email,
-          meeting_url: "https://meet.airsend.in/test-call",
+          meeting_url: "https://meet.airsend.in/meet/test-call",
         },
         email
       );
@@ -302,7 +302,7 @@ function WorkflowsContent() {
       addWorkflowRun({
         id: `run-test-${Date.now()}`,
         workflowId: wf.id,
-        teamId: wf.teamId || "t-1",
+        teamId: wf.teamId || activeTeamId || "",
         triggerType: wf.triggerType,
         triggerPayload: { test: true },
         status: "success",

@@ -35,21 +35,6 @@ import type {
   PendingUpload,
 } from "./chat-types";
 import {
-  MOCK_TEAMS,
-  MOCK_MEMBERS,
-  MOCK_CHANNELS,
-  MOCK_MESSAGES,
-  MOCK_DMS,
-  MOCK_NOTIFICATIONS,
-  MOCK_TASKS,
-  MOCK_MEETINGS,
-  MOCK_CALL_RECORDS,
-  MOCK_LIVE_PARTICIPANTS,
-  MOCK_FILES,
-  MOCK_WORKFLOWS,
-  MOCK_WORKFLOW_RUNS,
-} from "./mock-data";
-import {
   workspaceApi,
   isValidUUID,
   toTeam,
@@ -1053,16 +1038,16 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
         n.id === notificationId ? { ...n, isRead: true } : n,
       ),
     }));
-    const email = get().currentUserId || "alex@airsend.io";
-    workspaceApi.markNotificationRead(notificationId, email).catch(() => {});
+    const email = get().currentUserId;
+    if (email) workspaceApi.markNotificationRead(notificationId, email).catch(() => {});
   },
 
   markAllNotificationsRead: () => {
     set((s) => ({
       notifications: s.notifications.map((n) => ({ ...n, isRead: true })),
     }));
-    const email = get().currentUserId || "alex@airsend.io";
-    workspaceApi.markAllNotificationsRead(email).catch(() => {});
+    const email = get().currentUserId;
+    if (email) workspaceApi.markAllNotificationsRead(email).catch(() => {});
   },
 
   // -----------------------------------------------------------------------
@@ -1097,7 +1082,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     };
     set((s) => ({ meetings: [newMeeting, ...s.meetings] }));
 
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
+    if (!email) return newMeeting;
     try {
       const serverMeeting = await workspaceApi.createMeeting(
         meetingInput.teamId || null,
@@ -1147,7 +1133,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
       meetings: s.meetings.map((m) => (m.id === id ? { ...m, status } : m)),
     }));
 
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
+    if (!email) return;
     workspaceApi.updateMeetingStatus(id, status, email).catch((err) => {
       console.warn("[Workspace] Meeting status update fallback to local:", err);
     });
@@ -1156,7 +1143,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   deleteMeeting: (id) => {
     set((s) => ({ meetings: s.meetings.filter((m) => m.id !== id) }));
 
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
+    if (!email) return;
     workspaceApi.deleteMeeting(id, email).catch((err) => {
       console.warn("[Workspace] Meeting delete fallback to local:", err);
     });
@@ -1171,8 +1159,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     };
     set((s) => ({ callRecords: [newRecord, ...s.callRecords] }));
 
-    const email = get().currentUserId || "alex@airsend.io";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(callInput.receiverId)) return;
+    const email = get().currentUserId;
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(callInput.receiverId)) return;
     workspaceApi
       .logCall(
         {
@@ -1206,15 +1194,17 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
       isMyHandRaised: false,
     });
 
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
     const name = displayName?.trim() || (email ? email.split("@")[0] : "Guest");
     const matched = get().meetings.find(
       (m) => m.id === callId || (m.meetingUrl && m.meetingUrl.includes(callId))
     );
     const isHost =
       !!matched?.organizerId &&
+      !!email &&
       matched.organizerId.toLowerCase() === email.toLowerCase();
 
+    if (!email) return;
     workspaceApi
       .joinCallRoom(callId, name, isHost ? "host" : "attendee", email)
       .then((res) => {
@@ -1232,8 +1222,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   leaveCall: () => {
     const activeCallId = get().activeCallId;
     if (activeCallId) {
-      const email = get().currentUserId || "alex@airsend.io";
-      workspaceApi.leaveCallRoom(activeCallId, email).catch(() => {});
+      const email = get().currentUserId;
+      if (email) workspaceApi.leaveCallRoom(activeCallId, email).catch(() => {});
     }
     set({
       activeCallId: null,
@@ -1247,9 +1237,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   toggleCamera: () =>
     set((s) => {
       const next = !s.isMyCameraOn;
-      if (s.activeCallId) {
-        const email = s.currentUserId || "alex@airsend.io";
-        workspaceApi.updateCallState(s.activeCallId, { is_camera_off: !next }, email).catch(() => {});
+      if (s.activeCallId && s.currentUserId) {
+        workspaceApi.updateCallState(s.activeCallId, { is_camera_off: !next }, s.currentUserId).catch(() => {});
       }
       return { isMyCameraOn: next };
     }),
@@ -1257,9 +1246,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   toggleMic: () =>
     set((s) => {
       const next = !s.isMyMicMuted;
-      if (s.activeCallId) {
-        const email = s.currentUserId || "alex@airsend.io";
-        workspaceApi.updateCallState(s.activeCallId, { is_muted: next }, email).catch(() => {});
+      if (s.activeCallId && s.currentUserId) {
+        workspaceApi.updateCallState(s.activeCallId, { is_muted: next }, s.currentUserId).catch(() => {});
       }
       return { isMyMicMuted: next };
     }),
@@ -1267,9 +1255,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   toggleScreenShare: () =>
     set((s) => {
       const next = !s.isMyScreenSharing;
-      if (s.activeCallId) {
-        const email = s.currentUserId || "alex@airsend.io";
-        workspaceApi.updateCallState(s.activeCallId, { is_screen_sharing: next }, email).catch(() => {});
+      if (s.activeCallId && s.currentUserId) {
+        workspaceApi.updateCallState(s.activeCallId, { is_screen_sharing: next }, s.currentUserId).catch(() => {});
       }
       return { isMyScreenSharing: next };
     }),
@@ -1277,9 +1264,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   toggleHandRaise: () =>
     set((s) => {
       const next = !s.isMyHandRaised;
-      if (s.activeCallId) {
-        const email = s.currentUserId || "alex@airsend.io";
-        workspaceApi.updateCallState(s.activeCallId, { is_hand_raised: next }, email).catch(() => {});
+      if (s.activeCallId && s.currentUserId) {
+        workspaceApi.updateCallState(s.activeCallId, { is_hand_raised: next }, s.currentUserId).catch(() => {});
       }
       return { isMyHandRaised: next };
     }),
@@ -1292,7 +1278,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
       deleteWorkspaceFile(removed.fileId).catch(() => {});
     }
 
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
+    if (!email) return;
     workspaceApi.deleteFile(fileId, email).catch((err) => {
       console.warn("[Workspace] File delete fallback to local:", err);
     });
@@ -1325,7 +1312,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   // -----------------------------------------------------------------------
 
   fetchTeams: async (email) => {
-    const userEmail = email || get().currentUserId || "mullayam06@airsend.in";
+    const userEmail = email || get().currentUserId;
+    if (!userEmail) return;
     const hasTeams = get().teams.length > 0;
     set({ isLoading: !hasTeams, isLoadingTeams: !hasTeams, apiError: null, currentUserId: userEmail });
     try {
@@ -1360,7 +1348,11 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
       set({ isLoadingChannels: false });
       return;
     }
-    const userEmail = email || get().currentUserId || "mullayam06@airsend.in";
+    const userEmail = email || get().currentUserId;
+    if (!userEmail) {
+      set({ isLoadingChannels: false });
+      return;
+    }
     set({ isLoadingChannels: !get().channels.some((c) => c.teamId === teamId) });
     try {
       const serverChannels = await workspaceApi.listChannels(teamId, userEmail);
@@ -1395,7 +1387,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
 
   fetchMembers: async (teamId, email) => {
     if (!isValidUUID(teamId)) return;
-    const userEmail = email || get().currentUserId || "mullayam06@airsend.in";
+    const userEmail = email || get().currentUserId;
+    if (!userEmail) return;
     try {
       const serverMembers = await workspaceApi.listMembers(teamId, userEmail);
       const members = (serverMembers || []).map(toMember);
@@ -1546,7 +1539,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   fetchDMs: async (email) => {
-    const userEmail = email || get().currentUserId || "mullayam06@airsend.in";
+    const userEmail = email || get().currentUserId;
+    if (!userEmail) return;
     try {
       const serverDMs = await workspaceApi.listDMs(userEmail);
       const dms = (serverDMs || []).map(toDM);
@@ -1562,8 +1556,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   fetchMeetings: async (teamId) => {
-    const email = get().currentUserId || "mullayam06@airsend.in";
-    if (teamId && !isValidUUID(teamId)) return;
+    const email = get().currentUserId;
+    if (!email || (teamId && !isValidUUID(teamId))) return;
     try {
       const res = teamId
         ? await workspaceApi.listTeamMeetings(teamId, email)
@@ -1581,8 +1575,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
 
   fetchFiles: async (teamId) => {
     const targetTeam = teamId || get().activeTeamId;
-    if (!targetTeam || !isValidUUID(targetTeam)) return;
-    const email = get().currentUserId || "mullayam06@airsend.in";
+    const email = get().currentUserId;
+    if (!targetTeam || !isValidUUID(targetTeam) || !email) return;
     try {
       const res = await workspaceApi.listTeamFiles(targetTeam, email);
       const files = (res || []).map(toWorkspaceFile);
@@ -1593,7 +1587,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   fetchCalls: async () => {
-    const email = get().currentUserId || "mullayam06@airsend.in";
+    const email = get().currentUserId;
+    if (!email) return;
     try {
       const res = await workspaceApi.listCallHistory(email);
       const callRecords = (res || []).map(toCallRecord);
@@ -1604,7 +1599,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   fetchNotifications: async () => {
-    const email = get().currentUserId || "mullayam06@airsend.in";
+    const email = get().currentUserId;
+    if (!email) return;
     try {
       const res = await workspaceApi.listNotifications(email);
       set({
@@ -1617,7 +1613,7 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
               : n.type === WorkspaceNotificationSourceType.TaskAssigned
                 ? "task_assigned"
                 : "system") as ChatNotification["type"],
-          teamId: get().activeTeamId || "026bd7c8-beb7-4a3d-96b6-6b3e162ead91",
+          teamId: get().activeTeamId || "",
           fromUserId: n.recipient_email,
           fromUserName: n.title,
           content: n.body || n.title,
@@ -1667,8 +1663,9 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   fetchWorkflowRuns: async (teamId) => {
-    const tId = teamId || get().activeTeamId || "t-1";
-    const email = get().currentUserId || "alex@airsend.io";
+    const tId = teamId || get().activeTeamId || "";
+    const email = get().currentUserId;
+    if (!tId || !email) return;
     try {
       const res = await workspaceApi.listTeamWorkflowRuns(tId, email);
       if (Array.isArray(res) && res.length > 0) {
@@ -1693,8 +1690,9 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   addWorkflow: async (wfData) => {
-    const tId = wfData.teamId || get().activeTeamId || "t-1";
-    const email = get().currentUserId || "alex@airsend.io";
+    const tId = wfData.teamId || get().activeTeamId || "";
+    const email = get().currentUserId;
+    if (!tId || !email) return;
     const tempId = `wf-temp-${Date.now()}`;
     const newWf: Workflow = {
       id: tempId,
@@ -1735,8 +1733,9 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   updateWorkflow: async (id, updates) => {
-    const tId = get().activeTeamId || "t-1";
-    const email = get().currentUserId || "alex@airsend.io";
+    const tId = get().activeTeamId || "";
+    const email = get().currentUserId;
+    if (!tId || !email) return;
     set((s) => ({
       workflows: s.workflows.map((w) => (w.id === id ? { ...w, ...updates, updatedAt: new Date().toISOString() } : w)),
     }));
@@ -1755,8 +1754,9 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   deleteWorkflow: async (id) => {
-    const tId = get().activeTeamId || "t-1";
-    const email = get().currentUserId || "alex@airsend.io";
+    const tId = get().activeTeamId || "";
+    const email = get().currentUserId;
+    if (!tId || !email) return;
     set((s) => ({ workflows: s.workflows.filter((w) => w.id !== id) }));
     try {
       await workspaceApi.deleteWorkflow(id, tId, email);
@@ -1766,8 +1766,9 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   toggleWorkflow: async (id) => {
-    const tId = get().activeTeamId || "t-1";
-    const email = get().currentUserId || "alex@airsend.io";
+    const tId = get().activeTeamId || "";
+    const email = get().currentUserId;
+    if (!tId || !email) return;
     set((s) => ({
       workflows: s.workflows.map((w) => (w.id === id ? { ...w, isActive: !w.isActive } : w)),
     }));
@@ -1783,10 +1784,11 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   updateChannel: async (channelId, updates) => {
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
     set((s) => ({
       channels: s.channels.map((c) => (c.id === channelId ? { ...c, ...updates } : c)),
     }));
+    if (!email) return;
     try {
       const saved = await workspaceApi.updateChannel(channelId, updates, email);
       if (saved) {
@@ -1816,10 +1818,11 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   deleteChannel: async (channelId) => {
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
     set((s) => ({
       channels: s.channels.filter((c) => c.id !== channelId),
     }));
+    if (!email) return;
     try {
       await workspaceApi.deleteChannel(channelId, email);
     } catch {
@@ -1828,10 +1831,11 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   updateTeam: async (teamId, updates) => {
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
     set((s) => ({
       teams: s.teams.map((t) => (t.id === teamId ? { ...t, ...updates } : t)),
     }));
+    if (!email) return;
     try {
       await workspaceApi.updateTeam(teamId, updates, email);
     } catch {
@@ -1840,10 +1844,11 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   deleteTeam: async (teamId) => {
-    const email = get().currentUserId || "alex@airsend.io";
+    const email = get().currentUserId;
     set((s) => ({
       teams: s.teams.filter((t) => t.id !== teamId),
     }));
+    if (!email) return;
     try {
       await workspaceApi.deleteTeam(teamId, email);
     } catch {

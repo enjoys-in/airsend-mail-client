@@ -107,14 +107,14 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   const handleStartDMCall = (receiverId: string, receiverName: string, type: "video" | "audio") => {
     if (type === "audio" && phone.me && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(receiverId)) {
       addCallRecord({
-        callerId: currentUserId || "u-self",
+        callerId: currentUserId || "",
         callerName: "You",
         receiverId,
         receiverName,
         type,
         direction: "outgoing",
         duration: 0,
-        teamId: activeTeamId || "t-1",
+        teamId: activeTeamId || undefined,
       });
       void phone.start(receiverId);
       return;
@@ -122,14 +122,14 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
     const callId = `call-${Date.now().toString(36)}`;
     startCall(callId, `${type === "video" ? "Video Call with" : "Call with"} ${receiverName}`);
     addCallRecord({
-      callerId: currentUserId || "u-self",
+      callerId: currentUserId || "",
       callerName: "You",
       receiverId,
       receiverName,
       type,
       direction: "outgoing",
       duration: 0,
-      teamId: activeTeamId || "t-1",
+      teamId: activeTeamId || undefined,
     });
     router.push(`/v2/workspace/calls/${callId}`);
   };
@@ -153,15 +153,15 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
         (selfEmail ? selfEmail.split("@")[0] : "Organizer");
 
       // Register room on dedicated meeting server (best-effort) using the same UUID
-      meetingApi.createRoom(title, callId, selfEmail || "alex@airsend.io").catch(() => {});
+      meetingApi.createRoom(title, callId, selfEmail || undefined).catch(() => {});
 
       const meeting = await addMeeting({
         title,
         description: `Live video conference started in #${channelName}`,
-        teamId: activeTeamId || "t-1",
+        teamId: activeTeamId || "",
         channelId: channelId,
         channelName: channelName,
-        organizerId: currentUserId || "u-self",
+        organizerId: currentUserId || "",
         organizerName: selfName,
         startTime: new Date().toISOString(),
         endTime: new Date(Date.now() + 3600000).toISOString(),
@@ -170,9 +170,9 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
         status: "live",
         attendees: [
           {
-            id: currentUserId || "u-self",
+            id: currentUserId || "self",
             name: selfName,
-            email: currentUserId || "you@airsend.io",
+            email: currentUserId || "",
             status: "accepted",
             isOrganizer: true,
           },

@@ -166,7 +166,7 @@ export async function postChannelMeetingEvent({
 
   postedEventKeys.add(dedupeKey);
 
-  const effectiveEmail = email || store.currentUserId || "alex@airsend.io";
+  const effectiveEmail = email || store.currentUserId || "";
   const tempId = `sys-${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const nowIso = new Date().toISOString();
 
@@ -256,7 +256,7 @@ export async function completeMeeting(
 
   const nowIso = new Date().toISOString();
   const store = useChatStore.getState();
-  const effectiveEmail = opts.email || store.currentUserId || "alex@airsend.io";
+  const effectiveEmail = opts.email || store.currentUserId || "";
 
   // Update Zustand store immediately so channel banner / sidebar / hub clear right away
   useChatStore.setState((s) => ({

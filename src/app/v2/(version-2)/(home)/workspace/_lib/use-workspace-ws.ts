@@ -564,7 +564,7 @@ function handleWSEvent(msg: WorkspaceWSIncoming) {
             {
               id: `notif-${Date.now()}`,
               type: "call_missed",
-              teamId: rec.teamId || "team-1",
+              teamId: rec.teamId || store.activeTeamId || "",
               fromUserId: rec.callerId,
               fromUserName: rec.callerName,
               content: `Missed call from ${rec.callerName}`,
@@ -701,7 +701,7 @@ function handleWSEvent(msg: WorkspaceWSIncoming) {
             {
               id: n.id || `notif-${Date.now()}`,
               type: notifType,
-              teamId: s.activeTeamId || "team-1",
+              teamId: s.activeTeamId || "",
               fromUserId: n.recipient_email,
               fromUserName: n.title,
               content: n.body || n.title,

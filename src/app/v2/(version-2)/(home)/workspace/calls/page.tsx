@@ -114,7 +114,7 @@ function CallsHubContent() {
       const room = await meetingApi.createRoom(
         `${type === "video" ? "Video Call with" : "Call with"} ${memberName}`,
         undefined,
-        currentUserId || "alex@airsend.io"
+        currentUserId || undefined
       );
       if (room.roomId) {
         meetCode = room.roomId;
@@ -127,14 +127,14 @@ function CallsHubContent() {
 
     // Add to call records
     addCallRecord({
-      callerId: currentUserId || "u-self",
+      callerId: currentUserId || "",
       callerName: "You",
       receiverId: memberId,
       receiverName: memberName,
       type,
       direction: "outgoing",
       duration: 0,
-      teamId: activeTeamId || "t-1",
+      teamId: activeTeamId || undefined,
     });
 
     setDialerOpen(false);
@@ -143,7 +143,7 @@ function CallsHubContent() {
 
   const handleInstantMeeting = async () => {
     try {
-      const room = await meetingApi.createRoom("Instant Meeting", undefined, currentUserId || "alex@airsend.io");
+      const room = await meetingApi.createRoom("Instant Meeting", undefined, currentUserId || undefined);
       startCall(room.roomId, "Instant Meeting");
       router.push(`/v2/workspace/calls/${room.roomId}`);
     } catch {
@@ -155,7 +155,7 @@ function CallsHubContent() {
 
   const handleCreateMeetingForLater = async () => {
     try {
-      const room = await meetingApi.createRoom("AirSend Meeting", undefined, currentUserId || "alex@airsend.io");
+      const room = await meetingApi.createRoom("AirSend Meeting", undefined, currentUserId || undefined);
       const url = formatMeetUrl(room.roomId);
       setCreatedLaterLink(url);
       setCopiedLater(false);
