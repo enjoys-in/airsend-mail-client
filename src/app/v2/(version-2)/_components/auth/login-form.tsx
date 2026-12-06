@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { setCurrAccount } from "@/store/slices/account"
 import { useAppDispatch } from "@/store/hooks"
 import Link from "next/link"
+import { Eye, EyeOff } from "lucide-react"
 import { Security } from "@/lib/security"
 import { resolveSafeRedirect, withToken } from "@/lib/safe-redirect"
 const s = new Security()
@@ -26,6 +27,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
     const [email, setEmail] = useState("")
 
     const [password, setPassword] = useState("")
+    const [showPassword, setShowPassword] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
 
 
@@ -114,15 +116,26 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="password">Password</Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                placeholder="••••••••"
-                                value={password}
-                                className="rounded-none"
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                            />
+                            <div className="relative">
+                                <Input
+                                    id="password"
+                                    type={showPassword ? "text" : "password"}
+                                    placeholder="••••••••"
+                                    value={password}
+                                    className="rounded-none pr-10"
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                    aria-pressed={showPassword}
+                                    className="absolute right-0 top-0 flex h-full items-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                >
+                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
+                            </div>
                         </div>
                         <Button type="submit" className="w-full rounded-none" disabled={isLoading}>
                             {isLoading ? "Logging in..." : "Login"}

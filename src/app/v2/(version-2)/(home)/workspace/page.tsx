@@ -6,6 +6,7 @@ import { Radio, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useChatStore } from "./_lib/chat-store";
+import { useAppSelector } from "@/store/hooks";
 import { revalidate } from "./_lib/workspace-cache";
 import { isOpenTask, useEnsureMyTasks, useMyTasksStore } from "../tasks/_lib/my-tasks-store";
 import { WorkspaceHomeSkeleton } from "./_components/WorkspaceSkeletons";
@@ -39,6 +40,7 @@ function WorkspaceDashboardContent() {
     meetings,
     files,
     notifications,
+    currentUserId,
     fetchTeams,
     fetchNotifications,
     fetchMeetings,
@@ -49,15 +51,18 @@ function WorkspaceDashboardContent() {
   const setTaskStatus = useMyTasksStore((s) => s.setTaskStatus);
   const openTasks = myTasks.filter(isOpenTask);
 
+  const currAccountEmail = useAppSelector((s) => s.accounts.currAccount?.email || "");
+  const effectiveEmail = currentUserId || currAccountEmail;
+
   // Auto-fetch real workspace data if empty
   useEffect(() => {
-    const email = "mullayam06@airsend.in";
+    if (!effectiveEmail) return;
     if (teams.length === 0) {
-      void revalidate("teams", () => fetchTeams(email));
+      void revalidate("teams", () => fetchTeams(effectiveEmail));
     }
     void revalidate("notifications", () => fetchNotifications());
     void revalidate(activeTeamId ? `meetings:${activeTeamId}` : "meetings:all", () => fetchMeetings(activeTeamId || undefined));
-  }, [teams.length, activeTeamId, fetchTeams, fetchNotifications, fetchMeetings]);
+  }, [effectiveEmail, teams.length, activeTeamId, fetchTeams, fetchNotifications, fetchMeetings]);
 
   const activeTeam = teams.find((t) => t.id === activeTeamId) || teams[0];
   const teamChannels = activeTeamId

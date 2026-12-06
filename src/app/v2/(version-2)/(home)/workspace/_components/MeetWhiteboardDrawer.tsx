@@ -1,19 +1,40 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Copy, Check, Edit3, Trash2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 interface MeetWhiteboardDrawerProps {
+  callId?: string;
   onClose: () => void;
 }
 
-export default function MeetWhiteboardDrawer({ onClose }: MeetWhiteboardDrawerProps) {
-  const [notes, setNotes] = useState(
-    `# Engineering Standup Notes\n\n• Blocker: Redis stream replication timeout resolved.\n• Sprint goal: Complete Google Meet lobby + live layout parity.\n• Action: Raj to deploy migration 000007_workflows.\n• Next sync: Tomorrow 10:00 AM IST.`
-  );
+export default function MeetWhiteboardDrawer({ callId, onClose }: MeetWhiteboardDrawerProps) {
+  const storageKey = callId ? `airsend:meet:notes:${callId}` : null;
+  const [notes, setNotes] = useState("");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!storageKey || typeof window === "undefined") return;
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) setNotes(saved);
+    } catch {
+      /* private mode */
+    }
+  }, [storageKey]);
+
+  const updateNotes = (value: string) => {
+    setNotes(value);
+    if (!storageKey || typeof window === "undefined") return;
+    try {
+      if (value) window.localStorage.setItem(storageKey, value);
+      else window.localStorage.removeItem(storageKey);
+    } catch {
+      /* private mode */
+    }
+  };
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(notes);
@@ -42,11 +63,12 @@ export default function MeetWhiteboardDrawer({ onClose }: MeetWhiteboardDrawerPr
       {/* Body */}
       <div className="flex flex-1 flex-col p-4 space-y-3">
         <div className="flex items-center justify-between text-xs text-slate-400">
-          <span>Shared with all call participants</span>
+          <span>Meeting notes saved for this room</span>
           <Button
             size="sm"
             variant="ghost"
             onClick={handleCopy}
+            disabled={!notes.trim()}
             className="h-7 text-xs gap-1 text-slate-300 hover:text-white"
           >
             {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
@@ -56,7 +78,7 @@ export default function MeetWhiteboardDrawer({ onClose }: MeetWhiteboardDrawerPr
 
         <Textarea
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={(e) => updateNotes(e.target.value)}
           placeholder="Take collaborative meeting notes..."
           className="flex-1 resize-none bg-slate-950 border-slate-800 text-slate-100 font-mono text-xs leading-relaxed p-3 focus-visible:ring-emerald-500 rounded-xl"
         />
@@ -65,7 +87,7 @@ export default function MeetWhiteboardDrawer({ onClose }: MeetWhiteboardDrawerPr
           <Button
             size="sm"
             variant="outline"
-            onClick={() => setNotes((prev) => prev + `\n• Action item: `)}
+            onClick={() => updateNotes(notes ? `${notes}\n• Action item: ` : "• Action item: ")}
             className="h-8 text-xs gap-1 border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white"
           >
             <Plus className="size-3" />
@@ -74,7 +96,8 @@ export default function MeetWhiteboardDrawer({ onClose }: MeetWhiteboardDrawerPr
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setNotes("")}
+            onClick={() => updateNotes("")}
+            disabled={!notes}
             className="h-8 text-xs gap-1 text-red-400 hover:bg-red-500/10"
           >
             <Trash2 className="size-3" />

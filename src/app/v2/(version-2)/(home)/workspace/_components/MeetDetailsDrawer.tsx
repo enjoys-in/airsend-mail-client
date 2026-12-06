@@ -1,9 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Copy, Check, Link2, Phone, Paperclip, FileText, ExternalLink } from "lucide-react";
+import { X, Copy, Check, Link2, Paperclip, FileText, ExternalLink, Download, Lock, Users, Hash, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatMeetUrl } from "../_lib/api";
+import { useChatStore } from "../_lib/chat-store";
+import { formatBytes } from "../_lib/file-utils";
+import { downloadWorkspaceFile, filesErrorMessage } from "../_lib/files-api";
+import { findMeetingForCall } from "../_lib/meet/channel-meeting-lifecycle";
+import { toast } from "sonner";
 
 interface MeetDetailsDrawerProps {
   callId: string;
@@ -16,13 +21,23 @@ export default function MeetDetailsDrawer({
   title,
   onClose,
 }: MeetDetailsDrawerProps) {
+  const { meetings, files, members } = useChatStore();
+  const matchedMeeting = findMeetingForCall(meetings, callId);
+
+  const attachedFiles = files.filter((f) =>
+    matchedMeeting?.channelId ? f.channelId === matchedMeeting.channelId : true,
+  );
+
   const [activeTab, setActiveTab] = useState<"info" | "attachments">("info");
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const meetUrl = formatMeetUrl(callId);
-  const dialIn = "+1 415-555-0199";
-  const pin = "738 291 042#";
+  const organizerName =
+    matchedMeeting?.organizerName ||
+    members.find((m) => m.email?.toLowerCase() === matchedMeeting?.organizerId?.toLowerCase())?.displayName ||
+    "Host";
 
   const handleCopyLink = () => {
     navigator.clipboard?.writeText(meetUrl);
@@ -31,10 +46,33 @@ export default function MeetDetailsDrawer({
   };
 
   const handleCopyAll = () => {
-    const text = `Meeting: ${title}\nLink: ${meetUrl}\nDial-in: ${dialIn} (PIN: ${pin})\nAirSend Meet`;
-    navigator.clipboard?.writeText(text);
+    const lines = [
+      `Meeting: ${title}`,
+      `Organizer: ${organizerName}`,
+      `Link: ${meetUrl}`,
+    ];
+    if (matchedMeeting?.passcode) {
+      lines.push(`Passcode: ${matchedMeeting.passcode}`);
+    }
+    navigator.clipboard?.writeText(lines.join("\n"));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 2000);
+  };
+
+  const handleDownloadFile = async (file: (typeof attachedFiles)[number]) => {
+    if (downloadingId) return;
+    if (!file.fileId) {
+      if (file.url) window.open(file.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setDownloadingId(file.id);
+    try {
+      await downloadWorkspaceFile(file.fileId, file.name);
+    } catch (err) {
+      toast.error(filesErrorMessage(err, "Could not download file"));
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   return (
@@ -74,7 +112,7 @@ export default function MeetDetailsDrawer({
           }`}
         >
           <Paperclip className="size-3.5" />
-          Attachments (2)
+          Attachments ({attachedFiles.length})
         </button>
       </div>
 
@@ -101,22 +139,35 @@ export default function MeetDetailsDrawer({
               </div>
             </div>
 
-            <div>
-              <span className="text-[11px] font-medium text-slate-400 block mb-1">
-                Dial-in phone numbers
-              </span>
-              <div className="rounded-xl bg-slate-950 p-3 border border-slate-800 space-y-1.5">
+            {matchedMeeting && (
+              <div className="rounded-xl bg-slate-950 p-3 border border-slate-800 space-y-2">
                 <div className="flex items-center justify-between text-slate-300">
-                  <span className="flex items-center gap-1.5">
-                    <Phone className="size-3.5 text-slate-400" />
-                    (US) {dialIn}
+                  <span className="flex items-center gap-1.5 text-slate-400">
+                    <Users className="size-3.5" />
+                    Organizer
                   </span>
+                  <span className="font-medium text-slate-200">{organizerName}</span>
                 </div>
-                <div className="text-[11px] text-slate-400">
-                  PIN: <span className="font-mono text-slate-200">{pin}</span>
-                </div>
+                {matchedMeeting.channelName && (
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span className="flex items-center gap-1.5 text-slate-400">
+                      <Hash className="size-3.5" />
+                      Channel
+                    </span>
+                    <span className="font-medium text-blue-400">#{matchedMeeting.channelName}</span>
+                  </div>
+                )}
+                {matchedMeeting.passcode && (
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span className="flex items-center gap-1.5 text-slate-400">
+                      <Lock className="size-3.5" />
+                      Passcode
+                    </span>
+                    <span className="font-mono text-slate-200">{matchedMeeting.passcode}</span>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             <Button
               onClick={handleCopyAll}
@@ -138,32 +189,48 @@ export default function MeetDetailsDrawer({
           </>
         ) : (
           <div className="space-y-3">
-            <p className="text-slate-400 text-xs">
-              Files and documents attached to this meeting calendar invite:
-            </p>
-            <div className="flex items-center gap-3 rounded-xl bg-slate-950 p-3 border border-slate-800">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
-                <FileText className="size-4" />
+            {attachedFiles.length === 0 ? (
+              <div className="rounded-xl bg-slate-950/70 p-6 border border-slate-800 text-center space-y-1.5">
+                <FileText className="size-6 mx-auto text-slate-500" />
+                <p className="text-xs font-medium text-slate-300">No attachments yet</p>
+                <p className="text-[11px] text-slate-500">
+                  Files shared in {matchedMeeting?.channelName ? `#${matchedMeeting.channelName}` : "this workspace"} will appear here.
+                </p>
               </div>
-              <div className="flex-1 truncate">
-                <span className="font-semibold text-slate-200 block truncate">
-                  Sprint_Architecture_Plan_v2.pdf
-                </span>
-                <span className="text-[10px] text-slate-500">2.4 MB • PDF</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-xl bg-slate-950 p-3 border border-slate-800">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-                <FileText className="size-4" />
-              </div>
-              <div className="flex-1 truncate">
-                <span className="font-semibold text-slate-200 block truncate">
-                  Engineering_Q4_Roadmap.xlsx
-                </span>
-                <span className="text-[10px] text-slate-500">1.1 MB • Spreadsheet</span>
-              </div>
-            </div>
+            ) : (
+              attachedFiles.map((file) => (
+                <div
+                  key={file.id}
+                  className="flex items-center gap-3 rounded-xl bg-slate-950 p-3 border border-slate-800"
+                >
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
+                    <FileText className="size-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="font-semibold text-slate-200 block truncate">
+                      {file.name}
+                    </span>
+                    <span className="text-[10px] text-slate-500">
+                      {formatBytes(file.size)} • {file.uploaderName}
+                    </span>
+                  </div>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    disabled={downloadingId === file.id}
+                    onClick={() => void handleDownloadFile(file)}
+                    className="size-7 shrink-0 text-slate-400 hover:text-white"
+                    title="Download file"
+                  >
+                    {downloadingId === file.id ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <Download className="size-3.5" />
+                    )}
+                  </Button>
+                </div>
+              ))
+            )}
           </div>
         )}
       </div>

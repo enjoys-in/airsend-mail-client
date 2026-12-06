@@ -24,16 +24,17 @@ import {
   toChatTask,
   toDeletedBy,
 } from "./api";
-import type { ServerMessage, ServerDMMessage, ServerAttachment, ServerDeletion } from "./api";
+import type { NotificationType, PresenceStatus } from "./chat-types";
 import { useReadReceipts } from "./read-receipts";
 import { refreshMyTasks } from "../../tasks/_lib/my-tasks-store";
+import {
+  WorkspaceNotificationSourceType,
+  WorkspaceWSEvent,
+  type WorkspaceWSIncoming,
+} from "./ws-events";
 
-interface WSIncoming {
-  event: string;
-  channel?: string;
-  team?: string; // set on team broadcasts
-  data: any;
-}
+export { WorkspaceWSEvent, WorkspaceNotificationSourceType } from "./ws-events";
+export type { WorkspaceWSIncoming, WorkspaceWSPayloadMap } from "./ws-events";
 
 export function useWorkspaceWS(email: string | undefined) {
   const wsRef = useRef<WebSocket | null>(null);
@@ -80,7 +81,7 @@ export function useWorkspaceWS(email: string | undefined) {
 
       ws.onmessage = (ev) => {
         try {
-          const msg: WSIncoming = JSON.parse(ev.data);
+          const msg = JSON.parse(ev.data) as WorkspaceWSIncoming;
           handleWSEvent(msg);
         } catch {
           // ignore non-JSON
@@ -203,35 +204,35 @@ const isMe = (email?: string) =>
 
 // ── Handle incoming WebSocket events ──
 
-function handleWSEvent(msg: WSIncoming) {
+function handleWSEvent(msg: WorkspaceWSIncoming) {
   const store = useChatStore.getState();
 
   switch (msg.event) {
-    case "message.ack": {
-      const data = msg.data as { temp_id: string; message: ServerMessage };
+    case WorkspaceWSEvent.MessageAck: {
+      const data = msg.data;
       if (!data.message || !data.temp_id) break;
       store.noteSendAck(data.temp_id, toMessage(data.message));
       break;
     }
 
     // DM sent over the socket (dm.send): same flow as message.ack / message.error.
-    case "dm.message.ack": {
-      const data = msg.data as { temp_id?: string; message?: ServerDMMessage };
+    case WorkspaceWSEvent.DMMessageAck: {
+      const data = msg.data;
       if (!data?.message || !data.temp_id) break;
       store.noteSendAck(data.temp_id, toDMMessage(data.message), "dm");
       break;
     }
 
-    case "dm.message.error":
-    case "message.error": {
-      const data = msg.data as { temp_id: string; error: string };
+    case WorkspaceWSEvent.DMMessageError:
+    case WorkspaceWSEvent.MessageError: {
+      const data = msg.data;
       // Not dropped: the outbox retries it over HTTP and marks it failed if that is refused too.
       if (data.temp_id) store.noteSendError(data.temp_id, data.error);
       break;
     }
 
-    case "message.created": {
-      const data = msg.data as { message: ServerMessage; channel_id: string };
+    case WorkspaceWSEvent.MessageCreated: {
+      const data = msg.data;
       if (!data.message) break;
       const newMsg = toMessage(data.message);
       if (store.messages.some((m) => m.id === newMsg.id)) break;
@@ -244,15 +245,15 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // Someone (me in another tab, too) read a channel / DM up to read_at: drives the "seen" eye on my messages.
-    case "conversation.read": {
-      const data = msg.data as { conversation_id?: string; email?: string; read_at?: string };
+    case WorkspaceWSEvent.ConversationRead: {
+      const data = msg.data;
       if (!data?.conversation_id || !data.email || !data.read_at) break;
       useReadReceipts.getState().apply(data.conversation_id, data.email, data.read_at);
       break;
     }
 
-    case "dm.message.created": {
-      const data = msg.data as { message?: ServerDMMessage; conversation_id?: string };
+    case WorkspaceWSEvent.DMMessageCreated: {
+      const data = msg.data;
       if (!data?.message) break;
       const conversationId = data.conversation_id ?? data.message.conversation_id;
       if (!conversationId) break;
@@ -264,30 +265,30 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // A file was attached to a message (channel or DM). The bytes live in the files service; this carries the reference.
-    case "message.attachment": {
-      const data = msg.data as { message_id: string; attachment: ServerAttachment };
+    case WorkspaceWSEvent.MessageAttachment: {
+      const data = msg.data;
       if (!data?.message_id || !data.attachment) break;
       store.addMessageAttachment(data.message_id, toAttachment(data.attachment));
       break;
     }
 
-    case "dm.created":
-    case "dm.updated":
-    case "dm.member.added":
-    case "dm.member.removed":
-    case "dm.member.role_changed": {
+    case WorkspaceWSEvent.DMCreated:
+    case WorkspaceWSEvent.DMUpdated:
+    case WorkspaceWSEvent.DMMemberAdded:
+    case WorkspaceWSEvent.DMMemberRemoved:
+    case WorkspaceWSEvent.DMMemberRoleChanged: {
       void useChatStore.getState().fetchDMs(useChatStore.getState().currentUserId);
       break;
     }
 
-    case "call.started":
-    case "call.ended": {
+    case WorkspaceWSEvent.CallStarted:
+    case WorkspaceWSEvent.CallEnded: {
       if (typeof window !== "undefined") window.dispatchEvent(new Event("airsend:call-event"));
       break;
     }
 
-    case "dm.message.attachment": {
-      const data = msg.data as { conversation_id: string; message_id: string; attachment: ServerAttachment };
+    case WorkspaceWSEvent.DMMessageAttachment: {
+      const data = msg.data;
       if (!data?.message_id || !data.attachment) break;
       store.addMessageAttachment(data.message_id, toAttachment(data.attachment));
       // The message itself may not be loaded yet (another tab / the partner's file): pull the conversation.
@@ -297,8 +298,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "message.updated": {
-      const data = msg.data as { message: ServerMessage };
+    case WorkspaceWSEvent.MessageUpdated: {
+      const data = msg.data;
       if (!data.message) break;
       const updated = toMessage(data.message);
       useChatStore.setState((s) => ({
@@ -308,25 +309,28 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // Deleted for everyone ("deleted by <name>"); restored = the author's undo.
-    case "message.deleted":
-    case "dm.message.deleted": {
-      const data = msg.data as { message_id: string } & ServerDeletion;
+    case WorkspaceWSEvent.MessageDeleted:
+    case WorkspaceWSEvent.DMMessageDeleted: {
+      const data = msg.data;
       if (data.message_id) store.noteDeleted(data.message_id, toDeletedBy(data));
       break;
     }
 
-    case "message.restored":
-    case "dm.message.restored": {
-      const data = msg.data as { message?: ServerMessage & ServerDMMessage };
-      if (!data.message) break;
-      const restored = msg.event === "dm.message.restored" ? toDMMessage(data.message) : toMessage(data.message);
-      store.noteRestored(restored);
+    case WorkspaceWSEvent.MessageRestored: {
+      if (!msg.data.message) break;
+      store.noteRestored(toMessage(msg.data.message));
       break;
     }
 
-    case "message.pinned":
-    case "message.unpinned": {
-      const data = msg.data as { message_id: string; pinned: boolean };
+    case WorkspaceWSEvent.DMMessageRestored: {
+      if (!msg.data.message) break;
+      store.noteRestored(toDMMessage(msg.data.message));
+      break;
+    }
+
+    case WorkspaceWSEvent.MessagePinned:
+    case WorkspaceWSEvent.MessageUnpinned: {
+      const data = msg.data;
       useChatStore.setState((s) => ({
         messages: s.messages.map((m) =>
           m.id === data.message_id ? { ...m, isPinned: data.pinned } : m,
@@ -335,10 +339,10 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "channel.created": {
+    case WorkspaceWSEvent.ChannelCreated: {
       // Private channels arrive as an id only: refetch, the server lists
       // them only for members who can see them.
-      const data = msg.data as { channel?: any; team_id?: string };
+      const data = msg.data;
       if (data.channel) {
         const ch = toChannel(data.channel);
         useChatStore.setState((s) => {
@@ -351,10 +355,10 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "channel.updated": {
+    case WorkspaceWSEvent.ChannelUpdated: {
       // Lock / announcement / visibility changes alter what I may do there:
       // keep my last known permissions until the refetch replaces them.
-      const data = msg.data as { channel?: any; team_id?: string };
+      const data = msg.data;
       if (data.channel) {
         const ch = toChannel(data.channel);
         useChatStore.setState((s) => ({
@@ -367,58 +371,58 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "channel.permissions_changed": {
-      const data = msg.data as { channel_id: string };
+    case WorkspaceWSEvent.ChannelPermissionsChanged: {
+      const data = msg.data;
       if (data.channel_id) useAccessStore.getState().invalidateChannel(data.channel_id);
       refreshTeamAccess(msg.team, { members: false });
       break;
     }
 
     // ── Roles, role assignments, timeouts ──
-    case "role.created":
-    case "role.updated":
-    case "role.deleted": {
+    case WorkspaceWSEvent.RoleCreated:
+    case WorkspaceWSEvent.RoleUpdated:
+    case WorkspaceWSEvent.RoleDeleted: {
       // Anyone holding the role may have gained or lost permissions.
       refreshTeamAccess(msg.team ?? msg.data?.team_id);
       break;
     }
 
-    case "member.role_changed":
-    case "member.role_assigned": {
-      const data = msg.data as { email?: string };
+    case WorkspaceWSEvent.MemberRoleChanged:
+    case WorkspaceWSEvent.MemberRoleAssigned: {
+      const data = msg.data;
       // Others' role changes only affect the member list; mine affect everything.
       refreshTeamAccess(msg.team, { channels: isMe(data.email) });
       break;
     }
 
-    case "member.timeout_set":
-    case "member.timeout_cleared": {
+    case WorkspaceWSEvent.MemberTimeoutSet:
+    case WorkspaceWSEvent.MemberTimeoutCleared: {
       // The member list carries timed_out_until; a timeout on me also
       // changes what I may do in every channel.
-      const data = msg.data as { id?: string };
-      refreshTeamAccess(msg.team ?? msg.data?.team_id, { channels: isMe(data.id) });
+      const data = msg.data;
+      refreshTeamAccess(msg.team ?? data?.team_id, { channels: isMe(data.id) });
       break;
     }
 
-    case "member.joined":
-    case "member.removed": {
+    case WorkspaceWSEvent.MemberJoined:
+    case WorkspaceWSEvent.MemberRemoved: {
       refreshTeamAccess(msg.team, { channels: false });
       break;
     }
 
-    case "subscribe.denied":
+    case WorkspaceWSEvent.SubscribeDenied:
       break; // the server refused a stream we may not see; nothing to do
 
-    case "channel.deleted": {
-      const data = msg.data as { channel_id: string };
+    case WorkspaceWSEvent.ChannelDeleted: {
+      const data = msg.data;
       useChatStore.setState((s) => ({
         channels: s.channels.filter((c) => c.id !== data.channel_id),
       }));
       break;
     }
 
-    case "team.updated": {
-      const data = msg.data as { team: any };
+    case WorkspaceWSEvent.TeamUpdated: {
+      const data = msg.data;
       if (data.team) {
         const team = toTeam(data.team);
         useChatStore.setState((s) => ({
@@ -428,9 +432,9 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "typing.start":
-    case "typing.stop": {
-      const data = msg.data as { channel_id: string; email: string; name: string; is_typing: boolean };
+    case WorkspaceWSEvent.TypingStart:
+    case WorkspaceWSEvent.TypingStop: {
+      const data = msg.data;
       if (data.email === store.currentUserId) break;
       useChatStore.setState((s) => {
         const filtered = s.typingIndicators.filter(
@@ -450,15 +454,16 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Member Status & Presence ──
-    case "member.status_changed": {
-      const data = msg.data as { email: string; status: string; custom_status?: string };
+    case WorkspaceWSEvent.MemberStatusChanged: {
+      const data = msg.data;
       if (data.email) {
+        const nextStatus = data.status as PresenceStatus;
         useChatStore.setState((s) => ({
           members: s.members.map((m) =>
             m.email === data.email || m.userId === data.email
               ? {
                   ...m,
-                  status: (data.status as any) || m.status,
+                  status: nextStatus || m.status,
                   customStatus: data.custom_status ?? m.customStatus,
                 }
               : m
@@ -469,7 +474,7 @@ function handleWSEvent(msg: WSIncoming) {
                   ...dm,
                   participants: dm.participants.map((p) =>
                     p.userId?.toLowerCase() === data.email.toLowerCase() && !p.unavailable
-                      ? { ...p, status: (data.status as any) || p.status }
+                      ? { ...p, status: nextStatus || p.status }
                       : p
                   ),
                 }
@@ -481,8 +486,8 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Calls & Video Conferencing ──
-    case "call.joined": {
-      const data = msg.data as { call_id: string; participant: any };
+    case WorkspaceWSEvent.CallJoined: {
+      const data = msg.data;
       const activeCallId = useChatStore.getState().activeCallId;
       if (activeCallId && data.call_id && data.call_id !== activeCallId) break;
       if (data.participant) {
@@ -505,8 +510,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "call.left": {
-      const data = msg.data as { call_id: string; user_email: string };
+    case WorkspaceWSEvent.CallLeft: {
+      const data = msg.data;
       const activeCallId = useChatStore.getState().activeCallId;
       if (activeCallId && data.call_id && data.call_id !== activeCallId) break;
       if (data.user_email) {
@@ -518,8 +523,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "call.state_changed": {
-      const data = msg.data as { call_id: string; user_email: string; state: any };
+    case WorkspaceWSEvent.CallStateChanged: {
+      const data = msg.data;
       const activeCallId = useChatStore.getState().activeCallId;
       if (activeCallId && data.call_id && data.call_id !== activeCallId) break;
       if (data.user_email) {
@@ -542,15 +547,15 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "call.signal": {
+    case WorkspaceWSEvent.CallSignal: {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("airsend:call-signal", { detail: msg.data }));
       }
       break;
     }
 
-    case "call.missed": {
-      const data = msg.data as { call: any };
+    case WorkspaceWSEvent.CallMissed: {
+      const data = msg.data;
       if (data.call) {
         const rec = toCallRecord(data.call);
         useChatStore.setState((s) => ({
@@ -574,10 +579,10 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Meetings & Calendar ──
-    case "meeting.created":
-    case "meeting.channel_live":
-    case "meeting.invited": {
-      const data = msg.data as { meeting: any };
+    case WorkspaceWSEvent.MeetingCreated:
+    case WorkspaceWSEvent.MeetingChannelLive:
+    case WorkspaceWSEvent.MeetingInvited: {
+      const data = msg.data;
       if (data.meeting) {
         const m = toMeeting(data.meeting);
         useChatStore.setState((s) => {
@@ -591,8 +596,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "meeting.updated": {
-      const data = msg.data as { meeting: any };
+    case WorkspaceWSEvent.MeetingUpdated: {
+      const data = msg.data;
       if (data.meeting) {
         const m = toMeeting(data.meeting);
         useChatStore.setState((s) => {
@@ -607,8 +612,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "meeting.deleted": {
-      const data = msg.data as { meeting_id: string };
+    case WorkspaceWSEvent.MeetingDeleted: {
+      const data = msg.data;
       if (data.meeting_id) {
         useChatStore.setState((s) => ({
           meetings: s.meetings.filter((m) => m.id !== data.meeting_id),
@@ -618,10 +623,10 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Tasks & Planner ──
-    case "task.created":
-    case "task.assigned": {
+    case WorkspaceWSEvent.TaskCreated:
+    case WorkspaceWSEvent.TaskAssigned: {
       refreshMyTasks();
-      const data = msg.data as { task: any };
+      const data = msg.data;
       if (data.task) {
         const t = toChatTask(data.task);
         useChatStore.setState((s) => {
@@ -632,9 +637,9 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "task.updated": {
+    case WorkspaceWSEvent.TaskUpdated: {
       refreshMyTasks();
-      const data = msg.data as { task: any };
+      const data = msg.data;
       if (data.task) {
         const t = toChatTask(data.task);
         useChatStore.setState((s) => ({
@@ -644,9 +649,9 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "task.deleted": {
+    case WorkspaceWSEvent.TaskDeleted: {
       refreshMyTasks();
-      const data = msg.data as { task_id: string };
+      const data = msg.data;
       if (data.task_id) {
         useChatStore.setState((s) => ({
           tasks: s.tasks.filter((t) => t.id !== data.task_id),
@@ -656,8 +661,8 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Files & Cloud Storage ──
-    case "file.uploaded": {
-      const data = msg.data as { file: any };
+    case WorkspaceWSEvent.FileUploaded: {
+      const data = msg.data;
       if (data.file) {
         const f = toWorkspaceFile(data.file);
         useChatStore.setState((s) => {
@@ -668,8 +673,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "file.deleted": {
-      const data = msg.data as { file_id: string };
+    case WorkspaceWSEvent.FileDeleted: {
+      const data = msg.data;
       if (data.file_id) {
         useChatStore.setState((s) => ({
           files: s.files.filter((f) => f.id !== data.file_id),
@@ -679,21 +684,23 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Activity Feed Notifications ──
-    case "notification.new": {
-      const data = msg.data as { notification: any };
+    case WorkspaceWSEvent.NotificationNew: {
+      const data = msg.data;
       if (data.notification) {
         const n = data.notification;
+        const notifType: NotificationType =
+          n.type === WorkspaceNotificationSourceType.MeetingInvite
+            ? "meeting_invite"
+            : n.type === WorkspaceNotificationSourceType.CallMissed
+              ? "call_missed"
+              : n.type === WorkspaceNotificationSourceType.TaskAssigned
+                ? "task_assigned"
+                : "system";
         useChatStore.setState((s) => ({
           notifications: [
             {
               id: n.id || `notif-${Date.now()}`,
-              type: (n.type === "meeting.invite"
-                ? "meeting_invite"
-                : n.type === "call.missed"
-                  ? "call_missed"
-                  : n.type === "task.assigned"
-                    ? "task_assigned"
-                    : "system") as any,
+              type: notifType,
               teamId: s.activeTeamId || "team-1",
               fromUserId: n.recipient_email,
               fromUserName: n.title,
@@ -709,8 +716,8 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Workflows & Automations ──
-    case "workflow.created": {
-      const data = msg.data as { workflow: any };
+    case WorkspaceWSEvent.WorkflowCreated: {
+      const data = msg.data;
       if (data?.workflow) {
         const wf = data.workflow;
         useChatStore.setState((s) => {
@@ -741,8 +748,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "workflow.updated": {
-      const data = msg.data as { workflow: any };
+    case WorkspaceWSEvent.WorkflowUpdated: {
+      const data = msg.data;
       if (data?.workflow) {
         const wf = data.workflow;
         useChatStore.setState((s) => ({
@@ -768,8 +775,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "workflow.deleted": {
-      const data = msg.data as { workflow_id: string };
+    case WorkspaceWSEvent.WorkflowDeleted: {
+      const data = msg.data;
       if (data?.workflow_id) {
         useChatStore.setState((s) => ({
           workflows: s.workflows.filter((w) => w.id !== data.workflow_id),
@@ -778,8 +785,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "workflow.run": {
-      const data = msg.data as { run: any };
+    case WorkspaceWSEvent.WorkflowRun: {
+      const data = msg.data;
       if (data?.run) {
         const r = data.run;
         useChatStore.getState().addWorkflowRun({
@@ -799,8 +806,8 @@ function handleWSEvent(msg: WSIncoming) {
     }
 
     // ── Voice channels ──
-    case "voice.joined": {
-      const data = msg.data as { channel_id: string; user_email: string; session: any };
+    case WorkspaceWSEvent.VoiceJoined: {
+      const data = msg.data;
       const voiceState = useVoiceStore.getState();
       if (voiceState.channelId === data.channel_id && data.user_email !== store.currentUserId) {
         useVoiceStore.getState().addParticipant({
@@ -815,8 +822,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "voice.left": {
-      const data = msg.data as { channel_id: string; user_email: string };
+    case WorkspaceWSEvent.VoiceLeft: {
+      const data = msg.data;
       const voiceState = useVoiceStore.getState();
       if (voiceState.channelId === data.channel_id) {
         voiceState.removeParticipant(data.user_email);
@@ -824,8 +831,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "voice.signal": {
-      const data = msg.data as { channel_id: string; from_email: string; signal_type: string; payload: any };
+    case WorkspaceWSEvent.VoiceSignal: {
+      const data = msg.data;
       const voiceState = useVoiceStore.getState();
       if (voiceState.channelId === data.channel_id) {
         voiceState.handleSignal(data.from_email, data.signal_type, data.payload, store.currentUserId);
@@ -833,8 +840,8 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "voice.mute_update": {
-      const data = msg.data as { channel_id: string; user_email: string; is_muted: boolean; is_deafened: boolean };
+    case WorkspaceWSEvent.VoiceMuteUpdate: {
+      const data = msg.data;
       const voiceState = useVoiceStore.getState();
       if (voiceState.channelId === data.channel_id) {
         useVoiceStore.setState((s) => ({
@@ -848,7 +855,7 @@ function handleWSEvent(msg: WSIncoming) {
       break;
     }
 
-    case "pong":
+    case WorkspaceWSEvent.Pong:
       break;
 
     default:

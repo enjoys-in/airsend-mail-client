@@ -73,6 +73,7 @@ import { createOutbox, keepQuote, type ForwardTarget, type OutgoingFile } from "
 import { createDeletes } from "./message-delete";
 import { announceRead, useReadReceipts } from "./read-receipts";
 import { notifyIncoming } from "./notify";
+import { WorkspaceNotificationSourceType } from "./ws-events";
 
 // ---------------------------------------------------------------------------
 // File sending helpers
@@ -1609,7 +1610,13 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
       set({
         notifications: (res || []).map((n) => ({
           id: n.id,
-          type: (n.type === "meeting.invite" ? "meeting_invite" : n.type === "call.missed" ? "call_missed" : n.type === "task.assigned" ? "task_assigned" : "system") as ChatNotification["type"],
+          type: (n.type === WorkspaceNotificationSourceType.MeetingInvite
+            ? "meeting_invite"
+            : n.type === WorkspaceNotificationSourceType.CallMissed
+              ? "call_missed"
+              : n.type === WorkspaceNotificationSourceType.TaskAssigned
+                ? "task_assigned"
+                : "system") as ChatNotification["type"],
           teamId: get().activeTeamId || "026bd7c8-beb7-4a3d-96b6-6b3e162ead91",
           fromUserId: n.recipient_email,
           fromUserName: n.title,

@@ -508,7 +508,7 @@ async function apiFetch<T>(path: string, init?: RequestInit & { email?: string }
   const effectiveEmail =
     email ||
     (typeof window !== "undefined" ? (window as any).__CURRENT_USER_EMAIL__ : "") ||
-    "mullayam06@airsend.in"
+    ""
   const res = await fetch(`${baseUrl}${normalizedPath}`, {
     ...fetchInit,
     credentials: "include",

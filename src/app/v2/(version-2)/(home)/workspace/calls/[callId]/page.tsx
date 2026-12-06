@@ -131,6 +131,24 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
     setDisplayName(name);
   };
 
+  // WebRTC Media & Signaling Hook
+  const {
+    localVideoRef,
+    localStream,
+    setOutgoingVideoTrack,
+    switchDevices,
+    screenVideoRef,
+    remoteStreams,
+    mediaError,
+    toggleCamera,
+    toggleMic,
+    toggleScreenShare,
+    toggleHandRaise,
+  } = useWebRTCCall({
+    callId,
+    userEmail: currentUserId || "",
+  });
+
   // Duration timer
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   useEffect(() => {
@@ -226,9 +244,9 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
   // Build current live roster (merged from store WS roster + meeting presence polling, excluding self cleanly)
   const selfEmailLower = (currentUserId || "").trim().toLowerCase();
   const selfParticipant: LiveCallParticipant = {
-    id: currentUserId || "u-self",
+    id: currentUserId || "self",
     name: displayName.trim() || "You",
-    email: currentUserId || "you@airsend.io",
+    email: currentUserId || "",
     isAudioMuted: isMyMicMuted,
     isVideoOff: !isMyCameraOn,
     isScreenSharing: isMyScreenSharing,
@@ -483,7 +501,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
               <span>{allParticipants.length} in call</span>
               {mediaError && (
                 <span className="text-amber-400 flex items-center gap-1">
-                  <AlertCircle className="size-3" /> (Simulated Media)
+                  <AlertCircle className="size-3" /> (Camera / Mic unavailable)
                 </span>
               )}
             </div>
@@ -665,7 +683,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
         )}
 
         {activeDrawer === "notes" && (
-          <MeetWhiteboardDrawer onClose={() => setActiveDrawer(null)} />
+          <MeetWhiteboardDrawer callId={callId} onClose={() => setActiveDrawer(null)} />
         )}
 
         {activeDrawer === "transcript" && (
