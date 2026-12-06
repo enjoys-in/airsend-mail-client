@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/select";
 import { useChatStore } from "../_lib/chat-store";
 import { meetingApi, generateMeetCode, formatMeetUrl } from "../_lib/api";
+import { extractMeetingCallId } from "../_lib/meet/channel-meeting-lifecycle";
 import WorkspaceErrorBoundary from "../_components/WorkspaceErrorBoundary";
 import LiveMeetingCard from "../_components/LiveMeetingCard";
 import CalendarMeetingsList from "../_components/CalendarMeetingsList";
@@ -99,8 +100,8 @@ function MeetingsHubContent() {
   });
 
   const handleJoinCall = (meet: Meeting) => {
-    startCall(meet.id, meet.title);
-    router.push(`/v2/workspace/calls/${meet.id}`);
+    const targetId = extractMeetingCallId(meet);
+    router.push(`/v2/workspace/calls/${targetId}`);
   };
 
   const handleMeetNow = async () => {
@@ -195,7 +196,11 @@ function MeetingsHubContent() {
 
   const handleCopyLink = (meet: Meeting) => {
     const meetUrl = meet?.meetingUrl || "";
-    const url = typeof window !== "undefined" ? `${window.location.origin}${meetUrl}` : meetUrl;
+    const url = /^https?:\/\//i.test(meetUrl)
+      ? meetUrl
+      : typeof window !== "undefined"
+        ? `${window.location.origin}${meetUrl}`
+        : meetUrl;
     navigator.clipboard?.writeText(url);
     setCopiedId(meet.id);
     setTimeout(() => setCopiedId(null), 2000);

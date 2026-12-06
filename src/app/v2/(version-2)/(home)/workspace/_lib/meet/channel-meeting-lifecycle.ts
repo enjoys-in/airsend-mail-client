@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidUUID, toMessage, workspaceApi, WorkspaceApiError } from "../api";
+import { isValidUUID, parseMeetInput, toMessage, workspaceApi, WorkspaceApiError } from "../api";
 import { useChatStore } from "../chat-store";
 import type { ChatMessage, Meeting } from "../chat-types";
 import { meetingPhase } from "./meeting-state";
@@ -24,11 +24,13 @@ export function generateUuid(): string {
 }
 
 export function extractMeetingCallId(meeting: Pick<Meeting, "id" | "meetingUrl">): string {
-  const url = meeting.meetingUrl || "";
-  const match = url.match(/\/v2\/workspace\/calls\/([^/?#]+)/i);
-  if (match?.[1]) return match[1];
-  const meetMatch = url.match(/meet\.airsend\.in\/([^/?#]+)/i);
-  if (meetMatch?.[1]) return meetMatch[1];
+  const url = (meeting.meetingUrl || "").trim();
+  if (url) {
+    const parsed = parseMeetInput(url);
+    if (parsed && parsed !== url) return parsed;
+    const pathMatch = url.match(/\/(?:v2\/workspace\/calls|meet)\/([^/?#]+)/i);
+    if (pathMatch?.[1]) return pathMatch[1];
+  }
   return meeting.id;
 }
 

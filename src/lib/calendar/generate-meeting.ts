@@ -111,7 +111,7 @@ export async function createAirSendMeeting(title?: string): Promise<GeneratedMee
       const data = await res.json();
       const roomId = data.roomId || fallbackCode;
       return {
-        url: `${baseUrl}/${roomId}`,
+        url: `${baseUrl}/meet/${roomId}`,
         roomId,
         source: "api",
       };
@@ -121,7 +121,7 @@ export async function createAirSendMeeting(title?: string): Promise<GeneratedMee
   }
 
   return {
-    url: `${baseUrl}/${fallbackCode}`,
+    url: `${baseUrl}/meet/${fallbackCode}`,
     roomId: fallbackCode,
     source: "generated",
   };

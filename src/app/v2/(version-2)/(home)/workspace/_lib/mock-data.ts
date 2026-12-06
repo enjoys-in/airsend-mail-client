@@ -772,7 +772,7 @@ export const MOCK_MEETINGS: Meeting[] = [
     startTime: `${today}T10:00:00Z`,
     endTime: `${today}T10:30:00Z`,
     isOnline: true,
-    meetingUrl: "https://meet.airsend.in/eng-stnd-upd",
+    meetingUrl: "https://meet.airsend.in/meet/eng-stnd-upd",
     status: "live",
     passcode: "ENG-STANDUP",
     attendees: [
@@ -795,7 +795,7 @@ export const MOCK_MEETINGS: Meeting[] = [
     startTime: `${today}T14:30:00Z`,
     endTime: `${today}T15:30:00Z`,
     isOnline: true,
-    meetingUrl: "https://meet.airsend.in/des-crit-syn",
+    meetingUrl: "https://meet.airsend.in/meet/des-crit-syn",
     status: "scheduled",
     passcode: "DESIGN-SYNC",
     attendees: [
@@ -816,7 +816,7 @@ export const MOCK_MEETINGS: Meeting[] = [
     startTime: `${today}T16:00:00Z`,
     endTime: `${today}T17:00:00Z`,
     isOnline: true,
-    meetingUrl: "https://meet.airsend.in/arc-scal-snc",
+    meetingUrl: "https://meet.airsend.in/meet/arc-scal-snc",
     status: "scheduled",
     attendees: [
       { id: "u-self", name: "You", email: "you@airsend.io", status: "accepted" },
@@ -836,7 +836,7 @@ export const MOCK_MEETINGS: Meeting[] = [
     startTime: `${yesterday}T15:00:00Z`,
     endTime: `${yesterday}T16:00:00Z`,
     isOnline: true,
-    meetingUrl: "https://meet.airsend.in/spr-demo-ret",
+    meetingUrl: "https://meet.airsend.in/meet/spr-demo-ret",
     status: "completed",
     attendees: [
       { id: "u-self", name: "You", email: "you@airsend.io", status: "accepted" },

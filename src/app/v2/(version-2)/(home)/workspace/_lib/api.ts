@@ -1872,20 +1872,31 @@ export function generateMeetCode(): string {
 }
 
 export function formatMeetUrl(code: string): string {
-  const clean = code.trim().replace(/^https?:\/\//i, "").replace(/^meet\.airsend\.in\//i, "").replace(/^airsend\.in\/v2\/workspace\/calls\//i, "")
+  const id = parseMeetInput(code)
   const baseUrl = getMeetBaseUrl().replace(/\/+$/, "")
-  return `${baseUrl}/${clean}`
+  return id ? `${baseUrl}/meet/${id}` : baseUrl
 }
 
 export function parseMeetInput(input: string): string {
   const clean = input.trim()
   if (!clean) return ""
-  // Handle https://meet.airsend.in/xxx-yyyy-zzz or meet.airsend.in/xxx-yyyy-zzz
-  const meetMatch = clean.match(/(?:meet\.airsend\.in|airsend\.in\/v2\/workspace\/calls)\/([a-zA-Z0-9_-]+)/i)
-  if (meetMatch && meetMatch[1]) {
-    return meetMatch[1]
+  // Handle https://meet.airsend.in/meet/{id}, http://localhost:5173/meet/{id}, /v2/workspace/calls/{id}
+  const routeMatch = clean.match(
+    /(?:https?:\/\/)?(?:(?:[a-z0-9-]+\.)*meet\.airsend\.in|(?:localhost|127\.0\.0\.1)(?::\d+)?|airsend\.in)\/(?:v2\/workspace\/calls|meet)\/([a-zA-Z0-9_-]+)/i
+  )
+  if (routeMatch?.[1]) {
+    return routeMatch[1]
   }
-  return clean.replace(/^\/+|\/+$/g, "")
+  // Legacy https://meet.airsend.in/{id} without /meet/
+  const legacyMatch = clean.match(
+    /(?:https?:\/\/)?(?:(?:[a-z0-9-]+\.)*meet\.airsend\.in|(?:localhost|127\.0\.0\.1)(?::\d+)?)\/([a-zA-Z0-9_-]+)/i
+  )
+  if (legacyMatch?.[1] && legacyMatch[1].toLowerCase() !== "meet") {
+    return legacyMatch[1]
+  }
+  return clean
+    .replace(/^\/?(?:v2\/workspace\/calls|meet)\//i, "")
+    .replace(/^\/+|\/+$/g, "")
 }
 
 export default workspaceApi

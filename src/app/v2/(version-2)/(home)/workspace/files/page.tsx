@@ -48,10 +48,12 @@ import {
   downloadSharedWithMe,
   downloadWorkspaceFile,
   filesErrorMessage,
+  getOrgDriveInfo,
   getOrgStorage,
   getFilesOrganization,
   FILES_SETUP_PATH,
   type FilesOrganization,
+  type OrgDriveInfo,
   type SharedWithMe,
   type StorageAccount,
 } from "../_lib/files-api";
@@ -151,6 +153,7 @@ function FilesHubContent() {
     return Promise.allSettled([
       fresh(`files:${team ?? "all"}`, () => useChatStore.getState().fetchFiles(team)),
       fresh("file-pins", () => useFilePins.getState().load(true)),
+      storage ? loadDriveUsage(storage) : null,
       shared.loaded ? fresh("shared-with-me", () => shared.reload()) : null,
     ]);
   };
@@ -165,23 +168,38 @@ function FilesHubContent() {
   // The organization's default storage account (undefined = still loading, null = not configured) and the user's role
   // in it: owners and admins set storage up in Files, everyone else asks them.
   const [storage, setStorage] = useState<StorageAccount | null | undefined>(undefined);
+  const [driveInfo, setDriveInfo] = useState<OrgDriveInfo | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [organization, setOrganization] = useState<FilesOrganization | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const loadDriveUsage = async (account: StorageAccount | null | undefined) => {
+    if (!account) {
+      setDriveInfo(null);
+      return;
+    }
+    const info = await getOrgDriveInfo(account);
+    setDriveInfo(info);
+  };
 
   useEffect(() => {
     let cancelled = false;
     setStorage(undefined);
     setStorageError(null);
     Promise.all([getOrgStorage(), getFilesOrganization()])
-      .then(([s, org]) => {
+      .then(async ([s, org]) => {
         if (cancelled) return;
         setStorage(s);
         setOrganization(org);
+        if (s) {
+          const info = await getOrgDriveInfo(s);
+          if (!cancelled) setDriveInfo(info);
+        }
       })
       .catch((err) => {
         if (cancelled) return;
         setStorage(null);
+        setDriveInfo(null);
         setStorageError(filesErrorMessage(err, "Could not check your organization's storage"));
       });
     return () => {
@@ -216,6 +234,7 @@ function FilesHubContent() {
   );
 
   const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
+  const usedBytes = driveInfo ? Math.max(driveInfo.usedSpace, totalBytes) : totalBytes;
 
   // Bytes go to the files service first; the workspace server then only stores the reference (file id + metadata).
   const handleUploadSubmit = async () => {
@@ -228,6 +247,7 @@ function FilesHubContent() {
       setSelectedFile(null);
       setFileChannelId("none");
       setUploadDialogOpen(false);
+      void loadDriveUsage(storage);
     }
   };
 
@@ -289,7 +309,10 @@ function FilesHubContent() {
     onShare: (f) => f.fileId && setShareFile(f),
     onDetails: (f) => setDetails(workspaceFileDetails(f)),
     onTogglePin: (f) => f.fileId && void togglePin(f.fileId),
-    onDelete: (f) => deleteFile(f.id),
+    onDelete: (f) => {
+      deleteFile(f.id);
+      setTimeout(() => void loadDriveUsage(storage), 500);
+    },
     onRefresh: handleRefresh,
   };
 
@@ -380,10 +403,14 @@ function FilesHubContent() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground">
+          <div
+            className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground"
+            title={driveInfo ? `Team files: ${formatBytes(totalBytes)}` : undefined}
+          >
             <HardDrive className="size-3.5 text-primary" />
             <span>
-              {formatBytes(totalBytes)} used
+              {formatBytes(usedBytes)}
+              {driveInfo && driveInfo.totalSpace > 0 ? ` / ${formatBytes(driveInfo.totalSpace)}` : ""} used
               {storage ? ` · ${storage.nickname || storage.providerId}` : ""}
             </span>
           </div>

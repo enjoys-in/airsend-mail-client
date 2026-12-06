@@ -54,7 +54,11 @@ export default function LiveMeetingCard({ meeting, compact = false, onJoin }: Li
     e.preventDefault();
     e.stopPropagation();
     const meetUrl = meeting?.meetingUrl || "";
-    const url = typeof window !== "undefined" ? `${window.location.origin}${meetUrl}` : meetUrl;
+    const url = /^https?:\/\//i.test(meetUrl)
+      ? meetUrl
+      : typeof window !== "undefined"
+        ? `${window.location.origin}${meetUrl}`
+        : meetUrl;
     navigator.clipboard?.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

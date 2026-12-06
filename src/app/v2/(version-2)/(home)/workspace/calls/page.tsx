@@ -329,7 +329,7 @@ function CallsHubContent() {
                   No one can join a meeting unless invited or admitted by the host.
                 </p>
                 <div className="text-[10px] font-mono text-blue-500 bg-blue-500/10 rounded-lg py-1 px-2">
-                  https://meet.airsend.in
+                  https://meet.airsend.in/meet/xxx-yyyy-zzz
                 </div>
               </div>
             </div>

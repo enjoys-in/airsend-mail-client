@@ -335,6 +335,41 @@ export async function getOrgStorage(): Promise<StorageAccount | null> {
   return accounts.find((a) => a.isDefault) ?? accounts[0] ?? null
 }
 
+export interface OrgDriveInfo {
+  usedSpace: number
+  totalSpace: number
+  trashSize?: number
+  fileCount?: number
+}
+
+/** Real storage usage reported by the files backend for an organization storage account (GET /api/drives/about). */
+export async function getOrgDriveInfo(
+  account: Pick<StorageAccount, "providerId" | "accountId">,
+): Promise<OrgDriveInfo | null> {
+  if (!account.providerId || !account.accountId) return null
+  try {
+    const raw = await filesJson<any>("/api/drives/about", {
+      headers: {
+        "X-Provider-Id": account.providerId,
+        "X-Account-Id": account.accountId,
+      },
+    })
+    const payload = raw && typeof raw === "object" && "data" in raw ? raw.data : raw
+    if (!payload || typeof payload !== "object") return null
+    const usedSpace = Number(payload.usedSpace ?? payload.used_space ?? 0)
+    const totalSpace = Number(payload.totalSpace ?? payload.total_space ?? 0)
+    const trashSize = Number(payload.trashSize ?? payload.trash_size ?? 0)
+    return {
+      usedSpace: Number.isFinite(usedSpace) ? usedSpace : 0,
+      totalSpace: Number.isFinite(totalSpace) ? totalSpace : 0,
+      trashSize: Number.isFinite(trashSize) ? trashSize : undefined,
+      fileCount: typeof payload.fileCount === "number" ? payload.fileCount : undefined,
+    }
+  } catch {
+    return null
+  }
+}
+
 // ── Pins (per user, files-service file ids) ──
 
 /** The files-service ids of the workspace files the signed-in user pinned. */
