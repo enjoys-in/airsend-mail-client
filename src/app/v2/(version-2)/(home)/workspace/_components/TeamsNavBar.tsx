@@ -41,7 +41,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useChatStore } from "../_lib/chat-store";
 import { useMyPendingTaskCount } from "../../tasks/_lib/my-tasks-store";
-import { generateMeetCode, formatMeetUrl } from "../_lib/api";
+import { meetingApi } from "../_lib/api";
+import { generateUuid, postChannelMeetingEvent } from "../_lib/meet/channel-meeting-lifecycle";
 import MobileWorkspaceSidebar from "./MobileWorkspaceSidebar";
 
 export default function TeamsNavBar() {
@@ -55,7 +56,6 @@ export default function TeamsNavBar() {
     getUnreadNotificationCount,
     activeCallId,
     activeCallTitle,
-    startCall,
     addMeeting,
     addTask,
     currentUserId,
@@ -140,33 +140,53 @@ export default function TeamsNavBar() {
     },
   ];
 
-  const handleStartInstantMeeting = () => {
-    const meetCode = generateMeetCode();
+  const handleStartInstantMeeting = async () => {
+    const meetCode = generateUuid();
     const title = meetingTitle.trim() || `${activeTeam?.name || "Workspace"} Quick Sync`;
-    startCall(meetCode, title);
-    addMeeting({
+    const members = useChatStore.getState().members;
+    const selfEmail = currentUserId || "";
+    const selfName =
+      members.find((m) => m.email?.toLowerCase() === selfEmail.toLowerCase())?.displayName ||
+      (selfEmail ? selfEmail.split("@")[0] : "Organizer");
+    const activeChannel = activeChannelId ? channels.find((c) => c.id === activeChannelId) : undefined;
+
+    meetingApi.createRoom(title, meetCode, selfEmail || "alex@airsend.io").catch(() => {});
+
+    const meeting = await addMeeting({
       title,
       description: "Instant meeting started via Teams Bar",
       teamId: activeTeamId || "t-1",
       channelId: activeChannelId || undefined,
-      channelName: "general",
+      channelName: activeChannel?.name,
       organizerId: currentUserId || "u-self",
-      organizerName: "You",
+      organizerName: selfName,
       startTime: new Date().toISOString(),
       endTime: new Date(Date.now() + 30 * 60000).toISOString(),
       isOnline: true,
-      meetingUrl: formatMeetUrl(meetCode),
+      meetingUrl: `/v2/workspace/calls/${meetCode}`,
       status: "live",
       attendees: [
         {
           id: currentUserId || "u-self",
-          name: "You",
-          email: "you@airsend.io",
+          name: selfName,
+          email: selfEmail || "you@airsend.io",
           status: "accepted",
           isOrganizer: true,
         },
       ],
     });
+
+    if (activeChannelId) {
+      await postChannelMeetingEvent({
+        channelId: activeChannelId,
+        meetingId: meeting.id,
+        kind: "started",
+        title,
+        actorName: selfName,
+        email: selfEmail,
+      });
+    }
+
     setInstantMeetingOpen(false);
     setMeetingTitle("");
     router.push(`/v2/workspace/calls/${meetCode}`);

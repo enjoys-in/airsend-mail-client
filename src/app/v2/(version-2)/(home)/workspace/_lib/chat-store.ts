@@ -60,6 +60,7 @@ import {
   toPoll,
   toMeeting,
   toCallRecord,
+  toLiveCallParticipant,
   toWorkspaceFile,
   toChatTask,
   toDMMessage,
@@ -179,7 +180,7 @@ interface ChatStore {
   deleteTask: (taskId: string) => void;
 
   // Actions — Meetings
-  addMeeting: (meeting: Omit<Meeting, "id">) => void;
+  addMeeting: (meeting: Omit<Meeting, "id">) => Promise<Meeting>;
   updateMeetingStatus: (id: string, status: Meeting["status"]) => void;
   deleteMeeting: (id: string) => void;
 
@@ -1087,8 +1088,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     set((s) => ({ tasks: s.tasks.filter((t) => t.id !== taskId) }));
   },
 
-  addMeeting: (meetingInput) => {
-    const tempId = `meet-${Date.now()}`;
+  addMeeting: async (meetingInput) => {
+    const tempId = `meet-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const newMeeting: Meeting = {
       ...meetingInput,
       id: tempId,
@@ -1096,8 +1097,8 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     set((s) => ({ meetings: [newMeeting, ...s.meetings] }));
 
     const email = get().currentUserId || "alex@airsend.io";
-    workspaceApi
-      .createMeeting(
+    try {
+      const serverMeeting = await workspaceApi.createMeeting(
         meetingInput.teamId || null,
         {
           title: meetingInput.title,
@@ -1108,18 +1109,36 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
           is_online: meetingInput.isOnline,
           meeting_url: meetingInput.meetingUrl,
           passcode: meetingInput.passcode,
+          status: meetingInput.status,
           attendee_emails: (meetingInput.attendees || []).map((a) => a.email),
         },
         email
-      )
-      .then((serverMeeting) => {
-        set((s) => ({
-          meetings: s.meetings.map((m) => (m.id === tempId ? toMeeting(serverMeeting) : m)),
-        }));
-      })
-      .catch((err) => {
-        console.warn("[Workspace] Meeting creation fallback to local:", err);
+      );
+      const real = toMeeting(serverMeeting);
+      const localPending = get().meetings.find((m) => m.id === tempId);
+      if (localPending && (localPending.status === "completed" || localPending.status === "cancelled")) {
+        real.status = localPending.status;
+        real.endTime = localPending.endTime;
+        workspaceApi.updateMeetingStatus(real.id, localPending.status, email).catch(() => {});
+      } else if (meetingInput.status === "live" && real.status !== "live") {
+        real.status = "live";
+        workspaceApi.updateMeetingStatus(real.id, "live", email).catch(() => {});
+      }
+      set((s) => {
+        const alreadyHasReal = s.meetings.some((m) => m.id === real.id);
+        return {
+          meetings: alreadyHasReal
+            ? s.meetings
+                .filter((m) => m.id !== tempId)
+                .map((m) => (m.id === real.id ? real : m))
+            : s.meetings.map((m) => (m.id === tempId ? real : m)),
+        };
       });
+      return real;
+    } catch (err) {
+      console.warn("[Workspace] Meeting creation fallback to local:", err);
+      return newMeeting;
+    }
   },
 
   updateMeetingStatus: (id, status) => {
@@ -1175,9 +1194,11 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   startCall: (callId, title, displayName) => {
+    const prevCallId = get().activeCallId;
     set({
       activeCallId: callId,
       activeCallTitle: title || "Live Meeting Call",
+      ...(prevCallId !== callId ? { callParticipants: [] } : {}),
       isMyCameraOn: true,
       isMyMicMuted: false,
       isMyScreenSharing: false,
@@ -1186,7 +1207,25 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
 
     const email = get().currentUserId || "alex@airsend.io";
     const name = displayName?.trim() || (email ? email.split("@")[0] : "Guest");
-    workspaceApi.joinCallRoom(callId, name, "attendee", email).catch(() => {});
+    const matched = get().meetings.find(
+      (m) => m.id === callId || (m.meetingUrl && m.meetingUrl.includes(callId))
+    );
+    const isHost =
+      !!matched?.organizerId &&
+      matched.organizerId.toLowerCase() === email.toLowerCase();
+
+    workspaceApi
+      .joinCallRoom(callId, name, isHost ? "host" : "attendee", email)
+      .then((res) => {
+        if (get().activeCallId !== callId) return;
+        const active = (res?.participants ?? [])
+          .filter((p) => !p.left_at)
+          .map(toLiveCallParticipant);
+        if (active.length > 0) {
+          set({ callParticipants: active });
+        }
+      })
+      .catch(() => {});
   },
 
   leaveCall: () => {
@@ -1198,6 +1237,7 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     set({
       activeCallId: null,
       activeCallTitle: null,
+      callParticipants: [],
       isMyScreenSharing: false,
       isMyHandRaised: false,
     });

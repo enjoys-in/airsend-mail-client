@@ -6,6 +6,7 @@ import { Calendar, ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import LiveMeetingCard from "./LiveMeetingCard";
+import { extractMeetingCallId } from "../_lib/meet/channel-meeting-lifecycle";
 import type { Meeting } from "../_lib/chat-types";
 
 interface WorkspaceMeetingsCardProps {
@@ -44,7 +45,7 @@ export function WorkspaceMeetingsCard({ meetings, onJoinCall }: WorkspaceMeeting
                 key={meet.id}
                 meeting={meet}
                 compact={true}
-                onJoin={() => onJoinCall(meet.id, meet.title)}
+                onJoin={() => onJoinCall(extractMeetingCallId(meet), meet.title)}
               />
             ))}
           </div>

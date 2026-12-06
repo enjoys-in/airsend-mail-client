@@ -1031,9 +1031,15 @@ export const workspaceApi = {
       mentions?: string[]
     },
     email: string,
+    opts?: { keepalive?: boolean },
   ) => {
     if (!isValidUUID(channelId)) return Promise.reject(new Error("Invalid channel UUID"))
-    return apiFetch<ServerMessage>(`/api/v1/channels/${channelId}/messages`, { method: "POST", body: JSON.stringify(data), email })
+    return apiFetch<ServerMessage>(`/api/v1/channels/${channelId}/messages`, {
+      method: "POST",
+      body: JSON.stringify(data),
+      email,
+      keepalive: opts?.keepalive,
+    })
   },
 
   editMessage: (messageId: string, content: string, email: string) => {
@@ -1395,6 +1401,7 @@ export const workspaceApi = {
       is_online?: boolean
       meeting_url?: string
       passcode?: string
+      status?: string
       attendee_emails?: string[]
     },
     email: string
@@ -1416,12 +1423,13 @@ export const workspaceApi = {
     return apiFetch<ServerMeeting>(`/api/v1/meetings/${meetingId}`, { email })
   },
 
-  updateMeetingStatus: (meetingId: string, status: string, email: string) => {
+  updateMeetingStatus: (meetingId: string, status: string, email: string, opts?: { keepalive?: boolean }) => {
     if (!isValidUUID(meetingId)) return Promise.reject(new Error("Invalid meeting UUID"))
     return apiFetch<ServerMeeting>(`/api/v1/meetings/${meetingId}/status`, {
       method: "PUT",
       body: JSON.stringify({ status }),
       email,
+      keepalive: opts?.keepalive,
     })
   },
 
@@ -1473,9 +1481,13 @@ export const workspaceApi = {
     )
   },
 
-  leaveCallRoom: (callId: string, email: string) => {
+  leaveCallRoom: (callId: string, email: string, opts?: { keepalive?: boolean }) => {
     if (!isValidUUID(callId)) return Promise.resolve({ left: false })
-    return apiFetch<{ left: boolean }>(`/api/v1/calls/${callId}/leave`, { method: "POST", email })
+    return apiFetch<{ left: boolean }>(`/api/v1/calls/${callId}/leave`, {
+      method: "POST",
+      email,
+      keepalive: opts?.keepalive,
+    })
   },
 
   getCallParticipants: (callId: string, email: string) => {

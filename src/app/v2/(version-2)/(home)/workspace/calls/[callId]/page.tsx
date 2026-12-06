@@ -34,7 +34,13 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChatStore } from "../../_lib/chat-store";
 import { useWebRTCCall } from "../../_lib/use-webrtc-call";
-import { formatMeetUrl, meetingApi } from "../../_lib/api";
+import { formatMeetUrl, isValidUUID, meetingApi, toMeeting, workspaceApi } from "../../_lib/api";
+import { meetingPhase } from "../../_lib/meet/meeting-state";
+import {
+  checkAndEndIfNoParticipantsLeft,
+  completeMeeting,
+  findMeetingForCall,
+} from "../../_lib/meet/channel-meeting-lifecycle";
 import LiveCallTile from "../../_components/LiveCallTile";
 import WorkspaceErrorBoundary from "../../_components/WorkspaceErrorBoundary";
 import PreJoinLobby from "../../_components/meet/prejoin/PreJoinLobby";
@@ -77,13 +83,29 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
     meetings,
   } = useChatStore();
 
-  // Find meeting if any
-  const matchedMeeting = meetings.find((m) => m.id === callId || m.meetingUrl.includes(callId));
+  // Find meeting if any (matched by UUID or meetingUrl containing callId)
+  const matchedMeeting = findMeetingForCall(meetings, callId);
   const title = matchedMeeting?.title || activeCallTitle || `Meeting: ${callId}`;
+
+  // Fetch meeting record on direct page load if not yet in store
+  useEffect(() => {
+    if (matchedMeeting || !isValidUUID(callId) || !currentUserId) return;
+    workspaceApi
+      .getMeeting(callId, currentUserId)
+      .then((serverMeeting) => {
+        const real = toMeeting(serverMeeting);
+        useChatStore.setState((s) => ({
+          meetings: s.meetings.some((m) => m.id === real.id) ? s.meetings : [real, ...s.meetings],
+        }));
+      })
+      .catch(() => {});
+  }, [callId, currentUserId, matchedMeeting]);
 
   // Pre-join lobby state
   const [isLobbyJoined, setIsLobbyJoined] = useState(false);
+  const [hasLeft, setHasLeft] = useState(false);
   const joinedRef = useRef(false);
+  const leavingRef = useRef(false);
 
   // Who the user is: the name they used last time, else their workspace display name, else the start of their email.
   // Editable in the lobby; the call room is only joined when they press "Join now" (not when this page loads).
@@ -109,33 +131,6 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
     setDisplayName(name);
   };
 
-  // Leaving the page while in the call (back button, closed tab route change) also leaves the room.
-  useEffect(
-    () => () => {
-      if (joinedRef.current) leaveCall();
-    },
-    [leaveCall]
-  );
-
-  // WebRTC Media & Signaling Hook
-  const {
-    localVideoRef,
-    localStream,
-    setOutgoingVideoTrack,
-    switchDevices,
-    screenVideoRef,
-    remoteStreams,
-    hasMediaPermission,
-    mediaError,
-    toggleCamera,
-    toggleMic,
-    toggleScreenShare,
-    toggleHandRaise,
-  } = useWebRTCCall({
-    callId,
-    userEmail: currentUserId || "alex@airsend.io",
-  });
-
   // Duration timer
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   useEffect(() => {
@@ -157,12 +152,12 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
     if (el && (out ?? localStream) && el.srcObject !== (out ?? localStream)) el.srcObject = out ?? localStream;
   }, [effects.outputStream, localStream, setOutgoingVideoTrack, localVideoRef, isLobbyJoined]);
 
-  // Who is really in the call (the ../meeting server + the workspace call room), shown in the lobby.
+  // Who is really in the call (the ../meeting server + the workspace call room), polled in lobby AND in call.
   const presence = useMeetingPresence({
     roomId: callId,
     selfEmail: currentUserId || "",
     selfName: displayName,
-    enabled: !isLobbyJoined,
+    enabled: !hasLeft,
   });
 
   // Camera / microphone pickers
@@ -228,28 +223,150 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleLeaveCall = () => {
-    leaveCall();
-    router.push("/v2/workspace/calls");
-  };
-
-  // Build current live roster
+  // Build current live roster (merged from store WS roster + meeting presence polling, excluding self cleanly)
+  const selfEmailLower = (currentUserId || "").trim().toLowerCase();
   const selfParticipant: LiveCallParticipant = {
     id: currentUserId || "u-self",
-    name: "You",
+    name: displayName.trim() || "You",
     email: currentUserId || "you@airsend.io",
     isAudioMuted: isMyMicMuted,
     isVideoOff: !isMyCameraOn,
     isScreenSharing: isMyScreenSharing,
     isHandRaised: isMyHandRaised,
     isSpeaking: !isMyMicMuted,
-    role: "host",
+    role:
+      matchedMeeting?.organizerId && matchedMeeting.organizerId.toLowerCase() === selfEmailLower
+        ? "host"
+        : "attendee",
   };
 
-  const allParticipants = [
-    selfParticipant,
-    ...callParticipants.filter((p) => p.email !== selfParticipant.email && p.id !== selfParticipant.id),
-  ];
+  const remoteMap = new Map<string, LiveCallParticipant>();
+  for (const p of callParticipants) {
+    const emailKey = (p.email || "").trim().toLowerCase();
+    if (p.id === selfParticipant.id || (selfEmailLower && emailKey === selfEmailLower)) continue;
+    remoteMap.set(emailKey || p.id, p);
+  }
+  for (const p of presence.participants) {
+    if (p.isSelf) continue;
+    const emailKey = (p.email || p.id || "").trim().toLowerCase();
+    if (selfEmailLower && emailKey === selfEmailLower) continue;
+    if (!remoteMap.has(emailKey)) {
+      remoteMap.set(emailKey, {
+        id: p.id,
+        name: p.name,
+        email: p.email || p.id,
+        isAudioMuted: p.micMuted ?? false,
+        isVideoOff: p.cameraOff ?? true,
+        isScreenSharing: false,
+        isHandRaised: false,
+        isSpeaking: false,
+        role: p.isHost ? "host" : "attendee",
+      });
+    }
+  }
+  const otherParticipants = Array.from(remoteMap.values());
+  const allParticipants = [selfParticipant, ...otherParticipants];
+
+  // Keep latest values in refs for unmount & tab-close cleanup
+  const otherCountRef = useRef(0);
+  otherCountRef.current = otherParticipants.length;
+  const secondsElapsedRef = useRef(0);
+  secondsElapsedRef.current = secondsElapsed;
+  const matchedMeetingRef = useRef(matchedMeeting);
+  matchedMeetingRef.current = matchedMeeting;
+  const displayNameRef = useRef(displayName);
+  displayNameRef.current = displayName;
+  const currentUserIdRef = useRef(currentUserId);
+  currentUserIdRef.current = currentUserId;
+
+  const exitDestination = matchedMeeting?.channelId
+    ? `/v2/workspace/c/${matchedMeeting.channelId}`
+    : "/v2/workspace/calls";
+
+  const performLeaveCall = async (endForEveryone = false) => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setHasLeft(true);
+
+    const email = currentUserIdRef.current || "";
+    const actorName = displayNameRef.current.trim() || defaultName || "Participant";
+    const meeting = matchedMeetingRef.current;
+
+    if (isValidUUID(callId) && email) {
+      await workspaceApi.leaveCallRoom(callId, email).catch(() => {});
+    }
+    leaveCall();
+
+    if (endForEveryone && meeting && meetingPhase(meeting) !== "ended") {
+      await completeMeeting(meeting, {
+        endedByName: actorName,
+        detail: `Ended by ${actorName}`,
+        email,
+        durationSeconds: secondsElapsedRef.current,
+      });
+    } else {
+      await checkAndEndIfNoParticipantsLeft({
+        callId,
+        selfEmail: email,
+        endedByName: actorName,
+        localOtherCount: otherCountRef.current,
+        matchedMeeting: meeting,
+        durationSeconds: secondsElapsedRef.current,
+      });
+    }
+
+    router.push(exitDestination);
+  };
+
+  const handleLeaveCall = () => {
+    void performLeaveCall(false);
+  };
+
+  // Tab close / reload (pagehide) -> send keepalive leave & end meeting if last participant
+  useEffect(() => {
+    const onPageHide = () => {
+      if (!joinedRef.current || leavingRef.current) return;
+      leavingRef.current = true;
+      const email = currentUserIdRef.current || "";
+      const actorName = displayNameRef.current.trim() || "Participant";
+      const meeting = matchedMeetingRef.current;
+
+      if (isValidUUID(callId) && email) {
+        workspaceApi.leaveCallRoom(callId, email, { keepalive: true }).catch(() => {});
+      }
+      if (otherCountRef.current === 0 && meeting && meetingPhase(meeting) !== "ended") {
+        void completeMeeting(meeting, {
+          endedByName: actorName,
+          detail: "Last participant left",
+          email,
+          keepalive: true,
+          durationSeconds: secondsElapsedRef.current,
+        });
+      }
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
+  }, [callId]);
+
+  // Leaving via browser Back or route change while joined -> leave call & end meeting if last participant
+  useEffect(() => {
+    return () => {
+      if (!joinedRef.current || leavingRef.current) return;
+      leavingRef.current = true;
+      const email = currentUserIdRef.current || "";
+      const actorName = displayNameRef.current.trim() || "Participant";
+      const meeting = matchedMeetingRef.current;
+      leaveCall();
+      void checkAndEndIfNoParticipantsLeft({
+        callId,
+        selfEmail: email,
+        endedByName: actorName,
+        localOtherCount: otherCountRef.current,
+        matchedMeeting: meeting,
+        durationSeconds: secondsElapsedRef.current,
+      });
+    };
+  }, [callId, leaveCall]);
 
   // Screen share presenter if someone is sharing
   const screenSharer = allParticipants.find((p) => p.isScreenSharing);
@@ -306,6 +423,23 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
           onAudioDeviceChange: (id) => void changeDevices({ audio: id }),
         }}
         mediaError={deviceError ?? mediaError}
+        onBack={async () => {
+          setHasLeft(true);
+          if (
+            matchedMeeting &&
+            matchedMeeting.status === "live" &&
+            presence.count === 0 &&
+            matchedMeeting.organizerId?.toLowerCase() === selfEmailLower
+          ) {
+            await completeMeeting(matchedMeeting, {
+              endedByName: displayName.trim() || matchedMeeting.organizerName,
+              detail: "Cancelled before joining",
+              email: currentUserId || "",
+              durationSeconds: 0,
+            });
+          }
+          router.push(exitDestination);
+        }}
         onJoin={({ audio, present }) => {
           const name = displayName.trim();
           try {
@@ -526,6 +660,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             onMuteAll={() => {
               // Mute all other participants
             }}
+            onEndMeeting={() => void performLeaveCall(true)}
           />
         )}
 

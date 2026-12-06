@@ -15,6 +15,7 @@ import {
   MoreVertical,
   Trash2,
   Radio,
+  PhoneOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useChatStore } from "../_lib/chat-store";
 import { workspaceApi } from "../_lib/api";
+import { completeMeeting } from "../_lib/meet/channel-meeting-lifecycle";
 import type { Meeting } from "../_lib/chat-types";
 
 interface LiveMeetingCardProps {
@@ -89,6 +91,16 @@ export default function LiveMeetingCard({ meeting, compact = false, onJoin }: Li
     if (meeting?.id) {
       deleteMeeting(meeting.id);
     }
+  };
+
+  const handleEndMeeting = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    await completeMeeting(meeting, {
+      endedByName: meeting.organizerName,
+      detail: "Ended by organizer",
+      email: currentUserId,
+    });
   };
 
   const targetCallUrl = meeting?.meetingUrl?.startsWith("/v2/workspace/calls/")
@@ -210,6 +222,12 @@ export default function LiveMeetingCard({ meeting, compact = false, onJoin }: Li
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  {isLive && (
+                    <DropdownMenuItem onClick={handleEndMeeting} className="text-amber-500 focus:text-amber-500">
+                      <PhoneOff className="size-3.5 mr-2" />
+                      End Live Meeting
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={handleDelete} className="text-red-500 focus:text-red-500">
                     <Trash2 className="size-3.5 mr-2" />
                     Cancel Meeting

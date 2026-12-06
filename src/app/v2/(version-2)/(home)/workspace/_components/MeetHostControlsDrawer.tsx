@@ -1,18 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Shield, Lock, Unlock, MicOff, MessageSquare, ScreenShare, Video, Check } from "lucide-react";
+import { X, Shield, Lock, Unlock, MicOff, MessageSquare, ScreenShare, Video, Check, PhoneOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
 interface MeetHostControlsDrawerProps {
   onClose: () => void;
   onMuteAll: () => void;
+  onEndMeeting?: () => void;
 }
 
 export default function MeetHostControlsDrawer({
   onClose,
   onMuteAll,
+  onEndMeeting,
 }: MeetHostControlsDrawerProps) {
   const [hostManagement, setHostManagement] = useState(true);
   const [lockMeeting, setLockMeeting] = useState(false);
@@ -154,8 +156,8 @@ export default function MeetHostControlsDrawer({
           </div>
         </div>
 
-        {/* Mute All Action */}
-        <div className="pt-2">
+        {/* Mute All & End Meeting Actions */}
+        <div className="pt-2 space-y-2.5">
           <Button
             onClick={handleMuteAll}
             className="w-full h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-semibold text-xs gap-2 transition-all"
@@ -163,6 +165,15 @@ export default function MeetHostControlsDrawer({
             {mutedAllFeedback ? <Check className="size-4 text-emerald-400" /> : <MicOff className="size-4" />}
             <span>{mutedAllFeedback ? "Muted all participants" : "Mute all participants"}</span>
           </Button>
+          {onEndMeeting && (
+            <Button
+              onClick={onEndMeeting}
+              className="w-full h-11 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs gap-2 transition-all shadow-md shadow-red-600/20"
+            >
+              <PhoneOff className="size-4" />
+              <span>End meeting for everyone</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>

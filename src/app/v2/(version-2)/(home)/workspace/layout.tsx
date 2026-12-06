@@ -25,8 +25,7 @@ const WorkspaceLayout = ({ children }: { children: React.ReactNode }) => {
 
   // Check if current view is a full-screen live video call room
   const isLiveCallRoom =
-    pathname.includes("/workspace/calls/meet-") ||
-    pathname.includes("/workspace/calls/call-");
+    pathname.startsWith("/v2/workspace/calls/") && pathname !== "/v2/workspace/calls/";
 
   // Wait for initial profile load before deciding
   if (loading) {

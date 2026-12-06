@@ -18,6 +18,7 @@ import {
   User as UserIcon,
   AlertTriangle,
   Video,
+  VideoOff,
   Phone,
   FolderOpen,
   CheckSquare,
@@ -40,6 +41,16 @@ import { renderContentWithMentions } from "./MentionHighlight";
 import MobileWorkspaceSidebar from "./MobileWorkspaceSidebar";
 import ChannelMeetingBanner from "./meet/ChannelMeetingBanner";
 import { useChannelMeetings } from "../_lib/meet/meeting-state";
+import { isValidUUID, meetingApi, workspaceApi } from "../_lib/api";
+import { fetchRoomPresence } from "../_lib/meet/presence/meeting-service";
+import {
+  completeMeeting,
+  extractMeetingCallId,
+  generateUuid,
+  isSystemOrMeetingEvent,
+  parseMeetingEventContent,
+  postChannelMeetingEvent,
+} from "../_lib/meet/channel-meeting-lifecycle";
 import { PollCard } from "./PollCard";
 import { AttachmentList } from "./FileCard";
 import MessageStatus from "./MessageStatus";
@@ -87,6 +98,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   const addCallRecord = useChatStore((s) => s.addCallRecord);
   const phone = usePhone();
   const [groupDialogOpen, setGroupDialogOpen] = useState(false);
+  const [startingChannelMeeting, setStartingChannelMeeting] = useState(false);
 
   const handleStartConversationCall = (conversationId: string, title: string, type: "video" | "audio") => {
     void phone.start("", { conversationId, media: type, title });
@@ -122,42 +134,66 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
     router.push(`/v2/workspace/calls/${callId}`);
   };
 
-  const handleStartChannelMeeting = (channelName: string, channelId?: string) => {
-    const callId = `meet-${Date.now().toString(36)}`;
-    const title = `#${channelName} Channel Meeting`;
-    const { addMeeting, activeTeamId, members } = useChatStore.getState();
-    // The organizer is the signed-in person, by their real name (not a hardcoded "You").
-    const selfEmail = currentUserId || "";
-    const selfName =
-      members.find((m) => m.email?.toLowerCase() === selfEmail.toLowerCase())?.displayName ||
-      (selfEmail ? selfEmail.split("@")[0] : "Organizer");
-    startCall(callId, title, selfName);
+  const handleStartChannelMeeting = async (channelName: string, channelId?: string) => {
+    if (startingChannelMeeting) return;
+    if (channelMeeting?.phase === "live" && channelMeeting.meeting.meetingUrl) {
+      router.push(channelMeeting.meeting.meetingUrl);
+      return;
+    }
 
-    addMeeting({
-      title,
-      description: `Live video conference started in #${channelName}`,
-      teamId: activeTeamId || "t-1",
-      channelId: channelId,
-      channelName: channelName,
-      organizerId: currentUserId || "u-self",
-      organizerName: selfName,
-      startTime: new Date().toISOString(),
-      endTime: new Date(Date.now() + 3600000).toISOString(),
-      isOnline: true,
-      meetingUrl: `/v2/workspace/calls/${callId}`,
-      status: "live",
-      attendees: [
-        {
-          id: currentUserId || "u-self",
-          name: selfName,
-          email: currentUserId || "you@airsend.io",
-          status: "accepted",
-          isOrganizer: true,
-        },
-      ],
-    });
+    setStartingChannelMeeting(true);
+    try {
+      const callId = generateUuid();
+      const title = `#${channelName} Channel Meeting`;
+      const { addMeeting, activeTeamId, members } = useChatStore.getState();
+      // The organizer is the signed-in person, by their real name (not a hardcoded "You").
+      const selfEmail = currentUserId || "";
+      const selfName =
+        members.find((m) => m.email?.toLowerCase() === selfEmail.toLowerCase())?.displayName ||
+        (selfEmail ? selfEmail.split("@")[0] : "Organizer");
 
-    router.push(`/v2/workspace/calls/${callId}`);
+      // Register room on dedicated meeting server (best-effort) using the same UUID
+      meetingApi.createRoom(title, callId, selfEmail || "alex@airsend.io").catch(() => {});
+
+      const meeting = await addMeeting({
+        title,
+        description: `Live video conference started in #${channelName}`,
+        teamId: activeTeamId || "t-1",
+        channelId: channelId,
+        channelName: channelName,
+        organizerId: currentUserId || "u-self",
+        organizerName: selfName,
+        startTime: new Date().toISOString(),
+        endTime: new Date(Date.now() + 3600000).toISOString(),
+        isOnline: true,
+        meetingUrl: `/v2/workspace/calls/${callId}`,
+        status: "live",
+        attendees: [
+          {
+            id: currentUserId || "u-self",
+            name: selfName,
+            email: currentUserId || "you@airsend.io",
+            status: "accepted",
+            isOrganizer: true,
+          },
+        ],
+      });
+
+      if (channelId) {
+        await postChannelMeetingEvent({
+          channelId,
+          meetingId: meeting.id,
+          kind: "started",
+          title,
+          actorName: selfName,
+          email: selfEmail,
+        });
+      }
+
+      router.push(`/v2/workspace/calls/${callId}`);
+    } finally {
+      setStartingChannelMeeting(false);
+    }
   };
 
   // Props from URL take priority, fallback to store
@@ -168,6 +204,53 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   // Only a meeting that has really started is "live"; a scheduled one shows as "scheduled" once its time is near.
   const channelMeetings = useChannelMeetings();
   const channelMeeting = effectiveChannelId ? channelMeetings.get(effectiveChannelId) : undefined;
+  const activeCallId = useChatStore((s) => s.activeCallId);
+
+  // Reconcile stale "live" channel meetings when the last participant has left (e.g. tab crash / network drop)
+  useEffect(() => {
+    if (!channelMeeting || channelMeeting.phase !== "live") return;
+    const liveMeeting = channelMeeting.meeting;
+    const roomId = extractMeetingCallId(liveMeeting);
+    if (!roomId || activeCallId === roomId || activeCallId === liveMeeting.id) return;
+
+    let cancelled = false;
+    const verify = async () => {
+      const [wsRes, meetRes] = await Promise.allSettled([
+        isValidUUID(roomId) && currentUserId
+          ? workspaceApi.getCallParticipants(roomId, currentUserId)
+          : Promise.resolve(null),
+        fetchRoomPresence(roomId),
+      ]);
+      if (cancelled) return;
+
+      const wsRows = wsRes.status === "fulfilled" && Array.isArray(wsRes.value) ? wsRes.value : null;
+      const meetPresence = meetRes.status === "fulfilled" ? meetRes.value : null;
+
+      const wsActiveCount = wsRows ? wsRows.filter((p) => !p.left_at).length : 0;
+      const someoneHadJoinedWs = wsRows ? wsRows.length > 0 : false;
+      const meetCount = meetPresence?.count ?? 0;
+
+      const allParticipantsLeft = someoneHadJoinedWs && wsActiveCount === 0 && meetCount === 0;
+      const meetServerEnded = meetPresence?.ended === true;
+      const ageMs = Date.now() - (Date.parse(liveMeeting.startTime) || Date.now());
+      const legacyEmptyTimedOut =
+        !isValidUUID(roomId) && ageMs > 90_000 && meetPresence !== null && meetCount === 0;
+
+      if (allParticipantsLeft || meetServerEnded || legacyEmptyTimedOut) {
+        await completeMeeting(liveMeeting, {
+          detail: "Last participant left",
+          email: currentUserId || undefined,
+        });
+      }
+    };
+
+    void verify();
+    const timer = setInterval(() => void verify(), 10_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [channelMeeting, activeCallId, currentUserId]);
 
   const channel = useChatStore((s) =>
     effectiveChannelId ? s.channels.find((c: any) => c.id === effectiveChannelId) : null,
@@ -494,12 +577,15 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
             <Button
               size="sm"
               variant="outline"
+              disabled={startingChannelMeeting}
               className="h-7 text-xs px-2 gap-1 text-blue-600 border-blue-500/30 hover:bg-blue-50 dark:hover:bg-blue-950/40"
-              onClick={() => handleStartChannelMeeting(channel.name, channel.id)}
-              title="Start channel meeting"
+              onClick={() => void handleStartChannelMeeting(channel.name, channel.id)}
+              title={channelMeeting?.phase === "live" ? "Join ongoing channel meeting" : "Start channel meeting"}
             >
               <Video className="size-3" />
-              <span className="hidden sm:inline">Meet</span>
+              <span className="hidden sm:inline">
+                {channelMeeting?.phase === "live" ? "Join Meet" : "Meet"}
+              </span>
             </Button>
           )}
           <Button
@@ -641,6 +727,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
                         members={members}
                         currentUserId={currentUserId}
                         canAddReactions={canAddReactions}
+                        liveChannelMeeting={channelMeeting?.phase === "live" ? channelMeeting.meeting : undefined}
                         onOpenThread={openThread}
                         onReact={addReaction}
                         onUnreact={removeReaction}
@@ -669,6 +756,7 @@ function MessageBubble({
   members,
   currentUserId,
   canAddReactions = true,
+  liveChannelMeeting,
   onOpenThread,
   onReact,
   onUnreact,
@@ -678,6 +766,7 @@ function MessageBubble({
   members: TeamMember[];
   currentUserId: string;
   canAddReactions?: boolean;
+  liveChannelMeeting?: import("../_lib/chat-types").Meeting;
   onOpenThread: (id: string) => void;
   onReact: (msgId: string, emoji: string) => void;
   onUnreact: (msgId: string, emoji: string) => void;
@@ -693,6 +782,77 @@ function MessageBubble({
     return (
       <div id={`msg-${message.id}`} className="px-2 py-1">
         <DeletedMessage message={message} className="text-xs" />
+      </div>
+    );
+  }
+
+  const meetingEvent = parseMeetingEventContent(message.content);
+  if (meetingEvent || message.type === "system") {
+    const isStarted = meetingEvent?.kind === "started";
+    const showJoin =
+      isStarted &&
+      liveChannelMeeting &&
+      liveChannelMeeting.title === meetingEvent.title;
+
+    return (
+      <div id={`msg-${message.id}`} className="my-2 flex justify-center px-2">
+        {meetingEvent ? (
+          <div
+            className={cn(
+              "inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border px-3 py-1.5 text-xs shadow-xs",
+              isStarted
+                ? "border-emerald-500/25 bg-emerald-500/5 text-foreground"
+                : "border-border/60 bg-muted/40 text-muted-foreground",
+            )}
+          >
+            <span
+              className={cn(
+                "flex size-5 shrink-0 items-center justify-center rounded-md",
+                isStarted
+                  ? "bg-emerald-500/15 text-emerald-500"
+                  : "bg-muted text-muted-foreground",
+              )}
+            >
+              {isStarted ? <Video className="size-3" /> : <VideoOff className="size-3" />}
+            </span>
+            <span className="font-semibold text-foreground">
+              {isStarted ? "Meeting started:" : "Meeting ended:"}
+            </span>
+            <span className="truncate font-medium text-foreground/90">
+              {meetingEvent.title}
+            </span>
+            {meetingEvent.duration && (
+              <span className="rounded-md bg-background/70 px-1.5 py-0.5 text-[11px] font-mono text-muted-foreground border border-border/50">
+                {meetingEvent.duration}
+              </span>
+            )}
+            {meetingEvent.actorOrDetail && (
+              <span className="text-[11px] text-muted-foreground">
+                • {meetingEvent.actorOrDetail}
+              </span>
+            )}
+            <span className="text-[10px] text-muted-foreground/80">
+              • {time}
+            </span>
+            {showJoin && liveChannelMeeting && (
+              <Button
+                size="sm"
+                asChild
+                className="ml-1 h-6 px-2.5 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+              >
+                <Link href={liveChannelMeeting.meetingUrl}>
+                  <Video className="size-3" />
+                  Join
+                </Link>
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-muted/30 px-3 py-1 text-xs text-muted-foreground">
+            <span>{message.content}</span>
+            <span className="text-[10px] opacity-75">• {time}</span>
+          </div>
+        )}
       </div>
     );
   }
@@ -906,6 +1066,7 @@ function shouldCompact(
   prev: ChatMessage | null,
 ): boolean {
   if (!prev) return false;
+  if (isSystemOrMeetingEvent(msg) || isSystemOrMeetingEvent(prev)) return false;
   if (prev.authorId !== msg.authorId) return false;
   const diff =
     new Date(msg.createdAt).getTime() - new Date(prev.createdAt).getTime();

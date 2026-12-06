@@ -18,6 +18,7 @@ import { WorkspaceActivityCard } from "./_components/WorkspaceActivityCard";
 import { WorkspaceFilesCard } from "./_components/WorkspaceFilesCard";
 import { WorkspaceChannelsCard } from "./_components/WorkspaceChannelsCard";
 import { useLiveMeetings } from "./_lib/meet/meeting-state";
+import { extractMeetingCallId, generateUuid } from "./_lib/meet/channel-meeting-lifecycle";
 
 export default function WorkspacePage() {
   return (
@@ -38,7 +39,6 @@ function WorkspaceDashboardContent() {
     meetings,
     files,
     notifications,
-    startCall,
     fetchTeams,
     fetchNotifications,
     fetchMeetings,
@@ -67,14 +67,12 @@ function WorkspaceDashboardContent() {
   const defaultChannel =
     teamChannels.find((c) => c.isDefault) || teamChannels[0];
 
-  const handleJoinCall = (callId: string, title?: string) => {
-    startCall(callId, title);
+  const handleJoinCall = (callId: string, _title?: string) => {
     router.push(`/v2/workspace/calls/${callId}`);
   };
 
   const handleInstantMeeting = () => {
-    const callId = `meet-${Date.now().toString(36)}`;
-    startCall(callId, `${activeTeam?.name || "Workspace"} Standup`);
+    const callId = generateUuid();
     router.push(`/v2/workspace/calls/${callId}`);
   };
 
@@ -109,7 +107,7 @@ function WorkspaceDashboardContent() {
             </div>
             <Button
               size="sm"
-              onClick={() => handleJoinCall(liveMeetings[0].id, liveMeetings[0].title)}
+              onClick={() => handleJoinCall(extractMeetingCallId(liveMeetings[0]))}
               className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shrink-0 shadow-sm"
             >
               <Video className="size-3.5" />

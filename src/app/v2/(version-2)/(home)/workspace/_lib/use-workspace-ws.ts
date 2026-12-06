@@ -483,16 +483,19 @@ function handleWSEvent(msg: WSIncoming) {
     // ── Calls & Video Conferencing ──
     case "call.joined": {
       const data = msg.data as { call_id: string; participant: any };
+      const activeCallId = useChatStore.getState().activeCallId;
+      if (activeCallId && data.call_id && data.call_id !== activeCallId) break;
       if (data.participant) {
         const p = toLiveCallParticipant(data.participant);
+        const pEmail = (p.email || "").toLowerCase();
         useChatStore.setState((s) => {
           const exists = s.callParticipants.some(
-            (existing) => existing.id === p.id || existing.email === p.email
+            (existing) => existing.id === p.id || (pEmail && (existing.email || "").toLowerCase() === pEmail)
           );
           if (exists) {
             return {
               callParticipants: s.callParticipants.map((existing) =>
-                existing.id === p.id || existing.email === p.email ? p : existing
+                existing.id === p.id || (pEmail && (existing.email || "").toLowerCase() === pEmail) ? p : existing
               ),
             };
           }
@@ -504,9 +507,12 @@ function handleWSEvent(msg: WSIncoming) {
 
     case "call.left": {
       const data = msg.data as { call_id: string; user_email: string };
+      const activeCallId = useChatStore.getState().activeCallId;
+      if (activeCallId && data.call_id && data.call_id !== activeCallId) break;
       if (data.user_email) {
+        const targetEmail = data.user_email.toLowerCase();
         useChatStore.setState((s) => ({
-          callParticipants: s.callParticipants.filter((p) => p.email !== data.user_email),
+          callParticipants: s.callParticipants.filter((p) => (p.email || "").toLowerCase() !== targetEmail),
         }));
       }
       break;
@@ -514,10 +520,13 @@ function handleWSEvent(msg: WSIncoming) {
 
     case "call.state_changed": {
       const data = msg.data as { call_id: string; user_email: string; state: any };
+      const activeCallId = useChatStore.getState().activeCallId;
+      if (activeCallId && data.call_id && data.call_id !== activeCallId) break;
       if (data.user_email) {
+        const targetEmail = data.user_email.toLowerCase();
         useChatStore.setState((s) => ({
           callParticipants: s.callParticipants.map((p) => {
-            if (p.email !== data.user_email) return p;
+            if ((p.email || "").toLowerCase() !== targetEmail) return p;
             return {
               ...p,
               isAudioMuted: data.state?.is_muted !== undefined ? data.state.is_muted : p.isAudioMuted,
@@ -586,9 +595,14 @@ function handleWSEvent(msg: WSIncoming) {
       const data = msg.data as { meeting: any };
       if (data.meeting) {
         const m = toMeeting(data.meeting);
-        useChatStore.setState((s) => ({
-          meetings: s.meetings.map((item) => (item.id === m.id ? m : item)),
-        }));
+        useChatStore.setState((s) => {
+          const exists = s.meetings.some((item) => item.id === m.id);
+          return {
+            meetings: exists
+              ? s.meetings.map((item) => (item.id === m.id ? m : item))
+              : [m, ...s.meetings],
+          };
+        });
       }
       break;
     }
