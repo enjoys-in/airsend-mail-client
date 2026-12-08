@@ -23,18 +23,6 @@ const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/
 
 const ACTIONS = { "submit-support": submitFromChat };
 
-/**
- * The launcher's crossfade rules. @enjoys/react-chatbot-plugin <= 1.27.4 injects its stylesheet into <head> once,
- * and Next.js can drop it there, so the chat bubble and chevron showed side by side. Rendered here until the plugin
- * renders its own styles with the widget (then this can go).
- */
-const LAUNCHER_CSS = `
-.cb-launcher-icon { position: absolute; display: flex; align-items: center; justify-content: center;
-  transition: opacity .2s ease, transform .32s cubic-bezier(.23,1,.32,1); }
-.cb-launcher-icon[data-state="hidden"] { opacity: 0; transform: rotate(-90deg) scale(.6); }
-.cb-launcher-icon[data-state="shown"] { opacity: 1; transform: rotate(0deg) scale(1); }
-`;
-
 /** A failing help widget must never take the page down: it just disappears (and logs). */
 class SupportChatBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -74,8 +62,6 @@ function SupportChatWidget() {
   if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
 
   return (
-    <>
-    <style data-airsend-support="" dangerouslySetInnerHTML={{ __html: LAUNCHER_CSS }} />
     <ChatBot
       // A new sign-in starts a fresh conversation with that user's details filled in.
       key={email || "guest"}
@@ -109,6 +95,5 @@ function SupportChatWidget() {
         launcherNotification: { config: supportLauncherNotification },
       }}
     />
-    </>
   );
 }
