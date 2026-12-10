@@ -12,17 +12,25 @@ type StoredFile = {
   blob: Blob;
   name: string;
   type: string;
+  /** UUID / stored filename the server gave this file when it was uploaded. */
+  serverId?: string;
+  serverName?: string;
 };
 
 class FileSystemStorage {
   /**
    * Store one or multiple files per email + tabId
    */
-  async storeFiles(email: string, input: { tabId: string; files: File[] }) {
+  async storeFiles(
+    email: string,
+    input: { tabId: string; files: File[]; server?: { id: string; name: string } }
+  ) {
     const data: StoredFile[] = input.files.map((f) => ({
       blob: f,
       name: f.name,
       type: f.type,
+      serverId: input.server?.id,
+      serverName: input.server?.name,
     }));
 
     const key = [email, input.tabId];
@@ -53,6 +61,21 @@ class FileSystemStorage {
     return record.files.map(
       (f: StoredFile) => new File([f.blob], f.name, { type: f.type })
     );
+  }
+
+  /** Like getFiles, but with the server id each file was uploaded under. */
+  async getStoredFiles(
+    email: string,
+    tabId: string
+  ): Promise<{ file: File; serverId?: string; serverName?: string }[]> {
+    const record = await db.files.get([email, tabId]);
+    if (!record) return [];
+
+    return record.files.map((f: StoredFile) => ({
+      file: new File([f.blob], f.name, { type: f.type }),
+      serverId: f.serverId,
+      serverName: f.serverName,
+    }));
   }
 
   /**

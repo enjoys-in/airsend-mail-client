@@ -12,7 +12,8 @@ import {
 import { ArrowLeft, Check, ChevronDown } from "lucide-react";
 import { HtmlEditor } from "./plain-editor/htmlEditor";
 import ComposeFooter from "./ComposeFooter";
-import RecipientChips, { avatarColor } from "./RecipientChips";
+import RecipientChips, { avatarColor, parseEmailChip, type RecipientSuggestion } from "./RecipientChips";
+import { searchContacts, contactToRecipient } from "@/db/contacts";
 import { useAppSelector } from "@/store/hooks";
 import { airsendDB } from "@/db";
 import { useDraftAutoSave } from "@/lib/event-bridge/useDraftAutoSave";
@@ -49,6 +50,37 @@ export interface EmailComposerProps {
   defaultFont?: string;
   defaultFontSize?: string;
   footer?: React.ReactNode;
+}
+
+/** Previously used contacts of `account` that match `query` and are not already chips. */
+function useContactSuggestions(
+  account: string,
+  query: string,
+  chips: EmailChip[],
+  enabled = true
+): RecipientSuggestion[] {
+  const [found, setFound] = useState<RecipientSuggestion[]>([]);
+
+  useEffect(() => {
+    if (!enabled || !account) return setFound([]);
+    let cancelled = false;
+    searchContacts(account, query, 20)
+      .then((rows) => {
+        if (cancelled) return;
+        setFound(
+          rows.map((c) => ({ email: c.email, name: c.name, value: contactToRecipient(c) }))
+        );
+      })
+      .catch(() => !cancelled && setFound([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [account, query, enabled]);
+
+  return React.useMemo(() => {
+    const taken = new Set(chips.map((c) => parseEmailChip(c.email).address.toLowerCase()));
+    return found.filter((s) => !taken.has(s.email.toLowerCase())).slice(0, 8);
+  }, [found, chips]);
 }
 
 export function EmailComposer({
@@ -126,6 +158,10 @@ export function EmailComposer({
   const [showCc, setShowCc] = useState((initialData?.cc?.length ?? 0) > 0);
   const [showBcc, setShowBcc] = useState((initialData?.bcc?.length ?? 0) > 0);
   const [attachments, setAttachments] = useState<any[]>([]);
+
+  const toSuggestions = useContactSuggestions(selectedAccount.email, toInput, toChips);
+  const ccSuggestions = useContactSuggestions(selectedAccount.email, ccInput, ccChips, showCc);
+  const bccSuggestions = useContactSuggestions(selectedAccount.email, bccInput, bccChips, showBcc);
 
   function validateEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -397,6 +433,8 @@ export function EmailComposer({
             removeChip={removeChip}
             handleKeyDown={handleKeyDown}
             handleBlur={handleBlur}
+            suggestions={toSuggestions}
+            onSelectSuggestion={addChip}
           />
 
           {/* Cc Field */}
@@ -411,6 +449,8 @@ export function EmailComposer({
               removeChip={removeChip}
               handleKeyDown={handleKeyDown}
               handleBlur={handleBlur}
+              suggestions={ccSuggestions}
+              onSelectSuggestion={addChip}
             />
           )}
 
@@ -426,6 +466,8 @@ export function EmailComposer({
               removeChip={removeChip}
               handleKeyDown={handleKeyDown}
               handleBlur={handleBlur}
+              suggestions={bccSuggestions}
+              onSelectSuggestion={addChip}
             />
           )}
 

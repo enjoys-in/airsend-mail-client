@@ -43,6 +43,7 @@ import { ofss } from "@/db/ofs";
 import { useAppSelector } from "@/store/hooks";
 import { API } from "@/lib/api/handler";
 import { __config } from "@/constants/config";
+import { toast } from "sonner";
 
 const textPalette = Array.from(
   new Set(
@@ -67,8 +68,45 @@ export interface AttachmentWithProgress {
   file: File;
   progress: number; // 0-100
   uploaded: boolean;
+  /**
+   * While uploading: a local placeholder (`upload-…`) used only to track progress / cancel.
+   * Once uploaded: the UUID the server assigned. Delete and send use this id, so it must be the server's.
+   */
   id: string;
+  /** Filename as stored by the server (may differ from `file.name`). */
+  serverName?: string;
   abort?: AbortController;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isServerAttachmentId = (id: string) => UUID_RE.test(id);
+
+/** `<uuid>/<filename>` — how an uploaded attachment is referenced when sending / previewing. */
+export const attachmentServerPath = (att: Pick<AttachmentWithProgress, "id" | "serverName" | "file">) =>
+  `${att.id}/${att.serverName || att.file.name}`;
+
+/** Pull `{ id, filename }` out of the upload response, whichever envelope the API wraps it in. */
+function parseUploadResponse(text: string, fileName: string): { id: string; filename: string } | null {
+  let body: any;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const candidates: any[] = [];
+  const visit = (v: any, depth = 0) => {
+    if (!v || depth > 3) return;
+    if (Array.isArray(v)) return v.forEach((x) => visit(x, depth + 1));
+    if (typeof v !== "object") return;
+    candidates.push(v);
+    ["result", "data", "attachments", "files", "file"].forEach((k) => visit(v[k], depth + 1));
+  };
+  visit(body);
+  const nameOf = (o: any): string | undefined =>
+    o.filename ?? o.fileName ?? o.file_name ?? o.originalname ?? o.name;
+  const withId = candidates.filter((o) => typeof o.id === "string" && isServerAttachmentId(o.id));
+  const hit = withId.find((o) => nameOf(o) === fileName) ?? withId[0];
+  return hit ? { id: hit.id, filename: nameOf(hit) || fileName } : null;
 }
 
 export interface EditorContextType {
@@ -238,14 +276,8 @@ export const HtmlEditor: React.FC<HtmlEditorProps> = ({
       if (onUploadFiles) {
         await onUploadFiles(files);
       } else {
-        if (accountEmail) {
-          try {
-            await ofss.storeFiles(accountEmail, { tabId: currentTabId, files });
-          } catch (e) {
-            console.warn("ofss store error:", e);
-          }
-        }
-        await sendFilesToServer(files);
+        // Stored in IndexedDB once the server has given each file its id (see sendFilesToServer).
+        await sendFilesToServer(files, undefined, true);
       }
       event.target.value = "";
     },
@@ -264,12 +296,13 @@ export const HtmlEditor: React.FC<HtmlEditorProps> = ({
 
   const sendFilesToServer = async (
     files: any[],
-    onUploaded?: (file: File, id: string, serverPath: string) => void
+    onUploaded?: (file: File, id: string, serverPath: string) => void,
+    persist = false
   ) => {
     try {
       files.forEach((file) => {
-        const uniqueDir = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        const id = `attachment-${uniqueDir}`;
+        // Placeholder only: replaced by the server's UUID as soon as the upload succeeds.
+        const id = `upload-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const abort = new AbortController();
 
         const newAttachment: AttachmentWithProgress = {
@@ -300,15 +333,31 @@ export const HtmlEditor: React.FC<HtmlEditorProps> = ({
 
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) {
+            const uploaded = parseUploadResponse(xhr.responseText, file.name);
+            if (!uploaded) {
+              // Without the server's UUID the file can be neither sent nor deleted.
+              console.error("Upload response had no attachment id:", xhr.responseText);
+              setAttachments((prev) => prev.filter((u) => u.id !== id));
+              toast.error(`Could not attach ${file.name}`);
+              return;
+            }
             setAttachments((prev) =>
               prev.map((u) =>
-                u.id === id ? { ...u, progress: 100, uploaded: true } : u
+                u.id === id
+                  ? { ...u, id: uploaded.id, serverName: uploaded.filename, progress: 100, uploaded: true }
+                  : u
               )
             );
-            if (onUploaded) {
-              const serverPath = `${uniqueDir}/${file.name}`;
-              onUploaded(file, id, serverPath);
+            if (persist && accountEmail) {
+              ofss
+                .storeFiles(accountEmail, {
+                  tabId: currentTabId,
+                  files: [file],
+                  server: { id: uploaded.id, name: uploaded.filename },
+                })
+                .catch((e) => console.warn("ofss store error:", e));
             }
+            onUploaded?.(file, uploaded.id, `${uploaded.id}/${uploaded.filename}`);
           } else {
             console.error("Upload failed with status:", xhr.status, file.name);
             setAttachments((prev) => prev.filter((u) => u.id !== id));
@@ -333,7 +382,7 @@ export const HtmlEditor: React.FC<HtmlEditorProps> = ({
       if (attachments.length > 0) {
         const fileObj = attachments.find((att) => att.id === attachmentId);
         if (fileObj) {
-          const fileName = fileObj.file.name;
+          const fileName = fileObj.serverName || fileObj.file.name;
           if (onDeleteFile) {
             const success = await onDeleteFile(attachmentId, fileName);
             if (success) {
@@ -345,7 +394,7 @@ export const HtmlEditor: React.FC<HtmlEditorProps> = ({
           const { data } = await API.uploadDelete({ id: attachmentId, index: fileName });
           if (data?.success) {
             if (accountEmail) {
-              ofss.deleteFile(accountEmail, currentTabId, fileName);
+              ofss.deleteFile(accountEmail, currentTabId, fileObj.file.name);
             }
             setAttachments((prev) => prev.filter((att) => att.id !== attachmentId));
           }
@@ -359,14 +408,17 @@ export const HtmlEditor: React.FC<HtmlEditorProps> = ({
   const fetchUploadedFiles = useCallback(async () => {
     if (!accountEmail) return;
     try {
-      const value: File[] = await ofss.getFiles(accountEmail, currentTabId);
-      if (value.length > 0) {
+      const stored = await ofss.getStoredFiles(accountEmail, currentTabId);
+      // Entries saved without a server id predate the fix and could never be sent or deleted.
+      const valid = stored.filter((f) => f.serverId && isServerAttachmentId(f.serverId));
+      if (valid.length > 0) {
         setAttachments(
-          value.map((file) => ({
-            file,
+          valid.map((f) => ({
+            file: f.file,
             progress: 100,
             uploaded: true,
-            id: `attachment-${Date.now()}-${Math.random()}`,
+            id: f.serverId!,
+            serverName: f.serverName,
           }))
         );
       }

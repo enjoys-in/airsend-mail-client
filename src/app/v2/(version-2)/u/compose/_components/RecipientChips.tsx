@@ -1,5 +1,6 @@
-import type React from "react";
-import { X, AlertCircle } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { X, AlertCircle, History } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Popover,
@@ -35,7 +36,18 @@ export interface RecipientChipsProps {
   trailing?: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  /** Previously used contacts offered under the input (already filtered by the caller). */
+  suggestions?: RecipientSuggestion[];
+  /** Called with the "Name <email>" / bare address of the picked suggestion. */
+  onSelectSuggestion?: (recipient: string, type: any) => void;
 }
+
+export type RecipientSuggestion = {
+  email: string;
+  name?: string;
+  /** Value added as a chip, e.g. `Jane <jane@x.com>`. */
+  value: string;
+};
 
 /** Parse "Name <email>" format — returns { name, address } or just { address } for plain emails */
 export function parseEmailChip(raw: string): {
@@ -89,7 +101,50 @@ export default function RecipientChips({
   trailing,
   className,
   disabled = false,
+  suggestions = [],
+  onSelectSuggestion,
 }: RecipientChipsProps) {
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(0);
+  // With an empty field the recent list is only a hint: Enter/Tab must not pick from it
+  // until the user has moved into it with the arrow keys.
+  const [navigated, setNavigated] = useState(false);
+  const open = focused && !disabled && suggestions.length > 0;
+
+  // A new list (typing narrows it) starts from the top again.
+  useEffect(() => {
+    setActive(0);
+    setNavigated(false);
+  }, [suggestions]);
+
+  const pick = (s: RecipientSuggestion) => onSelectSuggestion?.(s.value, type);
+
+  const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (open) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setNavigated(true);
+        return setActive((i) => (i + 1) % suggestions.length);
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setNavigated(true);
+        return setActive((i) => (i - 1 + suggestions.length) % suggestions.length);
+      }
+      // Space and comma keep adding exactly what was typed.
+      const wantsPick = inputValue.trim() !== "" || navigated;
+      if ((e.key === "Enter" || e.key === "Tab") && wantsPick && suggestions[active]) {
+        e.preventDefault();
+        return pick(suggestions[active]);
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        return setFocused(false);
+      }
+    }
+    handleKeyDown(e, type);
+  };
+
   return (
     <div
       className={cn(
@@ -106,6 +161,8 @@ export default function RecipientChips({
       </label>
 
       {/* Chips container & input */}
+      <PopoverPrimitive.Root open={open}>
+      <PopoverPrimitive.Anchor asChild>
       <div className="flex flex-1 min-w-0 flex-wrap items-center gap-1.5 min-h-[30px]">
         {chips.map((chip) => {
           const { name, address } = parseEmailChip(chip.email);
@@ -192,8 +249,13 @@ export default function RecipientChips({
           disabled={disabled}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={(e) => handleKeyDown(e, type)}
-          onBlur={(e) => handleBlur(e.target.value, type)}
+          autoComplete="off"
+          onFocus={() => setFocused(true)}
+          onKeyDown={onInputKeyDown}
+          onBlur={(e) => {
+            setFocused(false);
+            handleBlur(e.target.value, type);
+          }}
           placeholder={
             chips.length === 0
               ? placeholder ?? `Add ${label.toLowerCase()} recipients`
@@ -202,6 +264,60 @@ export default function RecipientChips({
           className="h-6.5 flex-1 min-w-[140px] bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/60 outline-none disabled:cursor-not-allowed"
         />
       </div>
+      </PopoverPrimitive.Anchor>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          align="start"
+          sideOffset={6}
+          // Focus stays in the input; the list is only a helper.
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+          className="z-50 w-80 max-w-[90vw] rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg outline-none"
+        >
+          <div className="flex items-center gap-1.5 px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/80">
+            <History className="h-3 w-3" />
+            {inputValue.trim() ? "Matching contacts" : "Recent contacts"}
+          </div>
+          <div role="listbox" className="max-h-60 overflow-y-auto">
+            {suggestions.map((s, i) => (
+              <div
+                key={s.email}
+                role="option"
+                aria-selected={i === active}
+                // mousedown, not click: keeps focus in the input so blur does not chip the typed text first
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pick(s);
+                }}
+                onMouseEnter={() => setActive(i)}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5",
+                  i === active && "bg-muted"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white",
+                    avatarColor(s.email)
+                  )}
+                >
+                  {(s.name || s.email).charAt(0).toUpperCase()}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-xs font-medium text-foreground">
+                    {s.name || s.email}
+                  </span>
+                  {s.name && (
+                    <span className="truncate text-[11px] text-muted-foreground">{s.email}</span>
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+      </PopoverPrimitive.Root>
 
       {trailing && <div className="shrink-0 pt-0.5">{trailing}</div>}
     </div>

@@ -14,7 +14,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useHtmlEditor } from "./plain-editor/htmlEditor";
+import { useHtmlEditor, attachmentServerPath, isServerAttachmentId } from "./plain-editor/htmlEditor";
+import { recordContacts } from "@/db/contacts";
 import AiPromptButton from "./plain-editor/aiPromptButton";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
@@ -95,11 +96,9 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         },
         {
           attachments: (attachments || [])
-            .filter((att) => att.uploaded)
-            .map((att) => {
-              const dir = att.id.replace(/^attachment-/, "");
-              return `${dir}/${att.file.name}`;
-            }),
+            // Only files the server has acknowledged: their id is the server's UUID
+            .filter((att) => att.uploaded && isServerAttachmentId(att.id))
+            .map(attachmentServerPath),
         },
         data.inReplyTo ? { inReplyTo: data.inReplyTo } : {},
         data.references ? { references: data.references } : {},
@@ -128,6 +127,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       // Custom onSend callback if provided by decoupled caller
       if (onSendCustom) {
         await onSendCustom(newObject);
+        void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
         if (onDiscardDraft) await onDiscardDraft();
         toast.success("Email sent successfully");
         closeTab(focusedTab);
@@ -174,6 +174,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       };
 
       await airsendDB.addNestedItem("mails", res.data.result.message_id, obj as any);
+      void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
       if (onDiscardDraft) await onDiscardDraft();
       toast.success("Email sent successfully");
       closeTab(focusedTab);

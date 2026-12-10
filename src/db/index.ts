@@ -27,12 +27,21 @@ export type IdbHooks =
   }
 interface StoredFiles {
   email: string;       // key
-  files: { blob: Blob; name: string; type: string }[]; // store blob + metadata
+  files: { blob: Blob; name: string; type: string; serverId?: string; serverName?: string }[]; // store blob + metadata
   tabId: string
 }
 interface SyncMeta {
   key: string;
   value: string;
+}
+/** An address the user has sent mail to, kept per account so it can be suggested again. */
+export interface ContactRecord {
+  id: string; // `${account}|${email}`, both lowercase
+  account: string;
+  email: string;
+  name?: string;
+  lastUsed: number;
+  useCount: number;
 }
 type Tables = {
   mails: EntityTable<Partial<GetAllMailsPayload>, "message_id">;
@@ -219,7 +228,7 @@ const tables: TableSchema = {
   sync_meta: "key",
 };
 
-const db = new Dexie("airsend") as Dexie & Tables;
+const db = new Dexie("airsend") as Dexie & Tables & { contacts: EntityTable<ContactRecord, "id"> };
 db.version(2.3)
   .stores({ ...tables, mails: "message_id,receipient,folder_path,uid,[message_id+folder],[message_id+folder+receipient],[folder+receipient]" })
   .upgrade((tx) => {
@@ -229,6 +238,8 @@ db.version(2.3)
 // The mail lists refill it from the API when each folder is opened.
 db.version(2.4).stores({ mails: null });
 db.version(2.5).stores(tables);
+// Recipients used before, offered as suggestions in the composer.
+db.version(2.6).stores({ contacts: "id,account,[account+lastUsed]" });
 
 /** Primary key of a mail record: records with no receipient (optimistic drafts) are stored under "". */
 export const mailKeyOf = (m: { receipient?: string | null; message_id?: string }) =>
