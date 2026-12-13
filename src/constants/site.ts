@@ -6,9 +6,15 @@ export const SiteConfig = {
     name: "Airsend",
     apiUrl: __config.APP.APP_URL,
     url: "https://airsend.in",
+    // Kept under 160 characters: that is where Google cuts the snippet. Mirrors the landing page hero + feature suite.
     description:
-        "Airsend is a secure, privacy-first email service with built-in calendar, workspace collaboration, and end-to-end encryption. Send, receive, and manage emails with custom domains — no spam, no tracking.",
+        "Privacy-first email with custom domains, disposable mailboxes and campaigns — plus calendar, tasks, files, team chat and video meetings in one workspace.",
     tagline: "Secure Email, Calendar & Workspace — All in One",
+    /** Brand colour. Used for the browser UI colour and the Discord embed stripe (Discord reads `theme-color`). */
+    themeColor: "#5a61ff",
+    locale: "en_US",
+    /** X/Twitter handles for `twitter:site` / `twitter:creator`. */
+    twitter: { site: "@AirsendMail", creator: "@mullayam06" },
     mainNav: [
         {
             title: "Home",

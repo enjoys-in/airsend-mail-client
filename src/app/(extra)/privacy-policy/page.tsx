@@ -1,3 +1,6 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
+
+export const metadata = pageMetadata("privacy");
 
 export default function PrivacyPolicy() {
 

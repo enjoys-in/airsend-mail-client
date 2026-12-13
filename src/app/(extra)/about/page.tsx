@@ -1,8 +1,11 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 
 import { ABOUT_US } from "@/lib/data"
 import { ListCard } from "./_components/our-vision"
 import Image from "next/image"
 
+
+export const metadata = pageMetadata("about");
 
 export default function AboutUs() {
 

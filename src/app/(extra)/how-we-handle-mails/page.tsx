@@ -1,4 +1,4 @@
-import { Metadata } from 'next';
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import { 
   Server, ShieldCheck, Zap, Lock, Filter, ArrowRightLeft, 
   ArrowDownToLine, EyeOff, MailCheck, Send, Layers, 
@@ -7,10 +7,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 
-export const metadata: Metadata = {
-  title: 'How We Handle Emails | AirSend',
-  description: 'A comprehensive technical overview of the AirSend email processing architecture, encompassing security, anti-spam, and advanced delivery pipelines.',
-};
+export const metadata = pageMetadata("howWeHandleMails");
 
 export default function HowWeHandleMailsPage() {
   return (

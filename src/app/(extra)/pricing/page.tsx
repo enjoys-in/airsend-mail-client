@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import React from "react";
 import MainPricing from "./_components/MainPricing";
 import PricingPage from "./_components/NewPlans";
@@ -8,11 +9,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, HelpCircle, Sparkles, Workflow } from "lucide-react";
 
-export const metadata = {
-  title: "Pricing Plans & Comparison - Airsend Suite",
-  description:
-    "Transparent pricing for Airsend Suite: Mail, Tasks, Files, Workspace, Meet, AI Meeting Bot, and upcoming Workflows automation engine.",
-};
+export const metadata = pageMetadata("pricing");
 
 const FAQS = [
   {

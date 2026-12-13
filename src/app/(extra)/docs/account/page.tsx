@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -11,6 +12,8 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Info } from "lucide-react"
 import Link from "next/link"
+
+export const metadata = pageMetadata("docs/account");
 
 export default function AccountDocs() {
   return (

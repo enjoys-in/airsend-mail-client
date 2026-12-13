@@ -1,3 +1,6 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
+
+export const metadata = pageMetadata("terms");
 
 export default function TermsAndConditions() {
 

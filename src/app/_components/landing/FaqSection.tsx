@@ -5,29 +5,7 @@ import { ChevronDown, Check } from 'lucide-react'
 import Link from "next/link"
 import { useState } from "react"
 
-interface FAQItem {
-  question: string
-  answer: string
-}
-
-const faqs: FAQItem[] = [
-  {
-    question: "How do disposable mailboxes work?",
-    answer: "Disposable mailboxes provide temporary email addresses that automatically expire after a set period. They're perfect for testing, development, and protecting your primary email from potential spam. Our system ensures secure delivery while maintaining complete privacy.",
-  },
-  {
-    question: "Can I use my own domain for email?",
-    answer: "Yes! You can easily configure your own domain for sending emails. Our platform provides step-by-step guidance for DNS setup, DKIM configuration, and SPF records. This helps maintain your brand consistency and improves deliverability rates.",
-  },
-  {
-    question: "What is email verification and why is it important?",
-    answer: "Email verification is a crucial process that validates email addresses before sending. It helps prevent bounces, protects your sender reputation, and ensures high deliverability rates. Our system automatically verifies addresses and provides detailed analytics.",
-  },
-  {
-    question: "How secure is your email service?",
-    answer: "We implement enterprise-grade security measures including TLS encryption, two-factor authentication, and regular security audits. Your data is protected by multiple layers of security, and we comply with major privacy regulations worldwide.",
-  },
-]
+import { faqs } from "./faq-data"
 
 export default function FAQ() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
@@ -60,14 +38,14 @@ export default function FAQ() {
           <span className="text-blue-400 font-semibold">FAQ</span>
         </motion.div>
 
-        <motion.h1
+        <motion.h2
           className="text-4xl md:text-5xl lg:text-6xl font-bold dark:text-neutral-200 text-neutral-600 mb-12"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
           Frequently Asked Questions
-        </motion.h1>
+        </motion.h2>
 
         <motion.div
           className="space-y-4"

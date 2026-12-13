@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Table,
@@ -9,6 +10,8 @@ import {
 } from "@/components/ui/table"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Info, AlertTriangle } from "lucide-react"
+
+export const metadata = pageMetadata("docs/dns-records");
 
 export default function DnsRecordsDocs() {
   return (

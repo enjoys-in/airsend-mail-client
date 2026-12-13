@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -148,6 +149,8 @@ const sections = [
     icon: <Server className="h-5 w-5 text-sky-500" />,
   },
 ];
+
+export const metadata = pageMetadata("docs");
 
 export default function DocsHome() {
   return (

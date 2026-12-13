@@ -1,9 +1,12 @@
+import { privateMetadata } from "@/lib/meta/MetaTags"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Cog } from "lucide-react"
 
 export const dynamic = 'force-static'
+
+export const metadata = privateMetadata('Under maintenance')
 
 export default function MaintenancePage() {
   return (

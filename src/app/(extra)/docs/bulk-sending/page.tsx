@@ -1,6 +1,9 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import { Card, CardContent } from "@/components/ui/card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Info, AlertTriangle } from "lucide-react"
+
+export const metadata = pageMetadata("docs/bulk-sending");
 
 export default function BulkSendingDocs() {
   return (

@@ -16,7 +16,7 @@ export const HeroSection = () => {
                 <div className="max-w-[85rem] mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-10 relative">
 
                     <div className="mt-5 text-center mx-auto">
-                        <motion.div
+                        <motion.h1
                             className="text-4xl md:text-7xl font-bold text-white drop-shadow-lg"
                             initial={{ opacity: 0, y: -50 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -26,12 +26,12 @@ export const HeroSection = () => {
                                 A powerful
                             </span>{" "}
                             <span className="text-neutral-700 dark:text-neutral-50">solution for mail{" "}</span>
-                            <div className="mt-2 md:mt-4">
+                            <span className="mt-2 md:mt-4 block">
                                 <span className="bg-gradient-to-l px-4 from-green-900 via-[#1d1e24fe] dark:to-[#1d1e24fe] to-neutral-200  rounded-full pr-2 md:pr-4">
                                     management
                                 </span>
-                            </div>
-                        </motion.div>
+                            </span>
+                        </motion.h1>
                     </div>
 
                     <div className="mt-5 max-w-3xl text-center mx-auto">

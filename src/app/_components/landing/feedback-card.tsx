@@ -11,7 +11,7 @@ export const FeedbackCard = ({  fullname, text }:any) => {
         <div className="flex items-center space-x-4 md:space-x-8 w-full">
          
           <div className="flex flex-col items-start">
-            <h1 className="text-base md:text-lg font-semibold dark:text-neutral-200">{fullname}</h1>
+            <h3 className="text-base md:text-lg font-semibold dark:text-neutral-200">{fullname}</h3>
           </div>
         </div>
         <div>

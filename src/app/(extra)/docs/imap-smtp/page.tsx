@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -10,6 +11,8 @@ import {
 } from "@/components/ui/table"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Info, ShieldCheck } from "lucide-react"
+
+export const metadata = pageMetadata("docs/imap-smtp");
 
 export default function ImapSmtpDocs() {
   return (

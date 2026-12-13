@@ -1,17 +1,16 @@
-"use client"
+import HomePage from "./_components/landing/home-page";
+import { faqs } from "./_components/landing/faq-data";
+import { JsonLd, faqJsonLd } from "@/lib/meta/json-ld";
+import { pageMetadata } from "@/lib/meta/MetaTags";
 
-import { ConfirmationModal } from '@/components/common/confirmationModal';
-import { LandingPage } from './_components/landing'
-import HomeLayout from './_components/landing/home-layout'
-import PromoBanner from "@/components/common/promo-banner";
+export const metadata = pageMetadata("home");
 
 export default function Home() {
-
   return (
-    <HomeLayout>
-      <LandingPage />
-      <ConfirmationModal title="Confirmation" message="It's Under Development" onConfirm={() => { }} />
-    </HomeLayout>
+    <>
+      {/* The same questions the landing page FAQ section renders. */}
+      <JsonLd data={faqJsonLd(faqs)} />
+      <HomePage />
+    </>
   )
 }
-

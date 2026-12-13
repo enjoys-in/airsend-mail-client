@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import {
   ArrowRight,
   Bell,
@@ -38,11 +38,7 @@ import {
 // Static page (SSG): no runtime data, the service URL is a build-time constant.
 export const dynamic = "force-static"
 
-export const metadata: Metadata = {
-  title: "Calendar — Airsend Docs",
-  description:
-    "Use the Airsend calendar, and integrate with the Airsend calendar service: JMAP for events and calendars, REST for RSVP, subscriptions and availability, CalDAV and ICS for native clients.",
-}
+export const metadata = pageMetadata("docs/calendar");
 
 const GRID_BG =
   "[background-image:linear-gradient(to_right,rgba(127,127,127,0.10)_1px,transparent_1px),linear-gradient(to_bottom,rgba(127,127,127,0.10)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"

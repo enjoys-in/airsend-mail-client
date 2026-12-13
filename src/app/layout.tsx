@@ -12,7 +12,10 @@ import { RuntimeConfigProvider } from "@/components/RuntimeConfigProvider";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { ServiceWorker } from "@/components/shared/ServiceWorker";
-import { createMetadata, jsonLd } from "@/lib/meta/MetaTags";
+import type { Viewport } from "next";
+import { createMetadata } from "@/lib/meta/MetaTags";
+import { JsonLd, jsonLd } from "@/lib/meta/json-ld";
+import { SiteConfig } from "@/constants/site";
 
 
 // Variable font: every weight 200-800 is available. (It used to load 600 only, which made all text render semibold.)
@@ -25,6 +28,11 @@ const jakarta = Plus_Jakarta_Sans({
 
 
 export const metadata = createMetadata();
+
+// Browser UI colour (Android Chrome, Safari) and the stripe colour of Discord embeds, which reads `theme-color`.
+export const viewport: Viewport = {
+  themeColor: SiteConfig.themeColor,
+};
 
 
 export default async function RootLayout({
@@ -50,10 +58,7 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={cn(jakarta.className,)} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: `window.__RUNTIME_CONFIG__=${runtimeConfigJson}` }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
         <NextTopLoader color="#5a61ff" />
         <ThemeProvider
           attribute="class"

@@ -11,9 +11,9 @@ const HeroSection2 = () => {
             <div className="relative max-w-6xl mx-auto text-center py-8 md:py-12">
 
                 <div className="fade-in-up delay-100">
-                    <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-neutral-800 dark:text-white mb-4 leading-tight tracking-tight">
+                    <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold text-neutral-800 dark:text-white mb-4 leading-tight tracking-tight">
                         Your Email, <span className="gradient-text">Your Way</span>
-                    </h1>
+                    </h2>
                     <p className="text-xl md:text-2xl text-neutral-500 dark:text-neutral-400 font-light mb-6">
                         — No Domain Needed
                     </p>

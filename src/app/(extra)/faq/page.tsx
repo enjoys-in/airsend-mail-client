@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import React from 'react'
 
 const page = () => {
@@ -107,5 +108,7 @@ const page = () => {
         </>
     )
 }
+
+export const metadata = pageMetadata("faq");
 
 export default page

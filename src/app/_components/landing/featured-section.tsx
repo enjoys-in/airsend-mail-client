@@ -52,10 +52,10 @@ export const FeaturedSection = () => {
                     </div>
                     <div className="relative z-10 flex h-full flex-col items-center justify-center px-4">
                         <div className="max-w-3xl text-center">
-                            <h1 className="mb-8 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl dark:text-white">
+                            <h2 className="mb-8 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl dark:text-white">
                                 Advanced Email
                                 <span className="text-sky-400"> Verification</span>
-                            </h1>
+                            </h2>
                             <p className="mx-auto mb-8 max-w-2xl text-lg dark:text-slate-300">
                                 Ensure your emails reach real inboxes. Our powerful verification
                                 tool helps you maintain a clean and effective mailing list.

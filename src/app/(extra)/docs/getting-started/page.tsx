@@ -1,7 +1,10 @@
+import { pageMetadata } from "@/lib/meta/MetaTags";
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Suspense } from "react"
 import ApiPlayground from "./_components/api-playground"
+
+export const metadata = pageMetadata("docs/getting-started");
 
 export default function ApiDocs() {
   return (
