@@ -15,22 +15,80 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { setCurrAccount } from "@/store/slices/account"
 import { useAppDispatch } from "@/store/hooks"
 import Link from "next/link"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff, Fingerprint, ShieldCheck, ArrowLeft, KeyRound } from "lucide-react"
 import { Security } from "@/lib/security"
 import { resolveSafeRedirect, withToken } from "@/lib/safe-redirect"
+import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser"
+
 const s = new Security()
+
 export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
     const router = useRouter()
     const searchParams = useSearchParams()
     const { toast } = useToast()
     const dispatch = useAppDispatch()
     const [email, setEmail] = useState("")
-
     const [password, setPassword] = useState("")
     const [showPassword, setShowPassword] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
 
+    // TOTP challenge state
+    const [mfaToken, setMfaToken] = useState<string | null>(null)
+    const [totpCode, setTotpCode] = useState("")
 
+    // Forced first-login password change state
+    const [changeToken, setChangeToken] = useState<string | null>(null)
+    const [newPassword, setNewPassword] = useState("")
+    const [confirmNewPassword, setConfirmNewPassword] = useState("")
+
+    // Mandatory TOTP enrollment state (org admin enforced)
+    const [mfaSetup, setMfaSetup] = useState<{ mfa_token: string; secret: string; otpauth_url: string } | null>(null)
+
+    const finishLogin = (result: any) => {
+        dispatch(setCurrAccount(result))
+        toast({
+            title: "Success",
+            description: "You have been logged in successfully",
+            duration: 2000,
+        })
+
+        const redirectParam = searchParams.get("redirect") || searchParams.get("return_to")
+        const target = resolveSafeRedirect(redirectParam, window.location.origin)
+        if (target) {
+            window.location.href = withToken(target, result?.token).toString()
+            return
+        }
+        router.push("/v2/u/mail/inbox")
+    }
+
+    const handleAuthResult = (result: any) => {
+        if (result?.requires_password_change && result?.change_token) {
+            setChangeToken(result.change_token)
+            setMfaToken(null)
+            setMfaSetup(null)
+            setIsLoading(false)
+            return true
+        }
+        if (result?.requires_totp && result?.mfa_token) {
+            setMfaToken(result.mfa_token)
+            setChangeToken(null)
+            setMfaSetup(null)
+            setIsLoading(false)
+            return true
+        }
+        if (result?.requires_mfa_setup && result?.mfa_token) {
+            setMfaSetup({
+                mfa_token: result.mfa_token,
+                secret: result.secret,
+                otpauth_url: result.otpauth_url,
+            })
+            setChangeToken(null)
+            setMfaToken(null)
+            setIsLoading(false)
+            return true
+        }
+        return false
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -46,48 +104,297 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
         }
 
         setIsLoading(true)
-
         try {
-            // Make API call
             const { data } = await API.handleLogin({
                 email,
-                password: s.encryptAES(password)
+                password: s.encryptAES(password),
             })
             if (!data.success) {
-                setIsLoading(false);
+                setIsLoading(false)
                 toast({
                     title: "Authentication Failed",
                     description: data.message,
                     variant: "destructive",
                 })
-                return;
-            }
-
-            dispatch(setCurrAccount(data.result))
-
-            toast({
-                title: "Success",
-                description: "You have been logged in successfully", duration: 2000
-            })
-            
-            const redirectParam = searchParams.get("redirect") || searchParams.get("return_to")
-            const target = resolveSafeRedirect(redirectParam, window.location.origin)
-            if (target) {
-                window.location.href = withToken(target, data.result?.token).toString()
                 return
             }
 
-            router.push("/v2/u/mail/inbox")
-        } catch (error) {
-            setIsLoading(false);
+            if (handleAuthResult(data.result)) return
+            finishLogin(data.result)
+        } catch {
+            setIsLoading(false)
             toast({
                 title: "Error",
                 description: "Something went wrong. Please try again.",
                 variant: "destructive",
             })
-        } finally {
-
         }
+    }
+
+    const handleForcePasswordSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!changeToken || isLoading) return
+        if (newPassword.length < 8) {
+            toast({ title: "Password too short", description: "Minimum 8 characters required.", variant: "destructive" })
+            return
+        }
+        if (newPassword !== confirmNewPassword) {
+            toast({ title: "Passwords do not match", variant: "destructive" })
+            return
+        }
+        setIsLoading(true)
+        try {
+            const { data } = await API.forceChangePassword({
+                change_token: changeToken,
+                new_password: s.encryptAES(newPassword),
+            })
+            if (!data?.success) throw new Error(data?.message || "Failed to update password")
+            setNewPassword("")
+            setConfirmNewPassword("")
+            if (handleAuthResult(data.result)) return
+            finishLogin(data.result)
+        } catch (err: any) {
+            setIsLoading(false)
+            toast({
+                title: "Error",
+                description: err?.response?.data?.message || err?.message || "Could not update password",
+                variant: "destructive",
+            })
+        }
+    }
+
+    const handleTotpSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!mfaToken || !totpCode.trim() || isLoading) return
+        setIsLoading(true)
+        try {
+            const { data } = await API.verifyTotpLogin({
+                mfa_token: mfaToken,
+                code: totpCode.trim(),
+            })
+            if (!data?.success) {
+                setIsLoading(false)
+                toast({
+                    title: "Verification Failed",
+                    description: data?.message || "Invalid code",
+                    variant: "destructive",
+                })
+                return
+            }
+            finishLogin(data.result)
+        } catch (err: any) {
+            setIsLoading(false)
+            toast({
+                title: "Verification Failed",
+                description: err?.response?.data?.message || "Invalid authenticator code",
+                variant: "destructive",
+            })
+        }
+    }
+
+    const handleMfaSetupSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!mfaSetup || !totpCode.trim() || isLoading) return
+        setIsLoading(true)
+        try {
+            const { data } = await API.completeTotpSetupLogin({
+                mfa_token: mfaSetup.mfa_token,
+                code: totpCode.trim(),
+            })
+            if (!data?.success) throw new Error(data?.message || "Invalid verification code")
+            finishLogin(data.result)
+        } catch (err: any) {
+            setIsLoading(false)
+            toast({
+                title: "Setup Failed",
+                description: err?.response?.data?.message || err?.message || "Invalid code",
+                variant: "destructive",
+            })
+        }
+    }
+
+    const handlePasskeyLogin = async () => {
+        if (isLoading) return
+        if (!browserSupportsWebAuthn()) {
+            toast({
+                title: "Passkeys Unsupported",
+                description: "Your browser does not support Passkeys / WebAuthn.",
+                variant: "destructive",
+            })
+            return
+        }
+        setIsLoading(true)
+        try {
+            const optRes = await API.passkeyLoginOptions(email.trim() || undefined)
+            if (!optRes.data?.success) throw new Error(optRes.data?.message || "Could not start passkey sign-in")
+
+            const { challenge_id, options } = optRes.data.result
+            const credential = await startAuthentication({ optionsJSON: options })
+
+            const verifyRes = await API.passkeyLoginVerify({
+                challenge_id,
+                credential,
+            })
+            if (!verifyRes.data?.success) throw new Error(verifyRes.data?.message || "Passkey login failed")
+
+            if (handleAuthResult(verifyRes.data.result)) return
+            finishLogin(verifyRes.data.result)
+        } catch (err: any) {
+            setIsLoading(false)
+            toast({
+                title: "Passkey Sign-In Failed",
+                description: err?.response?.data?.message || err?.message || "Could not sign in with passkey",
+                variant: "destructive",
+            })
+        }
+    }
+
+    if (changeToken) {
+        return (
+            <div className={cn("flex flex-col gap-6", className)} {...props}>
+                <form onSubmit={handleForcePasswordSubmit}>
+                    <div className="flex flex-col gap-6">
+                        <div className="flex flex-col items-center gap-2 text-center">
+                            <div className="flex items-center justify-center rounded-full bg-primary/10 p-3 text-primary">
+                                <KeyRound className="h-6 w-6" />
+                            </div>
+                            <h1 className="text-xl font-bold dark:text-gray-50">Change Password Required</h1>
+                            <p className="text-xs text-muted-foreground">
+                                Your organization administrator requires you to set a new password before continuing.
+                            </p>
+                        </div>
+                        <div className="flex flex-col gap-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="new-pw">New Password</Label>
+                                <Input
+                                    id="new-pw"
+                                    type="password"
+                                    minLength={8}
+                                    value={newPassword}
+                                    className="rounded-none"
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="confirm-pw">Confirm New Password</Label>
+                                <Input
+                                    id="confirm-pw"
+                                    type="password"
+                                    minLength={8}
+                                    value={confirmNewPassword}
+                                    className="rounded-none"
+                                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <Button type="submit" className="w-full rounded-none" disabled={isLoading}>
+                                {isLoading ? "Updating..." : "Update Password & Continue"}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="w-full rounded-none gap-2"
+                                onClick={() => setChangeToken(null)}
+                            >
+                                <ArrowLeft className="h-4 w-4" /> Back
+                            </Button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        )
+    }
+
+    if (mfaSetup) {
+        return (
+            <div className={cn("flex flex-col gap-6", className)} {...props}>
+                <form onSubmit={handleMfaSetupSubmit}>
+                    <div className="flex flex-col gap-5">
+                        <div className="flex flex-col items-center gap-2 text-center">
+                            <div className="flex items-center justify-center rounded-full bg-primary/10 p-3 text-primary">
+                                <ShieldCheck className="h-6 w-6" />
+                            </div>
+                            <h1 className="text-xl font-bold dark:text-gray-50">Set Up Two-Factor Authentication</h1>
+                            <p className="text-xs text-muted-foreground">
+                                Your organization requires 2FA. Add this secret to your authenticator app and enter the 6-digit code.
+                            </p>
+                        </div>
+                        <div className="grid gap-2">
+                            <Label>Authenticator Secret</Label>
+                            <Input value={mfaSetup.secret} readOnly className="rounded-none font-mono text-xs" />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="setup-totp">6-Digit Code</Label>
+                            <Input
+                                id="setup-totp"
+                                type="text"
+                                inputMode="numeric"
+                                autoFocus
+                                placeholder="123456"
+                                value={totpCode}
+                                className="rounded-none text-center tracking-widest font-mono"
+                                onChange={(e) => setTotpCode(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <Button type="submit" className="w-full rounded-none" disabled={isLoading}>
+                            {isLoading ? "Activating..." : "Activate 2FA & Sign In"}
+                        </Button>
+                    </div>
+                </form>
+            </div>
+        )
+    }
+
+    if (mfaToken) {
+        return (
+            <div className={cn("flex flex-col gap-6", className)} {...props}>
+                <form onSubmit={handleTotpSubmit}>
+                    <div className="flex flex-col gap-6">
+                        <div className="flex flex-col items-center gap-2 text-center">
+                            <div className="flex items-center justify-center rounded-full bg-primary/10 p-3 text-primary">
+                                <ShieldCheck className="h-6 w-6" />
+                            </div>
+                            <h1 className="text-xl font-bold dark:text-gray-50">Two-Factor Authentication</h1>
+                            <p className="text-xs text-muted-foreground">
+                                Enter the 6-digit code from your authenticator app or a backup code.
+                            </p>
+                        </div>
+                        <div className="flex flex-col gap-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="totp-code">Verification Code</Label>
+                                <Input
+                                    id="totp-code"
+                                    type="text"
+                                    inputMode="numeric"
+                                    autoFocus
+                                    placeholder="123456"
+                                    value={totpCode}
+                                    className="rounded-none text-center tracking-widest font-mono"
+                                    onChange={(e) => setTotpCode(e.target.value)}
+                                    required
+                                />
+                            </div>
+                            <Button type="submit" className="w-full rounded-none" disabled={isLoading}>
+                                {isLoading ? "Verifying..." : "Verify & Sign In"}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="w-full rounded-none gap-2"
+                                onClick={() => {
+                                    setMfaToken(null)
+                                    setTotpCode("")
+                                }}
+                            >
+                                <ArrowLeft className="h-4 w-4" /> Back to password
+                            </Button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        )
     }
 
     return (
@@ -95,7 +402,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
             <form onSubmit={handleSubmit}>
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col items-center gap-2">
-                        <div className="flex  items-center justify-center rounded-md">
+                        <div className="flex items-center justify-center rounded-md">
                             <LogoImage />
                         </div>
                         <h1 className="text-xl font-bold dark:text-gray-50">Welcome</h1>
@@ -109,7 +416,6 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                                 placeholder="m@example.com"
                                 value={email}
                                 className="rounded-none"
-
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
@@ -140,14 +446,22 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                         <Button type="submit" className="w-full rounded-none" disabled={isLoading}>
                             {isLoading ? "Logging in..." : "Login"}
                         </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full rounded-none gap-2"
+                            disabled={isLoading}
+                            onClick={handlePasskeyLogin}
+                        >
+                            <Fingerprint className="h-4 w-4" />
+                            Sign in with Passkey
+                        </Button>
                     </div>
                 </div>
             </form>
             <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">
                 By clicking continue, you agree to our <Link href="/terms">Terms of Service</Link> and <Link href="/privacy-policy">Privacy Policy</Link>.
             </div>
-
-
         </div>
     )
 }

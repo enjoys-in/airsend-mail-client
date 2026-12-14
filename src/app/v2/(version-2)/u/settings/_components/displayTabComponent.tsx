@@ -7,16 +7,20 @@ import { airsendDB } from '@/db'
 import { syncUserSettings } from '@/lib/api/sync-user-settings'
 import { useAppSelector } from '@/store/hooks'
 import { MobileSettingsNav } from './mobile-settings-nav'
+import { SAFE_RESTRICTED_SETTINGS_KEYS } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
+import { useFeatureAccess } from '@/hooks/use-feature-access'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Settings2 } from 'lucide-react'
 
 // Module-level lazy map – created once, never re-created on re-render
 const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType<{ email: string }>>> = {
     "account-and-password": lazy(() => import("./profileSettings")),
+    "security": lazy(() => import("./securitySettings")),
     "signatures": lazy(() => import("./signatures/display-signature")),
     "notifications": lazy(() => import("./notificationsSettings")),
     "appearance": lazy(() => import("./mailAppearance")),
     "calendar": lazy(() => import("./calendarSettings")),
+    "shared-access": lazy(() => import("./sharedAccessSettings")),
     "identity-and-addresses": lazy(() => import("./identitySection")),
     "import-via-easy-switch": lazy(() => import("./importViaEasySwitch")),
     "messages-and-composing": lazy(() => import("./emailSettings")),
@@ -35,10 +39,14 @@ export const DisplayTabComponent = () => {
     const settings = useSettingsStore((s) => s.settings)
     const keys = useSettingsStore((s) => s.keys)
     const currAccount = useAppSelector((state) => state.accounts.currAccount)
+    const { isRestrictedSettings } = useFeatureAccess()
 
     const { listen } = useCustomEvent(CustomEventKey.SyncSettings)
 
-    const TabComponent = componentMap[activeItem]
+    const effectiveKey = isRestrictedSettings && !SAFE_RESTRICTED_SETTINGS_KEYS.has(activeItem)
+        ? "appearance"
+        : activeItem
+    const TabComponent = componentMap[effectiveKey]
     const updateSettingsToStore = React.useCallback(
         async () => {
             if (!currAccount?.email) return

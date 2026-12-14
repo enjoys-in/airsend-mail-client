@@ -2,7 +2,8 @@
 
 import React, { useRef, useEffect } from "react"
 import { useSettingsStore } from "@/store/settings"
-import { allSettingsItems } from "@/app/v2/(version-2)/_components/mail/settingsMenu"
+import { allSettingsItems, SAFE_RESTRICTED_SETTINGS_KEYS } from "@/app/v2/(version-2)/_components/mail/settingsMenu"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { cn } from "@/lib/utils"
 import {
     Select,
@@ -19,7 +20,26 @@ import { SlidersHorizontal, ChevronDown } from "lucide-react"
 export function MobileSettingsNav() {
     const activeItem = useSettingsStore((s) => s.activeItem)
     const setActiveItem = useSettingsStore((s) => s.setActiveItem)
+    const { isRestrictedSettings, isUnderOrg, isGuest } = useFeatureAccess()
     const pillsRef = useRef<HTMLDivElement>(null)
+
+    const visibleAccountItems = React.useMemo(
+        () => (isRestrictedSettings ? accountItems.filter((i) => SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) : accountItems),
+        [isRestrictedSettings],
+    )
+    const visibleMailItems = React.useMemo(
+        () =>
+            mailItems.filter((i) => {
+                if (i.key === "shared-access" && (isUnderOrg || isGuest)) return false
+                if (isRestrictedSettings && !SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) return false
+                return true
+            }),
+        [isRestrictedSettings, isUnderOrg, isGuest],
+    )
+    const visibleAllItems = React.useMemo(
+        () => [...visibleAccountItems, ...visibleMailItems],
+        [visibleAccountItems, visibleMailItems],
+    )
 
     // Sync hash
     useEffect(() => {
@@ -73,7 +93,7 @@ export function MobileSettingsNav() {
                             <SelectLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/70">
                                 Account
                             </SelectLabel>
-                            {accountItems.map((item) => (
+                            {visibleAccountItems.map((item) => (
                                 <SelectItem key={item.key} value={item.key} textValue={item.label} className="text-xs sm:text-sm">
                                     <div className="flex items-center gap-2">
                                         <span className="text-muted-foreground">{item.icon}</span>
@@ -86,7 +106,7 @@ export function MobileSettingsNav() {
                             <SelectLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/70">
                                 Airsend Mail
                             </SelectLabel>
-                            {mailItems.map((item) => (
+                            {visibleMailItems.map((item) => (
                                 <SelectItem key={item.key} value={item.key} textValue={item.label} className="text-xs sm:text-sm">
                                     <div className="flex items-center gap-2">
                                         <span className="text-muted-foreground">{item.icon}</span>
@@ -104,7 +124,7 @@ export function MobileSettingsNav() {
                 ref={pillsRef}
                 className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-2 px-2 scroll-smooth"
             >
-                {allSettingsItems.map((item) => {
+                {visibleAllItems.map((item) => {
                     const isActive = activeItem === item.key
                     return (
                         <button
