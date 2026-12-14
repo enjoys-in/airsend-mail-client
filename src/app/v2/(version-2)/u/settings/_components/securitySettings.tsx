@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Fingerprint, KeyRound, Loader2, ShieldCheck, Trash2, Copy, Check } from "lucide-react";
+import { Fingerprint, KeyRound, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,13 +26,12 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
         mfa_enforced: false,
     });
 
-    // TOTP setup state
-    const [setupSecret, setSetupSecret] = useState<string | null>(null);
-    const [otpauthUrl, setOtpauthUrl] = useState<string | null>(null);
+    // TOTP setup state (QR is fetched server-side; secret never enters DOM or JSON)
+    const [qrActive, setQrActive] = useState(false);
+    const [qrVersion, setQrVersion] = useState(0);
     const [totpCode, setTotpCode] = useState("");
     const [disableCode, setDisableCode] = useState("");
     const [backupCodes, setBackupCodes] = useState<string[]>([]);
-    const [copiedSecret, setCopiedSecret] = useState(false);
 
     // Passkey registration state
     const [deviceName, setDeviceName] = useState("");
@@ -80,8 +79,8 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
         try {
             const { data } = await API.setupTotp();
             if (!data?.success) throw new Error(data?.message);
-            setSetupSecret(data.result.secret);
-            setOtpauthUrl(data.result.otpauth_url);
+            setQrActive(true);
+            setQrVersion(Date.now());
             setBackupCodes([]);
         } catch (err: any) {
             toast({ title: "Error", description: err?.response?.data?.message || err?.message, variant: "destructive" });
@@ -98,8 +97,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
             if (!data?.success) throw new Error(data?.message);
             setTotpEnabled(true);
             setBackupCodes(data.result?.backup_codes || []);
-            setSetupSecret(null);
-            setOtpauthUrl(null);
+            setQrActive(false);
             setTotpCode("");
             toast({ title: "2FA Enabled", description: "Save your backup codes somewhere safe." });
             loadStatus();
@@ -211,55 +209,49 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                         </Badge>
                     </CardTitle>
                     <CardDescription>
-                        Protect your Airsend sign-in with a 6-digit TOTP code from Google Authenticator, 1Password, or Authy.
+                        Protect your Airsend sign-in with an 8-digit TOTP code from Google Authenticator, 1Password, or Authy.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    {!totpEnabled && !setupSecret && (
+                    {!totpEnabled && !qrActive && (
                         <Button onClick={handleStartTotp} disabled={busy} className="gap-2">
                             <KeyRound className="size-4" /> Set Up Authenticator App
                         </Button>
                     )}
 
-                    {setupSecret && (
+                    {qrActive && (
                         <form onSubmit={handleEnableTotp} className="space-y-4 rounded-lg border p-4 bg-muted/20">
-                            <div className="space-y-1.5">
-                                <Label>Manual Setup Secret (enter into your Authenticator app)</Label>
-                                <div className="flex items-center gap-2">
-                                    <Input value={setupSecret} readOnly className="font-mono text-xs" />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="icon"
-                                        onClick={() => {
-                                            navigator.clipboard.writeText(setupSecret);
-                                            setCopiedSecret(true);
-                                            setTimeout(() => setCopiedSecret(false), 1500);
-                                        }}
-                                    >
-                                        {copiedSecret ? <Check className="size-4" /> : <Copy className="size-4" />}
-                                    </Button>
+                            <div className="space-y-2">
+                                <Label>Scan QR Code in Your Authenticator App</Label>
+                                <div className="inline-flex rounded-xl border bg-white p-3 shadow-xs">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={`/api/v2/security/totp-qr?v=${qrVersion}`}
+                                        alt="Authenticator QR Code"
+                                        width={192}
+                                        height={192}
+                                        className="h-44 w-44"
+                                    />
                                 </div>
-                                {otpauthUrl && (
-                                    <p className="text-[11px] text-muted-foreground break-all">
-                                        URI: <code>{otpauthUrl}</code>
-                                    </p>
-                                )}
+                                <p className="text-xs text-muted-foreground">
+                                    Scan this QR code with your authenticator app, then enter the 8-digit code below.
+                                </p>
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Enter 6-digit verification code</Label>
+                                <Label>Enter 8-digit verification code</Label>
                                 <Input
                                     value={totpCode}
                                     onChange={(e) => setTotpCode(e.target.value)}
-                                    placeholder="123456"
-                                    maxLength={6}
-                                    className="w-40 font-mono tracking-widest"
+                                    placeholder="12345678"
+                                    maxLength={8}
+                                    inputMode="numeric"
+                                    className="w-44 font-mono tracking-widest"
                                     required
                                 />
                             </div>
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={busy}>Verify &amp; Enable</Button>
-                                <Button type="button" variant="ghost" onClick={() => setSetupSecret(null)}>Cancel</Button>
+                                <Button type="button" variant="ghost" onClick={() => setQrActive(false)}>Cancel</Button>
                             </div>
                         </form>
                     )}
@@ -283,7 +275,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                                 <Input
                                     value={disableCode}
                                     onChange={(e) => setDisableCode(e.target.value)}
-                                    placeholder="6-digit or backup code"
+                                    placeholder="8-digit or backup code"
                                     className="w-56 font-mono"
                                     required
                                 />
