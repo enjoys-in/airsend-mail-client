@@ -29,9 +29,12 @@ export const fetchCurrentUser = createAsyncThunk<IUser>(
         hasOrgs: raw.hasOrgs ?? null,
         workspace: raw.workspace ?? null,
       } as IUser;
-    } catch (err) {
+    } catch (err: any) {
       // 401 is already handled by the axios interceptor (clears cookie + redirects)
-      return rejectWithValue("Failed to fetch current user");
+      return rejectWithValue({
+        message: "Failed to fetch current user",
+        status: err?.response?.status ?? 0,
+      });
     }
   }
 );
@@ -52,7 +55,9 @@ interface AccountState {
   accounts: EmailAccount[];
   domains: string[];
   loading: boolean;
+  profileLoaded: boolean;
   error: string | null;
+  errorStatus: number | null;
 }
 
 const initialState: AccountState = {
@@ -60,7 +65,9 @@ const initialState: AccountState = {
   accounts: emailAccounts,
   domains: [],
   loading: false,
+  profileLoaded: false,
   error: null,
+  errorStatus: null,
 };
 
 const accountSlice = createSlice({
@@ -80,7 +87,9 @@ const accountSlice = createSlice({
     setLogout: (state) => {
       state.currAccount = null;
       state.loading = false;
+      state.profileLoaded = false;
       state.error = null;
+      state.errorStatus = null;
     },
   },
   extraReducers: (builder) => {
@@ -88,15 +97,25 @@ const accountSlice = createSlice({
       .addCase(fetchCurrentUser.pending, (state) => {
         state.loading = true;
         state.error = null;
+        state.errorStatus = null;
       })
       .addCase(fetchCurrentUser.fulfilled, (state, action: PayloadAction<IUser>) => {
         state.currAccount = action.payload;
         state.loading = false;
+        state.profileLoaded = true;
       })
       .addCase(fetchCurrentUser.rejected, (state, action) => {
         state.currAccount = null;
         state.loading = false;
-        state.error = action.payload as string;
+        state.profileLoaded = false;
+        const payload = action.payload as { message?: string; status?: number } | string | undefined;
+        if (payload && typeof payload === "object") {
+          state.error = payload.message ?? "Failed to fetch current user";
+          state.errorStatus = payload.status ?? null;
+        } else {
+          state.error = (payload as string) ?? "Failed to fetch current user";
+          state.errorStatus = null;
+        }
       });
   },
 });

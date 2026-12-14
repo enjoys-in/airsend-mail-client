@@ -37,11 +37,18 @@ function MainLayout({ children }: { children: ReactNode }) {
   const { canAccessTasks, canAccessFiles, canAccessWorkspace, profileReady } = useFeatureAccess()
   const mid = useAppSelector((s) => s.accounts?.currAccount?.mid);
   const email = useAppSelector((s) => s.accounts?.currAccount?.email);
+  const profileLoaded = useAppSelector((s) => s.accounts?.profileLoaded);
+  const accountError = useAppSelector((s) => s.accounts?.error);
+  const accountErrorStatus = useAppSelector((s) => s.accounts?.errorStatus);
 
-  React.useEffect(() => {
+  const loadAccountAndSettings = React.useCallback(() => {
     dispatch(fetchCurrentUser());
     syncUserSettings();
   }, [dispatch]);
+
+  React.useEffect(() => {
+    loadAccountAndSettings();
+  }, [loadAccountAndSettings]);
 
   // Keep module-level auth state in sync with Redux
   React.useEffect(() => {
@@ -67,7 +74,12 @@ function MainLayout({ children }: { children: ReactNode }) {
   const content = (
     <PhoneProvider enabled={canAccessWorkspace}>
     <SocketContextProvider>
-      <CustomWidget />
+      <CustomWidget
+        waitForReady
+        ready={profileLoaded}
+        failed={Boolean(accountError && accountErrorStatus !== 401)}
+        onRetry={loadAccountAndSettings}
+      />
       <CalendarProvider>
         <Suspense fallback={<Spinner />}>
           <div suppressHydrationWarning className="flex md:hidden flex-1 min-w-0 bg-[#111315]">
