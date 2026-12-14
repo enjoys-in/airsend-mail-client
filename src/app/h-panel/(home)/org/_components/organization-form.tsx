@@ -43,7 +43,13 @@ const formSchema = z.object({
     phone: z.string().optional(),
     address: z.string().optional(),
     report_email: z.string().email("Invalid email address").or(z.literal("")).optional(),
-    logo_url: z.string().url("Invalid URL").or(z.literal("")).optional(),
+    logo_url: z
+        .string()
+        .refine(
+            (val) => !val || /^(https?:\/\/|\/)/i.test(val.trim()),
+            "Enter a valid image URL or upload a file",
+        )
+        .optional(),
     bimi_record: z.string().optional(),
     domains: z.array(z.string()),
 })
@@ -63,6 +69,7 @@ export function OrganizationForm({ mode, initialData }: OrganizationFormProps) {
     const [selectedDomains, setSelectedDomains] = React.useState<string[]>(initialDomainNames)
     const [logoMode, setLogoMode] = React.useState<"url" | "upload">("url")
     const [logoPreview, setLogoPreview] = React.useState<string | null>(initialData?.logo_url || null)
+    const [uploadingLogo, setUploadingLogo] = React.useState(false)
     const fileInputRef = React.useRef<HTMLInputElement>(null)
     const [availableDomains, setAvailableDomains] = React.useState<any[]>([])
     const [submitting, setSubmitting] = React.useState(false)
@@ -113,7 +120,7 @@ export function OrganizationForm({ mode, initialData }: OrganizationFormProps) {
         form.setValue("domains", updated)
     }
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (!file) return
 
@@ -126,13 +133,29 @@ export function OrganizationForm({ mode, initialData }: OrganizationFormProps) {
             return
         }
 
-        const reader = new FileReader()
-        reader.onload = (uploadEvent) => {
-            const dataUrl = uploadEvent.target?.result as string
-            setLogoPreview(dataUrl)
-            form.setValue("logo_url", dataUrl)
+        setUploadingLogo(true)
+        try {
+            const { data } = await API.uploadOrganizationLogo(file)
+            const uploadedUrl = data?.result?.logo_url
+            if (!data?.success || !uploadedUrl) {
+                throw new Error(data?.message || "Failed to upload logo")
+            }
+            setLogoPreview(uploadedUrl)
+            form.setValue("logo_url", uploadedUrl, { shouldValidate: true, shouldDirty: true })
+            toast({
+                title: "Logo uploaded",
+                description: "Organization logo uploaded to server.",
+            })
+        } catch (err: any) {
+            toast({
+                title: "Upload failed",
+                description: err?.response?.data?.message || err?.message || "Could not upload logo.",
+                variant: "destructive",
+            })
+        } finally {
+            setUploadingLogo(false)
+            if (e.target) e.target.value = ""
         }
-        reader.readAsDataURL(file)
     }
 
     const onSubmit = async (values: FormData) => {
@@ -181,6 +204,7 @@ export function OrganizationForm({ mode, initialData }: OrganizationFormProps) {
                         setLogoMode={setLogoMode}
                         logoPreview={logoPreview}
                         setLogoPreview={setLogoPreview}
+                        uploadingLogo={uploadingLogo}
                         fileInputRef={fileInputRef}
                         onFileChange={handleFileChange}
                     />
@@ -200,7 +224,7 @@ export function OrganizationForm({ mode, initialData }: OrganizationFormProps) {
                         <Button type="button" variant="ghost" onClick={() => router.push("/h-panel/org")} disabled={submitting}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={submitting} className="min-w-[140px]">
+                        <Button type="submit" disabled={submitting || uploadingLogo} className="min-w-[140px]">
                             {submitting ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
@@ -227,6 +251,7 @@ function IdentitySection({
     setLogoMode,
     logoPreview,
     setLogoPreview,
+    uploadingLogo,
     fileInputRef,
     onFileChange,
 }: {
@@ -236,6 +261,7 @@ function IdentitySection({
     setLogoMode: (mode: "url" | "upload") => void
     logoPreview: string | null
     setLogoPreview: (value: string | null) => void
+    uploadingLogo: boolean
     fileInputRef: React.RefObject<HTMLInputElement | null>
     onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
 }) {
@@ -305,8 +331,14 @@ function IdentitySection({
                                         className="hidden"
                                         onChange={onFileChange}
                                     />
-                                    <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
-                                        Select image
+                                    <Button type="button" variant="outline" size="sm" disabled={uploadingLogo} onClick={() => fileInputRef.current?.click()}>
+                                        {uploadingLogo ? (
+                                            <>
+                                                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Uploading...
+                                            </>
+                                        ) : (
+                                            "Select image"
+                                        )}
                                     </Button>
                                     {logoPreview && (
                                         <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">

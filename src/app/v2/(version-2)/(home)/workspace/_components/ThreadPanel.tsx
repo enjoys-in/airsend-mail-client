@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import { cn, resolveAssetUrl } from "@/lib/utils";
 import {
   X,
   Send,
@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAppSelector } from "@/store/hooks";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -198,6 +199,12 @@ function ThreadMessage({
   isParent?: boolean;
 }) {
   const currentUserId = useChatStore((s) => s.currentUserId);
+  const members = useChatStore((s) => s.members);
+  const currAvatarUrl = useAppSelector((s) => s.accounts.currAccount?.avatar_url);
+  const authorAvatar = resolveAssetUrl(
+    members.find((m) => m.email?.toLowerCase() === (authorId || "").toLowerCase())?.avatar ||
+    (authorId === currentUserId ? currAvatarUrl : undefined),
+  );
   const time = new Date(createdAt).toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
@@ -213,6 +220,9 @@ function ThreadMessage({
       <ContextMenuTrigger asChild>
         <div className={cn("flex gap-3 py-2 rounded-lg px-2 hover:bg-accent/20 transition-colors", isParent && "pb-3")}>
           <Avatar className="mt-0.5 size-7 shrink-0">
+            {authorAvatar ? (
+              <AvatarImage src={authorAvatar} alt={authorName} className="object-cover" />
+            ) : null}
             <AvatarFallback className="text-xs bg-primary/10 text-primary">
               {(authorName || "?").charAt(0).toUpperCase()}
             </AvatarFallback>

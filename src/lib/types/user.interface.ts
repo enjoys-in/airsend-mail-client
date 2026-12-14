@@ -28,6 +28,12 @@ export interface AccountPlanInfo {
     footer_locked: boolean;
     default_footer_enabled: boolean;
 }
+export interface UserOrgSummary {
+    id: number;
+    name: string;
+    title?: string | null;
+    logo?: string | null;
+}
 export interface IUser {
     mid: string;
     email: string;
@@ -35,13 +41,14 @@ export interface IUser {
     tenant_name: string;
     name: string;
     role: ROLE_TYPE;
+    avatar_url?: string | null;
     org_role?: string | null;
     permissions?: string[];
     authz?: UserAuthz | null;
     external_email?: string | null;
     account_origin?: string | null;
     plan_info?: AccountPlanInfo | null;
-    hasOrgs: string | null;
+    hasOrgs: UserOrgSummary | string | null;
     workspace?: UserWorkspace | null;
 }
 export enum ROLE {

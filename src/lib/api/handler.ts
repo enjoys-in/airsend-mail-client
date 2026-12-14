@@ -203,6 +203,18 @@ export class API {
             }
         })
     }
+    static uploadUserAvatar(file: File) {
+        const formData = new FormData()
+        formData.append("avatar", file)
+        return instance.post<ApiResponse<{ avatar_url: string }>>(`/api/v1/account/avatar`, formData, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        })
+    }
+    static deleteUserAvatar() {
+        return instance.delete<ApiResponse<{ avatar_url: null }>>(`/api/v1/account/avatar`)
+    }
     static uploadDelete(data: { id: string, index: string }) {
         return instance.get(`/api/v1/attachment/delete?id=${data.id}&index=${data.index}`)
     }
@@ -222,6 +234,15 @@ export class API {
     }
     static deleteOrganization(id: string) {
         return instance.delete(adminRoutes(`/organization/${id}`))
+    }
+    static uploadOrganizationLogo(file: File) {
+        const formData = new FormData()
+        formData.append("logo", file)
+        return instance.post<ApiResponse<{ logo_url: string }>>(adminRoutes("/organizations/upload-logo"), formData, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        })
     }
 
     // MEMBERS

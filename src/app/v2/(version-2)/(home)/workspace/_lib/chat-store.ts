@@ -296,6 +296,7 @@ interface ChatStore {
   setMyStatus: (status: PresenceStatus) => void;
   setMyCustomStatus: (text: string) => void;
   setOooStatus: (text: string | null) => void;
+  syncUserAvatar: (email: string, avatarUrl: string | null) => void;
 
   // Actions — API integration
   fetchTeams: (email: string) => Promise<void>;
@@ -1310,6 +1311,34 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     saveManualPresence(get().myStatus, text);
   },
   setOooStatus: (text) => set({ oooStatus: text }),
+  syncUserAvatar: (email, avatarUrl) => {
+    const lower = (email || "").trim().toLowerCase();
+    if (!lower) return;
+    const nextAvatar = avatarUrl || undefined;
+    set((state) => {
+      const nextDmMsgs: Record<string, ChatMessage[]> = {};
+      for (const [id, list] of Object.entries(state.dmMessages)) {
+        nextDmMsgs[id] = list.map((m) =>
+          (m.authorId || "").toLowerCase() === lower ? { ...m, authorAvatar: nextAvatar } : m,
+        );
+      }
+      return {
+        members: state.members.map((m) =>
+          (m.email || "").toLowerCase() === lower ? { ...m, avatar: nextAvatar } : m,
+        ),
+        directMessages: state.directMessages.map((dm) => ({
+          ...dm,
+          participants: dm.participants.map((p) =>
+            (p.userId || "").toLowerCase() === lower ? { ...p, avatar: nextAvatar } : p,
+          ),
+        })),
+        dmMessages: nextDmMsgs,
+        messages: state.messages.map((m) =>
+          (m.authorId || "").toLowerCase() === lower ? { ...m, authorAvatar: nextAvatar } : m,
+        ),
+      };
+    });
+  },
 
   // -----------------------------------------------------------------------
   // API fetch actions — load real data from Go workspace server

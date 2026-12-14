@@ -6,7 +6,7 @@ import GroupMembersDialog from "./GroupMembersDialog";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, resolveAssetUrl } from "@/lib/utils";
 import {
   Hash,
   Pin,
@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useAppSelector } from "@/store/hooks";
@@ -494,6 +494,9 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
             <div className="space-y-0.5 py-4 min-h-full">
               <div className="mb-6 text-center">
                 <Avatar className="mx-auto size-16">
+                  {other?.avatar ? (
+                    <AvatarImage src={resolveAssetUrl(other.avatar)} alt={other.displayName} className="object-cover" />
+                  ) : null}
                   <AvatarFallback className="bg-primary/10 text-xl font-bold text-primary">
                     {(other?.displayName ?? "?").charAt(0).toUpperCase()}
                   </AvatarFallback>
@@ -826,7 +829,13 @@ function MessageBubble({
   onUnreact: (msgId: string, emoji: string) => void;
 }) {
   const isMentioned = message.mentions.includes(currentUserId);
+  const currAvatarUrl = useAppSelector((s) => s.accounts.currAccount?.avatar_url);
   const author = members.find((m:any) => m.userId === message.authorId);
+  const authorAvatar = resolveAssetUrl(
+    message.authorAvatar ||
+    author?.avatar ||
+    (message.authorId.toLowerCase() === currentUserId.toLowerCase() ? currAvatarUrl : undefined),
+  );
   const time = new Date(message.createdAt).toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
@@ -960,6 +969,9 @@ function MessageBubble({
           <ProfileCard member={author}>
             <button className="mt-0.5 shrink-0">
               <Avatar className="size-8">
+                {authorAvatar ? (
+                  <AvatarImage src={authorAvatar} alt={message.authorName || author.displayName} className="object-cover" />
+                ) : null}
                 <AvatarFallback className="text-xs bg-primary/10 text-primary">
                   {(message.authorName || "?").charAt(0).toUpperCase()}
                 </AvatarFallback>
@@ -968,6 +980,9 @@ function MessageBubble({
           </ProfileCard>
         ) : (
           <Avatar className="mt-0.5 size-8 shrink-0">
+            {authorAvatar ? (
+              <AvatarImage src={authorAvatar} alt={message.authorName || message.authorId} className="object-cover" />
+            ) : null}
             <AvatarFallback className="text-xs bg-primary/10 text-primary">
               {(message.authorName || "?").charAt(0).toUpperCase()}
             </AvatarFallback>

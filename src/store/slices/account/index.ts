@@ -26,6 +26,7 @@ export const fetchCurrentUser = createAsyncThunk<IUser>(
         authz: raw.authz ?? null,
         external_email: raw.external_email ?? null,
         account_origin: raw.account_origin ?? null,
+        avatar_url: raw.avatar_url ?? null,
         plan_info: raw.plan_info ?? null,
         hasOrgs: raw.hasOrgs ?? null,
         workspace: raw.workspace ?? null,
@@ -84,6 +85,11 @@ const accountSlice = createSlice({
     setAccounts: (state, action: PayloadAction<EmailAccount[]>) => {
       state.accounts = action.payload;
     },
+    updateCurrAccountAvatar: (state, action: PayloadAction<string | null>) => {
+      if (state.currAccount) {
+        state.currAccount.avatar_url = action.payload;
+      }
+    },
 
     setLogout: (state) => {
       state.currAccount = null;
@@ -121,5 +127,5 @@ const accountSlice = createSlice({
   },
 });
 
-export const { setCurrAccount, setMyDomains, setLogout, setAccounts } = accountSlice.actions;
+export const { setCurrAccount, setMyDomains, setLogout, setAccounts, updateCurrAccountAvatar } = accountSlice.actions;
 export default accountSlice.reducer;

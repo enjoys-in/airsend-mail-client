@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn, resolveAssetUrl } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAppSelector } from "@/store/hooks";
 import { useChatStore } from "../_lib/chat-store";
 import { AttachmentList } from "./FileCard";
 import TimeSeparator, { getDateLabel } from "./TimeSeparator";
@@ -25,6 +26,7 @@ const POLL_MS = 8000;
 const SAFETY_POLL_MS = 60_000;
 
 export default function DMThread({ dmId, currentUserId }: { dmId: string; currentUserId: string }) {
+  const currAvatarUrl = useAppSelector((s) => s.accounts.currAccount?.avatar_url);
   const messages = useChatStore((s) => s.dmMessages[dmId]) ?? EMPTY;
   const fetchDMMessages = useChatStore((s) => s.fetchDMMessages);
   const members = useChatStore((s) => s.members);
@@ -90,13 +92,26 @@ export default function DMThread({ dmId, currentUserId }: { dmId: string; curren
             >
               <QuickMessageActions message={m} />
               <div className="w-8 shrink-0">
-                {!grouped && (
-                  <Avatar className="size-8">
-                    <AvatarFallback className={cn("text-xs font-semibold", mine ? "bg-primary/15 text-primary" : "bg-accent")}>
-                      {(m.authorName || m.authorId || "?").charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                )}
+                {!grouped && (() => {
+                  const senderLower = (m.authorId || "").toLowerCase();
+                  const senderAvatar =
+                    resolveAssetUrl(
+                      m.authorAvatar ||
+                      dmParticipants.find((p) => p.userId?.toLowerCase() === senderLower)?.avatar ||
+                      members.find((mem) => mem.email?.toLowerCase() === senderLower)?.avatar ||
+                      (mine ? currAvatarUrl : undefined),
+                    );
+                  return (
+                    <Avatar className="size-8">
+                      {senderAvatar ? (
+                        <AvatarImage src={senderAvatar} alt={m.authorName || m.authorId} className="object-cover" />
+                      ) : null}
+                      <AvatarFallback className={cn("text-xs font-semibold", mine ? "bg-primary/15 text-primary" : "bg-accent")}>
+                        {(m.authorName || m.authorId || "?").charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  );
+                })()}
               </div>
               <div className="min-w-0 flex-1">
                 {!grouped && (() => {

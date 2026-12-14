@@ -25,6 +25,7 @@ import type {
   MemberRole,
 } from "./chat-types"
 import { extensionOf } from "./file-utils"
+import { resolveAssetUrl } from "@/lib/utils"
 
 export function getWorkspaceApiUrl(): string {
   let url = "";
@@ -115,6 +116,7 @@ export interface ServerMessage extends ServerDeletion {
   channel_id: string
   sender_email: string
   sender_name?: string
+  sender_avatar_url?: string | null
   content: string
   type: string
   priority: string
@@ -190,6 +192,7 @@ export interface ServerMember {
   custom_status?: string
   joined_at: string
   account_name?: string
+  avatar_url?: string | null
   role_id?: string
   role_name?: string
   role_color?: string
@@ -281,6 +284,7 @@ export interface ServerDMMessage extends ServerDeletion {
   conversation_id: string
   sender_email: string
   sender_name?: string
+  sender_avatar_url?: string | null
   content: string
   is_edited: boolean
   is_deleted: boolean
@@ -617,6 +621,7 @@ export function toMember(s: ServerMember): TeamMember {
     username: s.email.split("@")[0],
     displayName: s.display_name ?? s.account_name ?? s.email,
     email: s.email,
+    avatar: resolveAssetUrl(s.avatar_url),
     role: s.role as TeamMember["role"],
     roleId: s.role_id,
     roleName: s.role_name,
@@ -726,6 +731,7 @@ export function toDMMessage(s: ServerDMMessage): ChatMessage {
     channelId: s.conversation_id,
     authorId: s.sender_email,
     authorName: s.sender_name ?? s.sender_email,
+    authorAvatar: resolveAssetUrl(s.sender_avatar_url),
     content: s.content,
     type: (s.attachments?.length ? "file" : "text") as ChatMessage["type"],
     priority: "normal",
@@ -750,6 +756,7 @@ export function toMessage(s: ServerMessage): ChatMessage {
     channelId: s.channel_id,
     authorId: s.sender_email,
     authorName: s.sender_name ?? s.sender_email,
+    authorAvatar: resolveAssetUrl(s.sender_avatar_url),
     content: s.content,
     type: s.type as ChatMessage["type"],
     priority: (s.priority ?? "normal") as ChatMessage["priority"],
@@ -783,8 +790,7 @@ export function toDM(s: ServerDMConversation): DirectMessage {
       userId: p.email,
       username: p.unavailable ? "unknown" : p.email.split("@")[0],
       displayName: p.unavailable ? "Unknown user" : (p.display_name ?? p.account_name ?? p.email),
-      // The picture, when the server provides one (it does not yet: PresenceAvatar falls back to coloured initials)
-      avatar: p.unavailable ? undefined : p.avatar_url || undefined,
+      avatar: p.unavailable ? undefined : resolveAssetUrl(p.avatar_url),
       status: (p.unavailable ? "offline" : (p.status ?? "offline")) as TeamMember["status"],
       customStatus: p.unavailable ? undefined : (p.custom_status || undefined),
       unavailable: !!p.unavailable,

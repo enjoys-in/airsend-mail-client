@@ -39,6 +39,17 @@ export async function loadUserImage(url: string) {
   const blob = await res.blob()
   return URL.createObjectURL(blob)
 }
+export function resolveAssetUrl(url?: string | null): string | undefined {
+  if (typeof url !== "string") return undefined
+  const trimmed = url.trim()
+  if (!trimmed) return undefined
+  if (/^(https?:\/\/|data:|blob:)/i.test(trimmed)) return trimmed
+  if (trimmed.startsWith("/")) {
+    const base = (__config.APP.BASE_URL || "").replace(/\/+$/, "")
+    return base ? `${base}${trimmed}` : trimmed
+  }
+  return trimmed
+}
 export function filterNameAndEmail(inputString: string, email: string, onlyEmail = true) {
   const regex = /['"]?([^'"]+)['"]?\s*<([^>]+)>/;
   const match = inputString.match(regex)
