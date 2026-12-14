@@ -1,5 +1,25 @@
 export const CHANGE_LOGS = [
     {
+        date: "December 15, 2026",
+        version: "2",
+        color: "from-emerald-600 via-teal-600 to-cyan-600",
+        versionNumber: "2.10.0",
+        improvements: [
+            "Shared Mailboxes & Folders — Share an entire mailbox or specific folders with Read, Manage, or Send As permissions, and open delegated mailboxes straight from the new Shared Mailboxes section in the sidebar",
+            "External Collaborator Invites — Invite guests outside your domain to collaborate on shared mailboxes and folders with a streamlined invitation acceptance flow",
+            "App Access & Directory Controls — Admins can enable or customize per-user access across Mail, Calendar, Files, Tasks, Workspace, and Meet from the organization directory",
+            "Passkeys & Two-Factor Authentication — Sign in faster with device Passkeys (Touch ID, Face ID, Windows Hello, or security keys) and add authenticator app 2FA with recovery backup codes from Security Settings",
+            "Security Policy Controls — Organization admins can require first-login password changes, enforce 2FA, and manage Passkey availability, while independent accounts manage their own security preferences",
+            "Live Call Presence — When you join a call or meeting, your Workspace availability automatically updates to reflect that you are in a call",
+            "Instant Session & Access Sync — Permission changes, shared mailbox updates, and account suspensions take effect in real time without manual refreshes",
+        ],
+        bugfixes: [
+            "Restricted shared mailboxes from being accessed via direct standalone login",
+            "Enforced delegate permission checks across compose, reply, forward, move, archive, and delete actions inside shared mailboxes",
+            "Disabled non-applicable settings tabs for organization-managed accounts and guest collaborators",
+        ],
+    },
+    {
         date: "November 20, 2026",
         version: "2",
         color: "from-blue-600 via-indigo-600 to-violet-600",
