@@ -9,6 +9,34 @@ import { create } from 'zustand'
 type Mailbox = (Omit<MailBoxListAPIResponse, "type"> & { type: MailLablesType.MAILBOX })[]
 type Labels = (Omit<MailBoxListAPIResponse, "type"> & { type: MailLablesType.LABEL })[]
 type Folders = (Omit<MailBoxListAPIResponse, "type"> & { type: MailLablesType.FOLDER })[]
+
+export type SharedMailboxRole = "read" | "manage" | "send_as";
+
+export interface SharedMailboxFolder {
+    id: number;
+    email: string;
+    path: string;
+    title: string;
+    type: string;
+    color: string | null;
+    special_use: string | null;
+    is_system: boolean;
+    unread_count: number;
+    total_count: number;
+}
+
+export interface SharedMailboxItem {
+    id: string;
+    owner_email: string;
+    name: string;
+    type: string;
+    domain_name: string;
+    role: SharedMailboxRole;
+    scope_type: "mailbox" | "folders";
+    folder_ids: number[] | null;
+    folders: SharedMailboxFolder[];
+    unread_count: number;
+}
 interface State {
     loading: boolean
     setLoading: (loading: boolean) => void
@@ -60,6 +88,13 @@ interface State {
 
     all_emails: GetAllMailsPayload[] | null
     setAllEmails: (list: GetAllMailsPayload[]) => void
+
+    sharedMailboxes: SharedMailboxItem[]
+    setSharedMailboxes: (list: SharedMailboxItem[]) => void
+
+    activeSharedMailbox: string | null
+    activeSharedRole: SharedMailboxRole | null
+    setActiveSharedMailbox: (email: string | null, role?: SharedMailboxRole | null) => void
 }
 // devtools((set) => ({
 //     selectedMail: null,
@@ -118,5 +153,13 @@ export const useMailStore = create<State>()((set) => ({
 
     rawData: {},
     setRawData: (html) => set({ rawData: html }),
+
+    sharedMailboxes: [],
+    setSharedMailboxes: (list) => set({ sharedMailboxes: list }),
+
+    activeSharedMailbox: null,
+    activeSharedRole: null,
+    setActiveSharedMailbox: (email, role = null) =>
+        set({ activeSharedMailbox: email, activeSharedRole: email ? role : null }),
 })
 )

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Security } from '../security';
+import { ACTIVE_MAILBOX_COOKIE, shouldAttachMailboxHeader } from './mailbox-context';
 
 const security = new Security();
 const serverAxios = axios.create({
@@ -43,6 +44,11 @@ serverAxios.interceptors.request.use(async (config) => {
             const user = JSON.parse(shieldRaw);
             if (user?.mid) config.headers['X-Tenant-ID'] = user.mid;
         } catch {}
+    }
+
+    const activeMailbox = cookieStore.get(ACTIVE_MAILBOX_COOKIE)?.value;
+    if (activeMailbox && shouldAttachMailboxHeader(config.url)) {
+        config.headers['X-Mailbox-Email'] = activeMailbox;
     }
 
     const fullUrl = `${config.baseURL || ''}${config.url || ''}`;

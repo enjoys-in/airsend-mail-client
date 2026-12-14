@@ -316,5 +316,174 @@ export class API {
     static removeWorkspaceMember(memberId: number) {
         return instance.delete(adminRoutes(`/workspace/members/${memberId}`))
     }
+
+    // SHARED MAILBOXES (User + Independent Domain)
+    static getSharedMailboxes() {
+        return instance.get('/api/v1/shared-mailboxes')
+    }
+    static listMailboxShares(ownerEmail?: string) {
+        return instance.get(`/api/v1/mailbox-shares${ownerEmail ? `?owner_email=${encodeURIComponent(ownerEmail)}` : ''}`)
+    }
+    static createMailboxShare(data: { owner_email?: string; invitee_email: string; invitee_name?: string; role: string; scope_type: string; folder_ids?: number[] | null }) {
+        return instance.post('/api/v1/mailbox-shares', data)
+    }
+    static updateMailboxShare(shareId: string, data: { role?: string; scope_type?: string; folder_ids?: number[] | null; status?: string }) {
+        return instance.patch(`/api/v1/mailbox-shares/${shareId}`, data)
+    }
+    static deleteMailboxShare(shareId: string) {
+        return instance.delete(`/api/v1/mailbox-shares/${shareId}`)
+    }
+    static revokeSharedInvite(inviteId: string) {
+        return instance.delete(`/api/v1/mailbox-shares/invite/${inviteId}`)
+    }
+    static verifySharedInvite(token: string) {
+        return axios.get(__config.APP.BASE_URL + `/api/v1/shared-mailbox/invite/verify/${encodeURIComponent(token)}`, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+                'x-api-key': __config.APP.API_KEY,
+            },
+        })
+    }
+    static acceptSharedInvite(data: { token: string; name?: string; password?: string }) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/shared-mailbox/invite/accept', data, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+                'x-api-key': __config.APP.API_KEY,
+            },
+        })
+    }
+
+    // ADMIN: EXCHANGE SHARED MAILBOXES & NATIVE CASBIN AD DIRECTORY
+    static adminListSharedMailboxes(domainId?: string) {
+        return instance.get(adminRoutes(`/shared-mailboxes${domainId ? `?domain_id=${encodeURIComponent(domainId)}` : ''}`))
+    }
+    static adminCreateSharedMailbox(data: { email: string; name: string; domain_id: string; members?: any[] }) {
+        return instance.post(adminRoutes('/shared-mailboxes'), data)
+    }
+    static adminDeleteSharedMailbox(email: string) {
+        return instance.delete(adminRoutes(`/shared-mailboxes/${encodeURIComponent(email)}`))
+    }
+    static adminGetMailboxFolders(email: string) {
+        return instance.get(adminRoutes(`/shared-mailboxes/${encodeURIComponent(email)}/folders`))
+    }
+    static adminListMailboxShares(email: string) {
+        return instance.get(adminRoutes(`/shared-mailboxes/${encodeURIComponent(email)}/shares`))
+    }
+    static adminAddMailboxShare(email: string, data: { invitee_email: string; invitee_name?: string; role: string; scope_type: string; folder_ids?: number[] | null }) {
+        return instance.post(adminRoutes(`/shared-mailboxes/${encodeURIComponent(email)}/shares`), data)
+    }
+    static adminUpdateMailboxShare(shareId: string, data: { role?: string; scope_type?: string; folder_ids?: number[] | null; status?: string }) {
+        return instance.patch(adminRoutes(`/shared-mailboxes/shares/${shareId}`), data)
+    }
+    static adminRemoveMailboxShare(shareId: string) {
+        return instance.delete(adminRoutes(`/shared-mailboxes/shares/${shareId}`))
+    }
+    static adminRevokeShareInvitation(inviteId: string) {
+        return instance.delete(adminRoutes(`/shared-mailboxes/invitations/${inviteId}`))
+    }
+    static adminListDirectoryUsers(origin?: string) {
+        return instance.get(adminRoutes(`/directory/users${origin ? `?origin=${encodeURIComponent(origin)}` : ''}`))
+    }
+    static adminUpdateDirectoryUserApps(userId: string, service_roles: Record<string, string | null>) {
+        return instance.put(adminRoutes(`/directory/users/${userId}/apps`), { service_roles })
+    }
+    static adminUpdateDirectoryUserSecurity(userId: string, policy: { change_on_first_login?: boolean; passkey_enabled?: boolean; mfa_enforced?: boolean }) {
+        return instance.put(adminRoutes(`/directory/users/${userId}/security`), policy)
+    }
+    static adminGetOrgApps(orgId: string) {
+        return instance.get(adminRoutes(`/organization/${orgId}/apps`))
+    }
+    static adminUpdateOrgApps(orgId: string, apps: Record<string, boolean>) {
+        return instance.put(adminRoutes(`/organization/${orgId}/apps`), { apps })
+    }
+
+    // V2 USER PASSKEY & TOTP (Not h-panel)
+    static getMfaStatus() {
+        return instance.get('/api/v1/security/mfa')
+    }
+    static setupTotp() {
+        return instance.post('/api/v1/security/totp/setup')
+    }
+    static enableTotp(code: string) {
+        return instance.post('/api/v1/security/totp/enable', { code })
+    }
+    static disableTotp(code: string) {
+        return instance.post('/api/v1/security/totp/disable', { code })
+    }
+    static updateSelfSecurityPolicy(policy: { passkey_enabled?: boolean }) {
+        return instance.put('/api/v1/security/policy', policy)
+    }
+    static changeSelfPassword(data: { current_password: string; new_password: string }) {
+        return instance.post('/api/v1/security/change-password', data)
+    }
+    static passkeyRegisterOptions() {
+        return instance.post('/api/v1/security/passkey/register/options')
+    }
+    static passkeyRegisterVerify(data: { challenge_id: string; credential: any; device_name?: string }) {
+        return instance.post('/api/v1/security/passkey/register/verify', data)
+    }
+    static deletePasskey(id: string) {
+        return instance.delete(`/api/v1/security/passkey/${encodeURIComponent(id)}`)
+    }
+    static verifyTotpLogin(data: { mfa_token: string; code: string }) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/auth/totp/verify-login', data, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+                'x-api-key': __config.APP.API_KEY,
+            },
+            withCredentials: true,
+        })
+    }
+    static completeTotpSetupLogin(data: { mfa_token: string; code: string }) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/auth/totp/complete-setup-login', data, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+                'x-api-key': __config.APP.API_KEY,
+            },
+            withCredentials: true,
+        })
+    }
+    static forceChangePassword(data: { change_token: string; new_password: string }) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/auth/force-change-password', data, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+                'x-api-key': __config.APP.API_KEY,
+            },
+            withCredentials: true,
+        })
+    }
+    static passkeyLoginOptions(email?: string) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/auth/passkey/login/options', { email }, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+                'x-api-key': __config.APP.API_KEY,
+            },
+            withCredentials: true,
+        })
+    }
+    static passkeyLoginVerify(data: { challenge_id: string; credential: any }) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/auth/passkey/login/verify', data, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+                'x-api-key': __config.APP.API_KEY,
+            },
+            withCredentials: true,
+        })
+    }
+
+    // CALDEV PRESENCE
+    static getCaldevPresence() {
+        return instance.get('/api/v1/presence/caldev')
+    }
+    static updateCaldevPresence(data: { status: "in_call" | "in_meeting" | "online" | "available"; call_id?: string; title?: string }) {
+        return instance.post('/api/v1/presence/caldev', data)
+    }
 }
 

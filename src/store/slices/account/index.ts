@@ -23,6 +23,7 @@ export const fetchCurrentUser = createAsyncThunk<IUser>(
         role: raw.role,
         org_role: raw.org_role ?? null,
         permissions: raw.permissions ?? [],
+        authz: raw.authz ?? null,
         external_email: raw.external_email ?? null,
         account_origin: raw.account_origin ?? null,
         hasOrgs: raw.hasOrgs ?? null,

@@ -10,6 +10,16 @@ export interface UserWorkspace {
     name: string;
     scopes: string[];
 }
+export interface UserAppGrant {
+    enabled: boolean;
+    org_enabled: boolean;
+    role: string | null;
+}
+export interface UserAuthz {
+    org_id: string;
+    roles: Record<string, string | null>;
+    apps?: Record<string, UserAppGrant>;
+}
 export interface IUser {
     mid: string;
     email: string;
@@ -19,6 +29,7 @@ export interface IUser {
     role: ROLE_TYPE;
     org_role?: string | null;
     permissions?: string[];
+    authz?: UserAuthz | null;
     external_email?: string | null;
     account_origin?: string | null;
     hasOrgs: string | null;

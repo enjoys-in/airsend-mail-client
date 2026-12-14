@@ -4,6 +4,7 @@ import Cookies from 'js-cookie'
 import { Security } from '../security';
 import { ApiResponse } from '../types';
 import { getMid } from './auth-state';
+import { getActiveMailbox, shouldAttachMailboxHeader } from './mailbox-context';
 import { broadcastLogout } from '../auth-sync';
 
 const security = new Security();
@@ -44,6 +45,11 @@ instance.interceptors.request.use(async (config) => {
 
     const mid = getMid();
     if (mid) config.headers['X-Tenant-ID'] = mid;
+
+    const activeMailbox = getActiveMailbox();
+    if (activeMailbox && shouldAttachMailboxHeader(config.url)) {
+        config.headers['X-Mailbox-Email'] = activeMailbox;
+    }
 
     return config;
 }, (error) => {
