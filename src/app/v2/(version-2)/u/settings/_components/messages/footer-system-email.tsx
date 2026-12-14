@@ -1,10 +1,14 @@
 "use client"
 
 import { memo } from "react"
-import { Check, MailCheck, Bot } from "lucide-react"
+import Link from "next/link"
+import { Check, MailCheck, Bot, Crown, ArrowUpRight } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
+import { useAppSelector } from "@/store/hooks"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { SettingsSection, SettingToggleRow } from "../shared"
 import type { EmailSettings } from "@/lib/types/get-user-settings-response"
 
@@ -28,7 +32,12 @@ function FooterSystemEmail({
     onSystemReplyChange,
     onChange,
 }: FooterSystemEmailProps) {
-    const isFooterEnabled = local?.email_footer?.footer_enabled ?? false
+    const currAccount = useAppSelector((s) => s.accounts?.currAccount)
+    const { isUnderOrg: configUnderOrg } = useFeatureAccess()
+    const planInfo = currAccount?.plan_info
+    const isUnderOrg = planInfo ? planInfo.is_under_org : Boolean(currAccount?.hasOrgs || configUnderOrg)
+    const footerLocked = !isUnderOrg && (planInfo ? planInfo.is_free_plan : true)
+    const isFooterEnabled = isUnderOrg ? false : footerLocked ? true : (local?.email_footer?.footer_enabled ?? true)
     const isSystemEmail = local?.system_email?.is_system_email ?? false
 
     return (
@@ -40,19 +49,46 @@ function FooterSystemEmail({
             {/* Email Footer */}
             <div className="space-y-3 py-2">
                 <SettingToggleRow
-                    label="Append outgoing email footer"
-                    description="Automatically attach a signature or disclaimer banner to every sent email"
-                    tooltip="Append a custom footer to all outgoing emails"
+                    label="Airsend Mail footer"
+                    description={
+                        isUnderOrg
+                            ? "Disabled by default for organization accounts."
+                            : footerLocked
+                                ? "Appends 'Sent with Airsend Mail' to outgoing messages. Paid plan required to remove."
+                                : "Appends 'Sent with Airsend Mail' or your custom footer to outgoing emails"
+                    }
+                    tooltip="Append footer to outgoing emails"
                     checked={isFooterEnabled}
-                    onCheckedChange={(checked) =>
+                    disabled={isUnderOrg || footerLocked}
+                    badge={
+                        isUnderOrg ? (
+                            <Badge variant="secondary" className="text-[10px]">Disabled in Org</Badge>
+                        ) : footerLocked ? (
+                            <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-600 dark:text-amber-400">
+                                <Crown className="size-2.5 mr-1" /> Paid Feature
+                            </Badge>
+                        ) : null
+                    }
+                    onCheckedChange={(checked) => {
+                        if (isUnderOrg || footerLocked) return
                         onChange("email_footer", {
                             ...local?.email_footer,
                             footer_enabled: checked,
                         } as any)
-                    }
+                    }}
                     className="py-1 px-0 hover:bg-transparent"
                 />
-                {isFooterEnabled && (
+                {footerLocked && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs">
+                        <span className="text-muted-foreground">
+                            Upgrade to a paid plan to remove the &apos;Sent with Airsend Mail&apos; footer.
+                        </span>
+                        <Link href="/pricing" className="inline-flex items-center gap-1 font-medium text-primary hover:underline shrink-0">
+                            Upgrade plan <ArrowUpRight className="size-3.5" />
+                        </Link>
+                    </div>
+                )}
+                {isFooterEnabled && !footerLocked && (
                     <div className="flex items-center gap-2 pt-1 pl-2 animate-in fade-in duration-150">
                         <div className="relative flex-1">
                             <Input

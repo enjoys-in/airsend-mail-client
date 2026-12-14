@@ -20,6 +20,14 @@ export interface UserAuthz {
     roles: Record<string, string | null>;
     apps?: Record<string, UserAppGrant>;
 }
+export interface AccountPlanInfo {
+    plan: "free" | "paid" | "org";
+    is_under_org: boolean;
+    is_free_plan: boolean;
+    max_aliases: number | null;
+    footer_locked: boolean;
+    default_footer_enabled: boolean;
+}
 export interface IUser {
     mid: string;
     email: string;
@@ -32,6 +40,7 @@ export interface IUser {
     authz?: UserAuthz | null;
     external_email?: string | null;
     account_origin?: string | null;
+    plan_info?: AccountPlanInfo | null;
     hasOrgs: string | null;
     workspace?: UserWorkspace | null;
 }

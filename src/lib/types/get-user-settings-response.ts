@@ -1,4 +1,5 @@
 import { EmailFooter, SystemEmailType } from "./account-settings.interface"
+import type { AccountPlanInfo } from "./user.interface"
 
 export interface GetUserSettingsResponse {
     message: string
@@ -21,6 +22,7 @@ export interface UserSettingsResponse {
     throttle_configs: ThrottleConfig[]
     smtp_configs: any[]
     domain_name: DomainName | null
+    plan_info?: AccountPlanInfo | null
 }
 
 interface Settings {

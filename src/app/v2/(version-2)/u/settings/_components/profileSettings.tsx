@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchCurrentUser, setAccounts } from "@/store/slices/account";
 import { useSettingsPersist } from "@/hooks/use-settings-persist";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { formatBytes } from "@/lib/utils";
 import {
   SettingsPageHeader,
@@ -23,11 +25,18 @@ import {
 } from "./shared";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { User, HardDrive, ShieldCheck, Mail, Sparkles, ChevronDown } from "lucide-react";
+import { User, HardDrive, ShieldCheck, Mail, Sparkles, ChevronDown, Crown, ArrowUpRight } from "lucide-react";
 
 export default function ProfileSettings({ email }: { email: string }) {
   const { currAccount, accounts } = useAppSelector((state) => state.accounts);
+  const { isUnderOrg: configUnderOrg } = useFeatureAccess();
   const dispatch = useAppDispatch();
+
+  const planInfo = currAccount?.plan_info;
+  const isUnderOrg = planInfo ? planInfo.is_under_org : Boolean(currAccount?.hasOrgs || configUnderOrg);
+  const isFreePlan = planInfo ? planInfo.is_free_plan : !isUnderOrg;
+  const footerLocked = !isUnderOrg && isFreePlan;
+  const defaultFooterEnabled = isUnderOrg ? false : true;
 
   const [selectedEmail, setSelectedEmail] = useState(
     currAccount?.email || email,
@@ -49,8 +58,14 @@ export default function ProfileSettings({ email }: { email: string }) {
     formState: { errors },
   } = useForm<{ display_name: string }>({ defaultValues: { display_name: "" } });
 
-  const [footerEnabled, setFooterEnabled] = useState(false);
+  const [footerEnabled, setFooterEnabled] = useState(defaultFooterEnabled);
   const [secureEmailEnabled, setSecureEmailEnabled] = useState(false);
+
+  const resolvedSavedFooter = isUnderOrg
+    ? Boolean(settings?.email_settings?.email_footer?.footer_enabled === true)
+    : footerLocked
+      ? true
+      : (settings?.email_settings?.email_footer?.footer_enabled ?? true);
 
   /* ---- sync from store on load / account switch ---- */
   useEffect(() => {
@@ -59,23 +74,19 @@ export default function ProfileSettings({ email }: { email: string }) {
         display_name:
           settings.user?.display_name || selectedAccount?.name || "",
       });
-      setFooterEnabled(
-        settings.email_settings?.email_footer?.footer_enabled ?? false,
-      );
+      setFooterEnabled(resolvedSavedFooter);
       setSecureEmailEnabled(
         settings.email_settings?.secure_email_enabled ?? false,
       );
     }
-  }, [settings, selectedAccount, reset]);
+  }, [settings, selectedAccount, reset, resolvedSavedFooter]);
 
   /* ---- dirty tracking ---- */
   const watchedName = watch("display_name");
   const storedName =
     settings?.user?.display_name || selectedAccount?.name || "";
   const nameChanged = watchedName !== storedName;
-  const footerChanged =
-    footerEnabled !==
-    (settings?.email_settings?.email_footer?.footer_enabled ?? false);
+  const footerChanged = !footerLocked && footerEnabled !== resolvedSavedFooter;
   const secureChanged =
     secureEmailEnabled !==
     (settings?.email_settings?.secure_email_enabled ?? false);
@@ -86,7 +97,7 @@ export default function ProfileSettings({ email }: { email: string }) {
       reset({
         display_name: settings.user?.display_name || selectedAccount?.name || "",
       });
-      setFooterEnabled(settings.email_settings?.email_footer?.footer_enabled ?? false);
+      setFooterEnabled(resolvedSavedFooter);
       setSecureEmailEnabled(settings.email_settings?.secure_email_enabled ?? false);
     }
   };
@@ -264,14 +275,48 @@ export default function ProfileSettings({ email }: { email: string }) {
           description="Configure signatures, footers, and verification badges appended to outgoing emails."
           icon={<Sparkles className="size-4" />}
         >
-          <div className="space-y-1">
+          <div className="space-y-2">
             <SettingToggleRow
               label="Airsend Mail footer"
-              description="Appends 'Sent with Airsend Mail' to outgoing messages"
-              tooltip="Includes a subtle footer on outgoing emails highlighting secure delivery"
-              checked={footerEnabled}
-              onCheckedChange={setFooterEnabled}
+              description={
+                isUnderOrg
+                  ? "Disabled by default for organization accounts."
+                  : footerLocked
+                    ? "Appends 'Sent with Airsend Mail' (with a link) to outgoing messages. Upgrade to a paid plan to remove."
+                    : "Appends 'Sent with Airsend Mail' to outgoing messages"
+              }
+              tooltip="Includes 'Sent with Airsend Mail' with a link at the bottom of outgoing emails"
+              checked={isUnderOrg ? false : footerLocked ? true : footerEnabled}
+              disabled={isUnderOrg || footerLocked}
+              onCheckedChange={(checked) => {
+                if (isUnderOrg || footerLocked) return;
+                setFooterEnabled(checked);
+              }}
+              badge={
+                isUnderOrg ? (
+                  <Badge variant="secondary" className="text-[10px]">
+                    Disabled in Org
+                  </Badge>
+                ) : footerLocked ? (
+                  <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-600 dark:text-amber-400">
+                    <Crown className="size-2.5 mr-1" /> Paid Feature
+                  </Badge>
+                ) : null
+              }
             />
+            {footerLocked && (
+              <div className="mx-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs">
+                <span className="text-muted-foreground">
+                  The Airsend Mail footer is enabled on Free personal accounts. Upgrade to remove it from outgoing messages.
+                </span>
+                <Link
+                  href="/pricing"
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline shrink-0"
+                >
+                  Upgrade plan <ArrowUpRight className="size-3.5" />
+                </Link>
+              </div>
+            )}
             <SettingToggleRow
               label="Secure email badge"
               description="Includes a verified secure transport badge in the footer"

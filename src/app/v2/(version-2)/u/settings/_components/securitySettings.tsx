@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Fingerprint, KeyRound, Loader2, ShieldCheck, Trash2, Copy, Check, Lock } from "lucide-react";
+import { Fingerprint, KeyRound, Loader2, ShieldCheck, Trash2, Copy, Check } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,10 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { API } from "@/lib/api/handler";
-import { Security } from "@/lib/security";
 import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
-
-const sec = new Security();
 
 export default function SecuritySettings({ email: _email }: { email: string }) {
     const { toast } = useToast();
@@ -36,11 +33,6 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
     const [disableCode, setDisableCode] = useState("");
     const [backupCodes, setBackupCodes] = useState<string[]>([]);
     const [copiedSecret, setCopiedSecret] = useState(false);
-
-    // Self password change (independent users)
-    const [currentPw, setCurrentPw] = useState("");
-    const [newPw, setNewPw] = useState("");
-    const [confirmPw, setConfirmPw] = useState("");
 
     // Passkey registration state
     const [deviceName, setDeviceName] = useState("");
@@ -78,34 +70,6 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
             toast({ title: `Passkeys ${enabled ? "enabled" : "disabled"}` });
         } catch (err: any) {
             toast({ title: "Update failed", description: err?.response?.data?.message || err?.message, variant: "destructive" });
-        } finally {
-            setBusy(false);
-        }
-    };
-
-    const handleChangePassword = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (newPw.length < 8) {
-            toast({ title: "Password too short", description: "Minimum 8 characters required.", variant: "destructive" });
-            return;
-        }
-        if (newPw !== confirmPw) {
-            toast({ title: "Passwords do not match", variant: "destructive" });
-            return;
-        }
-        setBusy(true);
-        try {
-            const { data } = await API.changeSelfPassword({
-                current_password: sec.encryptAES(currentPw),
-                new_password: sec.encryptAES(newPw),
-            });
-            if (!data?.success) throw new Error(data?.message);
-            setCurrentPw("");
-            setNewPw("");
-            setConfirmPw("");
-            toast({ title: "Password updated" });
-        } catch (err: any) {
-            toast({ title: "Error", description: err?.response?.data?.message || err?.message, variant: "destructive" });
         } finally {
             setBusy(false);
         }
@@ -409,38 +373,6 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                     )}
                 </CardContent>
             </Card>
-
-            {/* Self-service password change for independent users */}
-            {canSelfManagePolicy && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-base">
-                            <Lock className="size-4 text-primary" />
-                            Change Password
-                        </CardTitle>
-                        <CardDescription>
-                            Update your Airsend account password.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleChangePassword} className="grid gap-3 max-w-md">
-                            <div className="space-y-1">
-                                <Label>Current Password</Label>
-                                <Input type="password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} required />
-                            </div>
-                            <div className="space-y-1">
-                                <Label>New Password</Label>
-                                <Input type="password" minLength={8} value={newPw} onChange={(e) => setNewPw(e.target.value)} required />
-                            </div>
-                            <div className="space-y-1">
-                                <Label>Confirm New Password</Label>
-                                <Input type="password" minLength={8} value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} required />
-                            </div>
-                            <Button type="submit" disabled={busy} className="w-fit">Update Password</Button>
-                        </form>
-                    </CardContent>
-                </Card>
-            )}
         </div>
     );
 }
