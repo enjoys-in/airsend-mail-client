@@ -129,7 +129,7 @@ export function AccountSwitcherV2() {
             accounts.map((account) => {
               const isActive = currAccount?.email === account.email
               const accInitials = account.name ? formatNameInParts(account.name) : (account.email || "?").charAt(0).toUpperCase()
-              const itemImg = isActive ? (userAvatarUrl || orgLogoUrl) : orgLogoUrl
+              const itemImg = orgLogoUrl || (isActive ? userAvatarUrl : undefined)
               return (
                 <DropdownMenuItem
                   key={account.email}
