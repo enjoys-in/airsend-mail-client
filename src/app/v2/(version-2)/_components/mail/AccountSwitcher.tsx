@@ -129,7 +129,7 @@ export function AccountSwitcherV2() {
             accounts.map((account) => {
               const isActive = currAccount?.email === account.email
               const accInitials = account.name ? formatNameInParts(account.name) : (account.email || "?").charAt(0).toUpperCase()
-              const itemImg = orgLogoUrl || (isActive ? userAvatarUrl : undefined)
+              const itemImg = isActive ? userAvatarUrl : resolveAssetUrl((account as any).avatar_url)
               return (
                 <DropdownMenuItem
                   key={account.email}
@@ -141,7 +141,7 @@ export function AccountSwitcherV2() {
                       <AvatarImage
                         src={itemImg}
                         alt={account.name || account.email}
-                        className={itemImg === orgLogoUrl ? "object-contain p-0.5" : "object-cover"}
+                        className="object-cover"
                       />
                     ) : null}
                     <AvatarFallback className="text-[10px] font-medium">
@@ -158,13 +158,15 @@ export function AccountSwitcherV2() {
             })
           ) : (
             <DropdownMenuItem disabled className="gap-2 p-2">
-              {orgLogoUrl || userAvatarUrl ? (
-                <Avatar className="h-6 w-6 rounded-md border border-border/60 shrink-0">
-                  <AvatarImage
-                    src={orgLogoUrl || userAvatarUrl}
-                    alt={org?.name || accountName}
-                    className={orgLogoUrl ? "object-contain p-0.5" : "object-cover"}
-                  />
+              {userAvatarUrl || initials ? (
+                <Avatar className="h-6 w-6 rounded-full border border-border/60 shrink-0">
+                  {userAvatarUrl ? (
+                    <AvatarImage
+                      src={userAvatarUrl}
+                      alt={accountName}
+                      className="object-cover"
+                    />
+                  ) : null}
                   <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
                 </Avatar>
               ) : (
