@@ -96,11 +96,16 @@ function MessageToggles({ local, onChange }: MessageTogglesProps) {
 
             <SettingsSection
                 title="Sending Quotas & Rate Limits"
-                description="Configure monthly and per-minute safety caps on outgoing messages"
+                description="Monthly sending limits and alert thresholds (managed from h-panel or system defaults)"
                 icon={<Sliders className="size-4" />}
+                badge={
+                    <Badge variant="secondary" className="text-[10px]">
+                        Admin / Default
+                    </Badge>
+                }
             >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <div className="p-3.5 rounded-xl border border-border/70 bg-background/50 space-y-2">
+                    <div className="p-3.5 rounded-xl border border-border/70 bg-muted/25 space-y-2">
                         <div className="flex items-center justify-between">
                             <Label htmlFor="monthly_limit" className="text-xs sm:text-sm font-medium">
                                 Monthly Sending Limit
@@ -112,43 +117,35 @@ function MessageToggles({ local, onChange }: MessageTogglesProps) {
                         <Input
                             id="monthly_limit"
                             type="number"
-                            inputMode="numeric"
-                            min={0}
-                            max={Number(local?.thresold_limit) || 300}
-                            className="h-9 text-xs sm:text-sm bg-background/80"
-                            value={local?.monthly_limit ?? 0}
-                            onChange={(e) =>
-                                onChange("monthly_limit", Number(e.target.value) || 0)
-                            }
+                            readOnly
+                            disabled
+                            className="h-9 text-xs sm:text-sm bg-muted/50 cursor-not-allowed"
+                            value={local?.monthly_limit ?? 1000}
                         />
                         <p className="text-[11px] text-muted-foreground">
-                            Max messages permitted in a 30-day billing period
+                            Max messages permitted in a 30-day billing period. Configured via h-panel or default.
                         </p>
                     </div>
 
-                    <div className="p-3.5 rounded-xl border border-border/70 bg-background/50 space-y-2">
+                    <div className="p-3.5 rounded-xl border border-border/70 bg-muted/25 space-y-2">
                         <div className="flex items-center justify-between">
                             <Label htmlFor="thresold_limit" className="text-xs sm:text-sm font-medium">
                                 Threshold Alert Cap
                             </Label>
                             <Badge variant="outline" className="text-[10px] font-mono">
-                                Max 300
+                                Alert Cap
                             </Badge>
                         </div>
                         <Input
                             id="thresold_limit"
                             type="number"
-                            inputMode="numeric"
-                            min={0}
-                            max={300}
-                            className="h-9 text-xs sm:text-sm bg-background/80"
-                            value={local?.thresold_limit ?? 0}
-                            onChange={(e) =>
-                                onChange("thresold_limit", Number(e.target.value) || 0)
-                            }
+                            readOnly
+                            disabled
+                            className="h-9 text-xs sm:text-sm bg-muted/50 cursor-not-allowed"
+                            value={local?.thresold_limit ?? 500}
                         />
                         <p className="text-[11px] text-muted-foreground">
-                            Notification triggered when quota reaches this threshold
+                            Notification triggered when quota reaches this threshold. Users cannot increase this limit.
                         </p>
                     </div>
                 </div>

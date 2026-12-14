@@ -30,8 +30,10 @@ const userSchema = z.object({
     domain_name_id: z.string(),
     password: z.string().min(8, "Password must be at least 8 characters"),
     mailbox_size: z.number().optional().default(0),
-    limit_per_minute: z.number().int().positive("Limit per minute must be a positive integer").optional(),
+    limit_per_minute: z.number().int().min(0, "Limit per minute must be 0 or greater").optional(),
     usage_alert: z.number().min(0).max(100, "Usage alert must be between 0 and 100").optional(),
+    monthly_limit: z.number().int().min(0, "Monthly limit must be 0 or greater").optional(),
+    thresold_limit: z.number().int().min(0, "Threshold cap must be 0 or greater").optional(),
     aliases: z.array(z.object({ alias: z.string().min(1, "Alias is required") })).optional(),
     catch_all: z.string().email("Invalid catch-all email address").or(z.literal("")).optional(),
     forward_to: z.string().email("Invalid forward-to email address").or(z.literal("")).optional(),
@@ -61,6 +63,8 @@ const Page = () => {
             mailbox_size: 0,
             limit_per_minute: 0,
             usage_alert: 0,
+            monthly_limit: 0,
+            thresold_limit: 0,
             aliases: [{ alias: "" }],
             catch_all: "",
             forward_to: "",
@@ -93,6 +97,8 @@ const Page = () => {
                 mailbox_size: input.mailbox_size,
                 limit_per_minute: input.limit_per_minute,
                 usage_alert: input.usage_alert,
+                ...(input.monthly_limit && input.monthly_limit > 0 ? { monthly_limit: input.monthly_limit } : {}),
+                ...(input.thresold_limit && input.thresold_limit > 0 ? { thresold_limit: input.thresold_limit } : {}),
                 email: `${input.username}@${selectedDomain.domain_name}`,
             })
             if (!data.success) {
@@ -280,6 +286,32 @@ const Page = () => {
                                 />
                                 <p className="text-xs text-muted-foreground">Between 0 and 100.</p>
                                 <FieldError message={errors.usage_alert?.message} />
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="monthly_limit" className="text-sm">Monthly sending limit</Label>
+                                <Input
+                                    id="monthly_limit"
+                                    className="h-9"
+                                    type="number"
+                                    placeholder="0 (default 1000)"
+                                    {...register("monthly_limit", { valueAsNumber: true })}
+                                />
+                                <p className="text-xs text-muted-foreground">0 to use default (1000 / mo). Users cannot increase this themselves.</p>
+                                <FieldError message={errors.monthly_limit?.message} />
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="thresold_limit" className="text-sm">Threshold alert cap</Label>
+                                <Input
+                                    id="thresold_limit"
+                                    className="h-9"
+                                    type="number"
+                                    placeholder="0 (default 500)"
+                                    {...register("thresold_limit", { valueAsNumber: true })}
+                                />
+                                <p className="text-xs text-muted-foreground">0 to use default (500). Users cannot increase this themselves.</p>
+                                <FieldError message={errors.thresold_limit?.message} />
                             </div>
                         </div>
                     </Section>
