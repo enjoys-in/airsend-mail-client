@@ -18,9 +18,8 @@ import { useToast } from "@/components/ui/use-toast"
 import { API } from "@/lib/api/handler"
 import { EmptyState, PageHeader, PageShell, Pill, Section, Stat, StatGrid } from "@/components/h-panel/kit"
 import { useState, useMemo, useCallback } from "react"
+import { SUPER_ADMIN_EMAIL } from "@/lib/data"
 import { useAppSelector } from "@/store/hooks"
-
-const SUPER_ADMIN_EMAIL = "mullayam06@gmail.com"
 
 interface Props {
   globalIPs: string[]
@@ -32,7 +31,7 @@ type TabType = "domain" | "global"
 export function ManageIP({ globalIPs: initGlobal, domainIPs: initDomain }: Props) {
   const { toast } = useToast()
   const user = useAppSelector(state => state.admin.user)
-  const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL
+  const isSuperAdmin = user?.email?.trim().toLowerCase() === SUPER_ADMIN_EMAIL
   const [globalIPs, setGlobalIPs] = useState(initGlobal)
   const [domainIPs, setDomainIPs] = useState(initDomain)
   const [query, setQuery] = useState("")

@@ -32,6 +32,7 @@ export function NavMain({
     icon?: LucideIcon
     isActive?: boolean
     enabled: boolean
+    superAdminOnly?: boolean
     items?: {
       title: string
       url: string

@@ -250,6 +250,8 @@ export const API_DCOS = [
     },
 
 ]
+export const SUPER_ADMIN_EMAIL = "mullayam06@gmail.com"
+
 export const MenuList = {
 
     navMain: [
@@ -309,6 +311,7 @@ export const MenuList = {
             icon: Shield,
             isActive: true,
             enabled: true,
+            superAdminOnly: true,
             items: [],
         },
         {
@@ -317,6 +320,7 @@ export const MenuList = {
             icon: Globe,
             isActive: true,
             enabled: true,
+            superAdminOnly: true,
             items: [],
         },
         {
