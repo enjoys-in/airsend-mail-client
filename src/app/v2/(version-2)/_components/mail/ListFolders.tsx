@@ -14,6 +14,7 @@ import { sentenceCase } from "change-case";
 import { MailBoxIcon } from "./MailboxIcons";
 
 import { API } from "@/lib/api/handler";
+import { setActiveMailbox } from "@/lib/api/mailbox-context";
 import { airsendDB, db } from "@/db";
 import { usePathname, useRouter } from "next/navigation";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
@@ -24,6 +25,8 @@ export function ListFolders() {
     const [syncingPath, setSyncingPath] = useState<string | null>(null);
     const all_mailbox = useMailStore((state) => state.all_mailbox);
     const selected_mailbox = useMailStore((state) => state.selected_mailbox);
+    const activeSharedMailbox = useMailStore((state) => state.activeSharedMailbox);
+    const setActiveSharedMailbox = useMailStore((state) => state.setActiveSharedMailbox);
     const setSelectedMailbox = useMailStore((state) => state.setSelectedMailbox);
     const setAllMailbox = useMailStore((state) => state.setAllMailbox);
     const setError = useMailStore((state) => state.setError);
@@ -134,13 +137,15 @@ export function ListFolders() {
         <Suspense fallback={<SkeletonMenuItem />}>
             <nav className="flex flex-col gap-0.5 px-2">
                 {all_mailbox?.map((folder) => {
-                    const isSelected = selected_mailbox === folder?.path || pathname.includes(folder?.path?.toLowerCase());
+                    const isSelected = !activeSharedMailbox && (selected_mailbox === folder?.path || pathname.includes(folder?.path?.toLowerCase()));
                     const isHovered = hoveredPath === folder?.path;
                     const hasUnread = folder.unread_count > 0;
 
                     return (
                         <div
                             onClick={() => {
+                                setActiveMailbox(null);
+                                setActiveSharedMailbox(null, null);
                                 setSelectedMailbox(folder.path.toLowerCase());
                                 router.push(`/v2/u/mail/${folder.path.toLowerCase()}`);
                             }}

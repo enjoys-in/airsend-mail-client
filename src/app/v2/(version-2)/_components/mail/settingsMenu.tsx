@@ -19,9 +19,12 @@ import {
     Search,
     SlidersHorizontal,
     Mail,
+    Users,
+    ShieldCheck,
     X,
 } from "lucide-react"
 import { useSettingsStore } from "@/store/settings"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { EnvelopeOpenIcon } from "@radix-ui/react-icons"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -36,13 +39,24 @@ export interface SettingsMenuItem {
 
 export const accountItems: SettingsMenuItem[] = [
     { icon: <User size={16} />, label: "Account and password", key: "account-and-password", description: "Profile, name, quota" },
+    { icon: <ShieldCheck size={16} />, label: "Security (2FA & Passkeys)", key: "security", description: "TOTP authenticator & passkeys" },
     { icon: <Pen size={16} />, label: "Signatures", key: "signatures", description: "Email signature manager" },
     { icon: <Paintbrush size={16} />, label: "Appearance", key: "appearance", description: "Themes, layouts, fonts" },
     { icon: <Bell size={16} />, label: "Notifications", key: "notifications", description: "Alerts & push updates" },
     { icon: <Import size={16} />, label: "Import via Easy Switch", key: "import-via-easy-switch", description: "Migrate from other providers" },
 ]
 
+export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
+    "security",
+    "appearance",
+    "notifications",
+    "signatures",
+    "email-privacy",
+    "messages-and-composing",
+]);
+
 export const mailItems: SettingsMenuItem[] = [
+    { icon: <Users size={16} />, label: "Shared Access", key: "shared-access", description: "Share mailbox or folders" },
     { icon: <Filter size={16} />, label: "Filters", key: "filters", description: "Rules & sieve filters" },
     { icon: <Server size={16} />, label: "IMAP/SMTP", key: "imap-smtp", description: "Protocol & alias access" },
     { icon: <EnvelopeOpenIcon height={16} width={16} />, label: "Email Config", key: "email-config", description: "Blocklists, auto-reply, vacation" },
@@ -60,7 +74,28 @@ export const allSettingsItems: SettingsMenuItem[] = [...accountItems, ...mailIte
 export const SettingsMenu = () => {
     const activeItem = useSettingsStore((s) => s.activeItem)
     const setActiveItem = useSettingsStore((s) => s.setActiveItem)
+    const { isRestrictedSettings, isUnderOrg, isGuest } = useFeatureAccess()
     const [searchQuery, setSearchQuery] = useState("")
+
+    const allowedAccountItems = useMemo(
+        () => (isRestrictedSettings ? accountItems.filter((i) => SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) : accountItems),
+        [isRestrictedSettings],
+    )
+    const allowedMailItems = useMemo(
+        () =>
+            mailItems.filter((i) => {
+                if (i.key === "shared-access" && (isUnderOrg || isGuest)) return false
+                if (isRestrictedSettings && !SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) return false
+                return true
+            }),
+        [isRestrictedSettings, isUnderOrg, isGuest],
+    )
+
+    useEffect(() => {
+        if (isRestrictedSettings && activeItem && !SAFE_RESTRICTED_SETTINGS_KEYS.has(activeItem)) {
+            setActiveItem("appearance")
+        }
+    }, [isRestrictedSettings, activeItem, setActiveItem])
 
     useEffect(() => {
         const updateTabFromHash = () => {
@@ -92,13 +127,13 @@ export const SettingsMenu = () => {
     }
 
     const filteredAccountItems = useMemo(
-        () => accountItems.filter(filterItem),
-        [searchQuery]
+        () => allowedAccountItems.filter(filterItem),
+        [allowedAccountItems, searchQuery]
     )
 
     const filteredMailItems = useMemo(
-        () => mailItems.filter(filterItem),
-        [searchQuery]
+        () => allowedMailItems.filter(filterItem),
+        [allowedMailItems, searchQuery]
     )
 
     const handleSelect = (key: string) => {
@@ -119,7 +154,7 @@ export const SettingsMenu = () => {
                         </h2>
                     </div>
                     <span className="text-[11px] font-medium text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full">
-                        {allSettingsItems.length} tabs
+                        {allowedAccountItems.length + allowedMailItems.length} tabs
                     </span>
                 </div>
 

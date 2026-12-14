@@ -69,6 +69,10 @@ const ClientDisplay = ({
     // on every unrelated change (all_emails, checkedItems, loading, ...).
     const storedMail = useMailStore((s) => s.selectedMail);
     const setSelectedMail = useMailStore((s) => s.setSelectedMail);
+    const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox);
+    const activeSharedRole = useMailStore((s) => s.activeSharedRole);
+    const canManage = !activeSharedMailbox || activeSharedRole === "manage" || activeSharedRole === "send_as";
+    const canSendAs = !activeSharedMailbox || activeSharedRole === "send_as";
     // Ignore a selectedMail left over from a different message (browser back /
     // forward, direct URL) — it showed the wrong mail's header.
     const selectedMail =
@@ -325,6 +329,8 @@ const ClientDisplay = ({
                     </div>
                 </div>
                 <div className="w-full lg:w-auto flex justify-end">
+                    {canSendAs && (
+                    <>
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button
@@ -353,7 +359,10 @@ const ClientDisplay = ({
                         </TooltipTrigger>
                         <TooltipContent>Forward</TooltipContent>
                     </Tooltip>
+                    </>
+                    )}
 
+                    {canManage && (
                     <AlertDialog>
                         <AlertDialogTrigger
                             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
@@ -387,6 +396,7 @@ const ClientDisplay = ({
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
+                    )}
                     <MailDropdown actions={dropdownActions} senderEmail={senderEmail} senderDomain={senderDomain}>
                         <Button variant="ghost" size="icon" disabled={!selectedMail}>
                             <MoreVertical className="h-4 w-4" />

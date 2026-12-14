@@ -63,7 +63,9 @@ const ClientMailCard = () => {
     const { emit, listen: listenMailEvents } = useCustomEvent(CustomEventKey.MailEvents)
     // Select the primitive only — selecting the whole account object
     // re-rendered the list whenever any account field changed.
-    const email = useAppSelector(state => state.accounts.currAccount?.email)
+    const currAccountEmail = useAppSelector(state => state.accounts.currAccount?.email)
+    const activeSharedMailbox = useMailStore(state => state.activeSharedMailbox)
+    const email = activeSharedMailbox || currAccountEmail
 
     const viewKey = email ? `${email.toLowerCase()}::${folder.toLowerCase()}` : null
 

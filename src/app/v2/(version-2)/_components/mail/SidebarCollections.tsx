@@ -2,6 +2,7 @@
 import React from "react"
 import { MailBoxListAPIResponse, MailLablesType } from "@/lib/types/MailBoxListResponse.interface"
 import { useMailStore } from "@/store/mails"
+import { setActiveMailbox } from "@/lib/api/mailbox-context"
 import { ChevronUp, Plus, Check, X, Folder, Tag } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
@@ -44,6 +45,8 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
   const setAllLabels = useMailStore((state) => state.setAllLabels)
   const setSelectedMailbox = useMailStore((state) => state.setSelectedMailbox)
   const selected_mailbox = useMailStore((state) => state.selected_mailbox)
+  const activeSharedMailbox = useMailStore((state) => state.activeSharedMailbox)
+  const setActiveSharedMailbox = useMailStore((state) => state.setActiveSharedMailbox)
 
   const isFolder = text.toLowerCase().includes("folder")
   const [items, setItems] = useState<Partial<MailBoxListAPIResponse>[]>(list)
@@ -122,10 +125,12 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
         <div className="flex flex-col gap-0.5">
           <div className="max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
             {(visibleItems as MailBoxListAPIResponse[])?.map((item) => {
-              const isSelected = selected_mailbox === item?.path || pathname.includes(item?.path?.toLowerCase());
+              const isSelected = !activeSharedMailbox && (selected_mailbox === item?.path || pathname.includes(item?.path?.toLowerCase()));
               return (
                 <div
                   onClick={() => {
+                    setActiveMailbox(null);
+                    setActiveSharedMailbox(null, null);
                     setSelectedMailbox(item?.path.toLowerCase());
                     router.push(`/v2/u/mail/${item?.path.toLowerCase()}`);
                   }}

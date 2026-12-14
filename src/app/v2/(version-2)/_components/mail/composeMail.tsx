@@ -5,8 +5,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { useSettingsStore } from "@/store/settings";
+import { useMailStore } from "@/store/mails";
 
 export default function MultiTabSystem() {
+    const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox);
+    const activeSharedRole = useMailStore((s) => s.activeSharedRole);
+    const canCompose = !activeSharedMailbox || activeSharedRole === "send_as";
 
     const {     
         setFocusedTab,
@@ -31,7 +35,9 @@ export default function MultiTabSystem() {
             {/* Compose button */}
             <Button
                 onClick={() => createTab()}
-                className="flex items-center justify-center gap-2 w-full h-9 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 shadow-sm transition-all duration-150"
+                disabled={!canCompose}
+                title={!canCompose ? "Read/Manage permission only — Send As required to compose from this shared mailbox" : undefined}
+                className="flex items-center justify-center gap-2 w-full h-9 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 shadow-sm transition-all duration-150 disabled:opacity-50"
             >
                 <Pen className="h-3.5 w-3.5" />
                 <span>Compose</span>

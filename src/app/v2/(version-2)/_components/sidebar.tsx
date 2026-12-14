@@ -38,7 +38,7 @@ type NavItem = {
     icon: React.ComponentType<{ className?: string }>
     matchPath: string
     /** Optional feature-flag key — item hidden when the flag is false */
-    featureKey?: "canAccessCalendar" | "canAccessWorkspace" | "canAccessTasks" | "canAccessFiles"
+    featureKey?: "canAccessMail" | "canAccessCalendar" | "canAccessWorkspace" | "canAccessTasks" | "canAccessFiles" | "canAccessMeet"
 }
 
 const navMain: NavItem[] = [
@@ -47,6 +47,7 @@ const navMain: NavItem[] = [
         url: "/v2/u/mail/",
         icon: Mail,
         matchPath: "/v2/u/mail",
+        featureKey: "canAccessMail",
     },
     {
         title: "Calendar",
@@ -87,7 +88,7 @@ const navMain: NavItem[] = [
         url: "/v2/workspace/calls",
         icon: Video,
         matchPath: "/v2/workspace/calls",
-        featureKey: "canAccessWorkspace",
+        featureKey: "canAccessMeet",
     },
     // {
     //     title: "Teams",
@@ -158,17 +159,17 @@ SidebarSecondaryPanel.displayName = "SidebarSecondaryPanel"
 
 export function AppSidebarV2({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname()
-    const { canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, isLoaded } = useFeatureAccess()
+    const { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet, isLoaded } = useFeatureAccess()
 
     /* Filter nav items based on feature flags */
-    const featureFlagMap = { canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles } as const
+    const featureFlagMap = { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet } as const
     const visibleNav = React.useMemo(
         () => navMain.filter((item) => {
             if (!item.featureKey) return true
             if (!isLoaded) return false         // hide gated items until config loads
             return featureFlagMap[item.featureKey]
         }),
-        [isLoaded, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles],
+        [isLoaded, canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet],
     )
 
     /* Count of feature-gated items to show as skeletons while loading */

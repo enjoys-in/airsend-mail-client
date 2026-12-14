@@ -18,6 +18,7 @@ import { useAppSelector } from "@/store/hooks";
 import { airsendDB } from "@/db";
 import { useDraftAutoSave } from "@/lib/event-bridge/useDraftAutoSave";
 import { useSettingsStore } from "@/store/settings";
+import { useMailStore } from "@/store/mails";
 import { cn } from "@/lib/utils";
 
 interface EmailChip {
@@ -99,8 +100,15 @@ export function EmailComposer({
 }: EmailComposerProps) {
   // Redux account fallback
   const reduxAccounts = useAppSelector((state) => state.accounts);
+  const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox);
+  const sharedMailboxes = useMailStore((s) => s.sharedMailboxes);
+  const activeSharedItem = activeSharedMailbox
+    ? sharedMailboxes.find((m) => m.owner_email.toLowerCase() === activeSharedMailbox.toLowerCase())
+    : null;
   const accounts = explicitAccountsList ?? reduxAccounts.accounts;
-  const initialCurrAccount = explicitAccount ?? reduxAccounts.currAccount;
+  const initialCurrAccount = explicitAccount ?? (activeSharedItem
+    ? { email: activeSharedItem.owner_email, name: reduxAccounts.currAccount?.name || activeSharedItem.name }
+    : reduxAccounts.currAccount);
 
   // Settings font preferences
   const settingsComposing = useSettingsStore((s) => s.settings?.composing);
@@ -350,7 +358,7 @@ export function EmailComposer({
               From
             </span>
 
-            {accounts.length > 0 ? (
+            {!activeSharedItem && accounts.length > 0 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
