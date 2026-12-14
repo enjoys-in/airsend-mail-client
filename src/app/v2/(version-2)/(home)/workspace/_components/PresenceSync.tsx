@@ -8,6 +8,9 @@ import { useChatStore } from "../_lib/chat-store";
 import type { PresenceStatus } from "../_lib/chat-types";
 import { workspaceApi } from "../_lib/api";
 import { isAutoStatus } from "../_lib/presence";
+import { appSocket } from "@/lib/sockets/socket";
+import { SocketEventConstants } from "@/lib/sockets/socket-constants";
+import { API } from "@/lib/api/handler";
 
 const PUBLISH_DELAY_MS = 1200;
 const IN_CALL_PHASES = new Set(["starting", "dialing", "connected"]);
@@ -49,8 +52,33 @@ export default function PresenceSync({ enabled }: { enabled: boolean }) {
     hydrate();
   }, [hydrate]);
 
-  const inCall = IN_CALL_PHASES.has(phone.state.phase);
-  const inMeeting = useInCalendarMeeting(email);
+  const [caldevStatus, setCaldevStatus] = useState<string>("online");
+
+  useEffect(() => {
+    if (!enabled || !email) return;
+    let cancelled = false;
+    API.getCaldevPresence()
+      .then(({ data }) => {
+        if (!cancelled && data?.success && data.result?.status) {
+          setCaldevStatus(String(data.result.status).toLowerCase());
+        }
+      })
+      .catch(() => undefined);
+
+    const onCaldevPresence = (payload: { email?: string; status?: string }) => {
+      if (!payload?.email || payload.email.toLowerCase() === email.toLowerCase()) {
+        setCaldevStatus(String(payload?.status || "online").toLowerCase());
+      }
+    };
+    appSocket.on(SocketEventConstants.CALDEV_PRESENCE, onCaldevPresence);
+    return () => {
+      cancelled = true;
+      appSocket.off(SocketEventConstants.CALDEV_PRESENCE, onCaldevPresence);
+    };
+  }, [enabled, email]);
+
+  const inCall = IN_CALL_PHASES.has(phone.state.phase) || caldevStatus === "in_call";
+  const inMeeting = useInCalendarMeeting(email) || caldevStatus === "in_meeting";
   const effective = resolvePresence(manual, inCall, inMeeting);
 
   useEffect(() => {

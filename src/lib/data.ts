@@ -14,6 +14,8 @@ import {
     Shield,
     Text,
     Users,
+    FolderKey,
+    Inbox,
 } from "lucide-react"
 export const ABOUT_US = [
     {
@@ -275,6 +277,22 @@ export const MenuList = {
             isActive: true,
             enabled: true,
 
+            items: [],
+        },
+        {
+            title: "Shared Mailboxes",
+            url: "/h-panel/shared-mailboxes",
+            icon: Inbox,
+            isActive: false,
+            enabled: true,
+            items: [],
+        },
+        {
+            title: "Directory & Apps",
+            url: "/h-panel/directory",
+            icon: FolderKey,
+            isActive: false,
+            enabled: true,
             items: [],
         },
         {
