@@ -139,7 +139,7 @@ export default function SharedMailboxesAdminPage() {
                 const { data } = await API.adminCreateSharedMailbox({
                     email,
                     name: displayName,
-                    domain_id: selectedDomain.id,
+                    domain_id: String(selectedDomain.id),
                 })
                 if (!data?.success) throw new Error(data?.message || "Failed to create shared mailbox")
                 toast({ title: "Shared mailbox created", description: email })
@@ -219,7 +219,7 @@ export default function SharedMailboxesAdminPage() {
     const handleUpdateShareRole = React.useCallback(
         async (shareId: string | number, nextRole: ShareRole) => {
             try {
-                const { data } = await API.adminUpdateMailboxShare(shareId, { role: nextRole })
+                const { data } = await API.adminUpdateMailboxShare(String(shareId), { role: nextRole })
                 if (data && !data.success) throw new Error(data.message)
                 toast({ title: "Permission updated" })
                 if (activeMailboxEmail) await loadSharesFor(activeMailboxEmail)
@@ -237,7 +237,7 @@ export default function SharedMailboxesAdminPage() {
     const handleRemoveShare = React.useCallback(
         async (shareId: string | number) => {
             try {
-                const { data } = await API.adminRemoveMailboxShare(shareId)
+                const { data } = await API.adminRemoveMailboxShare(String(shareId))
                 if (data && !data.success) throw new Error(data.message)
                 toast({ title: "Member removed" })
                 await Promise.all([
@@ -258,7 +258,7 @@ export default function SharedMailboxesAdminPage() {
     const handleRevokeInvitation = React.useCallback(
         async (invId: string | number) => {
             try {
-                const { data } = await API.adminRevokeShareInvitation(invId)
+                const { data } = await API.adminRevokeShareInvitation(String(invId))
                 if (data && !data.success) throw new Error(data.message)
                 toast({ title: "Invitation revoked" })
                 await Promise.all([
