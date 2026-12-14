@@ -44,6 +44,8 @@ export function useFeatureAccess() {
         canAccessMeet,
         /** The profile has been fetched, so the scope flags above are final. */
         profileReady,
+        /** Navigation icons can render once server `/me` profile or user-config settings have loaded. */
+        navReady: profileReady || isLoaded,
         canAccessSettings,
         isUnderOrg,
         isGuest,

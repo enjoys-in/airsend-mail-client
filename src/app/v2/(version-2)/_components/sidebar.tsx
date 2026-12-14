@@ -159,22 +159,22 @@ SidebarSecondaryPanel.displayName = "SidebarSecondaryPanel"
 
 export function AppSidebarV2({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname()
-    const { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet, isLoaded } = useFeatureAccess()
+    const { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet, navReady } = useFeatureAccess()
 
     /* Filter nav items based on feature flags */
     const featureFlagMap = { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet } as const
     const visibleNav = React.useMemo(
         () => navMain.filter((item) => {
             if (!item.featureKey) return true
-            if (!isLoaded) return false         // hide gated items until config loads
+            if (!navReady) return false         // hide gated items until `/me` profile or config loads
             return featureFlagMap[item.featureKey]
         }),
-        [isLoaded, canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet],
+        [navReady, canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet],
     )
 
     /* Count of feature-gated items to show as skeletons while loading */
     const gatedCount = navMain.filter((item) => item.featureKey).length
-    const showSkeletons = !isLoaded
+    const showSkeletons = !navReady
 
     return (
         <Sidebar
