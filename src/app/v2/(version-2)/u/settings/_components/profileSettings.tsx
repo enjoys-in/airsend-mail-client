@@ -36,7 +36,7 @@ export default function ProfileSettings({ email }: { email: string }) {
   const isUnderOrg = planInfo ? planInfo.is_under_org : Boolean(currAccount?.hasOrgs || configUnderOrg);
   const isFreePlan = planInfo ? planInfo.is_free_plan : !isUnderOrg;
   const footerLocked = !isUnderOrg && isFreePlan;
-  const defaultFooterEnabled = isUnderOrg ? false : true;
+  const defaultFooterEnabled = true;
 
   const [selectedEmail, setSelectedEmail] = useState(
     currAccount?.email || email,
@@ -61,11 +61,9 @@ export default function ProfileSettings({ email }: { email: string }) {
   const [footerEnabled, setFooterEnabled] = useState(defaultFooterEnabled);
   const [secureEmailEnabled, setSecureEmailEnabled] = useState(false);
 
-  const resolvedSavedFooter = isUnderOrg
-    ? Boolean(settings?.email_settings?.email_footer?.footer_enabled === true)
-    : footerLocked
-      ? true
-      : (settings?.email_settings?.email_footer?.footer_enabled ?? true);
+  const resolvedSavedFooter = footerLocked
+    ? true
+    : (settings?.email_settings?.email_footer?.footer_enabled ?? true);
 
   /* ---- sync from store on load / account switch ---- */
   useEffect(() => {
@@ -279,25 +277,19 @@ export default function ProfileSettings({ email }: { email: string }) {
             <SettingToggleRow
               label="Airsend Mail footer"
               description={
-                isUnderOrg
-                  ? "Disabled by default for organization accounts."
-                  : footerLocked
-                    ? "Appends 'Sent with Airsend Mail' (with a link) to outgoing messages. Upgrade to a paid plan to remove."
-                    : "Appends 'Sent with Airsend Mail' to outgoing messages"
+                footerLocked
+                  ? "Appends 'Sent via Airsend' (with a link) to outgoing messages. Upgrade to a paid plan to remove."
+                  : "Appends 'Sent via Airsend' to outgoing messages"
               }
-              tooltip="Includes 'Sent with Airsend Mail' with a link at the bottom of outgoing emails"
-              checked={isUnderOrg ? false : footerLocked ? true : footerEnabled}
-              disabled={isUnderOrg || footerLocked}
+              tooltip="Includes 'Sent via Airsend' with a link at the bottom of outgoing emails"
+              checked={footerLocked ? true : footerEnabled}
+              disabled={footerLocked}
               onCheckedChange={(checked) => {
-                if (isUnderOrg || footerLocked) return;
+                if (footerLocked) return;
                 setFooterEnabled(checked);
               }}
               badge={
-                isUnderOrg ? (
-                  <Badge variant="secondary" className="text-[10px]">
-                    Disabled in Org
-                  </Badge>
-                ) : footerLocked ? (
+                footerLocked ? (
                   <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-600 dark:text-amber-400">
                     <Crown className="size-2.5 mr-1" /> Paid Feature
                   </Badge>
@@ -307,7 +299,7 @@ export default function ProfileSettings({ email }: { email: string }) {
             {footerLocked && (
               <div className="mx-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs">
                 <span className="text-muted-foreground">
-                  The Airsend Mail footer is enabled on Free personal accounts. Upgrade to remove it from outgoing messages.
+                  The &apos;Sent via Airsend&apos; footer is enabled on Free personal accounts. Upgrade to remove it from outgoing messages.
                 </span>
                 <Link
                   href="/pricing"
