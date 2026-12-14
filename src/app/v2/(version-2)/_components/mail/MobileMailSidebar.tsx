@@ -156,16 +156,16 @@ export function MobileMailSidebar() {
                     <span className="truncate text-xs capitalize">
                       {mailbox.title}
                     </span>
-                    {(mailbox.total_count ?? 0) > 0 && (
+                    {(hasUnread ? (mailbox.unread_count ?? 0) : (mailbox.total_count ?? 0)) > 0 && (
                       <span
                         className={cn(
                           "ml-auto text-[10px] font-medium tabular-nums",
                           hasUnread
-                            ? "text-foreground font-semibold"
+                            ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
                             : "text-muted-foreground",
                         )}
                       >
-                        {mailbox.total_count}
+                        {hasUnread ? mailbox.unread_count : mailbox.total_count}
                       </span>
                     )}
                   </Link>

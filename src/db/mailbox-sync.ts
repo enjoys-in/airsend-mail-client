@@ -10,6 +10,7 @@
  * asks for them separately.
  */
 import { airsendDB, db } from "@/db";
+import { useMailStore } from "@/store/mails";
 
 const LIST_MAX_AGE_MS = 30 * 60 * 1000;
 
@@ -74,17 +75,58 @@ export async function markListStale(email: string | undefined | null, folders?: 
 /** Same, for the account on screen (used where only the event is known, not the account). */
 export const markCurrentListStale = (folders?: string[]) => markListStale(airsendDB.getMailAccount(), folders);
 
-/** Writes server folder counts into the cached mailboxes; the sidebar reads them live. */
+/** Writes server folder counts into the cached mailboxes and Zustand store; the sidebar reads them live. */
 export async function applyFolderCounts(counts: Record<string, FolderCounts> | undefined | null): Promise<void> {
     if (!counts) return;
+    const normalized = new Map<string, { total_count: number; unread_count: number; read_count: number }>();
     for (const [path, c] of Object.entries(counts)) {
         const total = Number(c?.total_count) || 0;
         const unread = Number(c?.unread_count) || 0;
+        const entry = { total_count: total, unread_count: unread, read_count: Math.max(0, total - unread) };
+        normalized.set(path.toLowerCase(), entry);
         await db.mailboxes
             .where("path")
             .equalsIgnoreCase(path)
-            .modify({ total_count: total, unread_count: unread, read_count: Math.max(0, total - unread) } as any)
+            .modify(entry as any)
             .catch(() => { });
+    }
+    if (normalized.size > 0) {
+        const { all_mailbox, setAllMailbox } = useMailStore.getState();
+        if (Array.isArray(all_mailbox) && all_mailbox.length > 0) {
+            setAllMailbox(
+                all_mailbox.map((m) => {
+                    const next = m.path ? normalized.get(m.path.toLowerCase()) : undefined;
+                    return next ? { ...m, ...next } : m;
+                }) as any,
+            );
+        }
+    }
+}
+
+/** Optimistically adjust a folder's unread count (e.g. +1 / -1) in Dexie and Zustand until server counts arrive. */
+export async function adjustFolderUnreadCount(folder: string | undefined | null, delta: number): Promise<void> {
+    if (!folder || delta === 0) return;
+    const key = folder.toLowerCase();
+    await db.mailboxes
+        .where("path")
+        .equalsIgnoreCase(folder)
+        .modify((m: any) => {
+            const nextUnread = Math.max(0, (Number(m.unread_count) || 0) + delta);
+            const total = Number(m.total_count) || 0;
+            m.unread_count = nextUnread;
+            m.read_count = Math.max(0, total - nextUnread);
+        })
+        .catch(() => { });
+    const { all_mailbox, setAllMailbox } = useMailStore.getState();
+    if (Array.isArray(all_mailbox) && all_mailbox.length > 0) {
+        setAllMailbox(
+            all_mailbox.map((m) => {
+                if (m.path?.toLowerCase() !== key) return m;
+                const nextUnread = Math.max(0, (Number(m.unread_count) || 0) + delta);
+                const total = Number(m.total_count) || 0;
+                return { ...m, unread_count: nextUnread, read_count: Math.max(0, total - nextUnread) };
+            }) as any,
+        );
     }
 }
 

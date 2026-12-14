@@ -67,7 +67,7 @@ const DAY_NAMES: Record<string, string> = { MO: "Mon", TU: "Tue", WE: "Wed", TH:
 /** RRULE → "Weekly on weekdays", "Every 2 weeks on Mon, Wed", "Monthly, 10 times", … */
 function repeatText(rrule: string, start: Date): string {
   const parts = Object.fromEntries(
-    rrule.split(";").map((p) => {
+    (rrule || "").split(";").map((p) => {
       const [k, v = ""] = p.split("=");
       return [k.toUpperCase(), v.toUpperCase()];
     }),

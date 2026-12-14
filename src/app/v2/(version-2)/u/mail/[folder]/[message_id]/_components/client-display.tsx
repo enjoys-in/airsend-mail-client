@@ -105,7 +105,7 @@ const ClientDisplay = ({
         [selectedMail?.subject]
     );
     const senderDomain = useMemo(
-        () => senderEmail?.split("@")[1] || "",
+        () => (senderEmail || "").split("@")[1] || "",
         [senderEmail]
     );
     const decryptedRecipient = useMemo(
@@ -172,7 +172,7 @@ const ClientDisplay = ({
         if (selectedMail && !selectedMail.is_read) {
             handleMarkRead();
         }
-    }, [selectedMail?.message_id]);
+    }, [selectedMail?.message_id, selectedMail?.is_read]);
 
     const dropdownActions: MailDropdownActions = {
         onReply: handleReply,
@@ -313,7 +313,7 @@ const ClientDisplay = ({
                                             <div className="line-clamp-2 break-all">{decryptedSubject}</div>
 
                                             <div className="text-right text-muted-foreground">mailed-by:</div>
-                                            <div>{decryptedRecipient?.split("@")[1]}</div>
+                                            <div>{(decryptedRecipient || "").split("@")[1] || ""}</div>
 
                                             <div className="text-right text-muted-foreground">security:</div>
                                             <div className="flex items-center gap-1">

@@ -14,8 +14,12 @@ const FileAttachment = ({
 }) => {
     const { toast } = useToast()
 
-    const getFileIcon = (filename: string) => {
-        const ext = filename.split('.').pop()?.toLowerCase()
+    const getDisplayName = (attachment: FileAttachmentInterface, index: number) =>
+        attachment.filename ||
+        (attachment.mimeType?.toLowerCase().includes('calendar') ? 'invite.ics' : `attachment-${index + 1}`)
+
+    const getFileIcon = (filename?: string | null) => {
+        const ext = (filename || '').split('.').pop()?.toLowerCase()
         switch (ext) {
             case 'pdf':
                 return <FaFilePdf className="w-6 h-6 text-red-600" />
@@ -50,9 +54,10 @@ const FileAttachment = ({
         const blob = new Blob([arrayBuffer], { type: attachment.mimeType })
         const url = URL.createObjectURL(blob)
 
+        const displayName = getDisplayName(attachment, index)
         const a = document.createElement('a')
         a.href = url
-        a.download = attachment.filename
+        a.download = displayName
         document.body.appendChild(a)
         a.click()
         a.remove()
@@ -73,21 +78,23 @@ const FileAttachment = ({
 
             {/* Attachments Grid */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {attachments.map((attachment, index) => (
+                {attachments.map((attachment, index) => {
+                    const displayName = getDisplayName(attachment, index)
+                    return (
                     <div
-                        key={attachment.filename}
+                        key={`${displayName}-${index}`}
                         className="relative group overflow-hidden rounded-md border border-border bg-transparent shadow-sm"
                     >
                         {/* Media Preview */}
-                        {attachment.mimeType.startsWith("image/") ? (
+                        {attachment.mimeType?.startsWith("image/") ? (
                             <img
                                 src={handlePreview(index)}
-                                alt={attachment.filename}
+                                alt={displayName}
                                 className="h-40 w-full object-cover"
                             />
                         ) : (
                             <div className="h-40 w-full flex items-center justify-center bg-muted">
-                                {getFileIcon(attachment.filename)}
+                                {getFileIcon(displayName)}
                             </div>
                         )}
 
@@ -103,8 +110,8 @@ const FileAttachment = ({
                         >
                             {/* File Info */}
                             <div className="p-3">
-                                <div className="truncate text-sm font-medium">{attachment.filename}</div>
-                                <div className="text-xs text-gray-300">{attachment.mimeType}</div>
+                                <div className="truncate text-sm font-medium">{displayName}</div>
+                                <div className="text-xs text-gray-300">{attachment.mimeType || 'application/octet-stream'}</div>
                             </div>
 
                             {/* Actions */}
@@ -129,7 +136,7 @@ const FileAttachment = ({
                             </div>
                         </div>
                     </div>
-                ))}
+                )})}
             </div>
 
         </div>

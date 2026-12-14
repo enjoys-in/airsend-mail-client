@@ -9,7 +9,7 @@ import { useMailStore } from "@/store/mails";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { API } from "@/lib/api/handler";
 import { airsendDB } from "@/db";
-import { applyMailActionResult } from "@/db/mailbox-sync";
+import { adjustFolderUnreadCount, applyMailActionResult } from "@/db/mailbox-sync";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
 import { Security } from "@/lib/security";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
@@ -195,29 +195,35 @@ export function useMailActions() {
     const handleReplyAll = useCallback(() => openCompose("reply-all"), [openCompose]);
     const handleForward = useCallback(() => openCompose("forward"), [openCompose]);
 
+    const { emit: emitSyncMailCounts } = useCustomEvent(CustomEventKey.SyncMailCounts);
+
     // ── Mark as read ─────────────────────────────────────────────────────
 
     const handleMarkRead = useCallback(async () => {
         if (!selectedMail || selectedMail.is_read) return;
+        const currentFolder = folder || (params?.folder as string);
+        const msgId = selectedMail.message_id;
+
+        // Optimistically mark read in list + detail + sidebar unread badge
+        const latestEmails = useMailStore.getState().all_emails || [];
+        setAllEmails(latestEmails.map((m) => (m.message_id === msgId ? { ...m, is_read: true } : m)));
+        setSelectedMail({ ...selectedMail, is_read: true } as any);
+        void airsendDB.updateItem("mails", msgId, { is_read: true });
+        void adjustFolderUnreadCount(currentFolder, -1);
+
         try {
-            const currentFolder = folder || (params?.folder as string);
             const { data } = await API.handleMailEvents(
-                { action: "mark_as_read", message_id: [selectedMail.message_id] },
+                { action: "mark_as_read", message_id: [msgId] },
                 currentFolder
             );
-            // Update Zustand store
-            const updated = all_emails?.map((m) =>
-                m.message_id === selectedMail.message_id ? { ...m, is_read: true } : m
-            ) || [];
-            setAllEmails(updated);
-            setSelectedMail({ ...selectedMail, is_read: true } as any);
-            // Update IDB
-            await airsendDB.updateItem("mails", selectedMail.message_id, { is_read: true });
-            await applyActionResult(data, selectedMail.message_id, currentFolder, false);
+            await applyActionResult(data, msgId, currentFolder, false);
+            if (!data?.result?.counts && currentFolder) {
+                emitSyncMailCounts(currentFolder);
+            }
         } catch {
             // Silently fail — non-critical
         }
-    }, [selectedMail, folder, params?.folder, all_emails, setAllEmails, setSelectedMail]);
+    }, [selectedMail, folder, params?.folder, setAllEmails, setSelectedMail, emitSyncMailCounts]);
 
     // ── Delete ───────────────────────────────────────────────────────────
 
@@ -287,6 +293,9 @@ export function useMailActions() {
             setAllEmails(updated);
             await airsendDB.updateItem("mails", selectedMail.message_id, { is_read: false });
             await applyActionResult(data, selectedMail.message_id, currentFolder, false);
+            if (!data?.result?.counts && currentFolder) {
+                emitSyncMailCounts(currentFolder);
+            }
             toast.success("Marked as unread");
             router.push(`/v2/u/mail/${currentFolder}`);
         } catch (err: any) {

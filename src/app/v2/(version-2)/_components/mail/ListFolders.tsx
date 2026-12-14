@@ -187,12 +187,14 @@ export function ListFolders() {
                                         <RefreshCcw size={12} className={syncingPath === folder?.path ? "animate-spin" : ""} />
                                     </button>
                                 )}
-                                {folder?.total_count > 0 && (
+                                {(hasUnread ? folder.unread_count : folder?.total_count) > 0 && (
                                     <span className={cn(
                                         "text-[11px] tabular-nums min-w-[1.25rem] text-center",
-                                        hasUnread ? "text-foreground font-semibold" : "text-muted-foreground/50"
+                                        hasUnread
+                                            ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
+                                            : "text-muted-foreground/50"
                                     )}>
-                                        {folder.total_count}
+                                        {hasUnread ? folder.unread_count : folder.total_count}
                                     </span>
                                 )}
                             </div>
