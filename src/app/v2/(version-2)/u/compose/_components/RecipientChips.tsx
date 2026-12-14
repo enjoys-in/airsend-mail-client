@@ -181,7 +181,7 @@ export default function RecipientChips({
                 >
                   <span
                     className={cn(
-                      "flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white",
+                      "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-semibold leading-none text-white",
                       chip.isValid ? avatarColor(chip.email) : "bg-destructive"
                     )}
                   >
@@ -261,7 +261,7 @@ export default function RecipientChips({
               ? placeholder ?? `Add ${label.toLowerCase()} recipients`
               : ""
           }
-          className="h-6.5 flex-1 min-w-[140px] bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/60 outline-none disabled:cursor-not-allowed"
+          className="h-[26px] flex-1 min-w-[140px] bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/60 outline-none disabled:cursor-not-allowed"
         />
       </div>
       </PopoverPrimitive.Anchor>
