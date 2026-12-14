@@ -209,7 +209,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                         </Badge>
                     </CardTitle>
                     <CardDescription>
-                        Protect your Airsend sign-in with an 8-digit TOTP code from Google Authenticator, 1Password, or Authy.
+                        Protect your Airsend sign-in with a 6-digit TOTP code from Google Authenticator, Microsoft Authenticator, 1Password, or Authy.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -234,18 +234,18 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                                     />
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                    Scan this QR code with your authenticator app, then enter the 8-digit code below.
+                                    Scan this QR code with your authenticator app, then enter the 6-digit code below.
                                 </p>
                             </div>
                             <div className="space-y-1.5">
-                                <Label>Enter 8-digit verification code</Label>
+                                <Label>Enter 6-digit verification code</Label>
                                 <Input
                                     value={totpCode}
                                     onChange={(e) => setTotpCode(e.target.value)}
-                                    placeholder="12345678"
-                                    maxLength={8}
+                                    placeholder="123456"
+                                    maxLength={6}
                                     inputMode="numeric"
-                                    className="w-44 font-mono tracking-widest"
+                                    className="w-40 font-mono tracking-widest"
                                     required
                                 />
                             </div>
@@ -275,7 +275,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                                 <Input
                                     value={disableCode}
                                     onChange={(e) => setDisableCode(e.target.value)}
-                                    placeholder="8-digit or backup code"
+                                    placeholder="6-digit or backup code"
                                     className="w-56 font-mono"
                                     required
                                 />

@@ -79,7 +79,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
         if (result?.requires_mfa_setup && result?.mfa_token) {
             setMfaSetup({
                 mfa_token: result.mfa_token,
-                digits: result.digits ?? 8,
+                digits: result.digits ?? 6,
             })
             setChangeToken(null)
             setMfaToken(null)
@@ -316,7 +316,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                             </div>
                             <h1 className="text-xl font-bold dark:text-gray-50">Set Up Two-Factor Authentication</h1>
                             <p className="text-xs text-muted-foreground">
-                                Your organization requires 2FA. Scan this QR code in your authenticator app and enter the 8-digit code.
+                                Your organization requires 2FA. Scan this QR code in your authenticator app and enter the 6-digit code.
                             </p>
                         </div>
                         <div className="flex justify-center">
@@ -332,14 +332,14 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                             </div>
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="setup-totp">8-Digit Code</Label>
+                            <Label htmlFor="setup-totp">6-Digit Code</Label>
                             <Input
                                 id="setup-totp"
                                 type="text"
                                 inputMode="numeric"
                                 autoFocus
-                                maxLength={8}
-                                placeholder="12345678"
+                                maxLength={6}
+                                placeholder="123456"
                                 value={totpCode}
                                 className="rounded-none text-center tracking-widest font-mono"
                                 onChange={(e) => setTotpCode(e.target.value)}
@@ -366,7 +366,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                             </div>
                             <h1 className="text-xl font-bold dark:text-gray-50">Two-Factor Authentication</h1>
                             <p className="text-xs text-muted-foreground">
-                                Enter the 8-digit code from your authenticator app or a backup code.
+                                Enter the 6-digit code from your authenticator app or a backup code.
                             </p>
                         </div>
                         <div className="flex flex-col gap-4">
@@ -378,7 +378,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
                                     inputMode="numeric"
                                     autoFocus
                                     maxLength={9}
-                                    placeholder="12345678"
+                                    placeholder="123456"
                                     value={totpCode}
                                     className="rounded-none text-center tracking-widest font-mono"
                                     onChange={(e) => setTotpCode(e.target.value)}
