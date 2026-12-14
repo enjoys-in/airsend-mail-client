@@ -7,7 +7,8 @@ import { usePhone } from "../phone/_lib/phone-context";
 import { useChatStore } from "../_lib/chat-store";
 import type { PresenceStatus } from "../_lib/chat-types";
 import { workspaceApi } from "../_lib/api";
-import { isAutoStatus } from "../_lib/presence";
+import { getActiveOutOfOfficeStatus, isAutoStatus } from "../_lib/presence";
+import { useSettingsStore } from "@/store/settings";
 import { appSocket } from "@/lib/sockets/socket";
 import { SocketEventConstants } from "@/lib/sockets/socket-constants";
 import { API } from "@/lib/api/handler";
@@ -45,8 +46,26 @@ export default function PresenceSync({ enabled }: { enabled: boolean }) {
   const storeTeams = useChatStore((s) => s.teams);
   const hydrate = useChatStore((s) => s.hydrateManualPresence);
   const setEffective = useChatStore((s) => s.setEffectiveStatus);
+  const setOooStatus = useChatStore((s) => s.setOooStatus);
+  const vacationSender = useSettingsStore((s) => s.settings?.vacationSender);
   const [fetchedTeamIds, setFetchedTeamIds] = useState<string[]>([]);
+  const [oooTick, setOooTick] = useState(() => Date.now());
   const lastPublished = useRef("");
+
+  useEffect(() => {
+    const id = setInterval(() => setOooTick(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const oooStatus = useMemo(
+    () => getActiveOutOfOfficeStatus(vacationSender, oooTick),
+    [vacationSender, oooTick],
+  );
+  const effectiveCustom = oooStatus || custom;
+
+  useEffect(() => {
+    setOooStatus(oooStatus);
+  }, [oooStatus, setOooStatus]);
 
   useEffect(() => {
     hydrate();
@@ -106,18 +125,18 @@ export default function PresenceSync({ enabled }: { enabled: boolean }) {
 
   useEffect(() => {
     if (!enabled || !email || teamIds.length === 0) return;
-    const key = `${email}|${effective}|${custom}|${teamIds.join(",")}`;
+    const key = `${email}|${effective}|${effectiveCustom}|${teamIds.join(",")}`;
     if (key === lastPublished.current) return;
     const timer = setTimeout(() => {
       lastPublished.current = key;
       for (const teamId of teamIds) {
-        workspaceApi.updateMyStatus(teamId, effective, custom, email).catch(() => {
+        workspaceApi.updateMyStatus(teamId, effective, effectiveCustom, email).catch(() => {
           lastPublished.current = "";
         });
       }
     }, PUBLISH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [enabled, email, effective, custom, teamIds]);
+  }, [enabled, email, effective, effectiveCustom, teamIds]);
 
   useEffect(() => {
     if (!enabled || !email || teamIds.length === 0 || !isAutoStatus(effective)) return;

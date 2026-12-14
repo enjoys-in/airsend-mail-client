@@ -23,6 +23,7 @@ const roleLabel: Record<Role, string> = { owner: "Owner", admin: "Admin", member
 
 export default function GroupMembersDialog({ group, currentUserId, open, onOpenChange, onLeft }: GroupMembersDialogProps) {
   const fetchDMs = useChatStore((s) => s.fetchDMs);
+  const members = useChatStore((s) => s.members);
   const [newEmail, setNewEmail] = useState("");
   const [name, setName] = useState(group.name ?? "");
   const [busy, setBusy] = useState(false);
@@ -82,16 +83,31 @@ export default function GroupMembersDialog({ group, currentUserId, open, onOpenC
         <ul className="max-h-72 divide-y divide-border/50 overflow-y-auto" data-testid="group-member-list">
           {group.participants.map((person) => {
             const role = roleOf(person.userId);
+            const memberRecord = members.find((m) => m.email?.toLowerCase() === person.userId.toLowerCase());
+            const customStatus = person.customStatus || memberRecord?.customStatus;
+            const presenceStatus = person.status || memberRecord?.status || "offline";
             return (
               <li key={person.userId} className="flex items-center gap-2 py-2" data-testid="group-member">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">
+                  <p className="truncate text-sm font-medium flex items-center gap-1.5">
+                    <span
+                      className={`size-2 rounded-full shrink-0 ${
+                        presenceStatus === "online"
+                          ? "bg-emerald-500"
+                          : presenceStatus === "idle"
+                            ? "bg-yellow-500"
+                            : presenceStatus === "dnd" || presenceStatus === "in_call" || presenceStatus === "in_meeting"
+                              ? "bg-red-500"
+                              : "bg-gray-400"
+                      }`}
+                    />
                     {person.displayName}
                     {person.userId.toLowerCase() === me ? " (you)" : ""}
                   </p>
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
                     {role === "owner" ? <Crown className="size-3 text-amber-500" /> : role === "admin" ? <Shield className="size-3 text-blue-500" /> : null}
                     {roleLabel[role]}
+                    {customStatus ? ` · ${customStatus}` : ""}
                   </p>
                 </div>
                 {isOwner && role !== "owner" && (

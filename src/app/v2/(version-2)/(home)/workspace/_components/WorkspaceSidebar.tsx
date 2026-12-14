@@ -92,6 +92,7 @@ export default function WorkspaceSidebar() {
     members,
     myStatus,
     myCustomStatus,
+    oooStatus,
     effectiveStatus,
     currentUserId,
     setMyStatus,
@@ -505,7 +506,7 @@ export default function WorkspaceSidebar() {
             <StatusCard
               currentStatus={myStatus}
               autoStatus={isAutoStatus(effectiveStatus) ? effectiveStatus : undefined}
-              customStatus={myCustomStatus || undefined}
+              customStatus={oooStatus || myCustomStatus || undefined}
               displayName="You"
               onStatusChange={setMyStatus}
               onCustomStatusChange={setMyCustomStatus}

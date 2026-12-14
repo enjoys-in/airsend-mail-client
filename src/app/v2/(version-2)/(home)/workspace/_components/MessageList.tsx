@@ -379,26 +379,62 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   if (dm && !channel) {
     const other = getDMPartner(dm, currentUserId);
     const isGroup = dm.kind === "group";
+    const resolveCustomStatus = (userId?: string, participantCustom?: string) => {
+      if (participantCustom) return participantCustom;
+      if (!userId) return undefined;
+      return members.find((m: any) => m.email?.toLowerCase() === userId.toLowerCase())?.customStatus;
+    };
+    const partnerCustomStatus = !isGroup ? resolveCustomStatus(other?.userId, other?.customStatus) : undefined;
+    const groupStatuses = isGroup
+      ? dm.participants
+          .filter((p) => !p.unavailable && p.userId?.toLowerCase() !== currentUserId.toLowerCase())
+          .map((p) => ({
+            userId: p.userId,
+            name: p.displayName,
+            customStatus: resolveCustomStatus(p.userId, p.customStatus),
+          }))
+          .filter((x): x is { userId: string; name: string; customStatus: string } => Boolean(x.customStatus))
+      : [];
     return (
       <div className="flex flex-1 flex-col overflow-hidden">
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/40 px-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <MobileWorkspaceSidebar />
-            {isGroup ? <Users className="size-4 text-muted-foreground" /> : <UserIcon className="size-4 text-muted-foreground" />}
-            <h3 className="text-sm font-semibold" data-testid="dm-title">
+            {isGroup ? <Users className="size-4 shrink-0 text-muted-foreground" /> : <UserIcon className="size-4 shrink-0 text-muted-foreground" />}
+            <h3 className="text-sm font-semibold truncate" data-testid="dm-title">
               {other?.displayName ?? "Direct Message"}
             </h3>
             {!isGroup && other && !other.unavailable && (
-              <UserPresenceBadge status={other.status} showText className="ml-1" />
+              <UserPresenceBadge
+                status={other.status}
+                customStatus={partnerCustomStatus}
+                showText
+                className="ml-1 min-w-0"
+              />
             )}
             {isGroup && (
               <button
                 type="button"
-                className="rounded px-1.5 text-xs text-muted-foreground hover:bg-muted"
+                className="rounded px-1.5 text-xs text-muted-foreground hover:bg-muted shrink-0"
                 onClick={() => setGroupDialogOpen(true)}
                 data-testid="group-open-members"
               >
                 {dm.participants.length} people
+              </button>
+            )}
+            {isGroup && groupStatuses.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setGroupDialogOpen(true)}
+                title={groupStatuses.map((s) => `${s.name}: ${s.customStatus}`).join("\n")}
+                className="hidden sm:inline-flex items-center gap-1 truncate max-w-[260px] rounded-full border border-border/60 bg-accent/40 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent"
+              >
+                <span className="size-1.5 rounded-full bg-amber-400 shrink-0" />
+                <span className="truncate">
+                  {groupStatuses.length === 1
+                    ? `${groupStatuses[0].name}: ${groupStatuses[0].customStatus}`
+                    : `${groupStatuses[0].name}: ${groupStatuses[0].customStatus} (+${groupStatuses.length - 1})`}
+                </span>
               </button>
             )}
           </div>
@@ -465,6 +501,24 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
                 <h2 className="mt-2 text-lg font-bold">
                   {other?.displayName ?? "Direct Message"}
                 </h2>
+                {!isGroup && partnerCustomStatus && (
+                  <p className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-accent/40 px-2.5 py-0.5 text-xs text-muted-foreground">
+                    <span className="size-1.5 rounded-full bg-amber-400 shrink-0" />
+                    {partnerCustomStatus}
+                  </p>
+                )}
+                {isGroup && groupStatuses.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
+                    {groupStatuses.slice(0, 4).map((gs) => (
+                      <span
+                        key={gs.userId}
+                        className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-accent/40 px-2 py-0.5 text-[11px] text-muted-foreground"
+                      >
+                        <span className="font-medium text-foreground">{gs.name}:</span> {gs.customStatus}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <p className="text-sm text-muted-foreground">
                   This is the beginning of your conversation.
                 </p>
@@ -950,6 +1004,14 @@ function MessageBubble({
                 </span>
               )}
               {author && <RoleBadge role={author.role} />}
+              {author?.customStatus && (
+                <span
+                  title={author.customStatus}
+                  className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-accent/50 px-1.5 py-0 text-[10px] text-muted-foreground truncate max-w-[200px]"
+                >
+                  {author.customStatus}
+                </span>
+              )}
               <span className="text-[11px] text-muted-foreground">
                 {time}
               </span>

@@ -55,6 +55,7 @@ export default function ChannelSidebar() {
     activeChannelId,
     activeDmId,
     directMessages,
+    members,
     currentUserId,
     setActiveChannel,
     setActiveDm,
@@ -224,6 +225,18 @@ export default function ChannelSidebar() {
             >
               {directMessages.map((dm: any) => {
                 const other = getDMPartner(dm, currentUserId);
+                const isGroup = dm.kind === "group";
+                const resolveCustom = (id?: string, pc?: string) =>
+                  pc || (id ? members.find((m: any) => m.email?.toLowerCase() === id.toLowerCase())?.customStatus : undefined);
+                const dmCustomStatus = isGroup
+                  ? dm.participants
+                      .filter((p: any) => !p.unavailable && p.userId?.toLowerCase() !== currentUserId.toLowerCase())
+                      .map((p: any) => {
+                        const cs = resolveCustom(p.userId, p.customStatus);
+                        return cs ? `${p.displayName}: ${cs}` : null;
+                      })
+                      .find(Boolean)
+                  : resolveCustom(other.userId, other.customStatus);
                 return (
                   <button
                     key={dm.id}
@@ -231,6 +244,7 @@ export default function ChannelSidebar() {
                       setActiveDm(dm.id);
                       setMobileSidebarOpen(false);
                     }}
+                    title={dmCustomStatus || undefined}
                     className={cn(
                       "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
                       activeDmId === dm.id
@@ -253,9 +267,16 @@ export default function ChannelSidebar() {
                         )}
                       />
                     </span>
-                    <span className="truncate text-xs">
-                      {other.displayName}
-                    </span>
+                    <div className="min-w-0 flex-1 text-left">
+                      <span className="block truncate text-xs">
+                        {other.displayName}
+                      </span>
+                      {dmCustomStatus && (
+                        <span className="block truncate text-[10px] text-muted-foreground/80">
+                          {dmCustomStatus}
+                        </span>
+                      )}
+                    </div>
                     {dm.unreadCount > 0 && (
                       <span className="ml-auto flex size-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                         {dm.unreadCount}

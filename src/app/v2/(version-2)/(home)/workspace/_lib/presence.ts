@@ -41,3 +41,45 @@ export function isBusyStatus(status: string | undefined | null): boolean {
 export function isAutoStatus(status: string | undefined | null): boolean {
   return status === "in_call" || status === "in_meeting";
 }
+
+/**
+ * Derive an active Out-of-Office custom status string from `account_settings.vacationSender`.
+ * Returns `null` when disabled or outside the configured `startDate`–`endDate` range.
+ */
+export function getActiveOutOfOfficeStatus(vacationSender: unknown, nowMs = Date.now()): string | null {
+  if (!vacationSender || typeof vacationSender !== "object") return null;
+  const v = vacationSender as Record<string, any>;
+  if (!v.enabled) return null;
+
+  const rawStart = v.startDate || v.ON_NEW_MESSAGE?.startDate || "";
+  const rawEnd = v.endDate || v.ON_NEW_MESSAGE?.endDate || "";
+  const rawMessage = v.message || v.ON_NEW_MESSAGE?.message || "";
+
+  if (rawStart) {
+    const start = new Date(rawStart);
+    if (!Number.isNaN(start.getTime())) {
+      start.setHours(0, 0, 0, 0);
+      if (nowMs < start.getTime()) return null;
+    }
+  }
+
+  let endDateObj: Date | null = null;
+  if (rawEnd) {
+    const end = new Date(rawEnd);
+    if (!Number.isNaN(end.getTime())) {
+      end.setHours(23, 59, 59, 999);
+      if (nowMs > end.getTime()) return null;
+      endDateObj = end;
+    }
+  }
+
+  const normalizedMsg = String(rawMessage).replace(/\s+/g, " ").trim();
+  if (normalizedMsg) {
+    const shortMsg = normalizedMsg.length > 80 ? `${normalizedMsg.slice(0, 77)}...` : normalizedMsg;
+    return `Out of Office: ${shortMsg}`;
+  }
+  if (endDateObj) {
+    return `Out of Office (until ${endDateObj.toLocaleDateString([], { month: "short", day: "numeric" })})`;
+  }
+  return "Out of Office";
+}

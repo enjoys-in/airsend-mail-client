@@ -30,7 +30,12 @@ export default function UserPresenceBadge({
         )}
       />
       {showText && (
-        <span className="text-xs text-muted-foreground capitalize truncate max-w-[120px]">
+        <span
+          className={cn(
+            "text-xs text-muted-foreground truncate max-w-[240px]",
+            !customStatus && "capitalize",
+          )}
+        >
           {customStatus || getStatusLabel(status)}
         </span>
       )}

@@ -458,13 +458,15 @@ function handleWSEvent(msg: WorkspaceWSIncoming) {
       const data = msg.data;
       if (data.email) {
         const nextStatus = data.status as PresenceStatus;
+        const hasCustom = data.custom_status !== undefined;
+        const nextCustom = hasCustom ? (data.custom_status || undefined) : undefined;
         useChatStore.setState((s) => ({
           members: s.members.map((m) =>
             m.email === data.email || m.userId === data.email
               ? {
                   ...m,
                   status: nextStatus || m.status,
-                  customStatus: data.custom_status ?? m.customStatus,
+                  customStatus: hasCustom ? nextCustom : m.customStatus,
                 }
               : m
           ),
@@ -474,7 +476,11 @@ function handleWSEvent(msg: WorkspaceWSIncoming) {
                   ...dm,
                   participants: dm.participants.map((p) =>
                     p.userId?.toLowerCase() === data.email.toLowerCase() && !p.unavailable
-                      ? { ...p, status: nextStatus || p.status }
+                      ? {
+                          ...p,
+                          status: nextStatus || p.status,
+                          customStatus: hasCustom ? nextCustom : p.customStatus,
+                        }
                       : p
                   ),
                 }

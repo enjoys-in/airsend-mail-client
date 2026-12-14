@@ -308,7 +308,7 @@ export interface DirectMessage {
   roles?: Record<string, "owner" | "admin" | "member">;
   id: string;
   participantIds: string[];
-  participants: (Pick<TeamMember, "userId" | "username" | "displayName" | "avatar" | "status"> & { unavailable?: boolean })[];
+  participants: (Pick<TeamMember, "userId" | "username" | "displayName" | "avatar" | "status" | "customStatus"> & { unavailable?: boolean })[];
   lastMessage?: ChatMessage;
   unreadCount: number;
   updatedAt: string;

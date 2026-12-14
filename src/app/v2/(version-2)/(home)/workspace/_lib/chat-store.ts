@@ -289,11 +289,13 @@ interface ChatStore {
   // Actions — User status
   myStatus: PresenceStatus;
   myCustomStatus: string;
+  oooStatus: string | null;
   effectiveStatus: PresenceStatus;
   hydrateManualPresence: () => void;
   setEffectiveStatus: (status: PresenceStatus) => void;
   setMyStatus: (status: PresenceStatus) => void;
   setMyCustomStatus: (text: string) => void;
+  setOooStatus: (text: string | null) => void;
 
   // Actions — API integration
   fetchTeams: (email: string) => Promise<void>;
@@ -1291,6 +1293,7 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
 
   myStatus: "online" as PresenceStatus,
   myCustomStatus: "",
+  oooStatus: null,
   effectiveStatus: "online" as PresenceStatus,
 
   hydrateManualPresence: () => {
@@ -1306,6 +1309,7 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     set({ myCustomStatus: text });
     saveManualPresence(get().myStatus, text);
   },
+  setOooStatus: (text) => set({ oooStatus: text }),
 
   // -----------------------------------------------------------------------
   // API fetch actions — load real data from Go workspace server

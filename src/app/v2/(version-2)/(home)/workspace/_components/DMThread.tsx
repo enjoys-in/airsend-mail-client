@@ -27,6 +27,12 @@ const SAFETY_POLL_MS = 60_000;
 export default function DMThread({ dmId, currentUserId }: { dmId: string; currentUserId: string }) {
   const messages = useChatStore((s) => s.dmMessages[dmId]) ?? EMPTY;
   const fetchDMMessages = useChatStore((s) => s.fetchDMMessages);
+  const members = useChatStore((s) => s.members);
+  const directMessages = useChatStore((s) => s.directMessages);
+  const dmParticipants = useMemo(
+    () => directMessages.find((d) => d.id === dmId)?.participants ?? [],
+    [directMessages, dmId],
+  );
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -93,14 +99,28 @@ export default function DMThread({ dmId, currentUserId }: { dmId: string; curren
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                {!grouped && (
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-sm font-semibold">{mine ? "You" : m.authorName || m.authorId}</span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </span>
-                  </div>
-                )}
+                {!grouped && (() => {
+                  const senderLower = (m.authorId || "").toLowerCase();
+                  const senderCustomStatus =
+                    dmParticipants.find((p) => p.userId?.toLowerCase() === senderLower)?.customStatus ||
+                    members.find((mem) => mem.email?.toLowerCase() === senderLower)?.customStatus;
+                  return (
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <span className="text-sm font-semibold">{mine ? "You" : m.authorName || m.authorId}</span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                      {senderCustomStatus && (
+                        <span
+                          title={senderCustomStatus}
+                          className="inline-flex items-center rounded-full border border-border/60 bg-accent/50 px-1.5 py-0 text-[10px] text-muted-foreground truncate max-w-[220px]"
+                        >
+                          {senderCustomStatus}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
                 {m.replyTo && !m.isDeleted && <ReplyQuote reply={m.replyTo} className="mb-1 max-w-md" />}
                 {m.isDeleted ? (
                   <DeletedMessage message={m} />
