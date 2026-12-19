@@ -58,6 +58,17 @@ export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
     "messages-and-composing",
 ]);
 
+/** Account settings guest accounts never see, even though restricted users may. */
+export const GUEST_HIDDEN_SETTINGS_KEYS = new Set([
+    "ai-connectors",
+]);
+
+/** Whether a settings tab may be shown (and opened) for this user. */
+export function isSettingsKeyAllowed(key: string, isRestrictedSettings: boolean, isGuest: boolean): boolean {
+    if (isGuest && GUEST_HIDDEN_SETTINGS_KEYS.has(key)) return false
+    return !isRestrictedSettings || SAFE_RESTRICTED_SETTINGS_KEYS.has(key)
+}
+
 export const mailItems: SettingsMenuItem[] = [
     { icon: <Users size={16} />, label: "Shared Access", key: "shared-access", description: "Share mailbox or folders" },
     { icon: <Filter size={16} />, label: "Filters", key: "filters", description: "Rules & sieve filters" },
@@ -81,8 +92,8 @@ export const SettingsMenu = () => {
     const [searchQuery, setSearchQuery] = useState("")
 
     const allowedAccountItems = useMemo(
-        () => (isRestrictedSettings ? accountItems.filter((i) => SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) : accountItems),
-        [isRestrictedSettings],
+        () => accountItems.filter((i) => isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)),
+        [isRestrictedSettings, isGuest],
     )
     const allowedMailItems = useMemo(
         () =>
@@ -95,10 +106,10 @@ export const SettingsMenu = () => {
     )
 
     useEffect(() => {
-        if (isRestrictedSettings && activeItem && !SAFE_RESTRICTED_SETTINGS_KEYS.has(activeItem)) {
+        if (activeItem && !isSettingsKeyAllowed(activeItem, isRestrictedSettings, isGuest)) {
             setActiveItem("appearance")
         }
-    }, [isRestrictedSettings, activeItem, setActiveItem])
+    }, [isRestrictedSettings, isGuest, activeItem, setActiveItem])
 
     useEffect(() => {
         const updateTabFromHash = () => {

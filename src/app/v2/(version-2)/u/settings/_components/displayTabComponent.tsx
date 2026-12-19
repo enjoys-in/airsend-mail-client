@@ -7,7 +7,7 @@ import { airsendDB } from '@/db'
 import { syncUserSettings } from '@/lib/api/sync-user-settings'
 import { useAppSelector } from '@/store/hooks'
 import { MobileSettingsNav } from './mobile-settings-nav'
-import { SAFE_RESTRICTED_SETTINGS_KEYS } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
+import { isSettingsKeyAllowed } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
 import { useFeatureAccess } from '@/hooks/use-feature-access'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Settings2 } from 'lucide-react'
@@ -40,13 +40,13 @@ export const DisplayTabComponent = () => {
     const settings = useSettingsStore((s) => s.settings)
     const keys = useSettingsStore((s) => s.keys)
     const currAccount = useAppSelector((state) => state.accounts.currAccount)
-    const { isRestrictedSettings } = useFeatureAccess()
+    const { isRestrictedSettings, isGuest } = useFeatureAccess()
 
     const { listen } = useCustomEvent(CustomEventKey.SyncSettings)
 
-    const effectiveKey = isRestrictedSettings && !SAFE_RESTRICTED_SETTINGS_KEYS.has(activeItem)
-        ? "appearance"
-        : activeItem
+    const effectiveKey = isSettingsKeyAllowed(activeItem, isRestrictedSettings, isGuest)
+        ? activeItem
+        : "appearance"
     const TabComponent = componentMap[effectiveKey]
     const updateSettingsToStore = React.useCallback(
         async () => {

@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect } from "react"
 import { useSettingsStore } from "@/store/settings"
-import { allSettingsItems, SAFE_RESTRICTED_SETTINGS_KEYS } from "@/app/v2/(version-2)/_components/mail/settingsMenu"
+import { allSettingsItems, SAFE_RESTRICTED_SETTINGS_KEYS, isSettingsKeyAllowed } from "@/app/v2/(version-2)/_components/mail/settingsMenu"
 import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { cn } from "@/lib/utils"
 import {
@@ -24,8 +24,8 @@ export function MobileSettingsNav() {
     const pillsRef = useRef<HTMLDivElement>(null)
 
     const visibleAccountItems = React.useMemo(
-        () => (isRestrictedSettings ? accountItems.filter((i) => SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) : accountItems),
-        [isRestrictedSettings],
+        () => accountItems.filter((i) => isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)),
+        [isRestrictedSettings, isGuest],
     )
     const visibleMailItems = React.useMemo(
         () =>
