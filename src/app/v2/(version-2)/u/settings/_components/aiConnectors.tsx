@@ -1,0 +1,229 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { Bot, Check, Copy, KeyRound, Loader2, Plug, Trash2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/components/ui/use-toast";
+import { McpApi, type McpApiKey, type McpConnection, errorMessage } from "@/lib/api/mcp";
+
+const DEFAULT_SERVER = "https://calender.airsend.in/mcp";
+const EXPIRY_OPTIONS = [
+    { label: "Never", days: 0 },
+    { label: "30 days", days: 30 },
+    { label: "90 days", days: 90 },
+    { label: "1 year", days: 365 },
+];
+
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : "never");
+
+/**
+ * Settings → AI connectors: connect Claude, ChatGPT and other MCP clients to Airsend Calendar.
+ * Apps with a connector screen sign in with OAuth (listed under Connected apps); everything else
+ * uses a personal API key sent as Authorization: Bearer.
+ */
+export default function AiConnectors({ email: _email }: { email: string }) {
+    const { toast } = useToast();
+    const [server, setServer] = useState(DEFAULT_SERVER);
+    const [keys, setKeys] = useState<McpApiKey[]>([]);
+    const [connections, setConnections] = useState<McpConnection[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [name, setName] = useState("");
+    const [expiryDays, setExpiryDays] = useState(0);
+    const [creating, setCreating] = useState(false);
+    const [newKey, setNewKey] = useState<string | null>(null);
+    const [copied, setCopied] = useState<string | null>(null);
+
+    const load = useCallback(async () => {
+        try {
+            const [info, keyRes, connRes] = await Promise.all([McpApi.info(), McpApi.listKeys(), McpApi.listConnections()]);
+            const calendar = info.data.result?.servers?.find((s) => s.scope === "calendar");
+            if (calendar) setServer(calendar.url);
+            setKeys(keyRes.data.result ?? []);
+            setConnections(connRes.data.result ?? []);
+        } catch (err) {
+            toast({ title: "Could not load AI connectors", description: errorMessage(err), variant: "destructive" });
+        } finally {
+            setLoading(false);
+        }
+    }, [toast]);
+
+    useEffect(() => {
+        load();
+    }, [load]);
+
+    const copy = async (text: string, what: string) => {
+        await navigator.clipboard.writeText(text);
+        setCopied(what);
+        setTimeout(() => setCopied(null), 1500);
+    };
+
+    const createKey = async () => {
+        if (!name.trim()) return;
+        setCreating(true);
+        try {
+            const res = await McpApi.createKey({ name: name.trim(), scope: "calendar", expires_in_days: expiryDays || undefined });
+            setNewKey(res.data.result.key);
+            setName("");
+            await load();
+        } catch (err) {
+            toast({ title: "Could not create the key", description: errorMessage(err), variant: "destructive" });
+        } finally {
+            setCreating(false);
+        }
+    };
+
+    const revokeKey = async (key: McpApiKey) => {
+        if (!confirm(`Revoke "${key.name}"? Apps using it stop working within a minute.`)) return;
+        try {
+            await McpApi.revokeKey(key.id);
+            setKeys((ks) => ks.filter((k) => k.id !== key.id));
+        } catch (err) {
+            toast({ title: "Could not revoke the key", description: errorMessage(err), variant: "destructive" });
+        }
+    };
+
+    const removeConnection = async (c: McpConnection) => {
+        if (!confirm(`Remove ${c.client_name}'s access? It must be connected again to use your calendar.`)) return;
+        try {
+            await McpApi.revokeConnection(c.id);
+            setConnections((cs) => cs.filter((x) => x.id !== c.id));
+        } catch (err) {
+            toast({ title: "Could not remove access", description: errorMessage(err), variant: "destructive" });
+        }
+    };
+
+    const CopyButton = ({ text, what }: { text: string; what: string }) => (
+        <Button type="button" size="icon" variant="outline" onClick={() => copy(text, what)} aria-label="Copy">
+            {copied === what ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        </Button>
+    );
+
+    if (loading) {
+        return (
+            <div className="flex justify-center p-10">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><Bot className="h-5 w-5" /> Connect an AI app</CardTitle>
+                    <CardDescription>
+                        Let Claude, ChatGPT and other AI apps (MCP clients) read and manage your Airsend Calendar.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4 text-sm">
+                    <div className="flex flex-col gap-2">
+                        <Label>Server URL</Label>
+                        <div className="flex gap-2">
+                            <Input readOnly value={server} className="font-mono text-xs" />
+                            <CopyButton text={server} what="server" />
+                        </div>
+                    </div>
+                    <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                        <li><span className="font-medium text-foreground">Claude, ChatGPT and other apps with connectors:</span> add a custom connector with this URL. The app opens Airsend so you can sign in and allow access; it stays connected.</li>
+                        <li><span className="font-medium text-foreground">Claude Code, Cursor, scripts:</span> create an API key below and send it as <code className="rounded bg-muted px-1">Authorization: Bearer &lt;key&gt;</code>.</li>
+                    </ul>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><Plug className="h-5 w-5" /> Connected apps</CardTitle>
+                    <CardDescription>Apps you allowed through sign-in. Removing one signs it out at once (within an hour for requests already in flight).</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {connections.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">No apps connected yet.</p>
+                    ) : (
+                        <ul className="divide-y">
+                            {connections.map((c) => (
+                                <li key={c.id} className="flex items-center justify-between gap-4 py-3">
+                                    <div className="min-w-0">
+                                        <div className="truncate font-medium">{c.client_name}</div>
+                                        <div className="text-xs text-muted-foreground">
+                                            {c.scope} · connected {when(c.created_at)} · last used {when(c.last_used_at)}
+                                        </div>
+                                    </div>
+                                    <Button variant="outline" size="sm" onClick={() => removeConnection(c)}>
+                                        <Trash2 className="mr-1 h-4 w-4" /> Remove
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" /> API keys</CardTitle>
+                    <CardDescription>For apps that take a header instead of signing in. A key gives full access to your calendar: keep it secret.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                    {newKey && (
+                        <div className="flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
+                            <div className="text-sm font-medium">Copy your new key now. It is not shown again.</div>
+                            <div className="flex gap-2">
+                                <Input readOnly value={newKey} className="font-mono text-xs" />
+                                <CopyButton text={newKey} what="key" />
+                            </div>
+                            <code className="break-all rounded bg-muted p-2 text-xs">
+                                claude mcp add --transport http airsend-calendar {server} --header &quot;Authorization: Bearer {newKey}&quot;
+                            </code>
+                            <Button variant="ghost" size="sm" className="self-end" onClick={() => setNewKey(null)}>Done</Button>
+                        </div>
+                    )}
+
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                        <div className="flex flex-1 flex-col gap-2">
+                            <Label htmlFor="mcp-key-name">Name</Label>
+                            <Input id="mcp-key-name" placeholder="e.g. Claude Code on laptop" maxLength={60} value={name}
+                                onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && createKey()} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="mcp-key-expiry">Expires</Label>
+                            <select id="mcp-key-expiry" className="h-9 rounded-md border bg-background px-2 text-sm"
+                                value={expiryDays} onChange={(e) => setExpiryDays(Number(e.target.value))}>
+                                {EXPIRY_OPTIONS.map((o) => <option key={o.days} value={o.days}>{o.label}</option>)}
+                            </select>
+                        </div>
+                        <Button onClick={createKey} disabled={creating || !name.trim()}>
+                            {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create key
+                        </Button>
+                    </div>
+
+                    {keys.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">No API keys.</p>
+                    ) : (
+                        <ul className="divide-y">
+                            {keys.map((k) => (
+                                <li key={k.id} className="flex items-center justify-between gap-4 py-3">
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <span className="truncate font-medium">{k.name}</span>
+                                            {k.expired && <Badge variant="destructive">expired</Badge>}
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            <span className="font-mono">{k.key_prefix}…</span> · created {when(k.created_at)} · last used {when(k.last_used_at)} · expires {when(k.expires_at)}
+                                        </div>
+                                    </div>
+                                    <Button variant="outline" size="sm" onClick={() => revokeKey(k)}>
+                                        <Trash2 className="mr-1 h-4 w-4" /> Revoke
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+    );
+}

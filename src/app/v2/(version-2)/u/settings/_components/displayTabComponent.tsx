@@ -16,6 +16,7 @@ import { Settings2 } from 'lucide-react'
 const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType<{ email: string }>>> = {
     "account-and-password": lazy(() => import("./profileSettings")),
     "security": lazy(() => import("./securitySettings")),
+    "ai-connectors": lazy(() => import("./aiConnectors")),
     "signatures": lazy(() => import("./signatures/display-signature")),
     "notifications": lazy(() => import("./notificationsSettings")),
     "appearance": lazy(() => import("./mailAppearance")),

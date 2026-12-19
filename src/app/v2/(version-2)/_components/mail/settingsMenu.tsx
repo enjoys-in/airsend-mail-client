@@ -21,6 +21,7 @@ import {
     Mail,
     Users,
     ShieldCheck,
+    Bot,
     X,
 } from "lucide-react"
 import { useSettingsStore } from "@/store/settings"
@@ -40,6 +41,7 @@ export interface SettingsMenuItem {
 export const accountItems: SettingsMenuItem[] = [
     { icon: <User size={16} />, label: "Account and password", key: "account-and-password", description: "Profile, name, quota" },
     { icon: <ShieldCheck size={16} />, label: "Security (2FA & Passkeys)", key: "security", description: "TOTP authenticator & passkeys" },
+    { icon: <Bot size={16} />, label: "AI connectors", key: "ai-connectors", description: "Claude, ChatGPT & API keys" },
     { icon: <Pen size={16} />, label: "Signatures", key: "signatures", description: "Email signature manager" },
     { icon: <Paintbrush size={16} />, label: "Appearance", key: "appearance", description: "Themes, layouts, fonts" },
     { icon: <Bell size={16} />, label: "Notifications", key: "notifications", description: "Alerts & push updates" },
