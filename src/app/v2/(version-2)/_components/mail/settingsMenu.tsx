@@ -50,6 +50,7 @@ export const accountItems: SettingsMenuItem[] = [
 
 export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
     "security",
+    "ai-connectors",
     "appearance",
     "notifications",
     "signatures",
