@@ -1,7 +1,9 @@
-// Single source for the Airsend web client version shown in the app.
-// Bump together with a new entry at the top of src/app/(extra)/change-logs/data.ts.
+// The Airsend web client version shown in the app. Its only source is "version" in package.json:
+// next.config.mjs exposes it as NEXT_PUBLIC_APP_VERSION at build time. To release, bump
+// package.json, add an entry at the top of src/app/(extra)/change-logs/data.ts and update
+// RELEASE_HIGHLIGHT below.
 
-export const APP_VERSION = "2.10.0"
+export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0"
 
 /** One line shown next to the version in the landing banner. */
-export const RELEASE_HIGHLIGHT = "Shared Mailboxes, Passkeys & 2FA, App Permissions Directory & Live Call Status"
+export const RELEASE_HIGHLIGHT = "AI Connectors: use Airsend Calendar from Claude, ChatGPT & more"

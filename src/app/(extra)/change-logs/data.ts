@@ -1,5 +1,21 @@
 export const CHANGE_LOGS = [
     {
+        date: "December 19, 2026",
+        version: "2",
+        color: "from-fuchsia-600 via-purple-600 to-indigo-600",
+        versionNumber: "2.11.0",
+        improvements: [
+            "AI Connectors — Use your Airsend Calendar from Claude, ChatGPT and other AI assistants: they can list your calendars and events, create, change and delete events (attendees get the usual invitations and updates), and check when teammates are busy",
+            "One-Click Connect — Add https://calender.airsend.in/mcp as a custom connector in Claude or ChatGPT, sign in to Airsend and click Allow; the assistant stays connected and renews its access by itself",
+            "Personal API Keys — Create calendar keys for Claude Code, Cursor and scripts in Settings → AI connectors, with optional expiry; each key is shown once and can be revoked at any time",
+            "Connected Apps — See every assistant you allowed, when it was last used, and remove its access in one click",
+        ],
+        bugfixes: [
+            "AI connectors are available to organization members and hidden from guest accounts",
+            "The web client version now comes from a single place, so the banner, sidebar and changelog always agree",
+        ],
+    },
+    {
         date: "December 15, 2026",
         version: "2",
         color: "from-emerald-600 via-teal-600 to-cyan-600",

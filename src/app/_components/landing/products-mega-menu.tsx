@@ -94,7 +94,7 @@ export const PRODUCTS: ProductItem[] = [
     title: "Calendar & Scheduling",
     tag: "CALDAV",
     description:
-      "CalDAV-synced schedules, event invites, inbox RSVPs, and timezone coordination.",
+      "CalDAV-synced schedules, event invites, inbox RSVPs, timezone coordination, and AI assistant connectors.",
     route: "/v2/calender",
     icon: Calendar,
     iconBg: "bg-pink-500/10 border-pink-500/20",

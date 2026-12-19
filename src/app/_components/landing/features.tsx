@@ -108,7 +108,7 @@ const SUITE_TABS = [
     title: "Calendar",
     tag: "CALDAV",
     heading: "Event scheduling & RSVP in inbox",
-    desc: "Full CalDAV-backed calendar with timezone adjustments, event reminders, upcoming meetings list in mail, and 1-click email RSVP buttons.",
+    desc: "Full CalDAV-backed calendar with timezone adjustments, event reminders, upcoming meetings list in mail, 1-click email RSVP buttons, and AI connectors for Claude & ChatGPT.",
     route: "/v2/calender",
     icon: Calendar,
     badgeColor: "bg-pink-500/15 text-pink-400 border-pink-500/30",

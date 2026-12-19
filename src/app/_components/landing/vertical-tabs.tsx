@@ -44,7 +44,7 @@ const VerticalTabs = () => {
           <Link href="/v2/calender" className="p-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
             <Calendar className="w-5 h-5 text-pink-400 mb-2" />
             <h3 className="font-semibold text-sm">Calendar & RSVP</h3>
-            <p className="text-xs text-neutral-400 mt-1">CalDAV sync and event management</p>
+            <p className="text-xs text-neutral-400 mt-1">CalDAV sync, events and AI connectors</p>
           </Link>
         </div>
       </div>

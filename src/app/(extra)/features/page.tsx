@@ -131,6 +131,7 @@ const CORE_SUITE_PILLARS = [
       "Repeating events (daily, weekly, monthly, yearly) and timezone sync",
       "One-click launch of attached Google Meet or Airsend video rooms",
       "Live two-way CalDAV synchronization across all your devices",
+      "AI connectors: manage your calendar from Claude, ChatGPT and other MCP assistants",
     ],
   },
   {
@@ -173,6 +174,7 @@ const PLATFORM_CAPABILITIES = [
       { title: "Custom SMTP & IMAP Relay", desc: "Plug any client or server directly into our high-deliverability cluster." },
       { title: "Webhooks & Event Bridge", desc: "Real-time socket and HTTP webhooks for message events, delivery, and sync." },
       { title: "Disposable Burner Inboxes", desc: "Create instant temporary inboxes via API or UI for test suites and privacy." },
+      { title: "MCP Server for AI Assistants", desc: "Connect Claude, ChatGPT, Claude Code or Cursor to your calendar with secure sign-in or personal API keys." },
     ],
   },
 ];

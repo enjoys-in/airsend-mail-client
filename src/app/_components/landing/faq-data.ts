@@ -6,6 +6,10 @@ export interface FAQItem {
 
 export const faqs: FAQItem[] = [
   {
+    question: "Can I use Airsend with Claude, ChatGPT or other AI assistants?",
+    answer: "Yes. Add https://calender.airsend.in/mcp as a custom connector in Claude, ChatGPT or any MCP-compatible assistant, sign in to Airsend and click Allow. The assistant can then read your calendar, schedule and update events, and check when teammates are free. Tools like Claude Code or Cursor can use a personal API key from Settings → AI connectors instead. You can remove an assistant's access at any time.",
+  },
+  {
     question: "How do disposable mailboxes work?",
     answer: "Disposable mailboxes provide temporary email addresses that automatically expire after a set period. They're perfect for testing, development, and protecting your primary email from potential spam. Our system ensures secure delivery while maintaining complete privacy.",
   },
