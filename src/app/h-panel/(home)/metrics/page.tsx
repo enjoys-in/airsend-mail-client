@@ -1,35 +1,25 @@
-import { SomethingWentWrong } from "@/components/common/SomethingWentWrong"
-import serverAxios from "@/lib/api/serverAxios"
+"use client"
+
+import { CachedApi } from "@/components/h-panel/cached-api"
 import moment from "moment"
 import React from "react"
 import { EmptyState, PageHeader, PageShell, Pill, Section } from "@/components/h-panel/kit"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
-const page = async () => {
-  try {
-    const { data } = await serverAxios.get("/api/v1/admin/track-records", {
-      withCredentials: true
-    })
-
-    if (!data.success) {
-      throw new Error(data.message)
-    }
-
-    return (
-      <PageShell>
-        <PageHeader
-          title="Metrics"
-          description="Who opened the mail you sent, how often, and where each message got to."
-        />
-        <ResponsiveTable data={data.result} />
-      </PageShell>
-    )
-  } catch (error) {
-    return (
-      <SomethingWentWrong />
-    )
-  }
-
+const page = () => {
+  return (
+    <CachedApi url="/api/v1/admin/track-records">
+      {(data) => (
+        <PageShell>
+          <PageHeader
+            title="Metrics"
+            description="Who opened the mail you sent, how often, and where each message got to."
+          />
+          <ResponsiveTable data={data ?? []} />
+        </PageShell>
+      )}
+    </CachedApi>
+  )
 }
 
 const formatTime = (time: unknown) => moment(time as string).format("YYYY-MM-DD hh:mm A")

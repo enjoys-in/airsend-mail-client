@@ -1,22 +1,24 @@
-import serverAxios from "@/lib/api/serverAxios"
-import { SomethingWentWrong } from "@/components/common/SomethingWentWrong"
-import type { ApiResponse } from "@/lib/types"
+"use client"
+
+import { useParams } from "next/navigation"
+import { CachedApi } from "@/components/h-panel/cached-api"
 import type { WorkspaceResponse } from "@/lib/types/workspace.interface"
 import { WorkspaceManager } from "./_components/workspace-manager"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { EmptyState, PageHeader, PageShell, Panel } from "@/components/h-panel/kit"
 
-export default async function WorkspacePage({ params }: { params: any }) {
-    const { domainId } = await params
-    try {
-        const { data } = await serverAxios.get(`/api/v1/admin/workspace/${domainId}`) as {
-            data: ApiResponse<WorkspaceResponse>
-        }
+export default function WorkspacePage() {
+    const { domainId } = useParams<{ domainId: string }>()
+    return (
+        <CachedApi url={`/api/v1/admin/workspace/${domainId}`}>
+            {(result: WorkspaceResponse) => <WorkspaceView domainId={domainId} result={result} />}
+        </CachedApi>
+    )
+}
 
-        if (!data.success) throw new Error(data.message)
-
-        const { workspace, available_accounts } = data.result
+function WorkspaceView({ domainId, result }: { domainId: string; result: WorkspaceResponse }) {
+        const { workspace, available_accounts } = result
 
         if (!workspace) {
             return (
@@ -53,7 +55,4 @@ export default async function WorkspacePage({ params }: { params: any }) {
                 />
             </PageShell>
         )
-    } catch (error) {
-        return <SomethingWentWrong />
-    }
 }

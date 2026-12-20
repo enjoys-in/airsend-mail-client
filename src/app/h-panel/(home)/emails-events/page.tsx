@@ -1,22 +1,13 @@
-import React from 'react'
-import serverAxios from '@/lib/api/serverAxios'
-import { SomethingWentWrong } from '@/components/common/SomethingWentWrong'
-import { MailEventsLogs } from './_components/MailEventLogs'
+"use client"
 
-export default async function EmailDashboard() {
-    try {
-        const { data } = await serverAxios.get("/api/v1/admin/mail-events")
-        if (!data.success) {
-            throw new Error(data.message)
-        }
+import { CachedApi } from "@/components/h-panel/cached-api"
+import { MailEventsLogs } from "./_components/MailEventLogs"
+import Loading from "./loading"
 
-        return (
-            <MailEventsLogs data={data.result} />
-        )
-    } catch (error) {
-        return (
-            <SomethingWentWrong />
-        )
-    }
-
+export default function EmailDashboard() {
+  return (
+    <CachedApi url="/api/v1/admin/mail-events" loading={<Loading />}>
+      {(data) => <MailEventsLogs data={data} />}
+    </CachedApi>
+  )
 }

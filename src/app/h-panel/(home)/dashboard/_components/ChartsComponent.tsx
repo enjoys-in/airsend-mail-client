@@ -1,19 +1,14 @@
+"use client"
+
 import React from "react"
 import { SentReciveChart } from "./SentReciveChart"
-import serverAxios from "@/lib/api/serverAxios"
-import { ApiResponse } from "@/lib/types"
+import { useCachedApi } from "@/hooks/use-cached-api"
+import { ChartSkeleton } from "./CardSkelton"
 
-const ChartsComponent = async () => {
-    try {
-        const { data } = await serverAxios.get<ApiResponse<any>>("/api/v1/admin/charts-data")
-
-        if (!data.success) {
-            throw new Error(data.message)
-        }
-        return <SentReciveChart chartData={data.result} />
-    } catch (error) {
-        return null
-    }
+const ChartsComponent = () => {
+    const { data, error } = useCachedApi<any>("/api/v1/admin/charts-data")
+    if (!data) return error ? null : <ChartSkeleton />
+    return <SentReciveChart chartData={data} />
 }
 
 export default ChartsComponent

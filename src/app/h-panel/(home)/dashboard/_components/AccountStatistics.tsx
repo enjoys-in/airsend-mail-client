@@ -1,8 +1,10 @@
+"use client"
+
 import React from "react"
 import InfoCard from "./InfoCard"
-import serverAxios from "@/lib/api/serverAxios"
-import { ApiResponse } from "@/lib/types"
 import { StatGrid, Panel, EmptyState } from "@/components/h-panel/kit"
+import { useCachedApi } from "@/hooks/use-cached-api"
+import { StatCardSkeleton } from "./CardSkelton"
 
 interface AccountStatisticsResponse {
     totaldomains: string
@@ -11,28 +13,26 @@ interface AccountStatisticsResponse {
     activeaccounts: string
 }
 
-const AccountStatistics = async () => {
-    try {
-        const { data } = await serverAxios.get<ApiResponse<AccountStatisticsResponse>>("/api/v1/admin/analytics")
-
-        if (!data.success) {
-            throw new Error(data.message)
+const AccountStatistics = () => {
+    const { data, error } = useCachedApi<AccountStatisticsResponse>("/api/v1/admin/analytics")
+    if (!data) {
+        if (error) {
+            return (
+                <Panel>
+                    <EmptyState title="Account statistics are unavailable" description="They could not be loaded right now. Reload the page to try again." />
+                </Panel>
+            )
         }
-        return (
-            <StatGrid>
-                <InfoCard title="Total accounts" icon="users" value={data.result.totalaccounts} />
-                <InfoCard title="Active accounts" icon="userCheck" value={data.result.activeaccounts} />
-                <InfoCard title="Total domains" icon="domains" value={data.result.totaldomains} />
-                <InfoCard title="Active domains" icon="globe" value={data.result.activedomains} />
-            </StatGrid>
-        )
-    } catch (error) {
-        return (
-            <Panel>
-                <EmptyState title="Account statistics are unavailable" description="They could not be loaded right now. Reload the page to try again." />
-            </Panel>
-        )
+        return <StatCardSkeleton />
     }
+    return (
+        <StatGrid>
+            <InfoCard title="Total accounts" icon="users" value={data.totalaccounts} />
+            <InfoCard title="Active accounts" icon="userCheck" value={data.activeaccounts} />
+            <InfoCard title="Total domains" icon="domains" value={data.totaldomains} />
+            <InfoCard title="Active domains" icon="globe" value={data.activedomains} />
+        </StatGrid>
+    )
 }
 
 export default AccountStatistics

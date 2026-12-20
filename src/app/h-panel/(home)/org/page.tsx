@@ -1,22 +1,23 @@
+"use client"
+
 import Link from "next/link"
 import { Plus } from "lucide-react"
-import serverAxios from "@/lib/api/serverAxios"
+import { CachedApi } from "@/components/h-panel/cached-api"
 import { Button } from "@/components/ui/button"
 import { OrganizationsTable } from "./_components/organizations-table"
 import { OverviewStats } from "./_components/overview-stats"
 import { OrgPage, PageHeader } from "./_components/kit"
 
-export default async function OrganizationsPage() {
-    let organizations: any[] = []
-    try {
-        const { data } = await serverAxios.get("/api/v1/admin/organizations")
-        if (data.success) {
-            organizations = data.result || []
-        }
-    } catch {
-        organizations = []
-    }
+/** Organizations from the IndexedDB cache at once, refreshed in the background. An error shows an empty list, as before. */
+export default function OrganizationsPage() {
+    return (
+        <CachedApi url="/api/v1/admin/organizations" error={() => <OrganizationsView organizations={[]} />}>
+            {(organizations: any[]) => <OrganizationsView organizations={organizations || []} />}
+        </CachedApi>
+    )
+}
 
+function OrganizationsView({ organizations }: { organizations: any[] }) {
     // Everything below comes from the organizations already fetched (no extra requests).
     const domains = organizations.flatMap((org) => org.domains || [])
     const verified = domains.filter((d: any) => d.dns_verified === true || String(d.status).toLowerCase() === "verified").length

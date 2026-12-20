@@ -1,18 +1,15 @@
-import { SomethingWentWrong } from "@/components/common/SomethingWentWrong"
-import serverAxios from "@/lib/api/serverAxios"
-import { ApiResponse } from "@/lib/types"
+"use client"
+
+import { CachedApi } from "@/components/h-panel/cached-api"
 import { FetchAllUsersRootObject } from "./_components/types"
 import { UserManagement } from "./_components/displayAccounts"
+import Loading from "./loading"
 
-export default async function Page() {
-  try {
-    const { data } = await serverAxios.get<ApiResponse<FetchAllUsersRootObject[]>>("/api/v1/admin/users")
-    if (!data.success) {
-      throw new Error(data.message)
-    }
-    return <UserManagement users={data.result} />
-  } catch (error) {
-    return <SomethingWentWrong />
-  }
-
+/** Mailboxes: shown from the IndexedDB cache at once, refreshed from the API in the background. */
+export default function Page() {
+  return (
+    <CachedApi url="/api/v1/admin/users" loading={<Loading />}>
+      {(users: FetchAllUsersRootObject[]) => <UserManagement users={users ?? []} />}
+    </CachedApi>
+  )
 }

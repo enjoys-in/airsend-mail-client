@@ -1,5 +1,6 @@
 import axios from "axios";
 import { instance } from "./api.instance";
+import { clearApiCache } from "./api-cache";
 import { __config } from "@/constants/config";
 import { MailEventData } from "../types/update-mail-events.interface";
 import { ApiResponse } from "../types";
@@ -34,9 +35,11 @@ export class API {
         return instance.post("/api/v1/subscribe", data)
     }
     static handleLogout() {
+        void clearApiCache()
         return instance.post('/api/v1/auth/logout')
     }
     static handleAdminLogout() {
+        void clearApiCache()
         return instance.get('/api/v1/auth/admin/logout')
     }
     static getDomains() {
@@ -319,6 +322,50 @@ export class API {
     // DOMAIN-ORG HISTORY
     static getDomainHistory(query: string = "") {
         return instance.get(adminRoutes(`/domain-org-history${query}`))
+    }
+
+    // WILDCARD SUBDOMAINS (*.domain.tld, paid): one mailbox receives and sends for every subdomain
+    static getDomainWildcard(domainId: string) {
+        return instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/wildcard`))
+    }
+    static updateDomainWildcard(domainId: string, data: { enabled: boolean; mailbox?: string }) {
+        return instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/wildcard`), data)
+    }
+
+    // ACCOUNT WEBHOOKS (signed HTTPS mail events, several per mailbox)
+    static getWebhookEvents() { return instance.get(adminRoutes('/webhooks/events')) }
+    static listWebhooks(account?: string) {
+        return instance.get(adminRoutes(`/webhooks${account ? `?account=${encodeURIComponent(account)}` : ''}`))
+    }
+    static createWebhook(data: { account: string; name: string; url: string; events: string[]; description?: string }) {
+        return instance.post(adminRoutes('/webhooks'), data)
+    }
+    static updateWebhook(id: string, data: Partial<{ name: string; url: string; events: string[]; description: string | null; is_active: boolean }>) {
+        return instance.patch(adminRoutes(`/webhooks/${encodeURIComponent(id)}`), data)
+    }
+    static deleteWebhook(id: string) { return instance.delete(adminRoutes(`/webhooks/${encodeURIComponent(id)}`)) }
+    static revealWebhookSecret(id: string) { return instance.get(adminRoutes(`/webhooks/${encodeURIComponent(id)}/secret`)) }
+    static rotateWebhookSecret(id: string) { return instance.post(adminRoutes(`/webhooks/${encodeURIComponent(id)}/rotate-secret`)) }
+    static testWebhook(id: string) { return instance.post(adminRoutes(`/webhooks/${encodeURIComponent(id)}/test`)) }
+    static getWebhookDeliveries(id: string, query: { status?: string; page?: number; limit?: number } = {}) {
+        const params = new URLSearchParams()
+        if (query.status) params.set('status', query.status)
+        if (query.page) params.set('page', String(query.page))
+        if (query.limit) params.set('limit', String(query.limit))
+        const qs = params.toString()
+        return instance.get(adminRoutes(`/webhooks/${encodeURIComponent(id)}/deliveries${qs ? `?${qs}` : ''}`))
+    }
+    static getWebhookDelivery(id: string, deliveryId: string) {
+        return instance.get(adminRoutes(`/webhooks/${encodeURIComponent(id)}/deliveries/${encodeURIComponent(deliveryId)}`))
+    }
+    static redeliverWebhookDelivery(id: string, deliveryId: string) {
+        return instance.post(adminRoutes(`/webhooks/${encodeURIComponent(id)}/deliveries/${encodeURIComponent(deliveryId)}/redeliver`))
+    }
+    static redeliverFailedWebhookDeliveries(id: string) {
+        return instance.post(adminRoutes(`/webhooks/${encodeURIComponent(id)}/deliveries/redeliver-failed`))
+    }
+    static clearWebhookDeliveries(id: string, status?: string) {
+        return instance.delete(adminRoutes(`/webhooks/${encodeURIComponent(id)}/deliveries${status ? `?status=${encodeURIComponent(status)}` : ''}`))
     }
 
     // WORKSPACE

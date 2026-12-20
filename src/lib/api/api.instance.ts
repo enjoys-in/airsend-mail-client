@@ -6,6 +6,7 @@ import { ApiResponse } from '../types';
 import { getMid } from './auth-state';
 import { getActiveMailbox, shouldAttachMailboxHeader } from './mailbox-context';
 import { broadcastLogout } from '../auth-sync';
+import { clearApiCache, createCachedAdapter, invalidateAfterWrite } from './api-cache';
 
 const security = new Security();
 
@@ -55,12 +56,17 @@ instance.interceptors.request.use(async (config) => {
 }, (error) => {
     return Promise.reject(error);
 });
+// h-panel reads: answered from IndexedDB, refreshed in the background (see api-cache.ts)
+instance.defaults.adapter = createCachedAdapter(axios.getAdapter(axios.defaults.adapter));
+
 instance.interceptors.response.use(
     async (response:AxiosResponse<ApiResponse<any>>) => {
-        return response;
+        // an admin write makes cached admin reads stale
+        return invalidateAfterWrite(response);
     },
     (error) => {
         if (error?.response?.status === 401) {
+            void clearApiCache();
             localStorage.removeItem('admin_access_token');
             localStorage.removeItem('access_token');
             document.cookie = 'admin_access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';

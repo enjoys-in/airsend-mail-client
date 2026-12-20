@@ -1,5 +1,8 @@
+"use client"
+
+import { useParams } from "next/navigation"
+import { CachedApi } from "@/components/h-panel/cached-api"
 import { Pill, PageHeader, PageShell, Section, Stat, StatGrid } from '@/components/h-panel/kit'
-import serverAxios from '@/lib/api/serverAxios'
 import { DOMAIN_STATUS, DomainVerificationResponse } from '@/lib/types/mail.interface'
 import moment from 'moment'
 import React from 'react'
@@ -8,19 +11,20 @@ import DomainSkelton from './_components.tsx/domainSkelton'
 import { AdditonalForm } from './_components.tsx/additonal-form'
 import RecordsTable from './_components.tsx/records-table'
 import { WorkspaceToggle } from './_components.tsx/workspace-toggle'
+import { WildcardSubdomains } from './_components.tsx/wildcard-subdomains'
 import { DomainTabs } from './_components.tsx/domain-tabs'
 import { DomainStatusPill } from '../../_components/domain-status'
 
-export default async function DNSManager({ params }: { params: any }) {
-  const { domain } = await params
-  const { data } = await serverAxios.get(`/api/v1/admin/domain/${domain}`,{
-    withCredentials: true
-  })
+export default function DNSManager() {
+  const { domain } = useParams<{ domain: string }>()
+  return (
+    <CachedApi url={`/api/v1/admin/domain/${domain}`} loading={<DomainSkelton />} error={() => <DomainSkelton />}>
+      {(result: DomainVerificationResponse) => <DomainView result={result} />}
+    </CachedApi>
+  )
+}
 
-  if (!data.success) {
-    return <DomainSkelton />
-  }
-  const result = data.result as DomainVerificationResponse
+function DomainView({ result }: { result: DomainVerificationResponse }) {
   return (
     <PageShell>
       <PageHeader
@@ -65,6 +69,8 @@ export default async function DNSManager({ params }: { params: any }) {
           domainName={result.domain_name}
           initialEnabled={result.workspace_enabled ?? false}
         />
+
+        <WildcardSubdomains domainId={result.id} />
       </div>
     </PageShell>
   )

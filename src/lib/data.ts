@@ -3,7 +3,6 @@ import {
     AudioWaveform,
     Bot,
     Boxes,
-    Command,
     GitFork,
     Globe,
     KeySquare,
@@ -16,6 +15,7 @@ import {
     Users,
     FolderKey,
     Inbox,
+    Webhook,
 } from "lucide-react"
 export const ABOUT_US = [
     {
@@ -375,9 +375,9 @@ export const MenuList = {
         {
             title: "Webhooks",
             url: "/h-panel/webhook",
-            icon: Command,
-            isActive: false,
-            enabled: false,
+            icon: Webhook,
+            isActive: true,
+            enabled: true,
             items: [],
         },
         {
