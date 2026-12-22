@@ -32,6 +32,7 @@ import {
     ContextMenuTrigger,
     ContextMenuShortcut,
 } from "@/components/ui/context-menu"
+import { useParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { GetAllMailsPayload } from "@/lib/types/mail.interface"
 
@@ -40,7 +41,7 @@ import { GetAllMailsPayload } from "@/lib/types/mail.interface"
 interface EmailContextMenuProps {
     children: React.ReactNode
     item: GetAllMailsPayload
-    onAction: (action: string, messageIds: string[]) => void
+    onAction: (action: string, messageIds: string[], folderPath?: string) => void
     senderName?: string
 }
 
@@ -106,7 +107,14 @@ const TabDot = ({ color }: { color: string }) => (
 
 /* ──────────────────────── Constants ──────────────────────── */
 
-const FOLDERS = ["Inbox", "Sent", "Drafts", "Spam", "Trash"] as const
+/** Move targets: label → canonical server folder path (Trash is "deleted", Spam/Junk is "spam"). */
+const FOLDERS = [
+    { label: "Inbox", path: "inbox" },
+    { label: "Sent", path: "sent" },
+    { label: "Drafts", path: "drafts" },
+    { label: "Spam", path: "spam" },
+    { label: "Trash", path: "deleted" },
+] as const
 const LABELS = ["Important", "Work", "Personal", "To-do"] as const
 const TABS = [
     { name: "Primary", color: "bg-blue-500" },
@@ -118,6 +126,7 @@ const TABS = [
 /* ──────────────────────── Component ──────────────────────── */
 
 export function EmailContextMenu({ children, item, onAction, senderName }: EmailContextMenuProps) {
+    const { folder } = useParams() as { folder?: string }
     const ids = [item.message_id]
 
     const fire = useCallback(
@@ -181,13 +190,13 @@ export function EmailContextMenu({ children, item, onAction, senderName }: Email
                 <ContextMenuSub>
                     <SubTrigger icon={FolderInput} label="Move to" />
                     <ContextMenuSubContent className="w-44 rounded-xl p-1.5 border-border/50 bg-popover/95 backdrop-blur-xl shadow-xl">
-                        {FOLDERS.map((f) => (
+                        {FOLDERS.filter((f) => f.path !== folder?.toLowerCase()).map((f) => (
                             <ContextMenuItem
-                                key={f}
+                                key={f.path}
                                 className="text-[13px] px-2.5 py-1.5 rounded-md"
-                                onClick={() => onAction("move-to-folder", ids)}
+                                onClick={() => onAction("move", ids, f.path)}
                             >
-                                {f}
+                                {f.label}
                             </ContextMenuItem>
                         ))}
                     </ContextMenuSubContent>

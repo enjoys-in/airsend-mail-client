@@ -166,8 +166,8 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
 
     /** Handler for context-menu and hover actions */
     const handleContextAction = useCallback(
-        (action: string, messageIds: string[]) => {
-            emit({ action, message_id: messageIds })
+        (action: string, messageIds: string[], folderPath?: string) => {
+            emit({ action, message_id: messageIds, ...(folderPath && { folder_path: folderPath }) })
         },
         [emit]
     )

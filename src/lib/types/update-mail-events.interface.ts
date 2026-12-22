@@ -30,4 +30,6 @@ export interface MailEventData {
     action: MailAction;
     id?: number[]
     message_id?: string[]
+    /** Target folder of a move (canonical path, e.g. "spam", "deleted"). */
+    folder_path?: string
 }
