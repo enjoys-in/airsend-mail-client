@@ -9,6 +9,7 @@ import type {
   CalDevEvent,
   CalDevSubscription,
   CalDevAppPassword,
+  UpdateAppPasswordPayload,
   CalDevAttendee,
   CalDevRestResponse,
   JMAPRequest,
@@ -765,20 +766,36 @@ export async function ensureDefaultCalendar(
   }
 }
 
+// ---------------------------------------------------------------------------
+// App passwords — what CalDAV clients (Apple Calendar, Thunderbird, AirSend
+// Mail desktop) sign in with, together with the email address.
+// ---------------------------------------------------------------------------
+
+/** App passwords must be 8 to 72 characters when chosen by the user. */
+export const APP_PASSWORD_MIN_LENGTH = 8;
+export const APP_PASSWORD_MAX_LENGTH = 72;
+
+/** The user's app passwords, newest first. Never includes the passwords. */
+export async function listAppPasswords(): Promise<CalDevAppPassword[]> {
+  const { data } = await caldevInstance.get<
+    CalDevRestResponse<CalDevAppPassword[]>
+  >("/api/app-passwords/");
+  return data.result ?? [];
+}
+
+/**
+ * Create an app password. Leave `password` empty to have the server generate
+ * one: the result then carries it in `password`, the only time it can be read.
+ */
 export async function createAppPassword(
   label: string,
-  password: string,
+  password?: string,
   mid?: string | null,
 ): Promise<CalDevAppPassword> {
-  console.log('[createAppPassword] label:', label, '| password length:', password.length, '| mid:', mid);
-
   // Provision the user's default calendar before creating the app password
-  const calOk = await ensureDefaultCalendar(mid);
+  await ensureDefaultCalendar(mid);
 
-
-  const payload = { label, password };
-
-
+  const payload = password ? { label, password } : { label };
   const { data } = await caldevInstance.post<
     CalDevRestResponse<CalDevAppPassword>
   >("/api/app-passwords/", payload);
@@ -786,6 +803,22 @@ export async function createAppPassword(
   return data.result;
 }
 
+/**
+ * Rename an app password or change its password. With `generate: true` the
+ * result carries the new password once. Changing it signs out every client
+ * still using the old one.
+ */
+export async function updateAppPassword(
+  id: string,
+  payload: UpdateAppPasswordPayload,
+): Promise<CalDevAppPassword> {
+  const { data } = await caldevInstance.patch<
+    CalDevRestResponse<CalDevAppPassword>
+  >(`/api/app-passwords/${id}`, payload);
+  return data.result;
+}
+
+/** Revoke an app password. Clients using it are signed out at once. */
 export async function deleteAppPassword(id: string): Promise<void> {
   await caldevInstance.delete(`/api/app-passwords/${id}`);
 }

@@ -111,11 +111,20 @@ export interface CalDevSubscription {
 
 export interface CalDevAppPassword {
   id: string;
-  user_id: string;
   label: string;
   scopes: string[];
-  last_used_at: string;
+  /** null until a client signs in with it. */
+  last_used_at: string | null;
   created_at: string;
+  /** Present only in the response that generated it; it can't be read again. */
+  password?: string;
+}
+
+/** PATCH /api/app-passwords/:id — send label, and/or password or generate (not both). */
+export interface UpdateAppPasswordPayload {
+  label?: string;
+  password?: string;
+  generate?: boolean;
 }
 
 // ---------------------------------------------------------------------------

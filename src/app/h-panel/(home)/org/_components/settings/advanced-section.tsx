@@ -5,21 +5,12 @@ import { useFormContext } from "react-hook-form"
 import { Card, CardContent, CardHeader, CardTitle } from "./card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog"
 import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { FormSwitchField, SettingRow } from "./setting-row"
 import { FormInputField } from "./form-input-field"
-import { ensureDefaultCalendar, createAppPassword } from "@/app/v2/(version-2)/(home)/calender/_lib/caldev-api"
+import { ensureDefaultCalendar } from "@/app/v2/(version-2)/(home)/calender/_lib/caldev-api"
+import { AppPasswordDialog } from "@/app/v2/(version-2)/u/settings/_components/calendar/app-passwords"
 import { API } from "@/lib/api/handler"
 import type { AccountSettings } from "@/lib/types/account-settings.interface"
 import { useAppSelector } from "@/store/hooks"
@@ -41,8 +32,6 @@ export function AdvancedSection({ account }: AdvancedSectionProps) {
     // Calendar enable flow state
     const [calendarLoading, setCalendarLoading] = useState(false)
     const [showAppPasswordDialog, setShowAppPasswordDialog] = useState(false)
-    const [appPassword, setAppPassword] = useState("")
-    const [appPasswordLoading, setAppPasswordLoading] = useState(false)
 
     const handleCalendarToggle = async (enabled: boolean) => {
         if (!enabled) {
@@ -82,26 +71,13 @@ export function AdvancedSection({ account }: AdvancedSectionProps) {
         }
     }
 
-    const handleAppPasswordSubmit = async () => {
-        if (!appPassword.trim()) return
-        setAppPasswordLoading(true)
-        try {
-            await createAppPassword("Calendar", appPassword, mid)
-            await saveCalendarSettings()
-
-            // Re-hydrate user-config store so sidebar/feature flags update immediately
-            const values = getValues()
-            useUserConfigStore.getState().hydrate(values)
-
-            toast.success("Calendar enabled and app password created.")
-            setShowAppPasswordDialog(false)
-            setAppPassword("")
-        } catch (err) {
-            console.error('[h-panel advanced] handleAppPasswordSubmit error:', err)
-            toast.error("Failed to create app password.")
-        } finally {
-            setAppPasswordLoading(false)
-        }
+    // Finish enabling once the optional app password step is done or skipped.
+    const handleAppPasswordStepClosed = async () => {
+        setShowAppPasswordDialog(false)
+        await saveCalendarSettings()
+        // Re-hydrate user-config store so sidebar/feature flags update immediately
+        useUserConfigStore.getState().hydrate(getValues())
+        toast.success("Calendar enabled.")
     }
 
     return (
@@ -166,45 +142,16 @@ export function AdvancedSection({ account }: AdvancedSectionProps) {
                 </CardContent>
             </Card>
 
-            {/* App Password Dialog — non-dismissable, user must create a password */}
-            <Dialog open={showAppPasswordDialog} onOpenChange={() => {}}>
-                <DialogContent className="sm:max-w-md" onPointerDownOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()} hideCloseButton>
-                    <DialogHeader>
-                        <DialogTitle>Create App Password</DialogTitle>
-                        <DialogDescription>
-                            An app password is required to complete your calendar setup. This password allows external calendar clients to sync with your calendar securely.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-3">
-                        <div className="space-y-2">
-                            <Label htmlFor="app-password">App Password</Label>
-                            <Input
-                                id="app-password"
-                                type="password"
-                                placeholder="Enter a secure password"
-                                className="rounded-none"
-                                value={appPassword}
-                                onChange={(e) => setAppPassword(e.target.value)}
-                                onKeyDown={(e) => e.key === "Enter" && appPassword.trim() && handleAppPasswordSubmit()}
-                            />
-                        </div>
-                        <div className="rounded-md border border-blue-200 bg-blue-50 p-3 dark:border-blue-900 dark:bg-blue-950">
-                            <p className="text-xs text-blue-800 dark:text-blue-300">
-                                <strong>Use this password</strong> to connect your calendar with <strong>Apple Calendar</strong>, <strong>Microsoft Outlook</strong>, <strong>Thunderbird</strong>, or any CalDAV-compatible app. You'll need your email address and this app password to sign in.
-                            </p>
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button
-                            onClick={handleAppPasswordSubmit}
-                            disabled={!appPassword.trim() || appPasswordLoading}
-                        >
-                            {appPasswordLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                            Create Password
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            {/* Optional app password for calendar apps, right after the calendar is created */}
+            <AppPasswordDialog
+                open={showAppPasswordDialog}
+                mode="create"
+                defaultLabel="Calendar app"
+                email={account}
+                mid={mid}
+                dismissLabel="Skip for now"
+                onClose={handleAppPasswordStepClosed}
+            />
 
             <Card>
                 <CardHeader>

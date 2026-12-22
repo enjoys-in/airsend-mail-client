@@ -6,6 +6,8 @@ import { useSettingsPersist } from "@/hooks/use-settings-persist";
 import { SettingsPageHeader, SaveSettingsBar } from "./shared";
 import CalendarGeneral from "./calendar/calendar-general";
 import ConnectedCalendars from "./calendar/connected-calendars";
+import AppPasswordsSection from "./calendar/app-passwords";
+import { useAppSelector } from "@/store/hooks";
 import { useUserConfigStore } from "@/store/settings/user-config";
 import { useSettingsStore } from "@/store/settings";
 import { Calendar } from "lucide-react";
@@ -22,6 +24,7 @@ const DEFAULT_CALENDAR: ICalenderConfig = {
 
 function CalendarSettings({ email }: { email: string }) {
   const { settings, save, isSaving } = useSettingsPersist(email);
+  const mid = useAppSelector((s) => s.accounts?.currAccount?.mid);
 
   const [local, setLocal] = useState<ICalenderConfig>(DEFAULT_CALENDAR);
   const [dirty, setDirty] = useState(false);
@@ -106,7 +109,13 @@ function CalendarSettings({ email }: { email: string }) {
       />
 
       <div className="space-y-6">
-        <CalendarGeneral local={local} onChange={handleChange} onSave={handleSaveAndHydrate} />
+        <CalendarGeneral email={email} local={local} onChange={handleChange} onSave={handleSaveAndHydrate} />
+
+        <AppPasswordsSection
+          email={email}
+          mid={mid}
+          disabled={!(local.enable_calender || (Array.isArray(local.config) && local.config.length > 0))}
+        />
 
         <ConnectedCalendars
           disabled={!local.enable_calender}

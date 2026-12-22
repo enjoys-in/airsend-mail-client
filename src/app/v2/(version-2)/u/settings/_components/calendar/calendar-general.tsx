@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Calendar, Bell, Share2, RefreshCw, KeyRound, Sparkles } from "lucide-react";
+import { Loader2, Calendar, Bell, Share2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import {
   SettingsSection,
@@ -22,10 +22,10 @@ import {
 } from "../shared";
 import {
   ensureDefaultCalendar,
-  createAppPassword,
   fetchCalendarConfigArray,
 } from "@/app/v2/(version-2)/(home)/calender/_lib/caldev-api";
 import { useAppSelector } from "@/store/hooks";
+import { AppPasswordDialog } from "./app-passwords";
 
 const SYNC_INTERVAL_OPTIONS = [
   { value: "5", label: "Every 5 minutes" },
@@ -37,12 +37,14 @@ const SYNC_INTERVAL_OPTIONS = [
 ] as const;
 
 interface CalendarGeneralProps {
+  /** The mailbox these settings belong to. */
+  email?: string;
   local: ICalenderConfig;
   onChange: <K extends keyof ICalenderConfig>(key: K, value: ICalenderConfig[K]) => void;
   onSave?: (config: ICalenderConfig) => Promise<void>;
 }
 
-function CalendarGeneral({ local, onChange, onSave }: CalendarGeneralProps) {
+function CalendarGeneral({ email, local, onChange, onSave }: CalendarGeneralProps) {
   const mid = useAppSelector((s) => s.accounts?.currAccount?.mid);
   const [showSetupDialog, setShowSetupDialog] = useState(false);
   const [calName, setCalName] = useState("");
@@ -55,10 +57,8 @@ function CalendarGeneral({ local, onChange, onSave }: CalendarGeneralProps) {
     "#F43F5E", "#EF4444", "#F97316", "#F59E0B", "#10B981", "#14B8A6",
   ];
 
-  // App password dialog state
+  // App password step after the calendar is created (optional: the web calendar doesn't need one)
   const [showAppPasswordDialog, setShowAppPasswordDialog] = useState(false);
-  const [appPassword, setAppPassword] = useState("");
-  const [appPasswordLoading, setAppPasswordLoading] = useState(false);
 
   // Calendar is effectively enabled if flag is true OR there are configured calendars
   const hasConfiguredCalendars = Array.isArray(local.config) && local.config.length > 0;
@@ -108,8 +108,6 @@ function CalendarGeneral({ local, onChange, onSave }: CalendarGeneralProps) {
 
       onChange("enable_calender", true);
       setShowSetupDialog(false);
-
-      setAppPassword("");
       setShowAppPasswordDialog(true);
     } catch (err) {
       console.error('[calendar-general] handleSetupConfirm error:', err);
@@ -123,28 +121,21 @@ function CalendarGeneral({ local, onChange, onSave }: CalendarGeneralProps) {
     setShowSetupDialog(false);
   }, []);
 
-  const handleAppPasswordSubmit = useCallback(async () => {
-    if (!appPassword.trim()) return;
-    setAppPasswordLoading(true);
+  // Finish enabling once the app password step is done or skipped: save the calendar list.
+  const handleAppPasswordStepClosed = useCallback(async () => {
+    setShowAppPasswordDialog(false);
     try {
-      await createAppPassword("Calendar", appPassword, mid);
       const configArray = await fetchCalendarConfigArray(mid);
       const updatedLocal = { ...local, config: configArray, enable_calender: true };
-
       if (onSave) {
         await onSave(updatedLocal);
       }
-
-      toast.success("Calendar enabled and app password created.");
-      setShowAppPasswordDialog(false);
-      setAppPassword("");
+      toast.success("Calendar enabled.");
     } catch (err) {
-      console.error('[calendar-general] handleAppPasswordSubmit error:', err);
-      toast.error("Failed to create app password.");
-    } finally {
-      setAppPasswordLoading(false);
+      console.error('[calendar-general] finishing calendar setup failed:', err);
+      toast.error("Calendar created, but saving its settings failed. Please save again.");
     }
-  }, [appPassword, mid, local, onSave]);
+  }, [mid, local, onSave]);
 
   return (
     <>
@@ -249,54 +240,16 @@ function CalendarGeneral({ local, onChange, onSave }: CalendarGeneralProps) {
         </DialogContent>
       </Dialog>
 
-      {/* App Password Dialog */}
-      <Dialog open={showAppPasswordDialog} onOpenChange={() => {}}>
-        <DialogContent
-          className="sm:max-w-md rounded-2xl"
-          onPointerDownOutside={(e) => e.preventDefault()}
-          onEscapeKeyDown={(e) => e.preventDefault()}
-          hideCloseButton
-        >
-          <DialogHeader>
-            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-2">
-              <KeyRound className="size-5" />
-            </div>
-            <DialogTitle>Create App Password</DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm">
-              An application password is required for CalDAV sync with external apps like Apple Calendar, Outlook, or Thunderbird.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="app-password" className="text-xs sm:text-sm font-medium">App Password</Label>
-              <Input
-                id="app-password"
-                type="password"
-                placeholder="Enter a secure sync password"
-                value={appPassword}
-                onChange={(e) => setAppPassword(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && appPassword.trim() && handleAppPasswordSubmit()}
-                className="h-9 text-xs sm:text-sm rounded-xl"
-              />
-            </div>
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 space-y-1">
-              <p className="text-xs text-foreground leading-relaxed">
-                Use your email address along with this app password when connecting Apple Calendar or Thunderbird.
-              </p>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button
-              onClick={handleAppPasswordSubmit}
-              disabled={!appPassword.trim() || appPasswordLoading}
-              className="rounded-xl w-full sm:w-auto px-5"
-            >
-              {appPasswordLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Create Password & Finish
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Optional app password for calendar apps, right after setup */}
+      <AppPasswordDialog
+        open={showAppPasswordDialog}
+        mode="create"
+        defaultLabel="Calendar app"
+        email={email}
+        mid={mid}
+        dismissLabel="Skip for now"
+        onClose={handleAppPasswordStepClosed}
+      />
     </>
   );
 }
