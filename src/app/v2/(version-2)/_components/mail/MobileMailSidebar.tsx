@@ -48,6 +48,7 @@ const folderIconMap: Record<string, React.ElementType> = {
   sent: Send,
   drafts: File,
   trash: Trash2,
+  deleted: Trash2,
   starred: Star,
   archive: Archive,
   spam: AlertCircle,
