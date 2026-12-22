@@ -1,6 +1,7 @@
 "use client"
 import React, { Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, mailKeyOf } from '@/db'
@@ -60,7 +61,7 @@ const ClientMailCard = () => {
     const loading = useMailStore((state) => state.loading)
     const setLoading = useMailStore((state) => state.setLoading)
     const { listen } = useCustomEvent(CustomEventKey.SyncMail)
-    const { emit, listen: listenMailEvents } = useCustomEvent(CustomEventKey.MailEvents)
+    const { listen: listenMailEvents } = useCustomEvent(CustomEventKey.MailEvents)
     // Select the primitive only — selecting the whole account object
     // re-rendered the list whenever any account field changed.
     const currAccountEmail = useAppSelector(state => state.accounts.currAccount?.email)
@@ -250,12 +251,25 @@ const ClientMailCard = () => {
             // Manual sync: always re-fetch
             storeInDB(1)
         })
-        const messageId = searchParams.get('message_id')
-        if (searchParams.get('no_data') && messageId) {
-            emit({ action: "delete", message_id: [messageId] })
-        }
         return unsubscribe
-    }, [listen, storeInDB, searchParams, emit, folder])
+    }, [listen, storeInDB])
+
+    // The mail body wasn't found (?no_data=true, e.g. a just-sent mail not flushed to the
+    // database yet). Never delete it on the server: tell the user and refetch the list, so a
+    // mail that is really gone drops out through the normal sync. Once per message/folder.
+    const noDataHandledRef = useRef<string | null>(null)
+    useEffect(() => {
+        const messageId = searchParams.get('message_id')
+        if (!searchParams.get('no_data') || !messageId) {
+            noDataHandledRef.current = null
+            return
+        }
+        const handledKey = `${folder}::${messageId}`
+        if (!email || noDataHandledRef.current === handledKey) return
+        noDataHandledRef.current = handledKey
+        toast.info("This message isn't available yet. Try again in a moment.")
+        storeInDB(1)
+    }, [searchParams, folder, email, storeInDB])
 
     // Group by thread key (same as the server), keep the latest message of each
     // thread, sort threads newest first. Mails without thread_id are their own thread.
