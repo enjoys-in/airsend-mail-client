@@ -33,6 +33,9 @@ type FormData = {
 
 const STEPS = ["Name", "Conditions", "Actions", "Preview"] as const
 
+/** Canonical server folder paths (trash is "deleted", junk is "spam") → display label. */
+const FOLDER_LABELS: Record<string, string> = { inbox: "Inbox", spam: "Spam", deleted: "Trash" }
+
 export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
   const [currentStep, setCurrentStep] = useState(0)
   const [isOpen, setIsOpen] = useState({
@@ -54,7 +57,7 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
       conditionType: "ALL",
       conditions: [{ field: "The subject", operator: "contains", value: "" }],
       actions: {
-        moveToFolder: "Inbox",
+        moveToFolder: "inbox",
         markAsRead: false,
         markAsStarred: false,
         sendAutoReply: false,
@@ -310,9 +313,9 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
                       <ChevronDown className="h-3.5 w-3.5 opacity-50 shrink-0 ml-1.5" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Inbox">Inbox (Default)</SelectItem>
-                      <SelectItem value="Spam">Spam</SelectItem>
-                      <SelectItem value="Trash">Trash</SelectItem>
+                      <SelectItem value="inbox">Inbox (Default)</SelectItem>
+                      <SelectItem value="spam">Spam</SelectItem>
+                      <SelectItem value="deleted">Trash</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -378,7 +381,7 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
               <div className="space-y-1">
                 <span className="text-muted-foreground block font-medium">Actions:</span>
                 <p className="text-foreground pl-2">
-                  • Move to {watchedValues.actions.moveToFolder || "Inbox"}
+                  • Move to {FOLDER_LABELS[watchedValues.actions.moveToFolder || "inbox"] ?? watchedValues.actions.moveToFolder}
                   {watchedValues.actions.markAsRead && ", Mark as read"}
                   {watchedValues.actions.markAsStarred && ", Star"}
                 </p>
