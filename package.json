@@ -9,7 +9,7 @@
     "files:css": "node scripts/build-files-css.mjs",
     "start": "next start -p 9500",
     "cache": "npx workbox-cli generateSW workbox-config.js",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "engines": {
     "node": ">=16"
