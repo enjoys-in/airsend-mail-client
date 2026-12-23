@@ -31,7 +31,6 @@ export default function TaskTitle({ taskId, size = "md" }: TaskTitleProps) {
     updateTaskRef.current = updateTaskTitle;
   }, [task, updateTaskTitle]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- taskId is not needed here
   useEffect(() => {
     isInitializedRef.current = false;
   }, [taskId]);

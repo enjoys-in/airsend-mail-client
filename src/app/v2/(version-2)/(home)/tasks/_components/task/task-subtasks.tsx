@@ -318,7 +318,7 @@ export default function TaskSubtasks({
           }
         />
 
-        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keyboard nav managed via document listener */}
+        {/* Keyboard nav is managed via a document listener */}
         <div
           ref={containerRef}
           className="flex flex-col"

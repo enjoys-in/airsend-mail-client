@@ -27,7 +27,7 @@ export function DatePickerMonthView({
   onSelect,
 }: DatePickerMonthViewProps) {
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape steps back to the list instead of closing the popover
+    // Escape steps back to the list instead of closing the popover
     <div
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;

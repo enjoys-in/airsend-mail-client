@@ -164,7 +164,6 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
     >
       <ContextMenu>
         <ContextMenuTrigger asChild>
-          {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- false positive for onClick and onKeyDown */}
           <div
             onClick={handleClick}
             className={cn(

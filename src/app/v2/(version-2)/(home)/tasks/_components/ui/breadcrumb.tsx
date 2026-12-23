@@ -60,7 +60,7 @@ function BreadcrumbLink({
 
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- Current breadcrumb is intentionally not a navigable link.
+    // Current breadcrumb is intentionally not a navigable link.
     <span
       aria-current="page"
       aria-disabled="true"

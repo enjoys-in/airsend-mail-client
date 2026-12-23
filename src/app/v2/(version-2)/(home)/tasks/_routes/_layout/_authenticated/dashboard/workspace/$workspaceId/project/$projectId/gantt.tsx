@@ -221,7 +221,7 @@ function RouteComponent() {
   // re-running this effect since neither `todayInRange` nor `scrollToToday`
   // actually changed value, and the newly selected project would never get
   // its auto-center.
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- projectId is intentionally listed to force a re-run on project switch; see comment above.
+  // projectId is intentionally listed to force a re-run on project switch; see comment above.
   useLayoutEffect(() => {
     if (
       hasCenteredOnTodayRef.current ||
