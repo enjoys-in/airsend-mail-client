@@ -31,27 +31,8 @@ export async function SendNotificationLogs(message: string) {
   await fetch(url)
 }
 
-const ServerMailBody = async ({ folder, message_id }: { message_id: string, folder: string }) => {
-    try {
-        const { data } = await serverAxios.get(`/api/v1/get-encoded-mail/${message_id}`) as AxiosResponse<ApiResponse<EncodedMessageResponse>>
-        if (!data.success) {
-            if (data.message.includes("No data found")) {
-                return redirect(`/v2/u/mail/${folder}?message_id=${message_id}&no_data=true`, RedirectType.replace);
-            } else {
-                throw new Error(data.message)
-            }
-        }
-
-        return <DecodingComponent message_id={message_id} data={data.result} />
-
-
-    } catch (error: any) {
-        // Re-throw Next.js redirect/notFound errors so they aren't swallowed
-        if (error?.digest?.startsWith('NEXT_REDIRECT') || error?.digest?.startsWith('NEXT_NOT_FOUND')) {
-            throw error;
-        }
-        SendNotificationLogs(`Error fetching encoded mail with ID ${message_id}: ${error instanceof Error ? error.message : 'Unknown error'}`)
-        return (
+/** Shown when the encoded mail could not be fetched. */
+const MailBodyFallback = () => (
             <div className="space-y-4 p-4">
                 <div className="flex flex-col space-y-2">
                     <Skeleton className="h-4 w-full" />
@@ -69,8 +50,31 @@ const ServerMailBody = async ({ folder, message_id }: { message_id: string, fold
                     <Skeleton className="h-4 w-[85%]" />
                 </div>
             </div>
-        )
+)
+
+const ServerMailBody = async ({ folder, message_id }: { message_id: string, folder: string }) => {
+    // Fetch inside try/catch; build the JSX outside it
+    let result: EncodedMessageResponse
+    try {
+        const { data } = await serverAxios.get(`/api/v1/get-encoded-mail/${message_id}`) as AxiosResponse<ApiResponse<EncodedMessageResponse>>
+        if (!data.success) {
+            if (data.message.includes("No data found")) {
+                return redirect(`/v2/u/mail/${folder}?message_id=${message_id}&no_data=true`, RedirectType.replace);
+            } else {
+                throw new Error(data.message)
+            }
+        }
+        result = data.result
+    } catch (error: any) {
+        // Re-throw Next.js redirect/notFound errors so they aren't swallowed
+        if (error?.digest?.startsWith('NEXT_REDIRECT') || error?.digest?.startsWith('NEXT_NOT_FOUND')) {
+            throw error;
+        }
+        SendNotificationLogs(`Error fetching encoded mail with ID ${message_id}: ${error instanceof Error ? error.message : 'Unknown error'}`)
+        return <MailBodyFallback />
     }
+
+    return <DecodingComponent message_id={message_id} data={result} />
 }
 
 export default ServerMailBody

@@ -43,8 +43,8 @@ export const ListCard = ({ heading, subheading, item }: { heading: string, subhe
 
             </Section>
             {item && item.map((item, index) => (
-                <Section>
-                    <div key={item.title}>
+                <Section key={item.title}>
+                    <div>
                         <div className="  ">
                             <div className="flex flex-col">
                                 <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-neutral-200">

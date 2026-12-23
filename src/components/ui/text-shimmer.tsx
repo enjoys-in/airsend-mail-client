@@ -12,6 +12,20 @@ export type TextShimmerProps = {
   spread?: number;
 };
 
+// One motion component per element type, created once: making it during render would give a new
+// component type on every render, remounting the element (and restarting the animation).
+const createMotionComponent = (as: React.ElementType) => motion.create(as as keyof JSX.IntrinsicElements);
+const motionComponents = new Map<React.ElementType, ReturnType<typeof createMotionComponent>>();
+
+function motionComponentFor(as: React.ElementType) {
+  let component = motionComponents.get(as);
+  if (!component) {
+    component = createMotionComponent(as);
+    motionComponents.set(as, component);
+  }
+  return component;
+}
+
 export function TextShimmer({
   children,
   as: Component = 'p',
@@ -19,13 +33,14 @@ export function TextShimmer({
   duration = 2,
   spread = 2,
 }: TextShimmerProps) {
-  const MotionComponent = motion.create(Component as keyof JSX.IntrinsicElements);
+  const MotionComponent = motionComponentFor(Component);
 
   const dynamicSpread = useMemo(() => {
     return children.length * spread;
   }, [children, spread]);
 
   return (
+    // eslint-disable-next-line react-hooks/static-components -- motionComponentFor returns one cached component per element type
     <MotionComponent
       className={cn(
         'relative inline-block bg-[length:250%_100%,auto] bg-clip-text',

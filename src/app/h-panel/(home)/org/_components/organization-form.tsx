@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Globe, Upload, Link2, ImageIcon, Mail, Phone, Check, Info, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -448,7 +449,7 @@ function DomainsSection({
                         className="py-8"
                         action={
                             <Button variant="outline" size="sm" asChild>
-                                <a href="/h-panel/domains">Configure domains</a>
+                                <Link href="/h-panel/domains">Configure domains</Link>
                             </Button>
                         }
                     />

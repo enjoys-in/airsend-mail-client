@@ -8,6 +8,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/app/v2/(version-2)/(home)/files/_components/ui/sidebar";
 import { Avatar, AvatarFallback } from "@/app/v2/(version-2)/(home)/files/_components/ui/avatar";
 import { ArrowLeft, ChevronsUpDown } from "lucide-react";
+import Link from "next/link";
 import { useSession } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import Profile from "@/app/v2/(version-2)/(home)/files/_components/user-profile";
 
@@ -54,10 +55,10 @@ export default function UserAccount() {
 
 						{/* AirSend owns sign-in and sign-out; this just returns to the mailbox. */}
 						<DropdownMenuItem asChild className="cursor-pointer gap-2 px-2 py-1.5 text-sm">
-							<a href="/v2/u/mail">
+							<Link href="/v2/u/mail">
 								<ArrowLeft className="h-4 w-4" />
 								<span>Back to AirSend</span>
-							</a>
+							</Link>
 						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>

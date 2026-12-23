@@ -1,4 +1,5 @@
 import { ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
 
 type OrgAccessDeniedProps = {
@@ -22,7 +23,7 @@ export function OrgAccessDenied({ title = "Files are not available for this acco
 						</Button>
 					)}
 					<Button asChild>
-						<a href="/v2/u/mail">Back to AirSend</a>
+						<Link href="/v2/u/mail">Back to AirSend</Link>
 					</Button>
 				</div>
 			</div>

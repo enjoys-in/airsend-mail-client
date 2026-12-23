@@ -20,6 +20,18 @@ const EXPIRY_OPTIONS = [
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : "never");
 
+/** Copy button that shows a check while `what` is the value just copied. */
+const CopyButton = ({ text, what, copied, onCopy }: {
+    text: string;
+    what: string;
+    copied: string | null;
+    onCopy: (text: string, what: string) => void;
+}) => (
+    <Button type="button" size="icon" variant="outline" onClick={() => onCopy(text, what)} aria-label="Copy">
+        {copied === what ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+    </Button>
+);
+
 /**
  * Settings → AI connectors: connect Claude, ChatGPT and other MCP clients to Airsend Calendar.
  * Apps with a connector screen sign in with OAuth (listed under Connected apps); everything else
@@ -96,12 +108,6 @@ export default function AiConnectors({ email: _email }: { email: string }) {
         }
     };
 
-    const CopyButton = ({ text, what }: { text: string; what: string }) => (
-        <Button type="button" size="icon" variant="outline" onClick={() => copy(text, what)} aria-label="Copy">
-            {copied === what ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-        </Button>
-    );
-
     if (loading) {
         return (
             <div className="flex justify-center p-10">
@@ -124,7 +130,7 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                         <Label>Server URL</Label>
                         <div className="flex gap-2">
                             <Input readOnly value={server} className="font-mono text-xs" />
-                            <CopyButton text={server} what="server" />
+                            <CopyButton text={server} what="server" copied={copied} onCopy={copy} />
                         </div>
                     </div>
                     <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
@@ -173,7 +179,7 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                             <div className="text-sm font-medium">Copy your new key now. It is not shown again.</div>
                             <div className="flex gap-2">
                                 <Input readOnly value={newKey} className="font-mono text-xs" />
-                                <CopyButton text={newKey} what="key" />
+                                <CopyButton text={newKey} what="key" copied={copied} onCopy={copy} />
                             </div>
                             <code className="break-all rounded bg-muted p-2 text-xs">
                                 claude mcp add --transport http airsend-calendar {server} --header &quot;Authorization: Bearer {newKey}&quot;
