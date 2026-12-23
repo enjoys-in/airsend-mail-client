@@ -16,7 +16,7 @@ import type { Socket } from 'socket.io-client';
 import { decode } from '@msgpack/msgpack';
 import { db } from '@/db';
 import { markCurrentListStale } from '@/db/mailbox-sync';
-import { BridgeEvent, SyncProtocol, SyncStatus, ALL_BRIDGE_EVENTS, SYNC_CURSOR_KEY, SYNC_TIMESTAMP_KEY } from './constants';
+import { BridgeEvent, SyncProtocol, SyncStatus, ALL_BRIDGE_EVENTS, SYNC_CURSOR_KEY, SYNC_TIMESTAMP_KEY, SYNC_GATE_TIMEOUT_MS } from './constants';
 import { syncStore } from './sync-state';
 import { eventHandlerMap } from './event-handlers';
 import { optimisticQueue } from './optimistic';
@@ -38,6 +38,7 @@ class EventBridgeService implements IEventBridgeService {
   private lastSeenId: string | null = null;
   private initialized = false;
   private listenersBound = false;
+  private gateTimer: ReturnType<typeof setTimeout> | null = null;
 
   // ─── Public API ───
 
@@ -105,6 +106,7 @@ class EventBridgeService implements IEventBridgeService {
     if (!this.socket || !this.lastSeenId) return;
     syncStore.getState().setSyncing();
     this.socket.emit(SyncProtocol.SYNC_RESUME, { lastSeenId: this.lastSeenId });
+    this.armGateTimeout();
   }
 
   // ─── Internal: Listeners ───
@@ -123,10 +125,28 @@ class EventBridgeService implements IEventBridgeService {
       });
     }
 
-    // Socket lifecycle
-    this.socket.on('reconnect', this.handleReconnect);
+    // Socket lifecycle: in socket.io-client v4 'reconnect' is emitted by the Manager, not the socket
+    this.socket.io.on('reconnect', this.handleReconnect);
 
     this.listenersBound = true;
+    this.armGateTimeout();
+  }
+
+  /**
+   * Opens the sync gate if no @@SYNC_REPLAY arrives in time after (re)connecting,
+   * so writes are never blocked forever when the server sends no replay.
+   */
+  private armGateTimeout(): void {
+    this.clearGateTimeout();
+    this.gateTimer = setTimeout(() => {
+      this.gateTimer = null;
+      if (syncStore.getState().isSyncGateActive) syncStore.getState().setIdle();
+    }, SYNC_GATE_TIMEOUT_MS);
+  }
+
+  private clearGateTimeout(): void {
+    if (this.gateTimer) clearTimeout(this.gateTimer);
+    this.gateTimer = null;
   }
 
   private detachListeners(): void {
@@ -139,7 +159,8 @@ class EventBridgeService implements IEventBridgeService {
       this.socket.removeAllListeners(eventType);
     }
 
-    this.socket.off('reconnect', this.handleReconnect);
+    this.socket.io.off('reconnect', this.handleReconnect);
+    this.clearGateTimeout();
     this.listenersBound = false;
   }
 
@@ -151,6 +172,7 @@ class EventBridgeService implements IEventBridgeService {
   };
 
   private handleSyncReplay = async (data: SyncReplayPayload): Promise<void> => {
+    this.clearGateTimeout();
     const { events, count } = data;
 
     if (count === 0) {

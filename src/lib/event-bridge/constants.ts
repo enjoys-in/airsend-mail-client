@@ -92,6 +92,9 @@ export const SYNC_META_TABLE = 'sync_meta' as const;
 export const SYNC_CURSOR_KEY = 'last_sync_cursor' as const;
 export const SYNC_TIMESTAMP_KEY = 'last_sync_timestamp' as const;
 
+/** Longest the sync gate stays closed waiting for @@SYNC_REPLAY after (re)connecting. */
+export const SYNC_GATE_TIMEOUT_MS = 15_000;
+
 // ─── All subscribable real-time events ───
 
 export const ALL_BRIDGE_EVENTS: string[] = [
