@@ -7,6 +7,7 @@ import { getMid } from './auth-state';
 import { getActiveMailbox, shouldAttachMailboxHeader } from './mailbox-context';
 import { broadcastLogout } from '../auth-sync';
 import { clearApiCache, createCachedAdapter, invalidateAfterWrite } from './api-cache';
+import { checkAccessToken } from './access-token';
 
 const security = new Security();
 
@@ -61,6 +62,9 @@ instance.defaults.adapter = createCachedAdapter(axios.getAdapter(axios.defaults.
 
 instance.interceptors.response.use(
     async (response:AxiosResponse<ApiResponse<any>>) => {
+        // a response may have set a new access_token cookie: tell token-change listeners (the /mail socket).
+        // A cache hit was not answered by the server, so it says nothing about the session.
+        checkAccessToken(response.headers?.['x-airsend-cache'] !== 'hit');
         // an admin write makes cached admin reads stale
         return invalidateAfterWrite(response);
     },

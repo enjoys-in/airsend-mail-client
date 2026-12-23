@@ -9,6 +9,7 @@ import { API } from "@/lib/api/handler";
 import { useMailStore } from "@/store/mails";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
 import { broadcastLogout } from "@/lib/auth-sync";
+import { onAccessTokenChange } from "@/lib/api/access-token";
 import { eventBridge } from "@/lib/event-bridge";
 import { toast } from "sonner";
 import React, { PropsWithChildren, useRef } from "react";
@@ -34,6 +35,12 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
     emailRef.current = currAcc?.email ?? null;
     // Mailboxes the server refused to register (@@REGISTER_REJECTED): not retried this session
     const rejectedEmailsRef = useRef<Set<string>>(new Set());
+    // The handshake was refused ("unauthorized"): socket.io does not retry a middleware
+    // rejection, so the socket reconnects once the access token changes
+    const unauthorizedRef = useRef(false);
+    // A retry on a "confirmed" signal (unreadable httpOnly cookie) is made once, until the socket
+    // connects again, so a cookie the socket can't use doesn't cause a handshake per API call
+    const confirmedRetryUsedRef = useRef(false);
 
     React.useEffect(() => {
         if (!currAcc?.email) {
@@ -55,6 +62,8 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
             const email = emailRef.current;
             if (!email) return;
             console.log("✅ Socket connected");
+            unauthorizedRef.current = false;
+            confirmedRetryUsedRef.current = false;
             setIsConnected(true);
             registeredEmailRef.current = email;
             if (rejectedEmailsRef.current.has(email.toLowerCase())) return;
@@ -71,6 +80,7 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
         const handleConnectError = (err: any) => {
             console.error("⚠️ Socket connection error:", err?.message || err);
             setIsConnected(false);
+            if (err?.message === "unauthorized") unauthorizedRef.current = true;
         };
 
         // Only attach listeners once (they survive template remounts)
@@ -157,6 +167,19 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
             // or when the provider truly leaves the tree.
         };
     }, [currAcc?.email]);
+
+    // A new token after an "unauthorized" handshake: connect once with it
+    React.useEffect(() => {
+        return onAccessTokenChange((signal) => {
+            if (!unauthorizedRef.current || !emailRef.current || appSocket.connected) return;
+            if (signal === "confirmed") {
+                if (confirmedRetryUsedRef.current) return;
+                confirmedRetryUsedRef.current = true;
+            }
+            unauthorizedRef.current = false;
+            appSocket.connect();
+        });
+    }, []);
 
     // Disconnect on true unmount (leaving the app)
     React.useEffect(() => {
