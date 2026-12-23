@@ -48,9 +48,9 @@ class EventBridgeService implements IEventBridgeService {
     this.email = email;
     this.initialized = true;
 
-    // Load cursor from Dexie (async, non-blocking)
-    this.loadCursor().then((cursor) => {
-      this.lastSeenId = cursor;
+    // Load this account's cursor from Dexie (async, non-blocking); ignored if the account changed meanwhile
+    this.loadCursor(email).then((cursor) => {
+      if (this.email === email) this.lastSeenId = cursor;
     });
   }
 
@@ -264,28 +264,39 @@ class EventBridgeService implements IEventBridgeService {
 
   // ─── Internal: Cursor Persistence (Dexie) ───
 
+  /** Cursor keys are per account: stream ids of one mailbox mean nothing to another. */
+  private static cursorKey(email: string): string {
+    return `${SYNC_CURSOR_KEY}::${email.toLowerCase()}`;
+  }
+
+  private static timestampKey(email: string): string {
+    return `${SYNC_TIMESTAMP_KEY}::${email.toLowerCase()}`;
+  }
+
   private async persistCursor(cursor: string): Promise<void> {
+    const email = this.email;
+    if (!email) return;
     try {
-      await db.table('sync_meta').put({ key: SYNC_CURSOR_KEY, value: cursor });
-      await db.table('sync_meta').put({ key: SYNC_TIMESTAMP_KEY, value: String(Date.now()) });
+      await db.table('sync_meta').put({ key: EventBridgeService.cursorKey(email), value: cursor });
+      await db.table('sync_meta').put({ key: EventBridgeService.timestampKey(email), value: String(Date.now()) });
     } catch (err) {
       // Fallback to localStorage if Dexie write fails
       try {
-        localStorage.setItem('eb:cursor', cursor);
-        localStorage.setItem('eb:timestamp', String(Date.now()));
+        localStorage.setItem(`eb:cursor::${email.toLowerCase()}`, cursor);
+        localStorage.setItem(`eb:timestamp::${email.toLowerCase()}`, String(Date.now()));
       } catch {}
     }
   }
 
-  private async loadCursor(): Promise<string | null> {
+  private async loadCursor(email: string): Promise<string | null> {
     try {
-      const record = await db.table('sync_meta').get(SYNC_CURSOR_KEY);
+      const record = await db.table('sync_meta').get(EventBridgeService.cursorKey(email));
       if (record?.value) return record.value;
     } catch {}
 
     // Fallback to localStorage
     try {
-      return localStorage.getItem('eb:cursor');
+      return localStorage.getItem(`eb:cursor::${email.toLowerCase()}`);
     } catch {
       return null;
     }

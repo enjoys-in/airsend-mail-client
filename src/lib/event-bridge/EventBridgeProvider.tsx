@@ -19,6 +19,7 @@ let gateInstalled = false;
 export function EventBridgeProvider({ children }: { children: React.ReactNode }) {
   const currAcc = useAppSelector((state) => state.accounts.currAccount);
   const initializedRef = useRef(false);
+  const emailRef = useRef<string | null>(null);
 
   // Install sync gate on first mount (once per app lifetime)
   useEffect(() => {
@@ -39,9 +40,15 @@ export function EventBridgeProvider({ children }: { children: React.ReactNode })
       return;
     }
 
+    // Account switched: drop the previous account's dedup set, cursor and listeners first
+    if (initializedRef.current && emailRef.current !== email) {
+      eventBridge.destroy();
+    }
+
     // Init the service
     eventBridge.init(email);
     initializedRef.current = true;
+    emailRef.current = email;
 
     // Attach to socket when it connects
     const handleConnect = () => {
