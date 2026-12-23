@@ -258,9 +258,14 @@ const ClientMailCard = () => {
         })
     }, [isReady, all_emails, viewKey, email, folder, setAllEmails, storeInDB])
 
-    // Mail sent from another tab/device: refresh the Sent list when it is on screen
+    // Mail sent from another tab/device, or added by an IMAP client (APPEND): refresh the
+    // list when its folder is on screen and the mail isn't listed yet
     useEffect(() => listenMailEvents((event: any) => {
         if (event?.type === 'message.sent' && folder.toLowerCase() === 'sent') storeInDB(1)
+        if (event?.type === 'message.received' && String(event.payload?.folder ?? '').toLowerCase() === folder.toLowerCase()) {
+            const id = event.payload?.messageId
+            if (!id || !useMailStore.getState().all_emails?.some((m) => m.message_id === id)) storeInDB(1)
+        }
     }), [listenMailEvents, storeInDB, folder])
 
     useEffect(() => {

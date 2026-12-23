@@ -122,6 +122,18 @@ const handleMessageMoved: EventHandler<AnyMessagePayload> = async (event) => {
   if (!target) await markCurrentListStale();
 };
 
+/**
+ * Mail added to a folder by an IMAP client (APPEND, e.g. its copy in Sent): that folder's list is
+ * fetched on its next open, or at once when it is on screen (ClientMailCard). Already cached: nothing to do.
+ */
+const handleMessageReceived: EventHandler<AnyMessagePayload> = async (event) => {
+  const folder = event.payload?.folder;
+  if (!folder) return;
+  const id = messageIdsOf(event.payload)[0];
+  if (id && (await airsendDB.getItemByKey('mails', id))) return;
+  await markCurrentListStale([folder]);
+};
+
 /** Mail sent from another tab, device or IMAP client: the Sent list is fetched on its next open. */
 const handleMessageSent: EventHandler<AnyMessagePayload> = async () => {
   await markCurrentListStale(['sent']);
@@ -256,8 +268,10 @@ const handleLabelRemoved: EventHandler<LabelPayload> = async (event) => {
 // ─── Handler Registry ───
 
 export const eventHandlerMap: Partial<Record<BridgeEvent, EventHandler<any>>> = {
-  // MESSAGE_RECEIVED: handled by the custom @@NEW_MAIL_RECEIVED socket.
-  // MESSAGE_SENT: marks Sent stale; a tab showing Sent refetches it at once (ClientMailCard).
+  // New inbound mail itself comes by the custom @@NEW_MAIL_RECEIVED socket.
+  // MESSAGE_RECEIVED (IMAP APPEND) / MESSAGE_SENT: mark the folder stale; a tab showing it
+  // refetches it at once (ClientMailCard).
+  [BridgeEvent.MESSAGE_RECEIVED]: handleMessageReceived,
   [BridgeEvent.MESSAGE_SENT]: handleMessageSent,
   [BridgeEvent.MESSAGE_DELETED]: handleMessageDeleted,
   [BridgeEvent.MESSAGE_TRASHED]: handleMessageTrashed,
