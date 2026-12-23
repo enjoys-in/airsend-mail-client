@@ -11,7 +11,8 @@ import { syncStore } from './sync-state';
 
 /** Paths that are always allowed even during sync gate */
 const GATE_WHITELIST: string[] = [
-  '/mail/send',        // sending mail is always allowed
+  '/api/v1/send-mail', // sending mail is always allowed
+  '/mail/send',
   '/mail/compose',     // compose/send
   '/auth/',            // auth operations
   '/api/v1/draft',     // draft save/update must work during sync
