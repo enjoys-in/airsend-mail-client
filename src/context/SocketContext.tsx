@@ -26,6 +26,11 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
     const registeredEmailRef = useRef<string | null>(null);
     // Track whether listeners are already attached (survives remounts)
     const listenersAttachedRef = useRef(false);
+    // The handlers attached below, so unmount removes only these (not other providers' listeners)
+    const handlersRef = useRef<Array<[string, (...args: any[]) => void]>>([]);
+    // Current account, read by the connect handler (attached once) on every (re)connect
+    const emailRef = useRef<string | null>(null);
+    emailRef.current = currAcc?.email ?? null;
 
     React.useEffect(() => {
         if (!currAcc?.email) {
@@ -44,10 +49,12 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
         }
 
         const handleConnect = () => {
+            const email = emailRef.current;
+            if (!email) return;
             console.log("✅ Socket connected");
             setIsConnected(true);
-            registeredEmailRef.current = currAcc.email;
-            appSocket.emit(SocketEventConstants.REGISTER_CLIENT, currAcc.email);
+            registeredEmailRef.current = email;
+            appSocket.emit(SocketEventConstants.REGISTER_CLIENT, email);
         };
 
         const handleDisconnect = (reason: string) => {
@@ -105,13 +112,16 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 } catch { }
             };
 
-            appSocket.on("connect", handleConnect);
-            appSocket.on("disconnect", handleDisconnect);
-            appSocket.on("connect_error", handleConnectError);
-            appSocket.on(SocketEventConstants.ACCOUNT_REVOKED, handleAccountRevoked);
-            appSocket.on(SocketEventConstants.BANNED, handleAccountRevoked);
-            appSocket.on(SocketEventConstants.AUTHZ_UPDATED, handleAuthzUpdated);
-            appSocket.on(SocketEventConstants.SHARED_MAILBOX_UPDATED, handleSharedMailboxUpdated);
+            handlersRef.current = [
+                ["connect", handleConnect],
+                ["disconnect", handleDisconnect],
+                ["connect_error", handleConnectError],
+                [SocketEventConstants.ACCOUNT_REVOKED, handleAccountRevoked],
+                [SocketEventConstants.BANNED, handleAccountRevoked],
+                [SocketEventConstants.AUTHZ_UPDATED, handleAuthzUpdated],
+                [SocketEventConstants.SHARED_MAILBOX_UPDATED, handleSharedMailboxUpdated],
+            ];
+            for (const [event, handler] of handlersRef.current) appSocket.on(event, handler);
             socketAddListeners(appSocket);
             listenersAttachedRef.current = true;
         }
@@ -138,13 +148,8 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
     React.useEffect(() => {
         return () => {
             if (listenersAttachedRef.current) {
-                appSocket.off("connect");
-                appSocket.off("disconnect");
-                appSocket.off("connect_error");
-                appSocket.off(SocketEventConstants.ACCOUNT_REVOKED);
-                appSocket.off(SocketEventConstants.BANNED);
-                appSocket.off(SocketEventConstants.AUTHZ_UPDATED);
-                appSocket.off(SocketEventConstants.SHARED_MAILBOX_UPDATED);
+                for (const [event, handler] of handlersRef.current) appSocket.off(event, handler);
+                handlersRef.current = [];
                 socketRemoveListeners(appSocket);
                 listenersAttachedRef.current = false;
             }
