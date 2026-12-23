@@ -8,6 +8,11 @@ import { redirect, RedirectType } from 'next/navigation'
 import DecodingComponent from './decoding-component'
 
 export async function SendNotificationLogs(message: string) {
+  // Server-side only (never NEXT_PUBLIC_): without both values the Telegram log is skipped
+  const botToken = process.env.TELEGRAM_BOT_TOKEN
+  const chatId = process.env.TELEGRAM_CHAT_ID
+  if (!botToken || !chatId) return
+
   const prepareLOG = (message: string) => {
     const now = new Date()
     const date = now.toLocaleDateString("en-IN")
@@ -22,7 +27,7 @@ export async function SendNotificationLogs(message: string) {
 
   const text = prepareLOG(message)
   const encodedText = encodeURIComponent(text)
-  const url = `https://api.telegram.org/bot8349858662:AAGkicIEEScr33_66YdQ8Wjsl_JjJ0KpG8c/sendMessage?chat_id=7690359227&text=${encodedText}`
+  const url = `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${encodeURIComponent(chatId)}&text=${encodedText}`
   await fetch(url)
 }
 
