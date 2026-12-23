@@ -1,4 +1,5 @@
 import { UserPlusIcon, UsersRoundIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
@@ -24,7 +25,7 @@ import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
 import useAdminRoles from "@tasks/_hooks/queries/admin/use-admin-roles";
 import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
 import { canManageUser } from "./can-manage-user";
-import { CreateUserDialog } from "./create-user-dialog";
+import { AIRSEND_CREATE_ACCOUNT_HREF } from "./airsend-accounts";
 import { EditUserDialog } from "./edit-user-dialog";
 import type { PendingUserAction } from "./pending-user-action";
 import { UserConfirmDialog } from "./user-confirm-dialog";
@@ -45,6 +46,7 @@ type UserManagementPanelProps = {
 
 function UserManagementPanel({ initialRole }: UserManagementPanelProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const { user: currentUser } = useAuth();
   const { search, setSearch, debouncedSearch, page, setPage } =
     useDirectoryPaging();
@@ -55,7 +57,6 @@ function UserManagementPanel({ initialRole }: UserManagementPanelProps) {
     ...NO_USER_FILTERS,
     role: initialRole ?? "",
   });
-  const [isCreating, setIsCreating] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [securityUser, setSecurityUser] = useState<AdminUser | null>(null);
   const [isSecurityOpen, setIsSecurityOpen] = useState(false);
@@ -97,7 +98,12 @@ function UserManagementPanel({ initialRole }: UserManagementPanelProps) {
       description={t("settings:adminUsers.subtitle")}
       actions={
         permissions.includes("users:create") ? (
-          <Button type="button" size="sm" onClick={() => setIsCreating(true)}>
+          // AirSend owns accounts: new users are created in its account admin
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => router.push(AIRSEND_CREATE_ACCOUNT_HREF)}
+          >
             <UserPlusIcon aria-hidden="true" />
             {t("settings:adminUsers.create.open")}
           </Button>
@@ -204,8 +210,6 @@ function UserManagementPanel({ initialRole }: UserManagementPanelProps) {
           ) : null}
         </SettingsCard>
       </SettingsSection>
-
-      <CreateUserDialog open={isCreating} onOpenChange={setIsCreating} />
 
       <EditUserDialog
         user={editingUser}

@@ -25,12 +25,6 @@ export type AdminUserFilters = {
   emailVerified?: "true" | "false";
 };
 
-export type CreateAdminUserRequest = {
-  name: string;
-  email: string;
-  role: string;
-};
-
 export type SetAdminUserAvatarRequest = {
   userId: string;
   contentType: string;

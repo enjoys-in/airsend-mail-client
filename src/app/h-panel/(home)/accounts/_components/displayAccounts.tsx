@@ -29,7 +29,7 @@ import { useState, useMemo, useCallback } from "react"
 import { API } from "@/lib/api/handler"
 import { formatBytes } from "@/lib/utils"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -59,7 +59,9 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
     const { toast } = useToast()
     const router = useRouter()
 
-    const [searchQuery, setSearchQuery] = useState("")
+    // `?q=` pre-fills the search (the tasks admin links here to reset a user's password)
+    const searchParams = useSearchParams()
+    const [searchQuery, setSearchQuery] = useState(searchParams.get("q") ?? "")
     const [selectedAccount, setSelectedAccount] = useState<{ email: string, password: string } | null>(null)
     const [isResetPasswordDialodOpen, setIsResetPasswordDialogOpen] = useState(false)
     const [isUserDeleteDialodOpen, setIsUserDeleteDialodOpen] = useState(false)

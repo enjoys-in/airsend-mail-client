@@ -16,6 +16,8 @@ export type RowAction = {
   onSelect: () => void;
   destructive?: boolean;
   disabled?: boolean;
+  /** Short muted note after the label, e.g. why the action is disabled. */
+  hint?: string;
 };
 
 type RowActionsMenuProps = {
@@ -56,6 +58,11 @@ export function RowActionsMenu({ label, actions }: RowActionsMenuProps) {
               >
                 <Icon aria-hidden="true" />
                 {action.label}
+                {action.hint ? (
+                  <span className="ms-auto ps-3 text-muted-foreground text-xs">
+                    {action.hint}
+                  </span>
+                ) : null}
               </MenuItem>
             </Fragment>
           );

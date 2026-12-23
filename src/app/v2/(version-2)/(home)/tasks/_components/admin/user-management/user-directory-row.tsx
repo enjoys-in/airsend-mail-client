@@ -9,6 +9,7 @@ import {
   PencilIcon,
   Trash2Icon,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { DirectoryAvatar } from "@tasks/_components/admin/directory/directory-avatar";
 import {
@@ -30,6 +31,7 @@ import { USER_ACTION_COPY } from "./user-action-copy";
 import { USER_DIRECTORY_COLUMNS } from "./user-directory-columns";
 import { UserRoleBadge } from "./user-role-badge";
 import { UserStatus } from "./user-status";
+import { airsendAccountsHref } from "./airsend-accounts";
 
 const ACTION_ICONS: Record<UserActionType, LucideIcon> = {
   sendPasswordReset: KeyRoundIcon,
@@ -66,6 +68,7 @@ export function UserDirectoryRow({
   onAction,
 }: UserDirectoryRowProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const role = getPrimaryInstanceRole(user.role);
   const isDeactivated = user.banned === true;
   const can = (permission: InstancePermission) =>
@@ -104,7 +107,17 @@ export function UserDirectoryRow({
       label: t(USER_ACTION_COPY[type].menu),
       icon: ACTION_ICONS[type],
       destructive: type === "delete",
-      onSelect: () => onAction(type),
+      // AirSend owns accounts: passwords are reset in its account admin, and it has no
+      // verification email to resend.
+      ...(type === "sendPasswordReset"
+        ? { onSelect: () => router.push(airsendAccountsHref(user.email)) }
+        : type === "sendVerification"
+          ? {
+              onSelect: () => {},
+              disabled: true,
+              hint: t("settings:managedProfile.note"),
+            }
+          : { onSelect: () => onAction(type) }),
     })),
   ];
 

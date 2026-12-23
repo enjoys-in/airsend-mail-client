@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
 import useDeleteAdminUser from "@tasks/_hooks/mutations/admin/use-delete-admin-user";
 import useMarkAdminUserEmailVerified from "@tasks/_hooks/mutations/admin/use-mark-admin-user-email-verified";
-import useSendAdminUserPasswordReset from "@tasks/_hooks/mutations/admin/use-send-admin-user-password-reset";
-import useSendAdminUserVerificationEmail from "@tasks/_hooks/mutations/admin/use-send-admin-user-verification-email";
 import useToggleAdminUserStatus from "@tasks/_hooks/mutations/admin/use-toggle-admin-user-status";
 import type { PendingUserAction } from "./pending-user-action";
 import { USER_ACTION_COPY } from "./user-action-copy";
@@ -19,14 +17,10 @@ export function UserConfirmDialog({ action, onClose }: UserConfirmDialogProps) {
   const [shownAction, setShownAction] = useState(action);
   const toggleStatus = useToggleAdminUserStatus();
   const deleteUser = useDeleteAdminUser();
-  const sendPasswordReset = useSendAdminUserPasswordReset();
-  const sendVerification = useSendAdminUserVerificationEmail();
   const markEmailVerified = useMarkAdminUserEmailVerified();
   const isPending = [
     toggleStatus,
     deleteUser,
-    sendPasswordReset,
-    sendVerification,
     markEmailVerified,
   ].some((mutation) => mutation.isPending);
 
@@ -44,10 +38,7 @@ export function UserConfirmDialog({ action, onClose }: UserConfirmDialogProps) {
           userId: user.id,
           deactivate: type === "deactivate",
         });
-      case "sendPasswordReset":
-        return sendPasswordReset.mutateAsync(user);
-      case "sendVerification":
-        return sendVerification.mutateAsync(user);
+      // sendPasswordReset / sendVerification never get here: the row menu sends them to AirSend
       case "markEmailVerified":
         return markEmailVerified.mutateAsync(user);
     }
