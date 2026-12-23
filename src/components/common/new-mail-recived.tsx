@@ -10,6 +10,8 @@ import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { useMailStore } from '../../store/mails/index';
 import { db } from "@/db";
 
+/** Folders (canonical paths) whose new mail is the user's own and never unread. */
+const NO_UNREAD_FOLDERS = new Set(["sent", "drafts", "deleted"])
 
 const NewMailRecived = () => {
     const { socket } = useSockets()
@@ -25,7 +27,7 @@ const NewMailRecived = () => {
     const [isNewReceived, setIsNewReceived] = React.useState(false)
     React.useEffect(() => {
         setOgTitle(document.title)
-        socket.on(SocketEventConstants.NEW_MAIL_RECEIVED, async (data: Uint8Array) => {          
+        const handleNewMail = async (data: Uint8Array) => {
             const obj = decode(data) as GetAllMailsPayload;
             // Ensure timestamp is always set
             if (!obj.timestamp) {
@@ -51,8 +53,10 @@ const NewMailRecived = () => {
                 ])
             }
 
-            // Manually increment mailbox counts (+1 total, +1 unread) in Zustand + Dexie
+            // Manually increment mailbox counts (+1 total, +1 unread) in Zustand + Dexie.
+            // Mail landing in Sent/Drafts/Trash is the user's own: it doesn't count as unread.
             const mailFolder = (obj.folder || "INBOX").toUpperCase()
+            const unreadDelta = NO_UNREAD_FOLDERS.has(mailFolder.toLowerCase()) ? 0 : 1
             const latestMailbox = useMailStore.getState().all_mailbox
             setAllMailbox(
                 latestMailbox.map((m) =>
@@ -60,7 +64,7 @@ const NewMailRecived = () => {
                         ? {
                             ...m,
                             total_count: (m.total_count ?? 0) + 1,
-                            unread_count: (m.unread_count ?? 0) + 1,
+                            unread_count: (m.unread_count ?? 0) + unreadDelta,
                         }
                         : m
                 ) as any
@@ -71,10 +75,11 @@ const NewMailRecived = () => {
                 .equalsIgnoreCase(obj.folder || "INBOX")
                 .modify((mbox: any) => {
                     mbox.total_count = (mbox.total_count ?? 0) + 1
-                    mbox.unread_count = (mbox.unread_count ?? 0) + 1
+                    mbox.unread_count = (mbox.unread_count ?? 0) + unreadDelta
                 })
                 .catch(() => { })
-        })
+        }
+        socket.on(SocketEventConstants.NEW_MAIL_RECEIVED, handleNewMail)
         const handleChangeToDefault = () => {
             if (document.visibilityState === 'visible') {
                 setHasNewMessage(false);
@@ -84,7 +89,7 @@ const NewMailRecived = () => {
 
         document.addEventListener('visibilitychange', handleChangeToDefault);
         return () => {
-            socket.off(SocketEventConstants.NEW_MAIL_RECEIVED);
+            socket.off(SocketEventConstants.NEW_MAIL_RECEIVED, handleNewMail);
             document.removeEventListener('visibilitychange', handleChangeToDefault)
         }
     }, [])
