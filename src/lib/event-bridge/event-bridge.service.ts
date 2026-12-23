@@ -16,7 +16,7 @@ import type { Socket } from 'socket.io-client';
 import { decode } from '@msgpack/msgpack';
 import { db } from '@/db';
 import { markCurrentListStale } from '@/db/mailbox-sync';
-import { BridgeEvent, SyncProtocol, SyncStatus, ALL_BRIDGE_EVENTS, SYNC_CURSOR_KEY, SYNC_TIMESTAMP_KEY, SYNC_GATE_TIMEOUT_MS, DEVICE_ID_KEY } from './constants';
+import { BridgeEvent, SyncProtocol, SyncStatus, ALL_BRIDGE_EVENTS, SYNC_CURSOR_KEY, SYNC_TIMESTAMP_KEY, SYNC_GATE_TIMEOUT_MS, SYNC_REPLAY_PAGE_SIZE, DEVICE_ID_KEY } from './constants';
 import { syncStore } from './sync-state';
 import { eventHandlerMap } from './event-handlers';
 import { optimisticQueue } from './optimistic';
@@ -31,8 +31,19 @@ import type {
   IEventBridgeService,
 } from './types';
 
-/** Replay cursor of an event: its stream id (sent by the server), else its event id. */
-const cursorIdOf = (event: SyncEvent): string => event.streamId ?? event.eventId;
+/** Redis stream id ("<ms>-<seq>"): the only cursor the server accepts. */
+const isStreamId = (id: unknown): id is string => typeof id === 'string' && /^\d+-\d+$/.test(id);
+
+/** Replay cursor of an event: its stream id; none when the server sent no valid one. */
+const cursorIdOf = (event: SyncEvent): string | undefined => (isStreamId(event.streamId) ? event.streamId : undefined);
+
+/** True when stream id `a` comes after `b` (numeric compare: "…-10" is after "…-9"). */
+function isStreamIdAfter(a: string, b: string | null): boolean {
+  if (!isStreamId(b)) return true;
+  const [am, as] = a.split('-').map(Number);
+  const [bm, bs] = b.split('-').map(Number);
+  return am !== bm ? am > bm : as > bs;
+}
 
 /** Stable random id of this browser profile, so the server can keep a sync cursor per device. */
 function getDeviceId(): string | undefined {
@@ -116,7 +127,7 @@ class EventBridgeService implements IEventBridgeService {
    * per email + device) and the last stream id processed for that account, when known.
    */
   registrationFor(email: string): { email: string; deviceId?: string; lastSeenId?: string } {
-    const lastSeenId = this.email === email && this.lastSeenId ? this.lastSeenId : undefined;
+    const lastSeenId = this.email === email && isStreamId(this.lastSeenId) ? this.lastSeenId : undefined;
     return { email, deviceId: getDeviceId(), ...(lastSeenId && { lastSeenId }) };
   }
 
@@ -129,7 +140,7 @@ class EventBridgeService implements IEventBridgeService {
    * Called on reconnect — resume sync from last cursor.
    */
   resume(): void {
-    if (!this.socket || !this.lastSeenId) return;
+    if (!this.socket || !isStreamId(this.lastSeenId)) return;
     syncStore.getState().setSyncing();
     this.socket.emit(SyncProtocol.SYNC_RESUME, { lastSeenId: this.lastSeenId, email: this.email });
     this.armGateTimeout();
@@ -193,6 +204,7 @@ class EventBridgeService implements IEventBridgeService {
   // ─── Internal: Protocol Handlers ───
 
   private handleSyncCursor = (data: SyncCursorPayload): void => {
+    if (!isStreamId(data.lastId)) return;
     this.lastSeenId = data.lastId;
     this.persistCursor(data.lastId);
   };
@@ -203,7 +215,7 @@ class EventBridgeService implements IEventBridgeService {
 
     if (count === 0) {
       // Nothing missed: the newest stream id is where this client now stands
-      if (data.lastId) {
+      if (isStreamId(data.lastId)) {
         this.lastSeenId = data.lastId;
         this.persistCursor(data.lastId);
       }
@@ -223,13 +235,20 @@ class EventBridgeService implements IEventBridgeService {
       syncStore.getState().setProgress(progress);
     }
 
-    // ACK the last event
+    // ACK the last event (the server's lastId is the stream id of the last replayed event)
     const lastEvent = events[events.length - 1];
-    if (lastEvent) {
-      const lastId = cursorIdOf(lastEvent);
+    const lastId = isStreamId(data.lastId) ? data.lastId : lastEvent ? cursorIdOf(lastEvent) : undefined;
+    if (lastId) {
       this.lastSeenId = lastId;
       this.persistCursor(lastId);
       this.socket?.emit(SyncProtocol.SYNC_ACK, { lastId, email: this.email });
+
+      // A full page means the server capped the replay: fetch the rest before opening the gate
+      if (count >= SYNC_REPLAY_PAGE_SIZE && events.length === count && this.socket) {
+        this.socket.emit(SyncProtocol.SYNC_RESUME, { lastSeenId: lastId, email: this.email });
+        this.armGateTimeout();
+        return;
+      }
     }
 
     syncStore.getState().setIdle();
@@ -260,7 +279,7 @@ class EventBridgeService implements IEventBridgeService {
 
     // Update cursor
     const cursorId = cursorIdOf(event);
-    if (cursorId && cursorId > (this.lastSeenId ?? '0')) {
+    if (cursorId && isStreamIdAfter(cursorId, this.lastSeenId)) {
       this.lastSeenId = cursorId;
     }
 

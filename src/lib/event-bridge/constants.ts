@@ -92,6 +92,9 @@ export const SYNC_META_TABLE = 'sync_meta' as const;
 export const SYNC_CURSOR_KEY = 'last_sync_cursor' as const;
 export const SYNC_TIMESTAMP_KEY = 'last_sync_timestamp' as const;
 
+/** Smallest replay cap of the server (100 on register, 500 on resume): a replay this full may have more. */
+export const SYNC_REPLAY_PAGE_SIZE = 100;
+
 /** localStorage key of this browser's sync device id. */
 export const DEVICE_ID_KEY = 'eb:device_id' as const;
 
