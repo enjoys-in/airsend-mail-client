@@ -4,7 +4,7 @@
  * Pure async functions — no React, no side effects beyond DB writes.
  */
 
-import { airsendDB, db } from '@/db';
+import { airsendDB, db, mailKeyOf } from '@/db';
 import { markCurrentListStale } from '@/db/mailbox-sync';
 import { BridgeEvent } from './constants';
 import type {
@@ -32,10 +32,6 @@ async function incrementMailboxCount(folderPath: string, field: 'unread_count' |
         }
       });
   } catch {}
-}
-
-async function decrementMailboxCount(folderPath: string, field: 'unread_count' | 'total_count', delta: number = 1): Promise<void> {
-  await incrementMailboxCount(folderPath, field, -delta);
 }
 
 // ─── Payload helpers ───
@@ -75,25 +71,55 @@ function targetFolderOf(p: AnyMessagePayload): string | undefined {
  * stale and fetched once the next time it is opened.
  */
 async function moveMails(p: AnyMessagePayload, toFolder: string | undefined): Promise<void> {
+  const ids = [...new Set(messageIdsOf(p))];
+  if (ids.length === 0) return;
+
+  // One read for all messages: the current account's copies, its own copy first
+  const rows = (await db.mails.where('message_id').anyOf(ids).toArray())
+    .filter((m) => airsendDB.ownsMail(m))
+    .sort((a, b) => Number(!a.receipient) - Number(!b.receipient));
+  const copiesById = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const copies = copiesById.get(row.message_id as string) ?? [];
+    copies.push(row);
+    copiesById.set(row.message_id as string, copies);
+  }
+
+  const moveKeys: [string, string][] = [];
+  const deleteKeys: [string, string][] = [];
+  // Count changes summed per folder, applied once per folder
+  const deltas = new Map<string, { path: string; total: number; unread: number }>();
+  const shift = (path: string, total: number, unread: number) => {
+    const d = deltas.get(path.toLowerCase()) ?? { path, total: 0, unread: 0 };
+    d.total += total;
+    d.unread += unread;
+    deltas.set(path.toLowerCase(), d);
+  };
+
   let uncached = false;
-  for (const id of messageIdsOf(p)) {
-    const existing = await airsendDB.getItemByKey('mails', id);
-    if (!existing) {
+  for (const id of ids) {
+    const copies = copiesById.get(id);
+    if (!copies?.length) {
       uncached = true;
       continue;
     }
+    const existing = copies[0];
     const fromFolder = existing.folder ?? sourceFolderOf(p);
     if (toFolder && fromFolder.toLowerCase() === toFolder.toLowerCase()) continue;
 
-    if (toFolder) await airsendDB.updateItem('mails', id, { folder: toFolder });
-    else await airsendDB.deleteItem('mails', id);
+    (toFolder ? moveKeys : deleteKeys).push(...copies.map(mailKeyOf));
+    const unread = existing.is_read ? 0 : 1;
+    shift(fromFolder, -1, -unread);
+    if (toFolder) shift(toFolder, 1, unread);
+  }
 
-    await decrementMailboxCount(fromFolder, 'total_count');
-    if (toFolder) await incrementMailboxCount(toFolder, 'total_count');
-    if (!existing.is_read) {
-      await decrementMailboxCount(fromFolder, 'unread_count');
-      if (toFolder) await incrementMailboxCount(toFolder, 'unread_count');
-    }
+  if (moveKeys.length > 0) {
+    await db.mails.bulkUpdate(moveKeys.map((key) => ({ key: key as any, changes: { folder: toFolder } })));
+  }
+  if (deleteKeys.length > 0) await db.mails.bulkDelete(deleteKeys as any);
+  for (const { path, total, unread } of deltas.values()) {
+    if (total) await incrementMailboxCount(path, 'total_count', total);
+    if (unread) await incrementMailboxCount(path, 'unread_count', unread);
   }
   if (uncached && toFolder) await markCurrentListStale([toFolder]);
 }
@@ -134,8 +160,13 @@ const handleMessageReceived: EventHandler<AnyMessagePayload> = async (event) => 
   await markCurrentListStale([folder]);
 };
 
-/** Mail sent from another tab, device or IMAP client: the Sent list is fetched on its next open. */
-const handleMessageSent: EventHandler<AnyMessagePayload> = async () => {
+/**
+ * Mail sent from another tab, device or IMAP client: the Sent list is fetched on its next open.
+ * The echo of a mail already cached in Sent (e.g. this tab's own send) changes nothing.
+ */
+const handleMessageSent: EventHandler<AnyMessagePayload> = async (event) => {
+  const id = messageIdsOf(event.payload)[0];
+  if (id && (await airsendDB.getItemByKey('mails', id))?.folder?.toLowerCase() === 'sent') return;
   await markCurrentListStale(['sent']);
 };
 

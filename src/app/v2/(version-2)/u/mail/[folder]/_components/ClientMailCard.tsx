@@ -48,13 +48,17 @@ function mergeWithCached(cached: any, row: any): any {
     return merged
 }
 
-/** Structural compare of two mail records (nested values compared by JSON). */
+/**
+ * Structural compare of two mail records (nested values compared by JSON). `id` is skipped:
+ * rows served from the stream get a new one on every fetch; mails are identified by message_id.
+ */
 function isSameMail(a: any, b: any): boolean {
     if (a === b) return true
     if (!a || !b) return false
     const ka = Object.keys(a)
     if (ka.length !== Object.keys(b).length) return false
     for (const k of ka) {
+        if (k === 'id') continue
         const va = a[k], vb = b[k]
         if (va === vb) continue
         if (va && vb && typeof va === 'object' && typeof vb === 'object') {
@@ -261,10 +265,12 @@ const ClientMailCard = () => {
     // Mail sent from another tab/device, or added by an IMAP client (APPEND): refresh the
     // list when its folder is on screen and the mail isn't listed yet
     useEffect(() => listenMailEvents((event: any) => {
-        if (event?.type === 'message.sent' && folder.toLowerCase() === 'sent') storeInDB(1)
-        if (event?.type === 'message.received' && String(event.payload?.folder ?? '').toLowerCase() === folder.toLowerCase()) {
-            const id = event.payload?.messageId
-            if (!id || !useMailStore.getState().all_emails?.some((m) => m.message_id === id)) storeInDB(1)
+        const id = event?.payload?.messageId ?? event?.payload?.messageIds?.[0]
+        const listed = !!id && !!useMailStore.getState().all_emails?.some((m) => m.message_id === id)
+        // The echo of a mail already listed (e.g. this tab's own send) needs no refetch
+        if (event?.type === 'message.sent' && folder.toLowerCase() === 'sent' && !listed) storeInDB(1)
+        if (event?.type === 'message.received' && String(event.payload?.folder ?? '').toLowerCase() === folder.toLowerCase() && !listed) {
+            storeInDB(1)
         }
     }), [listenMailEvents, storeInDB, folder])
 
