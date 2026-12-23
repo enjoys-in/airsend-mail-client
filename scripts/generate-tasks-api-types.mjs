@@ -1,0 +1,111 @@
+// Generates src/app/v2/(version-2)/(home)/tasks/_packages/api/app-type.gen.d.ts: the Kaneo (tasks) backend's Hono
+// router type, which types the tasks app's `hc<AppType>` client (_packages/libs/hono.ts).
+//
+// Usage: node scripts/generate-tasks-api-types.mjs [path to the tasks repo's apps/api]   (default: ../tasks/apps/api)
+//
+// The output is derived from the tasks backend (a separate, private repo), so it is gitignored and generated locally.
+// Without it, _packages/api/index.ts falls back to a loose `any` AppType.
+//
+// How: the backend's own TypeScript emits declarations for apps/api/src/index.ts into a temp dir (nothing is written in
+// the tasks repo). The route schemas come out inlined, so the output only needs `hono` types. From index.d.ts this
+// keeps the local type aliases and the router declarations behind the AppType union, drops the root app and the
+// exported functions, and swaps OpenAPIHono (from @hono/zod-openapi, not a dependency here) for Hono, whose type
+// parameters it extends unchanged. Types imported from other backend files become `unknown`: the Hono client only
+// reads the route schema, not the env type they appear in.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const apiDir = resolve(root, process.argv[2] ?? "../tasks/apps/api");
+const outFile = join(root, "src/app/v2/(version-2)/(home)/tasks/_packages/api/app-type.gen.d.ts");
+
+const tsc = join(apiDir, "node_modules/typescript/bin/tsc");
+if (!existsSync(join(apiDir, "src/index.ts")) || !existsSync(tsc)) {
+  console.error(`No Kaneo API with installed dependencies at ${apiDir} (need src/index.ts and node_modules/typescript).`);
+  process.exit(1);
+}
+
+const tmp = mkdtempSync(join(tmpdir(), "tasks-api-types-"));
+try {
+  const outDir = join(tmp, "out");
+  writeFileSync(
+    join(tmp, "tsconfig.json"),
+    JSON.stringify({
+      extends: join(apiDir, "tsconfig.json"),
+      compilerOptions: {
+        declaration: true,
+        emitDeclarationOnly: true,
+        noEmit: false,
+        noEmitOnError: false,
+        sourceMap: false,
+        declarationMap: false,
+        incremental: false,
+        rootDir: join(apiDir, "src"),
+        outDir,
+      },
+      files: [join(apiDir, "src/index.ts")],
+    }),
+  );
+
+  try {
+    execFileSync(process.execPath, [tsc, "-p", join(tmp, "tsconfig.json")], { cwd: apiDir, stdio: "pipe" });
+  } catch (error) {
+    // The backend's own type errors don't stop declaration emit; report them and go on if index.d.ts was written.
+    const errors = String(error.stdout ?? "").split("\n").filter((line) => line.includes("error TS"));
+    console.warn(`tsc reported ${errors.length} error(s) in the backend (declarations still emitted):`);
+    for (const line of errors) console.warn(`  ${line}`);
+  }
+
+  const dts = readFileSync(join(outDir, "index.d.ts"), "utf8");
+  // Layout: imports, local type aliases, exported function declarations, then one `declare const` statement whose
+  // first declarator is the root app and the rest are the routers AppType is a union of.
+  const firstExport = dts.indexOf("export declare function");
+  const rootApp = /^declare const \w+: Hono<[^>]*>, /m.exec(dts);
+  const typeStart = dts.indexOf("export type AppType =");
+  const typeEnd = dts.indexOf(";", typeStart);
+  if (firstExport < 0 || !rootApp || typeStart < 0 || typeEnd < 0) {
+    throw new Error("index.d.ts has an unexpected shape: update this script.");
+  }
+
+  // Local type aliases, without the imports; names imported from other backend files become `unknown`
+  const head = dts.slice(0, firstExport);
+  const imported = [...head.matchAll(/^import type \{([^}]*)\} from "\.[^"]*";$/gm)]
+    .flatMap((m) => m[1].split(",").map((name) => name.trim()).filter(Boolean));
+  let aliases = head.replace(/^import .*$\n?/gm, "").trim();
+  for (const name of imported) aliases = aliases.replace(new RegExp(`\\b${name}\\b`, "g"), "unknown");
+
+  const routers = ("declare const " + dts.slice(rootApp.index + rootApp[0].length, typeStart))
+    .replaceAll("OpenAPIHono<", "Hono<")
+    .trimEnd();
+  const union = dts.slice(typeStart + "export type AppType =".length, typeEnd).trim();
+  const foreign = [...`${aliases}\n${routers}`.matchAll(/import\("([^"]+)"\)/g)].map((m) => m[1]).filter((spec) => !spec.startsWith("hono/"));
+  if (foreign.length > 0) throw new Error(`Generated types import packages other than hono: ${[...new Set(foreign)].join(", ")}`);
+
+  const git = (...args) => execFileSync("git", ["-C", apiDir, ...args], { encoding: "utf8" }).trim();
+  const commit = git("rev-parse", "--short=12", "HEAD");
+  const dirty = git("status", "--porcelain", "--", ".") ? " (with uncommitted changes)" : "";
+
+  const output = `// GENERATED by scripts/generate-tasks-api-types.mjs from the tasks repo (apps/api) at ${commit}${dirty}. Do not edit.
+// Regenerate after a backend API change: node scripts/generate-tasks-api-types.mjs [path to apps/api]
+// Gitignored: derived from the private tasks backend.
+/* eslint-disable */
+import type { Hono } from "hono";
+
+${aliases}
+${routers}
+type GeneratedAppType = ${union};
+
+declare module "@tasks/_packages/api" {
+    interface GeneratedTasksApi {
+        AppType: GeneratedAppType;
+    }
+}
+`;
+  writeFileSync(outFile, output);
+  console.log(`Wrote ${outFile} (tasks apps/api @ ${commit}${dirty})`);
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}

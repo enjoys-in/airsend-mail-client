@@ -7,3 +7,6 @@ public/worker.*
 public/workbox-*
 workspace-server/data/
 workspace-server/server.exe
+
+# Generated locally from the private tasks backend (scripts/generate-tasks-api-types.mjs)
+src/app/v2/(version-2)/(home)/tasks/_packages/api/app-type.gen.d.ts
