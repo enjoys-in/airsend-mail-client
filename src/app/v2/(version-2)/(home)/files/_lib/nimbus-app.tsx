@@ -22,12 +22,9 @@ function buildRouter() {
 	});
 }
 
-// Register the router instance for type safety
-declare module "@tanstack/react-router" {
-	interface Register {
-		router: ReturnType<typeof buildRouter>;
-	}
-}
+// No global `Register` for this router: Register is one slot for the whole TypeScript program, and the
+// tasks app (tasks/_lib/kaneo-app.tsx) has its own TanStack router. Registering this one typed every
+// tasks route, link and navigate call against the files route tree.
 
 export default function NimbusApp() {
 	const [router, setRouter] = useState<ReturnType<typeof buildRouter> | null>(null);
