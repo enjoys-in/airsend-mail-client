@@ -38,11 +38,18 @@ const threadKey = (m: any) => (m?.thread_id || m?.message_id) as string
 
 const isEmptyValue = (v: unknown) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)
 
-/** Server row over the cached record, keeping cached values the server row leaves empty. */
+/**
+ * Server row over the cached record. A full (DB) row is authoritative, so an emptied
+ * value (e.g. all tags removed) replaces the cached one. Only a partial row — a mail
+ * still in the stream, marked `is_partial` by the server — keeps cached values it
+ * leaves empty. The marker describes the response, so it is not stored.
+ */
 function mergeWithCached(cached: any, row: any): any {
-    if (!cached) return row
+    const { is_partial, ...fields } = row
+    if (!cached) return fields
+    if (is_partial !== true) return { ...cached, ...fields }
     const merged = { ...cached }
-    for (const [k, v] of Object.entries(row)) {
+    for (const [k, v] of Object.entries(fields)) {
         if (!isEmptyValue(v) || isEmptyValue(cached[k])) merged[k] = v
     }
     return merged
@@ -142,8 +149,8 @@ const ClientMailCard = () => {
                     .map(mailKeyOf)
                 if (staleKeys.length > 0) await db.mails.bulkDelete(staleKeys as any)
                 if (normalized.length > 0) {
-                    // A partial server row (e.g. a just-sent mail not yet flushed) must not
-                    // blank fields the cached copy already has.
+                    // A partial server row (is_partial: a just-sent mail not yet flushed) must
+                    // not blank fields the cached copy already has; full rows overwrite.
                     const existing = await db.mails.bulkGet(normalized.map(mailKeyOf) as any)
                     await db.mails.bulkPut(normalized.map((row: any, i: number) => mergeWithCached(existing[i], row)))
                 }

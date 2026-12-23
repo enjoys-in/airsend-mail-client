@@ -141,6 +141,8 @@ export interface GetAllMailsPayload {
         cid?: string | undefined;
     }[];
     timestamp: string | undefined;
+    /** Set by the server on rows served from the stream before they are flushed to the DB. */
+    is_partial?: boolean;
 }
 
 export interface PGPKeyPair {
