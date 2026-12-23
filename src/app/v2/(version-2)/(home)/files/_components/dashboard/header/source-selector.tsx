@@ -34,7 +34,7 @@ export function SourceSelector() {
 	const { accounts, isLoading } = useUserInfoProvider();
 	const { canManageStorage } = useOrganization();
 	const { providerId, accountId, setDriveProviderById } = useAccountProvider();
-	const [selectedAccountNickname, setSelectedAccountNickname] = useState(null);
+	const [selectedAccountNickname, setSelectedAccountNickname] = useState<string | null | undefined>(null);
 	const [selectedIcon, setSelectedIcon] = useState(<LogoIcon className="h-5 w-5" />);
 	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
 

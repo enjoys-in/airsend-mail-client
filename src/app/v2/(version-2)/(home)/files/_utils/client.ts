@@ -24,7 +24,8 @@ export const createProtectedClient = (options?: ClientRequestOptions) =>
 
 export const protectedClient = createProtectedClient();
 
-export type DriveProviderClient = ReturnType<typeof hc<AppType>>;
+// Loosely typed like the clients above: ReturnType<typeof hc<AppType>> is a client with no routes.
+export type DriveProviderClient = AppType;
 
 let authContext: { openSignIn: () => void } | null = null;
 

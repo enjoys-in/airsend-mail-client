@@ -1,7 +1,7 @@
 import { withFilesBasePath } from "../_lib/base-path";
 import { ReactQueryProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/query-provider";
 import { useTheme } from "next-themes";
-import { createRootRoute, Outlet, useRouterState } from "@tanstack/react-router";
+import { createRootRoute, Outlet, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
 import { geistSans, geistMono, manrope } from "@/app/v2/(version-2)/(home)/files/_utils/fonts";
 import { Toaster } from "sonner";
 import { Suspense, useEffect } from "react";
@@ -59,7 +59,8 @@ function RootComponent() {
 	);
 }
 
-function RootErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function RootErrorComponent({ error: thrown, reset }: ErrorComponentProps) {
+	const error = thrown as Error;
 	if (isServiceUnavailable(error)) return <ServiceUnavailable onRetry={reset} />;
 	return (
 		<div className="flex h-full items-center justify-center p-4">

@@ -38,7 +38,7 @@ export const usePinnedFiles = () => {
 
 			const data = await response.json();
 			// Convert the raw data to match the PinnedFile type
-			return data.map(file => ({
+			return data.map((file: PinnedFile) => ({
 				...file,
 				createdAt: new Date(file.createdAt),
 				updatedAt: new Date(file.updatedAt),

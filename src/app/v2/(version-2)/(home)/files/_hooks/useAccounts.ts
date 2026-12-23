@@ -12,7 +12,7 @@ const fetchAccounts = async (): Promise<LimitedAccessAccount[]> => {
 	}
 
 	const accountsData = await response.json();
-	return accountsData.map(account => ({
+	return accountsData.map((account: LimitedAccessAccount) => ({
 		...account,
 		createdAt: new Date(account.createdAt),
 		updatedAt: new Date(account.updatedAt),

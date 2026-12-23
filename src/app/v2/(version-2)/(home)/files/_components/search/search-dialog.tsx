@@ -19,7 +19,7 @@ interface SearchDialogProps {
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 	const { clientPromise, providerId, providerSlug, accountId } = useAccountProvider();
-	const { tags: availableTags, addTagToFile } = useTags();
+	const { tags: availableTags, addTagsToFile } = useTags();
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 
@@ -127,7 +127,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
 	const handleAddRealTag = (tagId: string) => {
 		if (!selectedFile) return;
-		addTagToFile({ fileId: selectedFile, tagIds: [tagId] });
+		addTagsToFile({ fileId: selectedFile, tagIds: [tagId] });
 	};
 
 	const getFileIcon = (mimeType?: string) => {

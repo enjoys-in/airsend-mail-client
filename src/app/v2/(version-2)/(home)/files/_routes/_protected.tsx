@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, type ErrorComponentProps } from "@tanstack/react-router";
 import { FilesForbiddenError, getSession, ORG_ONLY_MESSAGE } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { OrgAccessDenied } from "@/app/v2/(version-2)/(home)/files/_components/org-access-denied";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
@@ -30,7 +30,8 @@ function ProtectedLayout() {
 	return <Outlet />;
 }
 
-function ProtectedError({ error, reset }: { error: Error; reset: () => void }) {
+function ProtectedError({ error: thrown, reset }: ErrorComponentProps) {
+	const error = thrown as Error;
 	if (error instanceof FilesForbiddenError) return <OrgAccessDenied message={error.message} />;
 	if (isServiceUnavailable(error)) return <ServiceUnavailable onRetry={reset} />;
 	return <OrgAccessDenied title="Couldn't open files" message={error.message || "The files service could not be reached."} onRetry={reset} />;

@@ -58,7 +58,7 @@ export function SentReciveChart({ chartData: rawChartData }: { chartData: { mont
         </div>
         <div className="flex">
           {["sent", "received"].map((key) => {
-            const chart = key as keyof typeof chartConfig
+            const chart = key as "sent" | "received"
             return (
               <button
                 key={chart}
