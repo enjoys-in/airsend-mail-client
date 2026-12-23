@@ -120,6 +120,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     const displayName = React.useMemo(() => {
         if (isSentByMe) {
             const firstRecipient = safeDecrypt(item.receipients?.[0] ?? "")
+            if (!firstRecipient) return "(no recipient)"
             return filterNameAndEmail(firstRecipient, firstRecipient)
         }
         return filterNameAndEmail(decryptedFromEmail, decryptedFromEmail)

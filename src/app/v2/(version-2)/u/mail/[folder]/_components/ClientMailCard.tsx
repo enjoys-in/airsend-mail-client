@@ -36,6 +36,18 @@ function readList(result: any): { mails: any[]; meta: ListMeta | null } {
  */
 const threadKey = (m: any) => (m?.thread_id || m?.message_id) as string
 
+const isEmptyValue = (v: unknown) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)
+
+/** Server row over the cached record, keeping cached values the server row leaves empty. */
+function mergeWithCached(cached: any, row: any): any {
+    if (!cached) return row
+    const merged = { ...cached }
+    for (const [k, v] of Object.entries(row)) {
+        if (!isEmptyValue(v) || isEmptyValue(cached[k])) merged[k] = v
+    }
+    return merged
+}
+
 /** Structural compare of two mail records (nested values compared by JSON). */
 function isSameMail(a: any, b: any): boolean {
     if (a === b) return true
@@ -125,7 +137,12 @@ const ClientMailCard = () => {
                     .filter((m) => isFullFolder || mailTime(m) >= oldestFresh)
                     .map(mailKeyOf)
                 if (staleKeys.length > 0) await db.mails.bulkDelete(staleKeys as any)
-                if (normalized.length > 0) await db.mails.bulkPut(normalized)
+                if (normalized.length > 0) {
+                    // A partial server row (e.g. a just-sent mail not yet flushed) must not
+                    // blank fields the cached copy already has.
+                    const existing = await db.mails.bulkGet(normalized.map(mailKeyOf) as any)
+                    await db.mails.bulkPut(normalized.map((row: any, i: number) => mergeWithCached(existing[i], row)))
+                }
             })
             // The sidebar counts come with the list: no separate count request
             if (meta) await applyFolderCounts({ [folder]: { total_count: meta.total_messages, unread_count: meta.unread } })
