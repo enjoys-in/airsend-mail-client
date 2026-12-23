@@ -39,7 +39,7 @@ export function buildConnection(
       return username && values.password
         ? { source, url, username, password: values.password }
         : null;
-    case "kaneo":
+    case "airsend":
       return url && apiKey ? { source, url, apiKey } : null;
     default:
       return null;

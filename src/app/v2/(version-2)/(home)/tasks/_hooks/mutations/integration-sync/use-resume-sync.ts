@@ -10,7 +10,7 @@ export function useResumeSync(param: SyncParams, linkId: string) {
       source,
     }: {
       token: string;
-      source: "kaneo" | "provider";
+      source: "airsend" | "provider";
     }) => resumeSync(param, linkId, token, source),
     onSuccess: async () => {
       await client.invalidateQueries({

@@ -6,7 +6,7 @@ export default async function resumeSync(
   param: SyncParams,
   linkId: string,
   token: string,
-  source: "kaneo" | "provider",
+  source: "airsend" | "provider",
 ) {
   const response = await client["integration-sync"].project[":projectId"][
     ":provider"

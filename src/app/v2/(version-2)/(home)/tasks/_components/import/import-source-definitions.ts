@@ -9,7 +9,8 @@ import type { SourceLogoProps } from "@tasks/_components/import/source-logos/sou
 import { TrelloLogo } from "@tasks/_components/import/source-logos/trello-logo";
 import type { ImportConnection } from "@tasks/_fetchers/import/list-import-source-projects";
 
-export type ImportSourceId = ImportConnection["source"];
+// The API still accepts the pre-rename "kaneo" as an alias of "airsend"; the UI only uses "airsend".
+export type ImportSourceId = Exclude<ImportConnection["source"], "kaneo">;
 
 export type ImportSourceDefinition = {
   id: ImportSourceId;
@@ -63,7 +64,7 @@ export const IMPORT_SOURCES: ImportSourceDefinition[] = [
     unit: "board",
   },
   {
-    id: "kaneo",
+    id: "airsend",
     name: "Kaneo",
     pickerNameKey: "settings:workspaceImport.sources.kaneo.pickerName",
     Logo: KaneoLogo,

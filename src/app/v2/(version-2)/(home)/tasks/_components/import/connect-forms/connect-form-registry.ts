@@ -17,5 +17,5 @@ export const CONNECT_FORMS: Record<
   trello: TrelloConnectForm,
   plane: PlaneConnectForm,
   planka: PlankaConnectForm,
-  kaneo: KaneoConnectForm,
+  airsend: KaneoConnectForm,
 };

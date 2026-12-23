@@ -29,7 +29,7 @@ export function ResumeSyncDialog({
   const preview = useResumePreview(param, linkId, taskId);
   const resume = useResumeSync(param, linkId);
   const data = preview.data;
-  const choose = (source: "kaneo" | "provider") => {
+  const choose = (source: "airsend" | "provider") => {
     if (data)
       resume.mutate({ source, token: data.token }, { onSuccess: onClose });
   };
@@ -131,7 +131,7 @@ export function ResumeSyncDialog({
             disabled={
               !data || preview.isFetching || resume.isError || preview.isError
             }
-            onClick={() => choose("kaneo")}
+            onClick={() => choose("airsend")}
           >
             {t("settings:syncRules.useKaneo")}
           </Button>
