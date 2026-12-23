@@ -10,6 +10,7 @@ export enum SocketEventConstants {
   ServerStarted = "@@ServerStarted",
 
   REGISTER_CLIENT = "@@REGISTER_CLIENT",
+  REGISTER_REJECTED = "@@REGISTER_REJECTED",
   NEW_MAIL_RECEIVED = "@@NEW_MAIL_RECEIVED",
   DELIVERED = "@@DELIVERED",
   REJECTED = "@@REJECTED",

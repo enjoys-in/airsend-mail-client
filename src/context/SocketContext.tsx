@@ -32,6 +32,8 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
     // Current account, read by the connect handler (attached once) on every (re)connect
     const emailRef = useRef<string | null>(null);
     emailRef.current = currAcc?.email ?? null;
+    // Mailboxes the server refused to register (@@REGISTER_REJECTED): not retried this session
+    const rejectedEmailsRef = useRef<Set<string>>(new Set());
 
     React.useEffect(() => {
         if (!currAcc?.email) {
@@ -55,6 +57,7 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
             console.log("✅ Socket connected");
             setIsConnected(true);
             registeredEmailRef.current = email;
+            if (rejectedEmailsRef.current.has(email.toLowerCase())) return;
             appSocket.emit(SocketEventConstants.REGISTER_CLIENT, eventBridge.registrationFor(email));
         };
 
@@ -83,6 +86,15 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 broadcastLogout("user");
                 appSocket.disconnect();
                 window.location.href = "/v2";
+            };
+
+            // The token can't access this mailbox: live updates are off for it, the app keeps working
+            const handleRegisterRejected = (payload?: { email?: string; reason?: string }) => {
+                const email = payload?.email?.toLowerCase();
+                console.warn("⚠️ Socket registration rejected:", payload?.email, payload?.reason);
+                if (!email || rejectedEmailsRef.current.has(email)) return;
+                rejectedEmailsRef.current.add(email);
+                toast.warning(`Live updates unavailable for ${payload?.email}`);
             };
 
             const handleAuthzUpdated = () => {
@@ -119,6 +131,7 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 ["connect_error", handleConnectError],
                 [SocketEventConstants.ACCOUNT_REVOKED, handleAccountRevoked],
                 [SocketEventConstants.BANNED, handleAccountRevoked],
+                [SocketEventConstants.REGISTER_REJECTED, handleRegisterRejected],
                 [SocketEventConstants.AUTHZ_UPDATED, handleAuthzUpdated],
                 [SocketEventConstants.SHARED_MAILBOX_UPDATED, handleSharedMailboxUpdated],
             ];
