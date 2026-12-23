@@ -152,7 +152,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         html: newObject.html,
         attachments: newObject.attachments.length > 0,
         trackers_detected: 0,
-        flags: ["\\Unseen", "\\Recent"],
+        flags: ["\\Seen"],
         folder: "sent",
         from_email: s.encryptAES(newObject.from),
         has_attachments: false,
