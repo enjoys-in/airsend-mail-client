@@ -19,7 +19,8 @@ export interface MailboxList {
   specialUseSource?: string
 }
 
-export interface Flags { }
+/** Any non-nullish value: the flags' shape is not modelled. */
+export type Flags = NonNullable<unknown>
 
 export interface Messages {
   [key: string]: MessageInBoundBody
@@ -55,8 +56,5 @@ export interface EmailOnly {
   attachments: any[]
 }
 
-export interface Flags {}
-
-export interface Flags { }
 
 

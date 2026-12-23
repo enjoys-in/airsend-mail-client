@@ -10,6 +10,7 @@
 //
 // Rules are matched top to bottom; the first match wins. A match function is serialised into the worker, so it must not
 // use anything from this file (only its own arguments: { url, request, sameOrigin }).
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- CommonJS: workbox-cli require()s this file
 const { dependencies } = require("./package.json");
 
 const DAY = 60 * 60 * 24;

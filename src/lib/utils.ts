@@ -265,7 +265,7 @@ export function cn(...inputs: ClassValue[]) {
 export function dateToFromNowDaily(myDate: Date) {
 
   // get from-now for this date
-  let fromNow = moment(myDate).format('MMM D');
+  const fromNow = moment(myDate).format('MMM D');
 
   // ensure the date is displayed with today and yesterday
   return moment(myDate).calendar(null, {

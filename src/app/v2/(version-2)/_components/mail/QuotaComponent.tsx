@@ -83,7 +83,7 @@ const QuotaComponent = () => {
 
                 const quota_in_percent = (totalUsage / limit * 100).toFixed(2)
 
-                await airsendDB.updateMultipleNestedItems("settings", currAccount?.email!, {
+                await airsendDB.updateMultipleNestedItems("settings", currAccount?.email as string, {
                     "settings.usage": totalUsage,
                     "settings.quota_in_percent": quota_in_percent,
                 });

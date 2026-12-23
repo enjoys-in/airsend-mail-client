@@ -92,7 +92,7 @@ export type CustomMailOptions = Omit<MailOptions, "text"> & {
 //     DKIM: Answer;
 //     DMARC: Answer;
 // }
-export interface DNSRecords extends Answer { }
+export type DNSRecords = Answer
 
 interface Answer {
     ttl: number;

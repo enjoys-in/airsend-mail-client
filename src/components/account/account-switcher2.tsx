@@ -77,9 +77,7 @@ type Team = (typeof groups)[number]["teams"][number]
 
 type PopoverTriggerProps = React.ComponentPropsWithoutRef<typeof PopoverTrigger>
 
-interface AccountSwitcherProps extends PopoverTriggerProps {
-
-}
+type AccountSwitcherProps = PopoverTriggerProps
 
 export default function AccountSwitcher2({ className }: AccountSwitcherProps) {
     const [open, setOpen] = React.useState(false)

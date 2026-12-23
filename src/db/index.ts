@@ -1,8 +1,9 @@
 "use client"
-let isClient = typeof window !== "undefined"
+const isClient = typeof window !== "undefined"
 
 if (isClient) {
-
+  // Loaded in the browser only (a static import would also run on the server)
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   require("dexie-observable")
 }
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -118,7 +119,7 @@ type UnionToIntersection<U> =
   (U extends any ? (x: U) => void : never) extends (x: infer R) => void ? R : never;
 
 type OnlyNestedKeys<T, Prefix extends string = ""> = {
-  [K in keyof T]: T[K] extends Primitive | Function | Array<any>
+  [K in keyof T]: T[K] extends Primitive | AnyFunction | Array<any>
   ? `${Prefix}${K & string}`
   : T[K] extends object
   ? `${Prefix}${K & string}` | OnlyNestedKeys<T[K], `${Prefix}${K & string}.`>
@@ -127,8 +128,11 @@ type OnlyNestedKeys<T, Prefix extends string = ""> = {
 
 type Prev = [never, 0, 1, 2, 3, 4, 5];
 
+/** Any function (what the `Function` type meant here). */
+type AnyFunction = (...args: never[]) => unknown;
+
 type IsPlainObject<T> = T extends object
-  ? T extends Function
+  ? T extends AnyFunction
   ? false
   : T extends any[]
   ? false

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS config (module.exports), loaded by Tailwind v3 */
 /** @type {import('tailwindcss').Config} */
 module.exports = {
 	darkMode: ["class"],

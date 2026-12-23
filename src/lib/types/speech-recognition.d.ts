@@ -47,6 +47,8 @@ interface Window {
     onnomatch: (event: Event) => void;
   }
   
+  // `var` (not let/const) so the declaration is also a property of the global object (window.SpeechRecognition)
+  // eslint-disable-next-line no-var
   declare var SpeechRecognition: {
     prototype: SpeechRecognition;
     new(): SpeechRecognition;

@@ -33,7 +33,7 @@ export function SpotToolbar() {
 
       try {
         const currentFolder = selected_mailbox || params.folder as string
-        let response = await API.handleMailEvents(data, currentFolder)
+        const response = await API.handleMailEvents(data, currentFolder)
         if (response) {
           const res = response.data as ApiResponse<MailEventResult | null>
           if (!res.success) {

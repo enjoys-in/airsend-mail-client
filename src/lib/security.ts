@@ -70,7 +70,7 @@ export class Security {
      * @return {string} The sorted URL with the query parameters in alphabetical order.
      */
     private sortQueryParams(wholeUrl: string): string {
-        var url = wholeUrl.split("?"),
+        const url = wholeUrl.split("?"),
             baseUrl = url[0],
             queryParam = url[1].split("&");
 
@@ -114,7 +114,7 @@ export class Security {
         wholeurl: string,
         requestBody?: Record<string, any>
     ): string {
-        let baseArray: string[] = [];
+        const baseArray: string[] = [];
         baseArray.push(method.toUpperCase());
 
         if (wholeurl.indexOf("?") >= 0) {

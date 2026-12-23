@@ -13,9 +13,9 @@ export enum CustomEventKey {
 
 type Callback<T> = (data: T) => void;
 
-const debounce = (fn: Function, delay: number) => {
+const debounce = <A extends unknown[]>(fn: (...args: A) => void, delay: number) => {
     let timer: ReturnType<typeof setTimeout>;
-    return (...args: any[]) => {
+    return (...args: A) => {
         clearTimeout(timer);
         timer = setTimeout(() => fn(...args), delay);
     };
