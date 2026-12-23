@@ -92,6 +92,9 @@ export const SYNC_META_TABLE = 'sync_meta' as const;
 export const SYNC_CURSOR_KEY = 'last_sync_cursor' as const;
 export const SYNC_TIMESTAMP_KEY = 'last_sync_timestamp' as const;
 
+/** localStorage key of this browser's sync device id. */
+export const DEVICE_ID_KEY = 'eb:device_id' as const;
+
 /** Longest the sync gate stays closed waiting for @@SYNC_REPLAY after (re)connecting. */
 export const SYNC_GATE_TIMEOUT_MS = 15_000;
 

@@ -9,6 +9,7 @@ import { API } from "@/lib/api/handler";
 import { useMailStore } from "@/store/mails";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
 import { broadcastLogout } from "@/lib/auth-sync";
+import { eventBridge } from "@/lib/event-bridge";
 import { toast } from "sonner";
 import React, { PropsWithChildren, useRef } from "react";
 import { Socket } from "socket.io-client";
@@ -54,7 +55,7 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
             console.log("✅ Socket connected");
             setIsConnected(true);
             registeredEmailRef.current = email;
-            appSocket.emit(SocketEventConstants.REGISTER_CLIENT, email);
+            appSocket.emit(SocketEventConstants.REGISTER_CLIENT, eventBridge.registrationFor(email));
         };
 
         const handleDisconnect = (reason: string) => {

@@ -13,6 +13,8 @@ export interface SyncEvent<T = unknown> {
   payload: T;
   timestamp: number;
   source: EventSource;
+  /** Redis stream id of the event (sync:stream:<email>): the replay cursor. */
+  streamId?: string;
 }
 
 export type EventSource = 'web' | 'imap' | 'smtp' | 'system' | 'api';
@@ -26,6 +28,8 @@ export interface SyncCursorPayload {
 export interface SyncReplayPayload {
   events: SyncEvent[];
   count: number;
+  /** Newest stream id, null when the stream is empty. */
+  lastId?: string | null;
 }
 
 export interface SyncResumePayload {
