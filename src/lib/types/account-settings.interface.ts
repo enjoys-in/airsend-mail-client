@@ -1,4 +1,5 @@
 import { Prettify } from "."
+import type { SieveFilters } from "./sieve-filters"
 import { AutoReply, EmailSettings, ICalenderConfig, IComposingSettings, IDisplay, IEncryptionSettings, IFoldersSettings, INotifications, DomainName, IPersonalization, ISignature, VacationSender } from "./get-user-settings-response"
 
 type LabelVisibility = {
@@ -93,6 +94,9 @@ export interface AccountSettings {
     };
 
     signatures: ISignature[];
+
+    /** Server-side mail filters, by name (see sieve-filters.ts) */
+    sieve_filters?: SieveFilters;
 
     organization: DomainName ;
 

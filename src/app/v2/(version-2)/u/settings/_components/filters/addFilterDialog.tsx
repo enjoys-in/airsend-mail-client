@@ -12,6 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { airsendDB } from "@/db"
+import { useSettingsStore } from "@/store/settings"
+import { useMailStore } from "@/store/mails"
+import type { SieveAction, SieveCondition, SieveFilters } from "@/lib/types/sieve-filters"
 
 type FormData = {
   filterName: string
@@ -22,21 +26,60 @@ type FormData = {
     value: string
   }[]
   actions: {
-    label?: string
     moveToFolder?: string
-    markAsRead?: boolean
-    markAsStarred?: boolean
-    sendAutoReply?: boolean
+    markAs: "none" | "read" | "unread"
+    markAsAnswered: boolean
+    stopProcessing: boolean
   }
-  applyToExisting: boolean
 }
 
 const STEPS = ["Name", "Conditions", "Actions", "Preview"] as const
 
 /** Canonical server folder paths (trash is "deleted", junk is "spam") → display label. */
-const FOLDER_LABELS: Record<string, string> = { inbox: "Inbox", spam: "Spam", deleted: "Trash" }
+const FOLDER_LABELS: Record<string, string> = { inbox: "Inbox", spam: "Spam", deleted: "Trash", archive: "Archive" }
+/** Folders a filter can move mail to besides the user's own (inbox means "leave it there"). */
+const SYSTEM_TARGETS = ["inbox", "archive", "spam", "deleted"]
+/** Folders a filter never moves mail into. */
+const NOT_TARGETS = new Set(["sent", "drafts", "outbox"])
 
-export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
+/** The form's field → the API condition that tests it. */
+const FIELD_CONDITIONS: Record<string, "SubjectContains" | "FromContains" | "ToContains"> = {
+  "The subject": "SubjectContains",
+  From: "FromContains",
+  To: "ToContains",
+}
+
+function toCondition(data: FormData): SieveCondition {
+  const leaves: SieveCondition[] = data.conditions.map((c) => {
+    const leaf: SieveCondition = { type: FIELD_CONDITIONS[c.field] ?? "SubjectContains", value: c.value.trim() }
+    return c.operator === "does not contain" ? { type: "Not", condition: leaf } : leaf
+  })
+  if (leaves.length === 1) return leaves[0]
+  return { type: data.conditionType === "ALL" ? "AllOf" : "AnyOf", conditions: leaves }
+}
+
+function toActions(data: FormData): SieveAction[] {
+  const actions: SieveAction[] = []
+  const folder = data.actions.moveToFolder
+  if (folder && folder !== "inbox") actions.push({ type: "MoveToFolder", value: folder })
+  if (data.actions.markAs === "read") actions.push({ type: "MarkAsSeen" })
+  if (data.actions.markAs === "unread") actions.push({ type: "MarkAsUnseen" })
+  if (data.actions.markAsAnswered) actions.push({ type: "MarkAsAnswered" })
+  if (data.actions.stopProcessing) actions.push({ type: "StopProcessing" })
+  return actions
+}
+
+export function AddFilterDialog({ email, onClose }: { email: string; onClose?: () => void }) {
+  const settings = useSettingsStore((s) => s.settings)
+  const setSettings = useSettingsStore((s) => s.setSettings)
+  const allMailbox = useMailStore((s) => s.all_mailbox)
+  const folderOptions = [
+    ...SYSTEM_TARGETS.map((path) => ({ path, label: FOLDER_LABELS[path] })),
+    ...(allMailbox ?? [])
+      .filter((m) => m.path && !SYSTEM_TARGETS.includes(m.path.toLowerCase()) && !NOT_TARGETS.has(m.path.toLowerCase()))
+      .map((m) => ({ path: m.path, label: m.title || m.path })),
+  ]
+  const folderLabel = (path?: string) => folderOptions.find((f) => f.path === path)?.label ?? path
   const [currentStep, setCurrentStep] = useState(0)
   const [isOpen, setIsOpen] = useState({
     conditions: true,
@@ -58,11 +101,10 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
       conditions: [{ field: "The subject", operator: "contains", value: "" }],
       actions: {
         moveToFolder: "inbox",
-        markAsRead: false,
-        markAsStarred: false,
-        sendAutoReply: false,
+        markAs: "none",
+        markAsAnswered: false,
+        stopProcessing: false,
       },
-      applyToExisting: false,
     },
   })
 
@@ -74,10 +116,27 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
   const watchedValues = watch()
 
   const onSubmit = useCallback(async (data: FormData) => {
-    toast.success("Filter rule configured")
-    console.log("[AddFilterDialog] payload:", data)
-    onClose?.()
-  }, [onClose])
+    const name = data.filterName.trim()
+    const actions = toActions(data)
+    if (actions.length === 0) {
+      toast.error("Choose at least one action")
+      return
+    }
+    const current: SieveFilters = settings?.sieve_filters ?? {}
+    if (current[name]?.length) {
+      toast.error("A filter with this name already exists")
+      return
+    }
+    const next: SieveFilters = { ...current, [name]: [{ name, condition: toCondition(data), actions }] }
+    try {
+      // Synced to the API by IdbSyncHookApi (update-user-settings), like the other settings
+      await airsendDB.updateNestedItem("settings", email, "settings.sieve_filters", next as any)
+      setSettings({ sieve_filters: next })
+      onClose?.()
+    } catch {
+      toast.error("Could not save the filter")
+    }
+  }, [email, onClose, settings?.sieve_filters, setSettings])
 
   const nextStep = useCallback(async () => {
     // Validate current step before advancing
@@ -237,8 +296,6 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
                             <SelectContent>
                               <SelectItem value="contains">contains</SelectItem>
                               <SelectItem value="does not contain">does not contain</SelectItem>
-                              <SelectItem value="is">exact match (is)</SelectItem>
-                              <SelectItem value="is not">is not</SelectItem>
                             </SelectContent>
                           </Select>
                         )}
@@ -313,9 +370,11 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
                       <ChevronDown className="h-3.5 w-3.5 opacity-50 shrink-0 ml-1.5" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="inbox">Inbox (Default)</SelectItem>
-                      <SelectItem value="spam">Spam</SelectItem>
-                      <SelectItem value="deleted">Trash</SelectItem>
+                      {folderOptions.map((f) => (
+                        <SelectItem key={f.path} value={f.path}>
+                          {f.path === "inbox" ? "Inbox (don't move)" : f.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}
@@ -324,37 +383,49 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
 
             <div className="p-4 rounded-xl border border-border/70 bg-card/50 space-y-3">
               <Label className="text-xs sm:text-sm font-medium">Automatic Flags</Label>
+              <Controller
+                name="actions.markAs"
+                control={control}
+                render={({ field }) => (
+                  <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-6 pt-1">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="none" id="markAsNone" />
+                      <Label htmlFor="markAsNone" className="text-xs sm:text-sm font-normal cursor-pointer">Leave read state</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="read" id="markAsRead" />
+                      <Label htmlFor="markAsRead" className="text-xs sm:text-sm font-normal cursor-pointer">Mark as read</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="unread" id="markAsUnread" />
+                      <Label htmlFor="markAsUnread" className="text-xs sm:text-sm font-normal cursor-pointer">Mark as unread</Label>
+                    </div>
+                  </RadioGroup>
+                )}
+              />
               <div className="flex flex-wrap gap-6 pt-1">
                 <div className="flex items-center space-x-2">
                   <Controller
-                    name="actions.markAsRead"
+                    name="actions.markAsAnswered"
                     control={control}
                     render={({ field }) => (
-                      <Checkbox
-                        id="markAsRead"
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
+                      <Checkbox id="markAsAnswered" checked={field.value} onCheckedChange={field.onChange} />
                     )}
                   />
-                  <Label htmlFor="markAsRead" className="text-xs sm:text-sm font-normal cursor-pointer">
-                    Mark as Read
+                  <Label htmlFor="markAsAnswered" className="text-xs sm:text-sm font-normal cursor-pointer">
+                    Mark as answered
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Controller
-                    name="actions.markAsStarred"
+                    name="actions.stopProcessing"
                     control={control}
                     render={({ field }) => (
-                      <Checkbox
-                        id="markAsStarred"
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
+                      <Checkbox id="stopProcessing" checked={field.value} onCheckedChange={field.onChange} />
                     )}
                   />
-                  <Label htmlFor="markAsStarred" className="text-xs sm:text-sm font-normal cursor-pointer">
-                    Star message
+                  <Label htmlFor="stopProcessing" className="text-xs sm:text-sm font-normal cursor-pointer">
+                    Stop running other filters
                   </Label>
                 </div>
               </div>
@@ -381,28 +452,17 @@ export function AddFilterDialog({ onClose }: { onClose?: () => void }) {
               <div className="space-y-1">
                 <span className="text-muted-foreground block font-medium">Actions:</span>
                 <p className="text-foreground pl-2">
-                  • Move to {FOLDER_LABELS[watchedValues.actions.moveToFolder || "inbox"] ?? watchedValues.actions.moveToFolder}
-                  {watchedValues.actions.markAsRead && ", Mark as read"}
-                  {watchedValues.actions.markAsStarred && ", Star"}
+                  • {[
+                    watchedValues.actions.moveToFolder && watchedValues.actions.moveToFolder !== "inbox"
+                      ? `Move to ${folderLabel(watchedValues.actions.moveToFolder)}`
+                      : null,
+                    watchedValues.actions.markAs === "read" ? "Mark as read" : null,
+                    watchedValues.actions.markAs === "unread" ? "Mark as unread" : null,
+                    watchedValues.actions.markAsAnswered ? "Mark as answered" : null,
+                    watchedValues.actions.stopProcessing ? "Stop running other filters" : null,
+                  ].filter(Boolean).join(", ") || "No action chosen"}
                 </p>
               </div>
-            </div>
-
-            <div className="flex items-center space-x-2 pt-1 pl-1">
-              <Controller
-                name="applyToExisting"
-                control={control}
-                render={({ field }) => (
-                  <Checkbox
-                    id="applyToExisting"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                )}
-              />
-              <Label htmlFor="applyToExisting" className="text-xs sm:text-sm font-normal cursor-pointer">
-                Apply filter retroactively to existing inbox messages
-              </Label>
             </div>
           </div>
         )}
