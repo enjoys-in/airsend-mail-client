@@ -460,6 +460,10 @@ function InlineReplyFooter({
         }
         // Images in the text go as inline (cid:) parts; a file is never also a normal attachment.
         const { html, inline } = getSendContent();
+        if (inline.length > 50) {
+            toast.error("A message can carry at most 50 images in its text");
+            return;
+        }
         const inlineIds = new Set(inline.map((p) => p.file_id));
         void onSend({
             html,

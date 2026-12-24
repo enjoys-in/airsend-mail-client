@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ofss } from "@/db/ofs";
 import { API } from "@/lib/api/handler";
 import { __config } from "@/constants/config";
+import { getActiveMailbox } from "@/lib/api/mailbox-context";
 
 export interface AttachmentWithProgress {
   file: File;
@@ -24,8 +25,15 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const isServerAttachmentId = (id: string) => UUID_RE.test(id);
 
 
-/** Address an uploaded file is served from inside the app (inline images point here while editing). */
-export const attachmentPreviewUrl = (fileId: string) => `${__config.APP.BASE_URL}/api/v1/attachment/preview/${fileId}`;
+/**
+ * Address an uploaded file is served from inside the app (inline images point here while editing).
+ * It is authorised by the session cookie; an <img> cannot send X-Mailbox-Email, so a shared
+ * mailbox's upload names the mailbox in the query.
+ */
+export const attachmentPreviewUrl = (fileId: string) => {
+  const mailbox = getActiveMailbox();
+  return `${__config.APP.BASE_URL}/api/v1/attachment/preview/${fileId}${mailbox ? `?mailbox=${encodeURIComponent(mailbox)}` : ""}`;
+};
 
 /** Pull `{ id, filename }` out of the upload response (`file_id`; older servers sent `id`), whichever envelope it is in. */
 function parseUploadResponse(text: string, fileName: string): { id: string; filename: string } | null {
