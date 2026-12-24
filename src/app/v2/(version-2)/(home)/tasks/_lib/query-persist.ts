@@ -33,9 +33,27 @@ const PERSISTED_ROOTS = new Set([
   "assigned-tasks",
   "activities",
   "notifications",
+  "comments",
+  "external-links",
+  "time-entries",
+  "custom-fields",
+  "custom-field-values",
+  "custom-field-filter-values",
+  "workflow-rules",
+  "workspace-roles",
+  "workspace-capabilities",
+  "workspace-activity",
+  "workspace-status",
+  "notification-preferences",
+  "active-organization",
+  "config",
+  "billing",
 ]);
+// Left out on purpose: sessions, accounts, API keys, invitations and invite links, OAuth/MCP requests, integration
+// settings (they can hold webhook URLs and tokens), calendar feeds (secret feed URLs), admin screens, public pages, search.
 
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+// Restored copies are shown at once and always refetched once on mount, so an old copy is only a starting point.
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const SAVE_DELAY_MS = 1500;
 const MAX_ROWS_PER_QUERY = 5000;
 
