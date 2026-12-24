@@ -39,6 +39,8 @@ export interface ComposeInitialData {
   thread_id?: string;
   /** Addresses to send from, best first (a reply: the address the mail came in at); the first one offered wins */
   from?: string[];
+  /** Server id of the draft being edited (e.g. a cancelled scheduled mail): auto-save updates it. */
+  draftMessageId?: string;
 }
 
 export interface EmailComposerProps {
@@ -124,6 +126,7 @@ export function EmailComposer({
     update: updateDraft,
     discard: discardDraft,
   } = useDraftAutoSave({
+    existingMessageId: initialData?.draftMessageId,
     initialData: {
       from: explicitAccount?.email || initialCurrAccount?.email,
       to: initialData?.to,

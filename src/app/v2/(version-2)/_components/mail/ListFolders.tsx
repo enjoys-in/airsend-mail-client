@@ -7,7 +7,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 
 import Badge from "@/components/common/badges";
-import { RefreshCcw } from "lucide-react";
+import { CalendarClock, RefreshCcw } from "lucide-react";
+import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 
 import { useMailStore } from "@/store/mails";
 import { sentenceCase } from "change-case";
@@ -198,8 +199,33 @@ export function ListFolders() {
                         </div>
                     );
                 })}
+                <ScheduledEntry selected={pathname.startsWith("/v2/u/scheduled")} />
             </nav>
         </Suspense>
+    );
+}
+
+/** "Scheduled": mail waiting for its send time. Shown only where the API supports scheduled send. */
+function ScheduledEntry({ selected }: { selected: boolean }) {
+    const { available, items } = useScheduledMails();
+    if (!available) return null;
+    const pending = items.filter((m) => m.status !== "sending").length;
+    return (
+        <Link
+            prefetch
+            href="/v2/u/scheduled"
+            className={cn(
+                "group flex items-center justify-between h-8 px-2 rounded-lg",
+                "transition-colors duration-150 ease-out",
+                selected ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+            )}
+        >
+            <span className="flex items-center gap-2 min-w-0 flex-1">
+                <CalendarClock size={16} className="shrink-0" />
+                <span className="text-[13px] truncate">Scheduled</span>
+            </span>
+            {pending > 0 && <span className="text-[11px] tabular-nums min-w-[1.25rem] text-center text-muted-foreground/70">{pending}</span>}
+        </Link>
     );
 }
 

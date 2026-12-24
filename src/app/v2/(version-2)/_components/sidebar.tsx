@@ -144,7 +144,7 @@ const NavIconSkeleton = () => (
 /** Secondary content panel — renders based on current route */
 const SidebarSecondaryPanel = React.memo(({ pathname }: { pathname: string }) => {
     if (pathname.includes("/v2/u/settings")) return <SettingsMenuSidebar />
-    if (pathname.includes("/v2/u/mail") || pathname.includes("/v2/u/compose")) return <Mailboxes />
+    if (pathname.includes("/v2/u/mail") || pathname.includes("/v2/u/compose") || pathname.startsWith("/v2/u/scheduled")) return <Mailboxes />
     if (pathname === "/v2/calender") return <SidebarCalendar />
     // Workspace & Meet nested sidebar — team switcher + channels + DMs + calls
     if (pathname.startsWith("/v2/workspace") || pathname.startsWith("/v2/meet")) return <WorkspaceSidebar />
