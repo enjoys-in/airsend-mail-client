@@ -24,6 +24,7 @@ import {
   SaveSettingsBar,
 } from "./shared";
 import { Progress } from "@/components/ui/progress";
+import { ChangePasswordSection } from "./change-password-section";
 import { Badge } from "@/components/ui/badge";
 import { User, HardDrive, ShieldCheck, Mail, Sparkles, ChevronDown, Crown, ArrowUpRight } from "lucide-react";
 
@@ -332,6 +333,9 @@ export default function ProfileSettings({ email }: { email: string }) {
           isSaving={isSaving}
         />
       </form>
+
+      {/* Its own form: a password change is saved on its own, not with the profile */}
+      <ChangePasswordSection />
     </div>
   );
 }
