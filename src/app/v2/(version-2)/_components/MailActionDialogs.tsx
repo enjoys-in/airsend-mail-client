@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { runMailAction, senderAddress } from "@/lib/mail/mail-actions"
 import { useMailDialogStore, type MailDialog } from "@/lib/mail/mail-dialogs"
+import { blockedActionText, useBlockedAction } from "@/lib/mail/blocked-action"
 import { useMailStore } from "@/store/mails"
 import { getDecryptedFields } from "../u/mail/[folder]/[message_id]/_components/use-mail-actions"
 import { useMoveTargets } from "../u/mail/[folder]/_components/mail-menu-items"
@@ -189,10 +190,11 @@ function UnspamDialog({ dialog, onDone, onMoved }: { dialog: Extract<MailDialog,
   )
 }
 
-/** Block the senders of these mails, or everyone from their domains. Blocked mail is refused at intake. */
+/** Block the senders of these mails, or everyone from their domains (their mail then goes to spam or bounces, per settings). */
 function BlockDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "block" }>; onDone: () => void }) {
   const [busy, setBusy] = useState(false)
   const { addresses, domains } = useSenders(dialog.ids)
+  const blockedAction = useBlockedAction()
 
   const block = async (action: "block" | "block_domain") => {
     setBusy(true)
@@ -207,8 +209,7 @@ function BlockDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "
       <DialogHeader>
         <DialogTitle>Block {addresses.length > 1 ? "senders" : "sender"}</DialogTitle>
         <DialogDescription>
-          Mail from a blocked sender is rejected and won&apos;t reach your mailbox. The sender gets a delivery failure
-          notice. You can unblock it in Settings → Email Config.
+          {blockedActionText(blockedAction)} You can change this, or unblock, in Settings → Email Config.
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-2">

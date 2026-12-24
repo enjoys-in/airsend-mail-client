@@ -153,7 +153,11 @@ export type EmailSettings = {
     secure_email_enabled: boolean
     email_footer: EmailFooter
     system_email: SystemEmailType
+    /** What mail from a blocked sender gets: filed to spam quietly (default), or rejected with a bounce */
+    blocked_action?: BlockedAction
 }
+
+export type BlockedAction = "spam" | "bounce"
 
 interface EmailPrivacy {
     autoShowImages: boolean

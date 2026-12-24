@@ -20,6 +20,7 @@ import { SettingsPageHeader, SettingsSection } from "../shared"
 import { toast } from "sonner"
 import { blockedSendersApi, blockedSendersKey } from "@/lib/api/blocked-senders"
 import { AllowedSendersCard } from "./allowed-senders-card"
+import { BlockedActionSetting } from "./blocked-action-setting"
 import { useCachedQuery } from "@/hooks/use-cached-query"
 import { VacationResponder } from "./vacationResponder"
 import { CatchAllStatusCard } from "./catchAllStatus"
@@ -197,10 +198,11 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base sm:text-lg">Blocked Senders</CardTitle>
                   <CardDescription className="text-xs sm:text-sm">
-                    Emails from these addresses or entire domains will be rejected immediately.
+                    Mail from these addresses or entire domains never reaches your inbox.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <BlockedActionSetting accountEmail={accountEmail} />
                   <div className="flex flex-col sm:flex-row gap-2">
                     <Input
                       placeholder="e.g. spammer@domain.com or @annoying.com"
