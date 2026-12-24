@@ -24,6 +24,7 @@ import { API } from "@/lib/api/handler";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { airsendDB } from "@/db";
+import { useDefaultReplyFrom } from "@/lib/mail/from-options";
 import { MailEditor, useHtmlEditor, attachmentServerPath, isServerAttachmentId } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
 import { formatShortcut } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/toolbar-parts";
 import {
@@ -165,6 +166,8 @@ interface InlineReplyBoxProps {
 export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
     const selectedMail = useMailStore((s) => s.selectedMail);
     const currAccount = useAppSelector((s) => s.accounts.currAccount);
+    // The alias or shared mailbox the mail came to; the signed-in account otherwise.
+    const replyFrom = useDefaultReplyFrom(selectedMail);
 
     const [displayName, setDisplayName] = useState(currAccount?.name || "");
     const [mode, setMode] = useState<ReplyMode | null>(null);
@@ -259,7 +262,9 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
         setSending(true);
         try {
             const { html } = content;
-            const from = displayName ? `${displayName} <${currAccount.email}>` : currAccount.email;
+            const fromEmail = replyFrom?.email || currAccount.email;
+            const fromName = replyFrom ? replyFrom.name : displayName;
+            const from = fromName ? `${fromName} <${fromEmail}>` : fromEmail;
             // Build threading fields for reply/reply-all
             const isReply = mode === "reply" || mode === "reply-all";
             const existingRefs = Array.isArray(selectedMail.references)
@@ -314,7 +319,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 is_starred: false,
                 message_id: res.data.result.message_id,
                 priority: "normal",
-                receipient: currAccount?.email || "",
+                receipient: fromEmail,
                 receipients: payload.to,
                 thread_id: res.data.result.thread_id,
                 timestamp: new Date().toString(),
@@ -334,7 +339,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
         } finally {
             setSending(false);
         }
-    }, [selectedMail, currAccount, toChips, ccChips, subject, mode, handleDiscard]);
+    }, [selectedMail, currAccount, replyFrom, displayName, toChips, ccChips, subject, mode, handleDiscard]);
 
     if (!selectedMail) return null;
 
