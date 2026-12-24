@@ -6,6 +6,8 @@ if (isClient) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require("dexie-observable")
 }
+// First: finishes a sign-out wipe that a navigation cut short, before this database opens
+import "./wipe-pending";
 import { useLiveQuery } from 'dexie-react-hooks';
 import Dexie, { type EntityTable, Table } from "dexie";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";

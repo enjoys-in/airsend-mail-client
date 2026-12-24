@@ -1,3 +1,5 @@
+import { markWipePending } from "@/db/wipe-pending"
+
 export type AuthScope = "user" | "admin"
 
 interface LogoutMessage {
@@ -33,10 +35,26 @@ function isLogoutMessage(value: unknown): value is LogoutMessage {
   )
 }
 
+let wiping: Promise<void> | null = null
+
 /** A signed-out user's mail stays nowhere in the browser: IndexedDB, keys and decrypted mails in memory. */
 export function wipeUserMailData(): Promise<void> {
+  if (wiping) return wiping
+  // Set now: the module below loads asynchronously and a navigation may come first
+  markWipePending()
   // Loaded on demand: the mail modules import the API client, which imports this file
-  return import("@/lib/mail/local-mail-data").then((m) => m.wipeLocalMailData()).catch(() => undefined)
+  wiping = import("@/lib/mail/local-mail-data")
+    .then((m) => m.wipeLocalMailData())
+    .catch(() => undefined)
+    .finally(() => {
+      wiping = null
+    })
+  return wiping
+}
+
+/** The wipe, waited for at most `ms` before a full page navigation (the next page start finishes it). */
+export function wipeUserMailDataWithin(ms = 1500): Promise<void> {
+  return Promise.race([wipeUserMailData(), new Promise<void>((resolve) => setTimeout(resolve, ms))])
 }
 
 export function broadcastLogout(scope: AuthScope): void {

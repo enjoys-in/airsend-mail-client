@@ -1,3 +1,5 @@
+// First: finishes a sign-out wipe that a navigation cut short, before this database opens
+import "./wipe-pending"
 import Dexie, { type Table } from "dexie"
 
 /**
@@ -106,10 +108,10 @@ export async function pruneMailboxBodies(keep: string[]): Promise<string[]> {
   }
 }
 
-/** Delete the whole database (logout). Later use reopens it empty. */
+/** Delete the whole database (logout). Later use reopens it empty. Rejects when the delete fails. */
 export async function wipeMailBodies(): Promise<void> {
   if (!mailBodyDb) return
-  await mailBodyDb.delete({ disableAutoOpen: false }).catch(() => {})
+  await mailBodyDb.delete({ disableAutoOpen: false })
 }
 
 // ─── Eviction (least recently used first) ───

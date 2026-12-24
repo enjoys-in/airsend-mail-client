@@ -4,7 +4,7 @@ import Cookies from 'js-cookie'
 import { ApiResponse } from '../types';
 import { getMid } from './auth-state';
 import { getActiveMailbox, shouldAttachMailboxHeader } from './mailbox-context';
-import { broadcastLogout } from '../auth-sync';
+import { broadcastLogout, wipeUserMailDataWithin } from '../auth-sync';
 import { clearApiCache, createCachedAdapter, invalidateAfterWrite } from './api-cache';
 import { checkAccessToken } from './access-token';
 
@@ -66,7 +66,7 @@ instance.interceptors.response.use(
         // an admin write makes cached admin reads stale
         return invalidateAfterWrite(response);
     },
-    (error) => {
+    async (error) => {
         if (error?.response?.status === 401) {
             void clearApiCache();
             localStorage.removeItem('admin_access_token');
@@ -76,6 +76,8 @@ instance.interceptors.response.use(
             document.cookie = 'shield_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
             const isHPanel = typeof window !== 'undefined' && window.location.pathname.startsWith('/h-panel');
             broadcastLogout(isHPanel ? 'admin' : 'user');
+            // Let the local mail wipe finish (briefly) before leaving the page
+            if (!isHPanel) await wipeUserMailDataWithin();
             window.location.href = isHPanel ? '/h-panel' : '/v2';
         }
         return Promise.reject(error);

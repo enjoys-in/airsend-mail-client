@@ -8,7 +8,7 @@ import { syncUserSettings } from "@/lib/api/sync-user-settings";
 import { API } from "@/lib/api/handler";
 import { useMailStore } from "@/store/mails";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
-import { broadcastLogout } from "@/lib/auth-sync";
+import { broadcastLogout, wipeUserMailDataWithin } from "@/lib/auth-sync";
 import { onAccessTokenChange } from "@/lib/api/access-token";
 import { eventBridge } from "@/lib/event-bridge";
 import { forgetMailbox, forgetMails, keepOnlyMailboxes } from "@/lib/mail/load-raw-mail";
@@ -100,7 +100,10 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 setActiveMailbox(null);
                 broadcastLogout("user");
                 appSocket.disconnect();
-                window.location.href = "/v2";
+                // Let the local mail wipe finish (briefly) before leaving the page
+                void wipeUserMailDataWithin().finally(() => {
+                    window.location.href = "/v2";
+                });
             };
 
             // The token can't access this mailbox: live updates are off for it, the app keeps working
