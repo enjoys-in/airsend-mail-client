@@ -1,9 +1,10 @@
 // ============================================================================
-// The addresses the composer's "From" offers: the signed-in accounts, and
-// what the server lets this account send from (own address, accepted
-// aliases, shared mailboxes with send_as; read and manage may not send). The
-// server checks every From (SenderPolicy), and a shared mailbox always sends
-// from its own address.
+// The addresses the composer's "From" offers, built from what is opened and
+// configured in this client: the signed-in accounts, the current account's
+// aliases (loaded settings), and the shared mailboxes in the sidebar the user
+// may send as (role send_as; read and manage may not send). The server checks
+// every From (SenderPolicy), and a shared mailbox always sends from its own
+// address.
 // ============================================================================
 
 import { useMemo } from "react";
@@ -12,8 +13,6 @@ import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { useAppSelector } from "@/store/hooks";
 import { useMailStore } from "@/store/mails";
 import { useSettingsStore } from "@/store/settings";
-import { useCachedQuery } from "@/hooks/use-cached-query";
-import { sendableAddressesApi, sendableAddressesKey } from "@/lib/api/sendable-addresses";
 import { addressOf, canSendAs } from "./send-as";
 
 export { sendAsMailbox } from "./send-as";
@@ -26,20 +25,15 @@ export interface FromOption {
 
 
 /**
- * Every From the user may pick: `accounts` (default: the signed-in ones), then what the server says this
- * account may send from (GET /sendable-addresses: own, accepted aliases, send_as shared mailboxes). On a
- * server without that endpoint: the account's aliases and the send_as mailboxes from the sidebar's list.
- * Wildcard subdomains ("*@*.domain") are patterns, not addresses, so they are not offered.
+ * Every From the user may pick: `accounts` (default: the signed-in ones), the current account's aliases
+ * from its loaded settings, and the sidebar's shared mailboxes with send_as. Wildcard subdomains
+ * ("*@*.domain") are patterns, not addresses, so they are not offered.
  */
 export function useFromOptions(accounts?: Array<{ email: string; name: string }>): FromOption[] {
   const signedIn = useAppSelector((s) => s.accounts.accounts);
   const currAccount = useAppSelector((s) => s.accounts.currAccount);
   const aliases = useSettingsStore((s) => s.settings?.aliases);
   const sharedMailboxes = useMailStore((s) => s.sharedMailboxes);
-  const scope = currAccount?.email?.trim().toLowerCase();
-  const { data: sendable } = useCachedQuery(scope ? sendableAddressesKey(scope) : null, sendableAddressesApi.fetcher, {
-    revalidateOnFocus: false,
-  });
   const list = accounts ?? signedIn;
   return useMemo(() => {
     const seen = new Set<string>();
@@ -51,18 +45,10 @@ export function useFromOptions(accounts?: Array<{ email: string; name: string }>
       out.push({ email: email.trim(), name, kind });
     };
     for (const a of list ?? []) add(a.email, a.name || "", "account");
-    if (Array.isArray(sendable)) {
-      const kinds = { own: "account", alias: "alias", shared: "shared" } as const;
-      for (const a of sendable) {
-        if (a.kind === "wildcard") continue;
-        add(a.email, a.name || (a.kind === "shared" ? "" : currAccount?.name || ""), kinds[a.kind]);
-      }
-      return out;
-    }
     for (const alias of Array.isArray(aliases) ? aliases : []) add(String(alias), currAccount?.name || "", "alias");
     for (const box of sharedMailboxes) if (canSendAs(box)) add(box.owner_email, box.name || "", "shared");
     return out;
-  }, [list, sendable, aliases, currAccount?.name, sharedMailboxes]);
+  }, [list, aliases, currAccount?.name, sharedMailboxes]);
 }
 
 /**
