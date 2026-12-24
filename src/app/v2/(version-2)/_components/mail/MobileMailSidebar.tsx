@@ -20,6 +20,7 @@ import {
   Plus,
   Check,
   X,
+  CalendarClock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +43,7 @@ import { airsendDB } from "@/db";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { claimMailboxesFor, syncFolderLabels } from "@/db/mailbox-sync";
 import { useAppSelector } from "@/store/hooks";
+import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 
 // Well-known folder icons
 const folderIconMap: Record<string, React.ElementType> = {
@@ -111,9 +113,10 @@ export function MobileMailSidebar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountEmail]);
 
-  // Extract current folder from pathname
+  // Extract current folder from pathname (none on the Scheduled view)
+  const onScheduled = pathname.startsWith("/v2/u/scheduled");
   const folderMatch = pathname.match(/\/mail\/([^/]+)/);
-  const currentFolder = folderMatch?.[1] ?? "inbox";
+  const currentFolder = folderMatch?.[1] ?? (onScheduled ? "" : "inbox");
 
   return (
     <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -170,6 +173,7 @@ export function MobileMailSidebar() {
                   </Link>
                 );
               })}
+              <MobileScheduledEntry selected={onScheduled} onNavigate={() => setSheetOpen(false)} />
             </nav>
 
             {(all_mailbox || []).length > 0 && (
@@ -409,5 +413,30 @@ export function MobileMailSidebar() {
         </ScrollArea>
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** "Scheduled" (mail waiting for its send time), as on desktop: hidden where the API has no scheduled send. */
+function MobileScheduledEntry({ selected, onNavigate }: { selected: boolean; onNavigate: () => void }) {
+  const { available, pending } = useScheduledMails();
+  if (!available) return null;
+  return (
+    <Link
+      href="/v2/u/scheduled"
+      onClick={onNavigate}
+      aria-current={selected ? "page" : undefined}
+      className={cn(
+        "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors",
+        selected
+          ? "bg-accent text-accent-foreground font-medium"
+          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+      )}
+    >
+      <CalendarClock className="size-4 shrink-0" />
+      <span className="truncate text-xs">Scheduled</span>
+      {pending > 0 && (
+        <span className="ml-auto text-[10px] font-medium tabular-nums text-muted-foreground">{pending}</span>
+      )}
+    </Link>
   );
 }

@@ -20,5 +20,8 @@ export function useScheduledMails(options: { refreshInterval?: number; staleTime
     refreshInterval: options.refreshInterval,
   });
   const available = !!key && query.data?.unavailable !== true;
-  return { ...query, available, items: query.data?.items ?? [] };
+  const items = query.data?.items ?? [];
+  /** What the sidebar entries count: mail still waiting (not already going out). */
+  const pending = items.filter((m) => m.status !== "sending").length;
+  return { ...query, available, items, pending };
 }

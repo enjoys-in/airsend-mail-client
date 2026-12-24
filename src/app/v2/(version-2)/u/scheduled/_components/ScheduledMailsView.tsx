@@ -25,6 +25,7 @@ import { cancelScheduledMail, refreshScheduledMails, rescheduleMail, type Schedu
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { ScheduleSendDialog } from "@/app/v2/(version-2)/u/compose/_components/ScheduleSendDialog";
+import { MobileMailSidebar } from "@/app/v2/(version-2)/_components/mail/MobileMailSidebar";
 
 const STATUS: Record<ScheduledMail["status"], { label: string; className: string }> = {
   scheduled: { label: "Scheduled", className: "bg-primary/10 text-primary border-primary/20" },
@@ -141,6 +142,7 @@ export function ScheduledMailsView() {
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between border-b px-4 py-3">
         <div className="flex items-center gap-2">
+          <MobileMailSidebar />
           <CalendarClock className="h-4 w-4 text-muted-foreground" />
           <h1 className="text-sm font-semibold">Scheduled</h1>
           {items.length > 0 && <span className="text-xs text-muted-foreground">{items.length}</span>}

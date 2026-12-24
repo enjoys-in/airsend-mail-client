@@ -207,9 +207,8 @@ export function ListFolders() {
 
 /** "Scheduled": mail waiting for its send time. Shown only where the API supports scheduled send. */
 function ScheduledEntry({ selected }: { selected: boolean }) {
-    const { available, items } = useScheduledMails();
+    const { available, pending } = useScheduledMails();
     if (!available) return null;
-    const pending = items.filter((m) => m.status !== "sending").length;
     return (
         <Link
             prefetch
