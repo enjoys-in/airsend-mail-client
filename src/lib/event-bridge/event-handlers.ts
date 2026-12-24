@@ -121,7 +121,9 @@ async function moveMails(p: AnyMessagePayload, toFolder: string | undefined): Pr
     if (total) await incrementMailboxCount(path, 'total_count', total);
     if (unread) await incrementMailboxCount(path, 'unread_count', unread);
   }
-  if (uncached && toFolder) await markCurrentListStale([toFolder]);
+  // Mail this browser never cached (e.g. a snoozed mail waking up into the inbox): both lists are fetched on
+  // their next open, and the one on screen at once (ClientMailCard).
+  if (uncached && toFolder) await markCurrentListStale([toFolder, sourceFolderOf(p)]);
 }
 
 /** Sets one field on every mail of the event. */

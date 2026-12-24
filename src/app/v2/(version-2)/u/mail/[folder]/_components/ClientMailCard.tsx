@@ -85,6 +85,7 @@ const ClientMailCard = () => {
     const setLoading = useMailStore((state) => state.setLoading)
     const { listen } = useCustomEvent(CustomEventKey.SyncMail)
     const { listen: listenMailEvents } = useCustomEvent(CustomEventKey.MailEvents)
+    const { emit: emitSyncMailCounts } = useCustomEvent(CustomEventKey.SyncMailCounts)
     // Select the primitive only — selecting the whole account object
     // re-rendered the list whenever any account field changed.
     const currAccountEmail = useAppSelector(state => state.accounts.currAccount?.email)
@@ -279,7 +280,19 @@ const ClientMailCard = () => {
         if (event?.type === 'message.received' && String(event.payload?.folder ?? '').toLowerCase() === folder.toLowerCase() && !listed) {
             storeInDB(1)
         }
-    }), [listenMailEvents, storeInDB, folder])
+        if (event?.type === 'message.moved') {
+            const from = String(event.payload?.folder ?? event.payload?.fromFolder ?? '').toLowerCase()
+            const to = String(event.payload?.targetFolder ?? event.payload?.toFolder ?? '').toLowerCase()
+            // Mail moved here that this browser had not cached (a snoozed mail waking up into the inbox)
+            if (to === folder.toLowerCase() && !listed) storeInDB(1)
+            // A snooze ending (the wake job, or Unsnooze in another tab): mail this browser never cached is
+            // not in the local counters, so take both folders' counts from the server
+            if (from === 'snoozed' && to) {
+                emitSyncMailCounts('snoozed')
+                emitSyncMailCounts(to)
+            }
+        }
+    }), [listenMailEvents, storeInDB, folder, emitSyncMailCounts])
 
     useEffect(() => {
         const unsubscribe = listen(() => {
