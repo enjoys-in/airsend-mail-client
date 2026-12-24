@@ -16,8 +16,6 @@ import { useIndexDb } from "@/hooks/useIndexDb"
 import Link from "next/link"
 import { useAppDispatch } from "@/store/hooks"
 import { setCurrAccount } from "@/store/slices/account"
-import { Security } from '@/lib/security';
-const s = new Security()
 
 export function UserAuthForm({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
     const router = useRouter()
@@ -50,7 +48,7 @@ export function UserAuthForm({ className, ...props }: React.ComponentPropsWithou
             // Make API call
             const { data } = await API.handleLogin({
                 email: email,
-                password: s.encryptAES(password)
+                password
             })
             if (!data.success) {
                 throw new Error(data.message)

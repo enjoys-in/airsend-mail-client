@@ -8,8 +8,6 @@ import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/use-toast"
 import { API } from "@/lib/api/handler"
 
-import { Security } from "@/lib/security"
-const s = new Security()
 export function ResetPasswordForm({ email }: { email: string }) {
     const [newPassword, setNewPassword] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
@@ -27,7 +25,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
             setLoading(true)
             const { data } = await API.handleResetPassword(email, {
                 isRandom,
-                user_password: isRandom ? "" : s.encryptAES(newPassword)
+                user_password: isRandom ? "" : newPassword
             })
 
             if (!data.success) {

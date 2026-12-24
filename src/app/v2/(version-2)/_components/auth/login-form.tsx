@@ -16,11 +16,9 @@ import { setCurrAccount } from "@/store/slices/account"
 import { useAppDispatch } from "@/store/hooks"
 import Link from "next/link"
 import { Eye, EyeOff, Fingerprint, ShieldCheck, ArrowLeft, KeyRound } from "lucide-react"
-import { Security } from "@/lib/security"
 import { resolveSafeRedirect, withToken } from "@/lib/safe-redirect"
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser"
 
-const s = new Security()
 
 export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
     const router = useRouter()
@@ -106,7 +104,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
         try {
             const { data } = await API.handleLogin({
                 email,
-                password: s.encryptAES(password),
+                password,
             })
             if (!data.success) {
                 setIsLoading(false)
@@ -145,7 +143,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
         try {
             const { data } = await API.forceChangePassword({
                 change_token: changeToken,
-                new_password: s.encryptAES(newPassword),
+                new_password: newPassword,
             })
             if (!data?.success) throw new Error(data?.message || "Failed to update password")
             setNewPassword("")

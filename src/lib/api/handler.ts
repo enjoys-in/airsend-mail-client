@@ -7,6 +7,8 @@ import { ApiResponse } from "../types";
 import { MailBoxListAPIResponse, MailLablesType } from "../types/MailBoxListResponse.interface";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
+/** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
+const PLAIN_CREDENTIALS = { 'X-Plain-Credentials': '1' } as const
 
 export class API {
     static handleLogin(data: any) {
@@ -15,6 +17,7 @@ export class API {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
                 'x-api-key': __config.APP.API_KEY,
+                ...PLAIN_CREDENTIALS,
             },
             withCredentials: true
         })
@@ -143,7 +146,7 @@ export class API {
         isRandom:boolean,
         user_password:string
     }) {
-        return instance.put(adminRoutes(`/reset-password/${userid}`),data)
+        return instance.put(adminRoutes(`/reset-password/${userid}`), data, { headers: PLAIN_CREDENTIALS })
     }
     static handleCreateAPIKey(data: any) {
         return instance.post(adminRoutes(`/api-key`), data)
@@ -484,7 +487,7 @@ export class API {
         return instance.put('/api/v1/security/policy', policy)
     }
     static changeSelfPassword(data: { current_password: string; new_password: string }) {
-        return instance.post('/api/v1/security/change-password', data)
+        return instance.post('/api/v1/security/change-password', data, { headers: PLAIN_CREDENTIALS })
     }
     static passkeyRegisterOptions() {
         return instance.post('/api/v1/security/passkey/register/options')
@@ -521,6 +524,7 @@ export class API {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
                 'x-api-key': __config.APP.API_KEY,
+                ...PLAIN_CREDENTIALS,
             },
             withCredentials: true,
         })
