@@ -12,7 +12,8 @@ import { accountScope, cacheKey, setCached, type Fetcher } from "@/lib/cache";
 /** The list in the shared SWR cache (settings show it at once); every change below writes the server's answer. */
 export const blockedSendersKey = (scope: string) => cacheKey(scope, "settings:blocked-senders");
 
-function remember(entries: string[]): string[] {
+/** Stores the server's list in the cache, e.g. the `blocked` list a block action answers with. */
+export function rememberBlockedSenders(entries: string[]): string[] {
   const scope = accountScope();
   if (scope) void setCached(blockedSendersKey(scope), entries).catch(() => undefined);
   return entries;
@@ -34,11 +35,11 @@ export const blockedSendersApi = {
 
   /** Adds entries; resolves to the whole list after the change. */
   add: async (entries: string[]): Promise<string[]> =>
-    remember(entriesOf((await instance.post<EntriesResponse>("/api/v1/blocked-senders", { entries })).data, "Could not block that sender")),
+    rememberBlockedSenders(entriesOf((await instance.post<EntriesResponse>("/api/v1/blocked-senders", { entries })).data, "Could not block that sender")),
 
   /** Removes one entry; resolves to the whole list after the change. */
   remove: async (entry: string): Promise<string[]> =>
-    remember(
+    rememberBlockedSenders(
       entriesOf(
         (await instance.delete<EntriesResponse>(`/api/v1/blocked-senders/${encodeURIComponent(entry)}`)).data,
         "Could not unblock that sender",

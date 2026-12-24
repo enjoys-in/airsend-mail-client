@@ -176,42 +176,44 @@ function UnspamDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: 
   )
 }
 
+/** Block the senders of these mails, or everyone from their domains. Blocked mail is refused at intake. */
 function BlockDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "block" }>; onDone: () => void }) {
   const [busy, setBusy] = useState(false)
-  const mails = useMailStore((s) => s.all_emails)
-  const selected = useMailStore((s) => s.selectedMail)
-  // What gets blocked: the sender addresses, or "@domain" for whole domains
-  const targets = useMemo(() => {
-    const ids = new Set(dialog.ids)
-    const rows = [...(mails ?? []), ...(selected ? [selected] : [])].filter((m) => ids.has(m.message_id))
-    const addresses = rows.map((m) => senderAddress(getDecryptedFields(m).fromEmail)).filter(Boolean)
-    return [...new Set(dialog.domain ? addresses.map((a) => `@${a.split("@")[1]}`) : addresses)]
-  }, [dialog.ids, dialog.domain, mails, selected])
-  const what = dialog.domain ? "domain" : "sender"
+  const { addresses, domains } = useSenders(dialog.ids)
 
-  const block = async () => {
+  const block = async (action: "block" | "block_domain") => {
     setBusy(true)
-    const action = dialog.domain ? "block_domain" : "block"
     const outcome = await runMailAction({ action, message_id: dialog.ids, confirmed: true }, dialog.currentFolder)
     setBusy(false)
     if (outcome === "done") onDone()
   }
 
+  const option = "h-auto w-full justify-start whitespace-normal py-2 text-left text-destructive hover:text-destructive"
   return (
     <DialogContent className="sm:max-w-sm">
       <DialogHeader>
-        <DialogTitle>Block {targets.length > 1 ? `${targets.length} ${what}s` : what}</DialogTitle>
+        <DialogTitle>Block {addresses.length > 1 ? "senders" : "sender"}</DialogTitle>
         <DialogDescription>
-          Mail from {targets.length > 0 ? targets.join(", ") : `this ${what}`} will no longer reach you. You can
-          unblock it in Settings → Email Config.
+          Mail from a blocked sender is rejected and won&apos;t reach your mailbox. The sender gets a delivery failure
+          notice. You can unblock it in Settings → Email Config.
         </DialogDescription>
       </DialogHeader>
+      <div className="flex flex-col gap-2">
+        {addresses.length > 0 && (
+          <Button variant="outline" className={option} disabled={busy} onClick={() => void block("block")}>
+            Block {addresses.join(", ")}
+          </Button>
+        )}
+        {domains.length > 0 && (
+          <Button variant="outline" className={option} disabled={busy} onClick={() => void block("block_domain")}>
+            Block everyone from {domains.join(", ")}
+          </Button>
+        )}
+        {addresses.length === 0 && <p className="text-sm text-muted-foreground">No sender address found on this mail.</p>}
+      </div>
       <DialogFooter>
-        <Button variant="outline" onClick={onDone}>
+        <Button variant="ghost" onClick={onDone}>
           Cancel
-        </Button>
-        <Button variant="destructive" disabled={busy} onClick={() => void block()}>
-          Block
         </Button>
       </DialogFooter>
     </DialogContent>

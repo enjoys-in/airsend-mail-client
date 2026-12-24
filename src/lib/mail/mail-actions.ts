@@ -13,7 +13,7 @@ import { airsendDB } from "@/db";
 import { applyMailActionResult, type MailEventResult } from "@/db/mailbox-sync";
 import { API } from "@/lib/api/handler";
 import { instance } from "@/lib/api/api.instance";
-import { blockedSendersApi } from "@/lib/api/blocked-senders";
+import { blockedSendersApi, rememberBlockedSenders } from "@/lib/api/blocked-senders";
 import { rememberAllowedSenders } from "@/lib/api/allowed-senders";
 import type { ApiResponse } from "@/lib/types";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
@@ -269,7 +269,10 @@ export function senderAddress(from: string): string {
   return (from.match(/<([^<>\s]+@[^<>\s]+)>/)?.[1] ?? from.match(/[^\s<>"]+@[^\s<>"]+/)?.[0] ?? "").toLowerCase();
 }
 
-/** Blocks the sender domains of these mails ("@example.com" entries in the blocked-senders list). */
+/**
+ * Blocks the sender domains of these mails ("@example.com" entries in the blocked-senders list). Kept on
+ * POST /blocked-senders: servers before PATCH block {scope:"domain"} would block only the address.
+ */
 async function blockDomains(ids: string[]): Promise<MailActionOutcome> {
   const mails = await Promise.all(ids.map(findMail));
   const entries = [
@@ -303,7 +306,7 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
     const action = ALIASES[request.action] ?? request.action;
     if ((action === "block" || action === "block_domain") && !request.confirmed) {
       if (ids.length === 0) return "failed";
-      useMailDialogStore.getState().open({ kind: "block", domain: action === "block_domain", ids, currentFolder });
+      useMailDialogStore.getState().open({ kind: "block", ids, currentFolder });
       return "dialog";
     }
     if (action === "block_domain") return await blockDomains(ids);
@@ -352,6 +355,8 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
     await applyServerResult(action, ids, currentFolder, body.result, request.label);
     const allowed = (body.result as { allowed?: unknown } | null)?.allowed;
     if (Array.isArray(allowed)) rememberAllowedSenders(allowed as string[]);
+    const blocked = (body.result as { blocked?: unknown } | null)?.blocked;
+    if (Array.isArray(blocked)) rememberBlockedSenders(blocked as string[]);
     toast.success(body.message);
     return "done";
   } catch (err) {

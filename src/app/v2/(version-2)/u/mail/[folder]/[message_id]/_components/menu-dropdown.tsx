@@ -12,13 +12,13 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
-import { Check, ShieldBan } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } from "../../_components/mail-menu-items";
 
-/** The opened message's "more" menu: the same entries as the list's right-click menu, plus Block domain. */
+/** The opened message's "more" menu: the same entries as the list's right-click menu. */
 export function MailDropdown({
     children,
     mail,
@@ -74,11 +74,6 @@ export function MailDropdown({
                                 <entry.icon className={cn("h-3.5 w-3.5", entry.active && entry.activeColor)} /> {entry.label}
                                 {entry.shortcut && <DropdownMenuShortcut>{entry.shortcut}</DropdownMenuShortcut>}
                             </DropdownMenuItem>
-                            {entry.key === "block" && (
-                                <DropdownMenuItem onClick={() => onAction({ action: "block_domain" })} className="gap-2 text-xs">
-                                    <ShieldBan className="h-3.5 w-3.5" /> Block domain
-                                </DropdownMenuItem>
-                            )}
                         </React.Fragment>
                     );
                 })}

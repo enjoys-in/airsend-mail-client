@@ -14,8 +14,8 @@ export type MailDialog =
   | { kind: "snooze"; ids: string[]; currentFolder: string }
   /** "Not spam": move to the inbox, and maybe always allow the senders or their domains */
   | { kind: "unspam"; ids: string[]; currentFolder: string }
-  /** Confirm blocking the senders (or their whole domains) of these mails */
-  | { kind: "block"; domain: boolean; ids: string[]; currentFolder: string }
+  /** Block the senders of these mails, or their whole domains (the user picks) */
+  | { kind: "block"; ids: string[]; currentFolder: string }
   /** Pick the project a task is created in */
   | { kind: "add_to_tasks"; mail: GetAllMailsPayload; folder: string };
 
