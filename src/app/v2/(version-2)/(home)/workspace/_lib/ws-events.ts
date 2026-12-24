@@ -28,6 +28,8 @@ export enum WorkspaceWSEvent {
   MessagePinned = "message.pinned",
   MessageUnpinned = "message.unpinned",
   MessageAttachment = "message.attachment",
+  MessageReactionAdded = "message.reaction_added",
+  MessageReactionRemoved = "message.reaction_removed",
 
   DMMessageAck = "dm.message.ack",
   DMMessageError = "dm.message.error",
@@ -175,6 +177,8 @@ export interface WorkspaceWSPayloadMap {
   [WorkspaceWSEvent.MessagePinned]: { message_id: string; pinned: boolean };
   [WorkspaceWSEvent.MessageUnpinned]: { message_id: string; pinned: boolean };
   [WorkspaceWSEvent.MessageAttachment]: { message_id: string; attachment: ServerAttachment };
+  [WorkspaceWSEvent.MessageReactionAdded]: { message_id: string; emoji: string; user: string };
+  [WorkspaceWSEvent.MessageReactionRemoved]: { message_id: string; emoji: string; user: string };
 
   [WorkspaceWSEvent.DMMessageAck]: { temp_id?: string; message?: ServerDMMessage };
   [WorkspaceWSEvent.DMMessageError]: { temp_id: string; error: string };

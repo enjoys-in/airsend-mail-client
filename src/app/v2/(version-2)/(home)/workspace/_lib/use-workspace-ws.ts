@@ -328,6 +328,15 @@ function handleWSEvent(msg: WorkspaceWSIncoming) {
       break;
     }
 
+    // Reactions by anyone (me in another tab too); mine from this tab are already applied, and applying twice is a no-op.
+    case WorkspaceWSEvent.MessageReactionAdded:
+    case WorkspaceWSEvent.MessageReactionRemoved: {
+      const data = msg.data;
+      if (!data?.message_id || !data.emoji || !data.user) break;
+      store.applyRemoteReaction(data.message_id, data.emoji, data.user, msg.event === WorkspaceWSEvent.MessageReactionAdded);
+      break;
+    }
+
     case WorkspaceWSEvent.MessagePinned:
     case WorkspaceWSEvent.MessageUnpinned: {
       const data = msg.data;
