@@ -46,7 +46,8 @@ instance.interceptors.request.use(async (config) => {
     if (mid) config.headers['X-Tenant-ID'] = mid;
 
     const activeMailbox = getActiveMailbox();
-    if (activeMailbox && shouldAttachMailboxHeader(config.url)) {
+    // A caller that names the mailbox itself (mail keys and bodies, per mailbox) keeps it
+    if (activeMailbox && !config.headers['X-Mailbox-Email'] && shouldAttachMailboxHeader(config.url)) {
         config.headers['X-Mailbox-Email'] = activeMailbox;
     }
 

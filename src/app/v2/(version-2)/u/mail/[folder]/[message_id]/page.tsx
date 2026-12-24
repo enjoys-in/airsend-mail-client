@@ -1,8 +1,7 @@
-import React, { Suspense } from 'react'
-import { MailDisplaySkeleton } from './_components/mail-skeleton'
+import React from 'react'
 import { MailDisplay } from './_components/display-body'
 import ClientDisplay from './_components/client-display'
-import ServerMailBody from './_components/server-mail-body'
+import MailBody from './_components/decoding-component'
 
 const page = async ({ params }: any) => {
   const { folder, message_id } = await params
@@ -15,9 +14,8 @@ const page = async ({ params }: any) => {
       <ClientDisplay folder={folder} message_id={message_id} />
 
       <MailDisplay folder={folder} message_id={message_id} >
-        <Suspense fallback={<MailDisplaySkeleton />}>
-          <ServerMailBody folder={folder} message_id={message_id} />
-        </Suspense>
+        {/* Client side: the local cache is checked before the network */}
+        <MailBody key={message_id} folder={folder} message_id={message_id} />
       </MailDisplay>
     </div>
 

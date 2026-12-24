@@ -11,6 +11,7 @@ import { setActiveMailbox } from "@/lib/api/mailbox-context";
 import { broadcastLogout } from "@/lib/auth-sync";
 import { onAccessTokenChange } from "@/lib/api/access-token";
 import { eventBridge } from "@/lib/event-bridge";
+import { forgetMailbox, forgetMails, keepOnlyMailboxes } from "@/lib/mail/load-raw-mail";
 import { toast } from "sonner";
 import React, { PropsWithChildren, useRef } from "react";
 import { Socket } from "socket.io-client";
@@ -33,6 +34,10 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
     // Current account, read by the connect handler (attached once) on every (re)connect
     const emailRef = useRef<string | null>(null);
     emailRef.current = currAcc?.email ?? null;
+    // The user's own mailboxes (all signed-in accounts), read by handlers attached once
+    const accounts = useAppSelector((state) => state.accounts.accounts);
+    const ownMailboxesRef = useRef<string[]>([]);
+    ownMailboxesRef.current = [currAcc?.email ?? "", ...(accounts ?? []).map((a) => a.email)].filter(Boolean);
     // Mailboxes the server refused to register (@@REGISTER_REJECTED): not retried this session
     const rejectedEmailsRef = useRef<Set<string>>(new Set());
     // The handshake was refused ("unauthorized"): socket.io does not retry a middleware
@@ -119,6 +124,8 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                     const list = Array.isArray(data.result) ? data.result : [];
                     const store = useMailStore.getState();
                     store.setSharedMailboxes(list);
+                    // Cached mail of a shared mailbox the user can no longer open goes
+                    void keepOnlyMailboxes([...ownMailboxesRef.current, ...list.map((m: any) => m.owner_email)]);
                     if (store.activeSharedMailbox) {
                         const stillActive = list.find(
                             (m: any) => m.owner_email.toLowerCase() === store.activeSharedMailbox!.toLowerCase(),
@@ -135,6 +142,13 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 } catch { }
             };
 
+            // Mails deleted for good (trash, drafts, a deleted mailbox): drop their cached bodies
+            const handleMailPurged = (payload?: { email?: string; message_ids?: string[]; all?: boolean }) => {
+                if (!payload?.email) return;
+                if (payload.all) void forgetMailbox(payload.email);
+                else if (Array.isArray(payload.message_ids)) void forgetMails(payload.email, payload.message_ids);
+            };
+
             handlersRef.current = [
                 ["connect", handleConnect],
                 ["disconnect", handleDisconnect],
@@ -144,6 +158,7 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 [SocketEventConstants.REGISTER_REJECTED, handleRegisterRejected],
                 [SocketEventConstants.AUTHZ_UPDATED, handleAuthzUpdated],
                 [SocketEventConstants.SHARED_MAILBOX_UPDATED, handleSharedMailboxUpdated],
+                [SocketEventConstants.MAIL_PURGED, handleMailPurged],
             ];
             for (const [event, handler] of handlersRef.current) appSocket.on(event, handler);
             socketAddListeners(appSocket);

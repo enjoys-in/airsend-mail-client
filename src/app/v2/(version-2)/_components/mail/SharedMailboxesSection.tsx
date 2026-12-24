@@ -1,11 +1,12 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { ChevronDown, ChevronRight, Inbox, Mail, Send, FileText, Trash2, Archive, ShieldAlert, Folder, Users } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { API } from "@/lib/api/handler"
 import { setActiveMailbox, getActiveMailbox } from "@/lib/api/mailbox-context"
+import { keepOnlyMailboxes } from "@/lib/mail/load-raw-mail"
 import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
 import Badge from "@/components/common/badges"
@@ -31,6 +32,10 @@ export function SharedMailboxesSection() {
     const router = useRouter()
     const pathname = usePathname()
     const currAccount = useAppSelector((s) => s.accounts.currAccount)
+    // Read by the fetch below without refetching when it changes
+    const accounts = useAppSelector((s) => s.accounts.accounts)
+    const accountsRef = useRef(accounts)
+    useEffect(() => { accountsRef.current = accounts }, [accounts])
     const sharedMailboxes = useMailStore((s) => s.sharedMailboxes)
     const setSharedMailboxes = useMailStore((s) => s.setSharedMailboxes)
     const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox)
@@ -49,6 +54,8 @@ export function SharedMailboxesSection() {
                 if (cancelled || !data?.success) return
                 const list: SharedMailboxItem[] = Array.isArray(data.result) ? data.result : []
                 setSharedMailboxes(list)
+                // Cached mail of a shared mailbox the user can no longer open goes
+                void keepOnlyMailboxes([currAccount.email, ...(accountsRef.current ?? []).map((a) => a.email), ...list.map((m) => m.owner_email)])
 
                 // Restore cookie-selected shared mailbox or auto-open first shared mailbox for guests
                 const cookieMailbox = getActiveMailbox()

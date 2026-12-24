@@ -25,6 +25,8 @@ export enum SocketEventConstants {
   ACCOUNT_REVOKED = "@@ACCOUNT_REVOKED",
   AUTHZ_UPDATED = "@@AUTHZ_UPDATED",
   SHARED_MAILBOX_UPDATED = "@@SHARED_MAILBOX_UPDATED",
+  /** {email, message_ids[]} or {email, message_ids: [], all: true}: mails deleted for good */
+  MAIL_PURGED = "mail.purged",
 }
 export enum SOCKET_ROOMS {
   GLOBAL = "GLOBAL::SEND:MAILBOX",
