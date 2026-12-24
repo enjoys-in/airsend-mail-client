@@ -12,7 +12,7 @@ export interface AttachmentWithProgress {
   uploaded: boolean;
   /**
    * While uploading: a local placeholder (`upload-…`) used only to track progress / cancel.
-   * Once uploaded: the UUID the server assigned. Delete and send use this id, so it must be the server's.
+   * Once uploaded: the server's file_id (a UUID). Delete and send use this id, so it must be the server's.
    */
   id: string;
   /** Filename as stored by the server (may differ from `file.name`). */
@@ -23,14 +23,11 @@ export interface AttachmentWithProgress {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isServerAttachmentId = (id: string) => UUID_RE.test(id);
 
-/** `<uuid>/<filename>` — how an uploaded attachment is referenced when sending / previewing. */
-export const attachmentServerPath = (att: Pick<AttachmentWithProgress, "id" | "serverName" | "file">) =>
-  `${att.id}/${att.serverName || att.file.name}`;
 
-/** Address an uploaded file is served from (inline images point here). */
-export const attachmentPreviewUrl = (serverPath: string) => `${__config.APP.BASE_URL}/api/v1/attachment/preview/${serverPath}`;
+/** Address an uploaded file is served from inside the app (inline images point here while editing). */
+export const attachmentPreviewUrl = (fileId: string) => `${__config.APP.BASE_URL}/api/v1/attachment/preview/${fileId}`;
 
-/** Pull `{ id, filename }` out of the upload response, whichever envelope the API wraps it in. */
+/** Pull `{ id, filename }` out of the upload response (`file_id`; older servers sent `id`), whichever envelope it is in. */
 function parseUploadResponse(text: string, fileName: string): { id: string; filename: string } | null {
   let body: any;
   try {
@@ -48,9 +45,10 @@ function parseUploadResponse(text: string, fileName: string): { id: string; file
   };
   visit(body);
   const nameOf = (o: any): string | undefined => o.filename ?? o.fileName ?? o.file_name ?? o.originalname ?? o.name;
-  const withId = candidates.filter((o) => typeof o.id === "string" && isServerAttachmentId(o.id));
+  const idOf = (o: any): string | undefined => [o.file_id, o.fileId, o.id].find((v) => typeof v === "string" && isServerAttachmentId(v));
+  const withId = candidates.filter((o) => idOf(o));
   const hit = withId.find((o) => nameOf(o) === fileName) ?? withId[0];
-  return hit ? { id: hit.id, filename: nameOf(hit) || fileName } : null;
+  return hit ? { id: idOf(hit)!, filename: nameOf(hit) || fileName } : null;
 }
 
 export interface UploadHooks {
@@ -60,6 +58,11 @@ export interface UploadHooks {
   onFailed?: (file: File, localId: string) => void;
   /** Keep the file in the per-tab store so the attachment survives a reload. */
   persist?: boolean;
+  /**
+   * List the upload as an attachment (default). Inline images are not: the image in the text is
+   * the file, and it is sent as an inline part, never also as an attachment.
+   */
+  track?: boolean;
 }
 
 export interface UseAttachmentsOptions {
@@ -94,7 +97,11 @@ export function useAttachments({
         // Placeholder only: replaced by the server's UUID as soon as the upload succeeds.
         const localId = `upload-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const abort = new AbortController();
-        setAttachments((prev) => [...prev, { file, progress: 0, uploaded: false, id: localId, abort }]);
+        const track = hooks.track !== false;
+        const update: typeof setAttachments = (fn) => {
+          if (track) setAttachments(fn);
+        };
+        update((prev) => [...prev, { file, progress: 0, uploaded: false, id: localId, abort }]);
         hooks.onStart?.(file, localId);
 
         const fd = new FormData();
@@ -105,14 +112,14 @@ export function useAttachments({
 
         const fail = (why: string) => {
           console.error(why, file.name);
-          setAttachments((prev) => prev.filter((u) => u.id !== localId));
+          update((prev) => prev.filter((u) => u.id !== localId));
           hooks.onFailed?.(file, localId);
         };
 
         xhr.upload.onprogress = (e) => {
           if (!e.lengthComputable) return;
           const percent = (e.loaded / e.total) * 100;
-          setAttachments((prev) => prev.map((u) => (u.id === localId ? { ...u, progress: percent } : u)));
+          update((prev) => prev.map((u) => (u.id === localId ? { ...u, progress: percent } : u)));
         };
         xhr.onload = () => {
           if (xhr.status < 200 || xhr.status >= 300) return fail(`Upload failed with status ${xhr.status}:`);
@@ -122,7 +129,7 @@ export function useAttachments({
             toast.error(`Could not attach ${file.name}`);
             return fail("Upload response had no attachment id:");
           }
-          setAttachments((prev) =>
+          update((prev) =>
             prev.map((u) =>
               u.id === localId ? { ...u, id: uploaded.id, serverName: uploaded.filename, progress: 100, uploaded: true, abort: undefined } : u
             )

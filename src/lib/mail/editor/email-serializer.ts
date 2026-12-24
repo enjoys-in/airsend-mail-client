@@ -18,6 +18,39 @@ export interface EmailSerializeOptions {
   fontSize?: string;
   /** Unicode character for an emoji node's name. */
   resolveEmoji?: (name: string) => string | undefined;
+  /**
+   * Uploaded inline images to send as MIME parts: file id → Content-ID. Their src becomes
+   * `cid:<id>` (recipients cannot load the app's authenticated preview address). Without it
+   * (drafts, the local Sent copy) images keep their preview address and a data-file-id.
+   */
+  inlineImages?: Map<string, string>;
+}
+
+const FILE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** File id of an uploaded image (the editor's fileId attribute), or null. */
+export const imageFileId = (attrs: Record<string, any> | undefined): string | null =>
+  typeof attrs?.fileId === "string" && FILE_ID.test(attrs.fileId) ? attrs.fileId.toLowerCase() : null;
+
+export interface InlineImagePart {
+  file_id: string;
+  cid: string;
+}
+
+/**
+ * The uploaded images still in the document, each with a Content-ID, in document order.
+ * An image used twice is one part.
+ */
+export function collectInlineImages(doc: JSONContent): { parts: InlineImagePart[]; map: Map<string, string> } {
+  const map = new Map<string, string>();
+  const visit = (n: JSONContent) => {
+    if (n.type === "image") {
+      const id = imageFileId(n.attrs);
+      if (id && !map.has(id)) map.set(id, `img-${map.size + 1}.${id.slice(0, 8)}@airsend`);
+    }
+    (n.content ?? []).forEach(visit);
+  };
+  visit(doc);
+  return { parts: [...map].map(([file_id, cid]) => ({ file_id, cid })), map };
 }
 
 /** Names of the editor's custom nodes and marks, shared with the TipTap extensions. */
@@ -194,15 +227,19 @@ function renderNode(node: JSONContent, ctx: Ctx): string {
     case "horizontalRule":
       return `<hr style="${STYLE.hr}">`;
     case "image": {
-      const src = typeof a.src === "string" ? a.src : "";
+      const fileId = imageFileId(a);
+      const cid = fileId ? ctx.opts.inlineImages?.get(fileId) : undefined;
+      const src = cid ? `cid:${cid}` : typeof a.src === "string" ? a.src : "";
       if (!isSafeImageSrc(src) || src.startsWith("blob:")) return "";
+      // Kept outside sends so a reopened draft still knows which upload the image is.
+      const fileAttr = fileId && !cid ? ` data-file-id="${fileId}"` : "";
       const width = Number(a.width) > 0 ? Math.round(Number(a.width)) : 0;
       const height = Number(a.height) > 0 ? Math.round(Number(a.height)) : 0;
       const alt = typeof a.alt === "string" ? a.alt : "";
       const title = typeof a.title === "string" && a.title ? ` title="${escapeAttr(a.title)}"` : "";
       // Outlook sizes images by the width attribute; everyone else by the (capped) CSS width.
       const style = `${STYLE.img}${width ? `width:${width}px;` : ""}display:inline-block;`;
-      return `<img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}"${title}${width ? ` width="${width}"` : ""}${width && height ? ` height="${height}"` : ""} style="${style}">`;
+      return `<img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}"${title}${fileAttr}${width ? ` width="${width}"` : ""}${width && height ? ` height="${height}"` : ""} style="${style}">`;
     }
     case "table": {
       const rows = children(node, ctx);

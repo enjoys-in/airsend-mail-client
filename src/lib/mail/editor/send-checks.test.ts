@@ -30,6 +30,6 @@ assert.deepEqual(kinds({ ...base, recipients: ["p@notacme.com"] }), ["external"]
 
 // AI text and uploads
 assert.deepEqual(kinds({ ...base, hasUnreviewedAi: true, uploading: 2 }), ["uploading", "ai"]);
-assert.equal(describeWarning({ kind: "uploading", count: 1 }), "1 attachment is still uploading and would be left out.");
+assert.equal(describeWarning({ kind: "uploading", count: 1 }), "1 file is still uploading and would be left out.");
 
 console.log("send-checks: ok");

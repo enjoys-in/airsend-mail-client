@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { airsendDB } from "@/db";
 import { useDefaultReplyFrom } from "@/lib/mail/from-options";
-import { MailEditor, useHtmlEditor, attachmentServerPath, isServerAttachmentId } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
+import { MailEditor, useHtmlEditor, isServerAttachmentId } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
 import { formatShortcut } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/toolbar-parts";
 import {
     type ReplyMode,
@@ -241,7 +241,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
         handleDiscard();
     }, [mode, onPopOut, handleDiscard]);
 
-    const handleSend = useCallback(async (content: { html: string; text: string; attachments: string[] }) => {
+    const handleSend = useCallback(async (content: SendContent) => {
         if (!selectedMail || !currAccount?.email) return;
 
         const toList = toChips.map((c) => c.email);
@@ -282,6 +282,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 subject: subject || "no subject",
                 html,
                 attachments: content.attachments,
+                ...(content.inline.length ? { inline_attachments: content.inline } : {}),
                 ...(isReply ? {
                     inReplyTo: selectedMail.uid,
                     references: replyRefs,
@@ -303,7 +304,8 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 cc: payload.cc,
                 bcc: [],
                 subject: payload.subject,
-                html: payload.html,
+                // In-app image addresses, so the local copy still shows them
+                html: content.localHtml,
                 attachments: content.attachments.length > 0,
                 trackers_detected: 0,
                 flags: ["\\Unseen", "\\Recent"],
@@ -424,6 +426,18 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
     );
 }
 
+interface SendContent {
+    /** HTML to send: uploaded images as cid: references. */
+    html: string;
+    /** Those images, sent as inline parts. */
+    inline: { file_id: string; cid: string }[];
+    /** HTML for the local Sent copy (in-app image addresses). */
+    localHtml: string;
+    text: string;
+    /** File ids of the normal attachments. */
+    attachments: string[];
+}
+
 /** Send row of the inline reply: inside the editor, so it can read the message from it. */
 function InlineReplyFooter({
     mode,
@@ -434,22 +448,27 @@ function InlineReplyFooter({
     mode: ReplyMode;
     sending: boolean;
     onSwitch: (mode: ReplyMode) => void;
-    onSend: (content: { html: string; text: string; attachments: string[] }) => void | Promise<void>;
+    onSend: (content: SendContent) => void | Promise<void>;
 }) {
-    const { getHTML, getPlainText, attachments, submitRef } = useHtmlEditor();
+    const { getHTML, getSendContent, getPlainText, pendingImageUploads, attachments, submitRef } = useHtmlEditor();
     const rootRef = useRef<HTMLDivElement>(null);
 
     const send = useCallback(() => {
-        if (attachments.some((a) => !a.uploaded)) {
-            toast.error("Wait for the attachments to finish uploading");
+        if (attachments.some((a) => !a.uploaded) || pendingImageUploads() > 0) {
+            toast.error("Wait for the files to finish uploading");
             return;
         }
+        // Images in the text go as inline (cid:) parts; a file is never also a normal attachment.
+        const { html, inline } = getSendContent();
+        const inlineIds = new Set(inline.map((p) => p.file_id));
         void onSend({
-            html: getHTML(),
+            html,
+            inline,
+            localHtml: getHTML(),
             text: getPlainText(),
-            attachments: attachments.filter((a) => a.uploaded && isServerAttachmentId(a.id)).map(attachmentServerPath),
+            attachments: attachments.filter((a) => a.uploaded && isServerAttachmentId(a.id) && !inlineIds.has(a.id.toLowerCase())).map((a) => a.id),
         });
-    }, [attachments, getHTML, getPlainText, onSend]);
+    }, [attachments, getHTML, getSendContent, getPlainText, pendingImageUploads, onSend]);
 
     useEffect(() => {
         submitRef.current = send;

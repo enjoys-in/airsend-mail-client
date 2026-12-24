@@ -16,7 +16,7 @@ export interface SendCheckInput {
   internalDomains?: string[];
   /** AI text still marked as not reviewed. */
   hasUnreviewedAi?: boolean;
-  /** Attachments still uploading. */
+  /** Attachments and inline images still uploading. */
   uploading?: number;
 }
 
@@ -70,6 +70,6 @@ export function describeWarning(w: SendWarning): string {
     case "ai":
       return "It contains AI-written text you have not accepted yet.";
     case "uploading":
-      return `${w.count} attachment${w.count === 1 ? " is" : "s are"} still uploading and would be left out.`;
+      return `${w.count} file${w.count === 1 ? " is" : "s are"} still uploading and would be left out.`;
   }
 }

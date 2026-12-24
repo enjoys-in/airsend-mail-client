@@ -256,7 +256,9 @@ export class API {
         return instance.delete<ApiResponse<{ avatar_url: null }>>(`/api/v1/account/avatar`)
     }
     static uploadDelete(data: { id: string, index: string }) {
-        return instance.get(`/api/v1/attachment/delete?id=${data.id}&index=${data.index}`)
+        // file_id for the current API; id/index for servers before the file-id store
+        const q = new URLSearchParams({ file_id: data.id, id: data.id, index: data.index })
+        return instance.get(`/api/v1/attachment/delete?${q}`)
     }
 
     // ORGANIZATIONS

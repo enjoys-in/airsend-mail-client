@@ -146,7 +146,8 @@ export function AiAssistantProvider({ children }: { children: React.ReactNode })
         .catch((e: Error) => {
           if (abort.signal.aborted || e?.name === "AbortError") return;
           if (e instanceof AiServiceError && e.disablesAi) setStatus((st) => ({ limits: st?.limits ?? { text_max: 20000, thread_max: 12000, prompt_max: 1000 }, enabled: false, reason: e.code as AiStatus["reason"] }));
-          setRun((r) => (r ? { ...r, status: "error", error: e.message || "The AI request failed." } : r));
+          // Partial text from a stream that ended in an error is not offered.
+          setRun((r) => (r ? { ...r, status: "error", result: "", error: e.message || "The AI request failed." } : r));
         });
     },
     [editor, allowed, blocked, ctx, status?.limits]

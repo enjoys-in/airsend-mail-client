@@ -27,9 +27,11 @@ import { sanitizePastedHtml } from "@/lib/mail/editor/paste-sanitizer";
 import {
   AI_DRAFT_MARK,
   RAW_BLOCK_NODE,
+  collectInlineImages,
   docToPlainText,
   isDocEmpty,
   serializeEmailHtml,
+  type InlineImagePart,
 } from "@/lib/mail/editor/email-serializer";
 import { htmlToPlainText } from "@/lib/mail/editor/html-tree";
 import { splitMailHtml } from "@/lib/mail/editor/mail-content";
@@ -49,12 +51,20 @@ import {
 import { useSignatures, type MailSignature } from "./use-signatures";
 import { MAIL_TEMPLATES } from "./templates";
 
-export { attachmentServerPath, isServerAttachmentId, type AttachmentWithProgress } from "./use-attachments";
+export { isServerAttachmentId, type AttachmentWithProgress } from "./use-attachments";
 
 export interface EditorContextType {
   editor: Editor | null;
-  /** Email-safe HTML of the message (inline styles, quote and signature included). */
+  /**
+   * Email-safe HTML of the message (inline styles, quote and signature included). Uploaded images
+   * point at their in-app preview address: right for drafts and the local Sent copy.
+   */
   getHTML: () => string;
+  /**
+   * What to send: the same HTML with uploaded images as `cid:` references, and those images as
+   * inline parts. Their files must not also be sent as attachments.
+   */
+  getSendContent: () => { html: string; inline: InlineImagePart[] };
   /** Replaces the content; a quoted original or signature in `html` is kept untouched. */
   setHTML: (html: string) => void;
   /** Plain-text alternative of the whole message. */
@@ -67,6 +77,8 @@ export interface EditorContextType {
   isEmpty: () => boolean;
   /** True while AI text is still marked as not reviewed. */
   hasAiDrafts: () => boolean;
+  /** Images in the text still uploading (they would be left out of a send). */
+  pendingImageUploads: () => number;
   insertImage: (src: string, alt?: string) => void;
   insertLink: (url: string, text?: string) => void;
   /** Puts a signature above the quoted text, replacing the current one. */
@@ -253,8 +265,9 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
       else editor.chain().focus().insertContent(node).run();
       pos = undefined;
       live.current.uploadFiles([file], {
-        onUploaded: (_f, _local, _id, serverPath) => {
-          finishImageUpload(editor, uploadId, attachmentPreviewUrl(serverPath));
+        track: false,
+        onUploaded: (_f, _local, fileId) => {
+          finishImageUpload(editor, uploadId, attachmentPreviewUrl(fileId), fileId);
           live.current.onChange?.(serialize(editor));
         },
         onFailed: () => dropImageUpload(editor, uploadId),
@@ -450,6 +463,13 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
     () => ({
       editor,
       getHTML: () => (editor ? serialize(editor) : ""),
+      getSendContent: () => {
+        if (!editor) return { html: "", inline: [] };
+        const json = editor.getJSON();
+        const { parts, map } = collectInlineImages(json);
+        const { fontFamily: ff, fontSize: fs } = live.current;
+        return { html: serializeEmailHtml(json, { fontFamily: ff, fontSize: fs, resolveEmoji, inlineImages: map }), inline: parts };
+      },
       setHTML: (html: string) => {
         if (!editor) return;
         loadHtml(editor, html);
@@ -479,6 +499,15 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
           return true;
         });
         return found;
+      },
+      pendingImageUploads: () => {
+        if (!editor) return 0;
+        let n = 0;
+        editor.state.doc.descendants((node) => {
+          if (node.type.name === "image" && node.attrs.uploadId) n++;
+          return true;
+        });
+        return n;
       },
       insertImage: (src: string, alt?: string) => {
         editor?.chain().focus().setImage({ src, alt: alt ?? "" }).run();

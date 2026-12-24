@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { JSONContent } from "@tiptap/core";
-import { docToPlainText, fontStack, isDocEmpty, RAW_BLOCK_NODE, serializeEmailHtml } from "./email-serializer";
+import { collectInlineImages, docToPlainText, fontStack, isDocEmpty, RAW_BLOCK_NODE, serializeEmailHtml } from "./email-serializer";
 import { htmlToPlainText, parseHtml } from "./html-tree";
 import { splitMailHtml } from "./mail-content";
 
@@ -98,6 +98,40 @@ assert.equal(
   imgs,
   `<p style="margin:0;"><img src="https://a.b/c.png" alt="Logo &quot;x&quot;" width="240" height="100" style="max-width:100%;height:auto;border:0;outline:none;text-decoration:none;width:240px;display:inline-block;"></p>`
 );
+
+// uploaded inline images: sent as cid: parts, kept as preview addresses (with their file id) elsewhere
+{
+  const A = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  const B = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+  const preview = (id: string) => `https://api.example/api/v1/attachment/preview/${id}`;
+  const d = doc(
+    p(
+      { type: "image", attrs: { src: preview(A), alt: "a", fileId: A.toUpperCase() } },
+      { type: "image", attrs: { src: preview(B), alt: "b", fileId: B } },
+      { type: "image", attrs: { src: preview(A), alt: "a again", fileId: A } },
+      { type: "image", attrs: { src: "https://cdn.x/logo.png", alt: "web" } },
+      { type: "image", attrs: { src: "blob:http://x/1", alt: "uploading", fileId: "not-a-uuid" } }
+    )
+  );
+  const { parts, map } = collectInlineImages(d);
+  // one part per uploaded file, in document order, ids normalised
+  assert.deepEqual(parts, [
+    { file_id: A, cid: `img-1.${A.slice(0, 8)}@airsend` },
+    { file_id: B, cid: `img-2.${B.slice(0, 8)}@airsend` },
+  ]);
+  const sent = body(serializeEmailHtml(d, { inlineImages: map }));
+  assert.equal((sent.match(new RegExp(`src="cid:img-1\\.${A.slice(0, 8)}@airsend"`, "g")) ?? []).length, 2);
+  assert.ok(sent.includes(`src="cid:img-2.${B.slice(0, 8)}@airsend"`));
+  assert.ok(sent.includes(`src="https://cdn.x/logo.png"`));
+  // nothing of the app's authenticated address or the file id reaches the recipient
+  assert.ok(!sent.includes("/attachment/preview/") && !sent.includes("data-file-id"));
+  assert.ok(!sent.includes("blob:"));
+  // drafts / the local Sent copy: preview addresses stay, with the file id to reopen
+  const draft = body(serializeEmailHtml(d));
+  assert.ok(draft.includes(`src="${preview(A)}" alt="a" data-file-id="${A}"`));
+  assert.ok(!draft.includes("cid:"));
+  assert.deepEqual(collectInlineImages(doc(p(t("no images")))).parts, []);
+}
 
 // tables are real tables with inline borders
 const table = body(

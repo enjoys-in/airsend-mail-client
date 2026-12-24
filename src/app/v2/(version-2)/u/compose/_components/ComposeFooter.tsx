@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ScheduleSendDialog } from "./ScheduleSendDialog";
 import { describeWarning, sendWarnings, type SendWarning } from "@/lib/mail/editor/send-checks";
-import { useHtmlEditor, attachmentServerPath, isServerAttachmentId } from "./mail-editor/mail-editor";
+import { useHtmlEditor, isServerAttachmentId } from "./mail-editor/mail-editor";
 import { AiPromptButton } from "./mail-editor/ai/ai-tools-menu";
 import { formatShortcut } from "./mail-editor/toolbar-parts";
 import { recordContacts } from "@/db/contacts";
@@ -72,7 +72,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   accountEmail: explicitAccountEmail,
   className,
 }) => {
-  const { editor, getHTML, getPlainText, getBodyText, hasAiDrafts, attachments, signatures, insertSignature, submitRef } = useHtmlEditor();
+  const { editor, getHTML, getSendContent, getPlainText, getBodyText, hasAiDrafts, pendingImageUploads, attachments, signatures, insertSignature, submitRef } = useHtmlEditor();
   const reduxAccount = useAppSelector((state) => state.accounts.currAccount);
   const orgDomains = useAppSelector((state) => state.accounts.domains);
   const accountEmail = explicitAccountEmail || reduxAccount?.email || "";
@@ -93,7 +93,9 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   /** The message as it will be sent; null (after a toast) when it cannot be sent. */
   const buildPayload = useCallback(() => {
     {
-      const html = getHTML();
+      // Images in the text go as inline (cid:) parts; a file is never also a normal attachment.
+      const { html, inline } = getSendContent();
+      const inlineIds = new Set(inline.map((p) => p.file_id));
       const newObject = Object.assign(
         {},
         data,
@@ -103,10 +105,11 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         },
         {
           attachments: (attachments || [])
-            // Only files the server has acknowledged: their id is the server's UUID
-            .filter((att) => att.uploaded && isServerAttachmentId(att.id))
-            .map(attachmentServerPath),
+            // Only files the server has acknowledged: their id is the server's UUID (file_id)
+            .filter((att) => att.uploaded && isServerAttachmentId(att.id) && !inlineIds.has(att.id.toLowerCase()))
+            .map((att) => att.id),
         },
+        inline.length ? { inline_attachments: inline } : {},
         data.inReplyTo ? { inReplyTo: data.inReplyTo } : {},
         data.references ? { references: data.references } : {},
         data.thread_id ? { thread_id: data.thread_id } : {}
@@ -124,12 +127,13 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         toast.error("Please fix invalid email addresses before sending");
         return null;
       }
-      return { payload: newObject, text: getPlainText() };
+      // The local Sent copy keeps the in-app image addresses, so it still shows the images.
+      return { payload: newObject, text: getPlainText(), localHtml: getHTML() };
     }
-  }, [getHTML, getPlainText, data, attachments]);
+  }, [getHTML, getSendContent, getPlainText, data, attachments]);
 
   /** Sends; `tabId` is the composer tab the writer pressed Send in (it closes afterwards). */
-  const deliver = useCallback(async (newObject: NonNullable<ReturnType<typeof buildPayload>>["payload"], plainText: string, tabId: number, scheduleAt?: Date) => {
+  const deliver = useCallback(async (newObject: NonNullable<ReturnType<typeof buildPayload>>["payload"], plainText: string, localHtml: string, tabId: number, scheduleAt?: Date) => {
     setSending(true);
     try {
 
@@ -159,7 +163,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         cc: newObject.cc,
         bcc: newObject.bcc,
         subject: newObject.subject,
-        html: newObject.html,
+        html: localHtml,
         attachments: newObject.attachments.length > 0,
         trackers_detected: 0,
         flags: ["\\Seen"],
@@ -231,7 +235,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       clearTimeout(pending.timer);
       toast.dismiss(pending.toastId);
       pendingRef.current = null;
-      void deliver(built.payload, built.text, tabId, scheduleAt).finally(restoreEditing);
+      void deliver(built.payload, built.text, built.localHtml, tabId, scheduleAt).finally(restoreEditing);
     };
     const toastId = toast(scheduleAt ? "Scheduling…" : "Sending…", {
       description: scheduleAt ? `The message is queued in ${UNDO_SEND_SECONDS} seconds.` : `Your message goes out in ${UNDO_SEND_SECONDS} seconds.`,
@@ -249,7 +253,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       subject: data.subject,
       bodyText: getBodyText(),
       attachmentCount: attachments.filter((a) => a.uploaded).length,
-      uploading: attachments.filter((a) => !a.uploaded).length,
+      uploading: attachments.filter((a) => !a.uploaded).length + pendingImageUploads(),
       recipients: [...data.to, ...data.cc, ...data.bcc],
       from: data.from || accountEmail,
       internalDomains: orgDomains,
@@ -259,7 +263,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       setWarnedSchedule(scheduleAt ?? null);
       setWarnings(found);
     } else holdAndSend(scheduleAt);
-  }, [sending, buildPayload, data, getBodyText, attachments, accountEmail, orgDomains, hasAiDrafts, holdAndSend]);
+  }, [sending, buildPayload, data, getBodyText, attachments, pendingImageUploads, accountEmail, orgDomains, hasAiDrafts, holdAndSend]);
 
   // Closing the composer during the undo window still sends: the writer asked for it.
   useEffect(
