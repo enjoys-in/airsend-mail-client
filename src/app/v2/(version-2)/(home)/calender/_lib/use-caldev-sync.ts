@@ -15,6 +15,7 @@ import { useEffect, useRef } from "react";
 import { useAppSelector } from "@/store/hooks";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { useCalDevStore } from "./caldev-store";
+import { hydrateCalDev, persistCalDev } from "./caldev-cache";
 
 /** If the stream is down, a tab regaining focus syncs at most this often. */
 const FOCUS_SYNC_MIN_AGE_MS = 60_000;
@@ -33,12 +34,26 @@ export function useCalDevSync() {
     if (email) lastEmail.current = email;
   }, [email]);
 
-  // Bootstrap + live stream while the feature is on and the account is known.
+  // Keep the account's stored copy current (caldev-cache.ts). Declared after the reset above, so a switch stops
+  // writing for the previous account before its state is dropped.
+  const scope = email?.trim().toLowerCase() || "";
+  useEffect(() => {
+    if (!isLoaded || !canAccessCalendar || !scope) return;
+    return persistCalDev(scope);
+  }, [isLoaded, canAccessCalendar, scope]);
+
+  // Stored copy first (paints at once), then bootstrap + live stream while the feature is on and the account is known.
   useEffect(() => {
     if (!isLoaded || !canAccessCalendar || !email || !mid) return;
+    let cancelled = false;
     const { bootstrap, stopLiveSync } = useCalDevStore.getState();
-    bootstrap();
-    return () => stopLiveSync();
+    void hydrateCalDev(email.trim().toLowerCase()).finally(() => {
+      if (!cancelled) void bootstrap();
+    });
+    return () => {
+      cancelled = true;
+      stopLiveSync();
+    };
   }, [isLoaded, canAccessCalendar, email, mid]);
 
   // Fallback when the stream can't connect (proxy, CORS, offline): catch up on focus.

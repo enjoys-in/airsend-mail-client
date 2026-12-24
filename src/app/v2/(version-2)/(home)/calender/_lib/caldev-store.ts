@@ -229,6 +229,9 @@ export const useCalDevStore = create<CalDevState>()((set, get) => ({
     await Promise.all([get().fetchCalendars(), get().fetchSubscriptions()]);
     const { after, before } = upcomingWindow();
     await get().fetchEvents(after, before);
+    // Events restored from the cache (caldev-cache.ts) covered the window, so nothing was fetched: catch up with
+    // one CalendarEvent/changes delta from the stored state (a full refetch if the server can't compute it).
+    if (lastEventSyncAt === 0 && get().eventsSyncState) void get().syncEventChanges();
     get().startLiveSync();
   },
 
