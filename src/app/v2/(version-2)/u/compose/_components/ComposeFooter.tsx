@@ -31,7 +31,8 @@ import { AxiosError } from "axios";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { API } from "@/lib/api/handler";
 import { cn } from "@/lib/utils";
-import { refreshScheduledMails, SCHEDULE_SEND_ENABLED } from "@/lib/api/scheduled-mails";
+import { refreshScheduledMails } from "@/lib/api/scheduled-mails";
+import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 
 export interface EmailData {
   from: string;
@@ -81,6 +82,8 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [warnings, setWarnings] = useState<SendWarning[] | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  // Hidden only when the API has no scheduled-mail routes (cached 404 probe, per account).
+  const { available: scheduleSendAvailable } = useScheduledMails({ staleTime: 5 * 60_000 });
   /** Send time chosen for the message waiting on the warnings dialog. */
   const [warnedSchedule, setWarnedSchedule] = useState<Date | null>(null);
   /** While a send is held for undo: when it goes out. */
@@ -430,19 +433,21 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
               <Eye size={14} className="text-muted-foreground" />
               <span>Preview Email</span>
             </DropdownMenuItem>
-            <DropdownMenuItem
-              className="flex items-center gap-2 text-xs py-2 cursor-pointer"
-              disabled={!SCHEDULE_SEND_ENABLED || !!onSendCustom}
-              onClick={() => setScheduleOpen(true)}
-            >
-              <Clock size={14} className="text-muted-foreground" />
-              <span>{SCHEDULE_SEND_ENABLED ? "Schedule send…" : "Schedule send (coming soon)"}</span>
-            </DropdownMenuItem>
+            {scheduleSendAvailable && (
+              <DropdownMenuItem
+                className="flex items-center gap-2 text-xs py-2 cursor-pointer"
+                disabled={!!onSendCustom}
+                onClick={() => setScheduleOpen(true)}
+              >
+                <Clock size={14} className="text-muted-foreground" />
+                <span>Schedule send…</span>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      {SCHEDULE_SEND_ENABLED && <ScheduleSendDialog open={scheduleOpen} onOpenChange={setScheduleOpen} onSchedule={(when) => handleSend(when)} />}
+      {scheduleSendAvailable && <ScheduleSendDialog open={scheduleOpen} onOpenChange={setScheduleOpen} onSchedule={(when) => handleSend(when)} />}
 
       <AlertDialog open={!!warnings} onOpenChange={(open) => !open && setWarnings(null)}>
         <AlertDialogContent className="sm:max-w-md">

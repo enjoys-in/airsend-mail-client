@@ -11,12 +11,6 @@ import { instance } from "./api.instance";
 import { accountScope, cacheKey, revalidate, type Fetcher } from "@/lib/cache";
 import { getActiveMailbox } from "./mailbox-context";
 
-/**
- * Scheduled send needs the API's scheduled-send support (apiv2 7ca300c / 730e66e). Off until that
- * is deployed: build with NEXT_PUBLIC_SCHEDULE_SEND=1 to turn it on.
- */
-export const SCHEDULE_SEND_ENABLED = process.env.NEXT_PUBLIC_SCHEDULE_SEND === "1";
-
 export type ScheduledStatus = "scheduled" | "sending" | "failed";
 
 export interface ScheduledMail {
