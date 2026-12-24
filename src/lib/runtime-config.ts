@@ -6,7 +6,7 @@
  * to store it in module-level memory — no window globals.
  *
  * - `APP_SECRET` stays on the server. HMAC signing runs server-side (serverAxios,
- *   route handlers); the browser can ask /api/sign, which needs a signed-in session.
+ *   route handlers); the browser does not sign requests.
  * - AES encrypt/decrypt is done client-side using CryptoJS.AES.
  *
  * Non-secret runtime values (APP_ENV, APP_URL, API_KEY, etc.) are

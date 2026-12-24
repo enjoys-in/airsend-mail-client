@@ -5,7 +5,7 @@ import CryptoJS from 'crypto-js'
  * Module-level security config.
  * - Server: reads from process.env directly.
  * - Client: set once via setSecurityConfig() from RuntimeConfigProvider.
- *   The signing secret is server-only: the browser asks /api/sign instead.
+ *   Request signing is server-only.
  */
 let _encryptionKey: string = "";
 
@@ -33,8 +33,7 @@ export async function ensureEncryptionKey(): Promise<string> {
 export class Security {
     /**
     * Generates a signature for the given method, URI, body, and client secret.
-    * On the server signs with process.env.APP_SECRET.
-    * On the client calls /api/sign, which needs a signed-in session.
+    * Server only (process.env.APP_SECRET). In the browser it returns "" without signing.
     */
     async GenerateSignature(
         method: any,
@@ -48,28 +47,12 @@ export class Security {
             decodedString = this.PurifiedString(method, uri, body);
         }
 
-        // Server-side: use Node crypto
-        if (typeof window === "undefined") {
-            const hmac = crypto
-                .createHmac("sha512", getServerAppSecret())
-                .update(decodedString);
-            return hmac.digest("hex");
-        }
+        if (typeof window !== "undefined") return "";
 
-        // Client-side: the server signs it for a signed-in session (empty when it refuses)
-        try {
-            const res = await fetch("/api/sign", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ payload: decodedString }),
-            });
-            if (!res.ok) return "";
-            const { signature } = await res.json();
-            return typeof signature === "string" ? signature : "";
-        } catch {
-            return "";
-        }
+        const hmac = crypto
+            .createHmac("sha512", getServerAppSecret())
+            .update(decodedString);
+        return hmac.digest("hex");
     }
 
     /**

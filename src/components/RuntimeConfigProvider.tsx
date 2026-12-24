@@ -6,7 +6,7 @@ import { setSecurityConfig } from "@/lib/security"
 /**
  * RuntimeConfigProvider — receives the client config from the server component (layout.tsx)
  * and stores it in module-level memory via setSecurityConfig().
- * Server-only settings are never passed here: request signing goes through /api/sign.
+ * Server-only settings are never passed here: request signing runs on the server only.
  */
 export function RuntimeConfigProvider({
     encryptionKey,
