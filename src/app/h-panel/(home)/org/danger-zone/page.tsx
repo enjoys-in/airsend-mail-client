@@ -20,17 +20,20 @@ import {
 import { API } from "@/lib/api/handler"
 import type { IOrganization } from "../_lib/types"
 import { OrgPage, PageHeader, Panel } from "../_components/kit"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function DangerZonePage() {
     const [confirmText, setConfirmText] = React.useState("")
     const [selectedOrg, setSelectedOrg] = React.useState("")
     const [organizations, setOrganizations] = React.useState<IOrganization[]>([])
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.getOrganizations()
             .then((res) => setOrganizations(res.data?.result || res.data || []))
             .catch(() => {})
-    }, [])
+    }, [cacheTick])
 
     const isDeleteEnabled = confirmText === "DELETE" && selectedOrg
     const selectedName = organizations.find((o) => o.id === selectedOrg)?.name ?? selectedOrg

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation"
 import type { IRole } from "../../_lib/types"
 import { API } from "@/lib/api/handler"
 import { RolesView, type RoleFormValues } from "../../_components/roles-view"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function OrgRolesPage() {
     const params = useParams()
@@ -13,12 +14,14 @@ export default function OrgRolesPage() {
     const [roles, setRoles] = React.useState<IRole[]>([])
     const [loading, setLoading] = React.useState(true)
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.getOrgRoles(orgId)
             .then((res) => setRoles(res.data?.result || res.data || []))
             .catch(() => {})
             .finally(() => setLoading(false))
-    }, [orgId])
+    }, [orgId, cacheTick])
 
     const handleSave = async (editingRole: IRole | null, values: RoleFormValues) => {
         const { name, description, permissions } = values

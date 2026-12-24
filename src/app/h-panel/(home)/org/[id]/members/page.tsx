@@ -10,6 +10,7 @@ import { MembersTable } from "../../_components/members-table"
 import { OrgPage, PageHeader, Section } from "../../_components/kit"
 import { API } from "@/lib/api/handler"
 import type { IMember } from "../../_lib/types"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function OrganizationMembersPage() {
     const params = useParams()
@@ -17,12 +18,14 @@ export default function OrganizationMembersPage() {
     const [orgMembers, setOrgMembers] = React.useState<IMember[]>([])
     const [loading, setLoading] = React.useState(true)
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.getOrgMembers(orgId)
             .then((res) => setOrgMembers(res.data?.result || res.data || []))
             .catch(() => {})
             .finally(() => setLoading(false))
-    }, [orgId])
+    }, [orgId, cacheTick])
 
     const orgName = orgMembers[0]?.organization
 

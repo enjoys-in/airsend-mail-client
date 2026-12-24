@@ -27,6 +27,7 @@ import type {
     ShareRole,
     SharedMailboxItem,
 } from "./_components/types"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function SharedMailboxesAdminPage() {
     const { toast } = useToast()
@@ -79,9 +80,11 @@ export default function SharedMailboxesAdminPage() {
         }
     }, [toast])
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         loadInitial()
-    }, [loadInitial])
+    }, [loadInitial, cacheTick])
 
     React.useEffect(() => {
         if (!selectedDomain?.domain_name) return
@@ -90,7 +93,7 @@ export default function SharedMailboxesAdminPage() {
                 setDomainAccounts(Array.isArray(res.data?.result) ? res.data.result : [])
             })
             .catch(() => setDomainAccounts([]))
-    }, [selectedDomain?.domain_name])
+    }, [selectedDomain?.domain_name, cacheTick])
 
     const loadSharesFor = React.useCallback(async (email: string) => {
         if (!email) return
@@ -125,7 +128,7 @@ export default function SharedMailboxesAdminPage() {
             setInvitations([])
             setFolders([])
         }
-    }, [activeMailboxEmail, loadSharesFor])
+    }, [activeMailboxEmail, loadSharesFor, cacheTick])
 
     const handleCreateSharedMailbox = React.useCallback(
         async ({ localPart, displayName }: { localPart: string; displayName: string }) => {

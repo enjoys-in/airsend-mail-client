@@ -122,6 +122,23 @@ async function readEntry(key: string): Promise<ApiCacheEntry | undefined> {
   return cacheStore().get(key)
 }
 
+// ── refresh notifications ─────────────────────────────
+
+type UpdateListener = (url: string) => void
+const updateListeners = new Set<UpdateListener>()
+
+/**
+ * A background refresh changed a stored response that may already have been served (a page shows
+ * the old copy). Pages reading admin APIs outside useCachedApi re-run their reads through
+ * useAdminCacheTick (hooks/use-cached-api.ts) and get the new copy at once.
+ */
+export function onAdminCacheUpdate(listener: UpdateListener): () => void {
+  updateListeners.add(listener)
+  return () => {
+    updateListeners.delete(listener)
+  }
+}
+
 async function storeEntry(key: string, url: string, data: unknown): Promise<void> {
   if (!apiCacheDb) return
   const now = Date.now()
@@ -146,6 +163,7 @@ async function storeEntry(key: string, url: string, data: unknown): Promise<void
     schemaVersion: H_PANEL_SCHEMA,
   })
   scheduleEviction()
+  if (existing) for (const listener of updateListeners) listener(url)
 }
 
 /**

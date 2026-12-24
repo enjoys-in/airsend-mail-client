@@ -12,6 +12,7 @@ import CopyToClipboard from "@/components/common/copyToClipboard"
 import { Pill, Section } from "@/components/h-panel/kit"
 import { API } from "@/lib/api/handler"
 import { dnsRecordsValue } from "@/lib/utils"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 interface DnsRecord {
     type: number
@@ -60,9 +61,11 @@ export function WildcardSubdomains({ domainId }: { domainId: string }) {
         }
     }, [domainId])
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     useEffect(() => {
         void load()
-    }, [load])
+    }, [load, cacheTick])
 
     const save = useCallback(async (enabled: boolean, target?: string) => {
         if (!state) return

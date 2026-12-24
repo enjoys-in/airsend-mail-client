@@ -46,6 +46,7 @@ import { dnsRecordsValue } from "@/lib/utils";
 import CopyToClipboard from "@/components/common/copyToClipboard";
 import { EmptyState, PageHeader, PageShell, Pill, RowsSkeleton, Section, Stat, StatGrid } from "@/components/h-panel/kit";
 import { DomainStatusPill } from "./_components/domain-status";
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function DomainDashboard() {
   const { toast } = useToast();
@@ -140,9 +141,11 @@ export default function DomainDashboard() {
       });
     }
   }, [toast])
+  // Re-read when the background refresh of a stored admin response brings new data
+  const cacheTick = useAdminCacheTick()
   React.useEffect(() => {
     fetchAllDomains();
-  }, [fetchAllDomains]);
+  }, [fetchAllDomains, cacheTick]);
   const filteredDomains = React.useMemo(() => {
     return domains.filter((domain) => {
       const matchesQuery = domain.domain_name.toLowerCase().includes(query.toLowerCase());

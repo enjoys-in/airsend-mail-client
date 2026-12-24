@@ -7,6 +7,7 @@ import { Building2, Globe, History, Search } from "lucide-react"
 import { API } from "@/lib/api/handler"
 import type { IDomainOrgHistory } from "../_lib/types"
 import { EmptyState, OrgPage, PageHeader, Pill, RowsSkeleton, Section } from "../_components/kit"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 const when = (value: string | null | undefined) =>
     value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—"
@@ -17,12 +18,14 @@ export default function DomainHistoryPage() {
     const [search, setSearch] = React.useState("")
     const [stateFilter, setStateFilter] = React.useState<string>("all")
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.getDomainHistory()
             .then((res) => setHistory(res.data?.result || res.data || []))
             .catch(() => {})
             .finally(() => setLoading(false))
-    }, [])
+    }, [cacheTick])
 
     const filtered = React.useMemo(() => {
         const q = search.toLowerCase()

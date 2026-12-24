@@ -10,6 +10,7 @@ import type { IOrganization, IRole } from "../../_lib/types"
 import { InviteExternalMemberForm } from "../../_components/invite-external-member-form"
 import { CreateInternalMemberForm } from "../../_components/create-internal-member-form"
 import { OrgPage, PageHeader } from "../../_components/kit"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function AddMemberPage() {
     const [mode, setMode] = React.useState<"invite" | "internal">("invite")
@@ -18,6 +19,8 @@ export default function AddMemberPage() {
     const [roles, setRoles] = React.useState<IRole[]>([])
     const [loading, setLoading] = React.useState(true)
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         Promise.all([
             API.getOrganizations().catch(() => ({ data: { result: [] } })),
@@ -36,7 +39,7 @@ export default function AddMemberPage() {
                 setRoles(roleList)
             })
             .finally(() => setLoading(false))
-    }, [])
+    }, [cacheTick])
 
     return (
         <OrgPage>

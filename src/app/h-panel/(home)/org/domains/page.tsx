@@ -53,6 +53,7 @@ import type { IDomain } from "../_lib/types"
 import { API } from "@/lib/api/handler"
 import type { IOrganization } from "../_lib/types"
 import { EmptyState, OrgPage, PageHeader, Panel, Pill, RowsSkeleton, Section, Stat, StatGrid, type Tone } from "../_components/kit"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 type VerifyField = "dns_verified" | "mx_verified" | "spf_verified" | "dkim_verified" | "dmarc_verified"
 
@@ -112,6 +113,8 @@ export default function DomainsPage() {
     const [loading, setLoading] = React.useState(true)
     const [search, setSearch] = React.useState("")
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         Promise.all([
             API.handleGetAllDomains().then((res) => res.data?.result || res.data || []),
@@ -120,7 +123,7 @@ export default function DomainsPage() {
             setDomains(d)
             setOrganizations(o)
         }).catch(() => {}).finally(() => setLoading(false))
-    }, [])
+    }, [cacheTick])
     const [statusFilter, setStatusFilter] = React.useState<string>("all")
     const [isAddOpen, setIsAddOpen] = React.useState(false)
     const [isSettingsOpen, setIsSettingsOpen] = React.useState(false)

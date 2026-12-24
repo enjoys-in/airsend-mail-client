@@ -10,6 +10,7 @@ import { DirectoryUserSheet } from "./_components/DirectoryUserSheet"
 import { DirectoryUsersTable } from "./_components/DirectoryUsersTable"
 import { EnterpriseAppsTable } from "./_components/EnterpriseAppsTable"
 import { APP_META, type AppName, type DirectoryUser, type OrgSummary } from "./_components/types"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function DirectoryAndAppsPage() {
     const { toast } = useToast()
@@ -36,19 +37,21 @@ export default function DirectoryAndAppsPage() {
         }
     }, [originFilter, toast])
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         loadUsers()
-    }, [loadUsers])
+    }, [loadUsers, cacheTick])
 
     React.useEffect(() => {
         API.getOrganizations()
             .then((res: any) => {
                 const list: OrgSummary[] = Array.isArray(res?.data?.result) ? res.data.result : []
                 setOrgs(list)
-                if (list.length > 0) setSelectedOrgId(String(list[0].id))
+                if (list.length > 0) setSelectedOrgId((prev) => prev || String(list[0].id))
             })
             .catch(() => {})
-    }, [])
+    }, [cacheTick])
 
     React.useEffect(() => {
         if (!selectedOrgId) return

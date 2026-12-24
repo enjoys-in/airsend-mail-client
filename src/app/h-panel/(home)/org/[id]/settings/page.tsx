@@ -9,6 +9,7 @@ import { API } from "@/lib/api/handler"
 import type { AccountSettings } from "@/lib/types/account-settings.interface"
 import { SettingsForm } from "../../_components/settings/settings-form"
 import { OrgPage, PageHeader, Section } from "../../_components/kit"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function ManageSettingsPage() {
     const params = useParams()
@@ -19,11 +20,13 @@ export default function ManageSettingsPage() {
     const [loading, setLoading] = React.useState(false)
     const [settingsData, setSettingsData] = React.useState<Partial<AccountSettings> | null>(null)
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.handleGetAllDomains().then(({ data }) => {
             if (data.success) setDomains(data.result || [])
         }).catch(() => {})
-    }, [])
+    }, [cacheTick])
 
     React.useEffect(() => {
         if (!selectedDomain) { setAccounts([]); setSelectedAccount(""); return }
@@ -31,7 +34,7 @@ export default function ManageSettingsPage() {
         API.handleGetAllAccounts(selectedDomain).then(({ data }: any) => {
             if (data.success) setAccounts(data.result || [])
         }).catch(() => {}).finally(() => setLoading(false))
-    }, [selectedDomain])
+    }, [selectedDomain, cacheTick])
 
     React.useEffect(() => {
         if (!selectedAccount) { setSettingsData(null); return }

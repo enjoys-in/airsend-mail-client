@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
 import { apiCacheDb } from "@/db/api-cache"
 import { instance } from "@/lib/api/api.instance"
-import { cacheKeyFor } from "@/lib/api/api-cache"
+import { cacheKeyFor, onAdminCacheUpdate } from "@/lib/api/api-cache"
 
 export interface CachedApiOptions {
   /**
@@ -127,4 +127,34 @@ export function useCachedApis<T extends unknown[]>(urls: (string | null | undefi
 export function useCachedApi<T>(url: string | null | undefined, options?: CachedApiOptions) {
   const state = useCachedApis<[T]>([url], options)
   return { ...state, data: state.results[0] as T | undefined }
+}
+
+/**
+ * For pages that read admin APIs with API.* inside an effect (not through useCachedApi): the
+ * adapter serves them the stored copy at once and refreshes it in the background, and this
+ * counter changes when such a refresh brought different data. Put it in the read effect's
+ * dependencies so the page re-reads (from the fresh copy, at once) and shows the new data.
+ * `match`: only refreshes of URLs containing one of these.
+ *
+ *   const cacheTick = useAdminCacheTick()
+ *   React.useEffect(() => { API.getRoles().then(...) }, [cacheTick])
+ */
+export function useAdminCacheTick(match?: string[]): number {
+  const [tick, setTick] = useState(0)
+  const signature = match?.join("\n") ?? ""
+  useEffect(() => {
+    const patterns = signature ? signature.split("\n") : []
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const off = onAdminCacheUpdate((url) => {
+      if (patterns.length && !patterns.some((p) => url.includes(p))) return
+      // several responses of one page refresh together: re-read once
+      clearTimeout(timer)
+      timer = setTimeout(() => setTick((n) => n + 1), 100)
+    })
+    return () => {
+      off()
+      clearTimeout(timer)
+    }
+  }, [signature])
+  return tick
 }

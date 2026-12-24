@@ -12,6 +12,7 @@ import { InvitationsTable } from "../_components/invitations-table"
 import { OrgPage, PageHeader, Section, Stat, StatGrid } from "../_components/kit"
 import { API } from "@/lib/api/handler"
 import type { IMember, IOrganization, IInvitation } from "../_lib/types"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function MembersPage() {
     const [selectedOrg, setSelectedOrg] = React.useState<string>("all")
@@ -37,9 +38,11 @@ export default function MembersPage() {
         }
     }, [])
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         fetchData()
-    }, [fetchData])
+    }, [fetchData, cacheTick])
 
     const filteredMembers = React.useMemo(() => {
         if (selectedOrg === "all") return members

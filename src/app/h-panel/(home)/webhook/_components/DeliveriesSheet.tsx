@@ -15,6 +15,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { EmptyState, Pill, RowsSkeleton } from "@/components/h-panel/kit"
 import { API } from "@/lib/api/handler"
 import { DELIVERY_TONE, DeliveryStatus, errorMessage, WebhookDelivery, WebhookEndpoint } from "./types"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 const LIMIT = 25
 const FILTERS = ["all", "failed", "success", "pending", "cancelled"] as const
@@ -47,6 +48,8 @@ export function DeliveriesSheet({ endpoint, onClose, retentionDays }: { endpoint
     }
   }, [endpoint, filter, page, toast])
 
+  // Re-read when the background refresh of a stored admin response brings new data
+  const cacheTick = useAdminCacheTick()
   useEffect(() => {
     setFilter("all")
     setPage(1)
@@ -56,7 +59,7 @@ export function DeliveriesSheet({ endpoint, onClose, retentionDays }: { endpoint
 
   useEffect(() => {
     void load()
-  }, [load])
+  }, [load, cacheTick])
 
   const toggleRow = async (row: WebhookDelivery) => {
     if (expanded === row.id) return setExpanded(null)

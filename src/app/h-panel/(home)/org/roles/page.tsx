@@ -4,17 +4,20 @@ import * as React from "react"
 import type { IRole } from "../_lib/types"
 import { API } from "@/lib/api/handler"
 import { RolesView, type RoleFormValues } from "../_components/roles-view"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function RolesPage() {
     const [roles, setRoles] = React.useState<IRole[]>([])
     const [loading, setLoading] = React.useState(true)
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.getRoles()
             .then((res) => setRoles(res.data?.result || res.data || []))
             .catch(() => {})
             .finally(() => setLoading(false))
-    }, [])
+    }, [cacheTick])
 
     const handleSave = async (editingRole: IRole | null, values: RoleFormValues) => {
         const { name, description, permissions } = values

@@ -8,6 +8,7 @@ import { Search, FileText } from "lucide-react"
 import type { ILog, LogLevel } from "../_lib/types"
 import { API } from "@/lib/api/handler"
 import { EmptyState, OrgPage, PageHeader, Pill, RowsSkeleton, Section, type Tone } from "../_components/kit"
+import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 const LEVEL_TONE: Record<LogLevel, Tone> = {
     error: "red",
@@ -30,12 +31,14 @@ export default function LogsPage() {
     const [levelFilter, setLevelFilter] = React.useState<string>("all")
     const [sourceFilter, setSourceFilter] = React.useState<string>("all")
 
+    // Re-read when the background refresh of a stored admin response brings new data
+    const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.getLogs()
             .then((res) => setLogs(res.data?.result || res.data || []))
             .catch(() => {})
             .finally(() => setLoading(false))
-    }, [])
+    }, [cacheTick])
 
     const sources = React.useMemo(
         () => Array.from(new Set(logs.map((l) => l.source))).sort(),
