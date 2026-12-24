@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Mail, CalendarDays, Layers, Bell, CheckSquare } from "lucide-react";
+import { Mail, CalendarDays, Layers, Bell, CheckSquare, Video } from "lucide-react";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { Skeleton } from "@/components/ui/skeleton";
 import React from "react";
@@ -13,7 +13,7 @@ type TabItem = {
   href: string
   matchPath: string
   /** Optional feature-flag key — tab hidden when the flag is false */
-  featureKey?: "canAccessCalendar" | "canAccessWorkspace" | "canAccessTasks"
+  featureKey?: "canAccessCalendar" | "canAccessWorkspace" | "canAccessTasks" | "canAccessMeet"
 }
 
 const tabs: TabItem[] = [
@@ -45,6 +45,13 @@ const tabs: TabItem[] = [
     featureKey: "canAccessTasks",
   },
   {
+    label: "Meet",
+    icon: Video,
+    href: "/v2/workspace/calls",
+    matchPath: "/v2/workspace/calls",
+    featureKey: "canAccessMeet",
+  },
+  {
     label: "Notifications",
     icon: Bell,
     href: "#",
@@ -55,16 +62,16 @@ const tabs: TabItem[] = [
 const MobileNavigation = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { canAccessCalendar, canAccessWorkspace, canAccessTasks, isLoaded } = useFeatureAccess();
+  const { canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessMeet, isLoaded } = useFeatureAccess();
 
-  const featureFlagMap = { canAccessCalendar, canAccessWorkspace, canAccessTasks } as const;
+  const featureFlagMap = { canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessMeet } as const;
   const visibleTabs = React.useMemo(
     () => tabs.filter((tab) => {
       if (!tab.featureKey) return true;
       if (!isLoaded) return false;
       return featureFlagMap[tab.featureKey];
     }),
-    [isLoaded, canAccessCalendar, canAccessWorkspace, canAccessTasks],
+    [isLoaded, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessMeet],
   );
 
   const gatedCount = tabs.filter((tab) => tab.featureKey).length;
@@ -73,20 +80,27 @@ const MobileNavigation = () => {
   return (
     <nav className="bottom-0 left-0 right-0 flex h-14 items-center justify-around border-t border-border/40 bg-background px-1">
       {visibleTabs.map((tab) => {
-        const isActive = pathname.includes(tab.matchPath);
+        // Meet owns /v2/workspace/calls and /v2/meet; Workspace the rest of /v2/workspace (as on desktop).
+        const isActive =
+          tab.matchPath === "/v2/workspace/calls"
+            ? pathname.startsWith("/v2/workspace/calls") || pathname.startsWith("/v2/meet")
+            : tab.matchPath === "/v2/workspace"
+              ? pathname.startsWith("/v2/workspace") && !pathname.startsWith("/v2/workspace/calls")
+              : pathname.includes(tab.matchPath);
         return (
           <button
             key={tab.label}
             onClick={() => tab.href !== "#" && router.push(tab.href)}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1.5 transition-colors",
+              "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 transition-colors",
               isActive
                 ? "text-primary"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <tab.icon className={cn("size-5", isActive && "stroke-[2.5]")} />
-            <span className="text-[10px] font-medium">{tab.label}</span>
+            <span className="max-w-full truncate text-[10px] font-medium">{tab.label}</span>
           </button>
         );
       })}
