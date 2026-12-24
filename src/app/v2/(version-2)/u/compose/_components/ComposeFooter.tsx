@@ -31,6 +31,7 @@ import { AxiosError } from "axios";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { API } from "@/lib/api/handler";
 import { cn } from "@/lib/utils";
+import { refreshScheduledMails, SCHEDULE_SEND_ENABLED } from "@/lib/api/scheduled-mails";
 
 export interface EmailData {
   from: string;
@@ -53,11 +54,8 @@ export interface ComposeFooterProps {
   className?: string;
 }
 
-/**
- * Scheduled send needs the API's is_scheduled date support (apiv2 7ca300c). Off until that is
- * deployed: build with NEXT_PUBLIC_SCHEDULE_SEND=1 to turn it on.
- */
-const SCHEDULE_SEND_ENABLED = process.env.NEXT_PUBLIC_SCHEDULE_SEND === "1";
+/** The API's limit on inline (cid:) images per message. */
+const MAX_INLINE_IMAGES = 50;
 
 /** Seconds a sent message is held so "Undo" can still stop it. */
 const UNDO_SEND_SECONDS = 5;
@@ -95,6 +93,10 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
     {
       // Images in the text go as inline (cid:) parts; a file is never also a normal attachment.
       const { html, inline } = getSendContent();
+      if (inline.length > MAX_INLINE_IMAGES) {
+        toast.error(`A message can carry at most ${MAX_INLINE_IMAGES} images in its text`);
+        return null;
+      }
       const inlineIds = new Set(inline.map((p) => p.file_id));
       const newObject = Object.assign(
         {},
@@ -157,6 +159,18 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         throw new Error(res.data?.message || "Failed to send email");
       }
 
+      if (scheduleAt) {
+        // A scheduled mail is not in Sent until it has gone out: the server files that copy (and its
+        // thread) after sending. It shows under Scheduled meanwhile.
+        const at = new Date((res.data.result as { scheduled_at?: string }).scheduled_at ?? scheduleAt);
+        void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
+        if (onDiscardDraft) await onDiscardDraft();
+        void refreshScheduledMails();
+        toast.success(`Scheduled for ${at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`);
+        closeTab(tabId);
+        return;
+      }
+
       const obj = {
         from: newObject.from,
         to: newObject.to,
@@ -182,7 +196,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         receipient: accountEmail,
         receipients: newObject.to,
         thread_id: res.data.result.thread_id,
-        timestamp: (scheduleAt ?? new Date()).toString(),
+        timestamp: new Date().toString(),
         plain_text: plainText,
         uid: res.data.result.uid,
       };
@@ -190,7 +204,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       await airsendDB.addNestedItem("mails", res.data.result.message_id, obj as any);
       void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
       if (onDiscardDraft) await onDiscardDraft();
-      toast.success(scheduleAt ? `Scheduled for ${scheduleAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : "Email sent successfully");
+      toast.success("Email sent successfully");
       closeTab(tabId);
     } catch (error: any) {
       if (error instanceof AxiosError && error.response?.data.message === "Validation Error") {

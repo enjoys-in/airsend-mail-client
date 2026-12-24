@@ -58,7 +58,7 @@ export function ScheduleSendDialog({ open, onOpenChange, onSchedule }: { open: b
             <CalendarClock className="h-4 w-4" /> Schedule send
           </DialogTitle>
           <DialogDescription className="text-xs">
-            The message is queued now and goes out at the chosen time ({Intl.DateTimeFormat().resolvedOptions().timeZone}). It cannot be cancelled once scheduled.
+            The message goes out at the chosen time ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Until then you can change or cancel it under Scheduled.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1">
