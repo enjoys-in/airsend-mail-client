@@ -6,11 +6,12 @@ import { useMailStore } from "@/store/mails"
 import { useCallback, useEffect } from "react"
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
 import { runMailAction, type MailActionRequest } from "@/lib/mail/mail-actions"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { MailActionDialogs } from "./MailActionDialogs"
 
 export function SpotToolbar() {
   const params = useParams()
+  const router = useRouter()
   const checkedItems = useMailStore((s) => s.checkedItems)
   const all_emails = useMailStore((s) => s.all_emails)
   const setCheckedItems = useMailStore((s) => s.setCheckedItems)
@@ -23,9 +24,9 @@ export function SpotToolbar() {
       // on this same window event. Those are NOT user actions — sending them back
       // to the API caused a request echo loop for every incoming socket event.
       if (!data || typeof (data as any).action !== "string") return
-      await runMailAction(data, selected_mailbox || (params.folder as string))
+      await runMailAction(data, selected_mailbox || (params.folder as string), { navigate: router.push })
     },
-    [selected_mailbox, params.folder]
+    [selected_mailbox, params.folder, router]
   )
   const handleSelectAll = useCallback(() => {
     const message_id = all_emails?.map((item) => item.message_id)

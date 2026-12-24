@@ -168,7 +168,9 @@ const ClientDisplay = ({
     // The "more" menu runs through the same dispatcher as the list's right-click menu
     const handleMenuAction = async (request: MailMenuRequest) => {
         if (!selectedMail) return;
-        const outcome = await runMailAction({ ...request, message_id: [selectedMail.message_id] }, folder);
+        const outcome = await runMailAction({ ...request, message_id: [selectedMail.message_id] }, folder, {
+            navigate: router.push,
+        });
         // Back to the list when the mail left this folder, or was marked unread
         if (outcome === "done" && (removesMail(request.action) || request.action === "mark_as_unread")) {
             setSelectedMail(null as any);

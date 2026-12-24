@@ -48,6 +48,7 @@ const CLIENT_ACTIONS = new Set([
   "print",
   "view_source",
   "download_eml",
+  "create_rule",
 ]);
 
 /** The actions PATCH /update-mail-event accepts (apiv2 MailDataService.applyAction). */
@@ -180,7 +181,17 @@ async function printMail(raw: string) {
   document.body.appendChild(frame);
 }
 
-async function runClientAction(action: string, ids: string[], currentFolder: string): Promise<MailActionOutcome> {
+/** How the caller moves to another page (the app router's push); a full page load without one. */
+export interface MailActionOptions {
+  navigate?: (href: string) => void;
+}
+
+async function runClientAction(
+  action: string,
+  ids: string[],
+  currentFolder: string,
+  options: MailActionOptions,
+): Promise<MailActionOutcome> {
   const id = ids[0];
   if (!id) return "failed";
   if (action === "open_new_window") {
@@ -206,6 +217,17 @@ async function runClientAction(action: string, ids: string[], currentFolder: str
     case "add_to_tasks":
       useMailDialogStore.getState().open({ kind: "add_to_tasks", mail, folder: currentFolder });
       return "dialog";
+    case "create_rule": {
+      // Settings → Rules opens its builder pre-filled from these, then drops them from the URL
+      const fields = getDecryptedFields(mail);
+      const query = new URLSearchParams({ rule_message_id: mail.message_id });
+      const from = senderAddress(fields.fromEmail);
+      if (from) query.set("rule_from", from);
+      if (fields.subject) query.set("rule_subject", fields.subject);
+      const href = `/v2/u/settings?${query.toString()}#filters`;
+      (options.navigate ?? ((h: string) => window.location.assign(h)))(href);
+      return "done";
+    }
   }
 
   // The rest needs the raw message, decrypted in the browser.
@@ -296,11 +318,15 @@ async function blockDomains(ids: string[]): Promise<MailActionOutcome> {
 export type MailActionOutcome = "done" | "dialog" | "failed";
 
 /** Runs a mail action. Errors are shown as toasts. */
-export async function runMailAction(request: MailActionRequest, currentFolder: string): Promise<MailActionOutcome> {
+export async function runMailAction(
+  request: MailActionRequest,
+  currentFolder: string,
+  options: MailActionOptions = {},
+): Promise<MailActionOutcome> {
   const ids = request.message_id ?? [];
   try {
     if (CLIENT_ACTIONS.has(request.action)) {
-      return await runClientAction(request.action, ids, currentFolder);
+      return await runClientAction(request.action, ids, currentFolder, options);
     }
 
     const action = ALIASES[request.action] ?? request.action;
