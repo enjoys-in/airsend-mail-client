@@ -17,6 +17,7 @@ import { useAppDispatch } from "@/store/hooks"
 import Link from "next/link"
 import { Eye, EyeOff, Fingerprint, ShieldCheck, ArrowLeft, KeyRound } from "lucide-react"
 import { resolveSafeRedirect, withToken } from "@/lib/safe-redirect"
+import { setLastAccount } from "@/lib/api/last-account"
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser"
 
 
@@ -44,6 +45,8 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
 
     const finishLogin = (result: any) => {
         dispatch(setCurrAccount(result))
+        // Cached data shown before /profile answers is this account's, not the previous sign-in's
+        setLastAccount(result?.email)
         toast({
             title: "Success",
             description: "You have been logged in successfully",

@@ -25,6 +25,7 @@ import { withSyncGuard } from "./sync-guard"
 export async function syncUserSettings(
     domainName?: string | null,
 ): Promise<Partial<AccountSettings> | null> {
+    networkSettingsLoaded = false
     try {
         const { data } = (await API.handleGetMailUserSetting()) as AxiosResponse<GetUserSettingsResponse>
         if (!data.success) return null
@@ -72,11 +73,32 @@ export async function syncUserSettings(
            only filled after visiting a settings page — so saved preferences were
            ignored on a fresh load. Hydrate it here too. */
         useSettingsStore.getState().setSettings(settingsObj)
+        networkSettingsLoaded = true
 
         return settingsObj
     } catch (err) {
         console.error("[syncUserSettings] failed:", err)
         return null
+    }
+}
+
+/** The API's settings are in the stores: a stored copy must not overwrite them. */
+let networkSettingsLoaded = false
+
+/**
+ * The settings stored on this device, into the stores at once (app start, before the API answers;
+ * syncUserSettings then writes the fresh ones to IndexedDB and the stores). No network call.
+ */
+export async function hydrateSettingsFromIdb(email: string, domainName?: string | null): Promise<boolean> {
+    try {
+        const { success, value } = await airsendDB.getNestedItem("settings", email, "settings")
+        if (!success || !value || networkSettingsLoaded) return false
+        const settings = value as Partial<AccountSettings>
+        useUserConfigStore.getState().hydrate(settings, domainName)
+        useSettingsStore.getState().setSettings(settings)
+        return true
+    } catch {
+        return false
     }
 }
 

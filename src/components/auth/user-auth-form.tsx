@@ -16,6 +16,7 @@ import { useIndexDb } from "@/hooks/useIndexDb"
 import Link from "next/link"
 import { useAppDispatch } from "@/store/hooks"
 import { setCurrAccount } from "@/store/slices/account"
+import { setLastAccount } from "@/lib/api/last-account"
 
 export function UserAuthForm({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
     const router = useRouter()
@@ -59,6 +60,7 @@ export function UserAuthForm({ className, ...props }: React.ComponentPropsWithou
                 description: "Please Wait,Redirecting...", duration: 1500
             })
             dispatch(setCurrAccount(data.result))
+            setLastAccount(data.result?.email)
             return router.push("/u/inbox")
         } catch (error) {
 

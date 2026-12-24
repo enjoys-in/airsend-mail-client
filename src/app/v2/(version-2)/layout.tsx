@@ -10,8 +10,8 @@ import DesktopLayoutV2 from "./_components/desktop-layout";
 import { CalendarProvider } from "./(home)/calender/_components/event-calendar/calendar-context";
 import { useCalDevSync } from "./(home)/calender/_lib/use-caldev-sync";
 import { MobileLayoutV2 } from "./_components/mobile-layout";
-import { fetchCurrentUser } from "@/store/slices/account";
-import { syncUserSettings } from "@/lib/api/sync-user-settings";
+import { fetchCurrentUser, restoreCachedProfile } from "@/store/slices/account";
+import { hydrateSettingsFromIdb, syncUserSettings } from "@/lib/api/sync-user-settings";
 import { setMid, setEmail } from "@/lib/api/auth-state";
 import SentMailToast from "@/components/common/sent-mail";
 import CustomWidget from "@/components/common/custom-widget";
@@ -39,6 +39,7 @@ function MainLayout({ children }: { children: ReactNode }) {
   const mid = useAppSelector((s) => s.accounts?.currAccount?.mid);
   const email = useAppSelector((s) => s.accounts?.currAccount?.email);
   const profileLoaded = useAppSelector((s) => s.accounts?.profileLoaded);
+  const profileFromCache = useAppSelector((s) => s.accounts?.profileFromCache);
   const accountError = useAppSelector((s) => s.accounts?.error);
   const accountErrorStatus = useAppSelector((s) => s.accounts?.errorStatus);
 
@@ -47,9 +48,20 @@ function MainLayout({ children }: { children: ReactNode }) {
     syncUserSettings();
   }, [dispatch]);
 
+  // The stored profile renders the app at once (mail list, folders, settings are keyed by its
+  // account); /profile and the settings API answer meanwhile and replace it.
+  React.useEffect(() => {
+    dispatch(restoreCachedProfile());
+  }, [dispatch]);
+
   React.useEffect(() => {
     loadAccountAndSettings();
   }, [loadAccountAndSettings]);
+
+  // Settings stored on this device, until the API's answer replaces them
+  React.useEffect(() => {
+    if (email) void hydrateSettingsFromIdb(email);
+  }, [email]);
 
   // Keep module-level auth state in sync with Redux
   React.useEffect(() => {
@@ -77,8 +89,8 @@ function MainLayout({ children }: { children: ReactNode }) {
     <SocketContextProvider>
       <CustomWidget
         waitForReady
-        ready={profileLoaded}
-        failed={Boolean(accountError && accountErrorStatus !== 401)}
+        ready={profileLoaded || profileFromCache}
+        failed={Boolean(accountError && accountErrorStatus !== 401 && !profileFromCache)}
         onRetry={loadAccountAndSettings}
       />
       <CalendarProvider>

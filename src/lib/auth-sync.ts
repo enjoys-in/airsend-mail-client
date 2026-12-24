@@ -1,4 +1,5 @@
 import { markWipePending } from "@/db/wipe-pending"
+import { clearLastAccount } from "@/lib/api/last-account"
 
 export type AuthScope = "user" | "admin"
 
@@ -78,6 +79,8 @@ export function wipeDeviceDataWithin(ms = 1500): Promise<void> {
 export function broadcastLogout(scope: AuthScope, options: { wipe?: boolean } = {}): void {
   if (typeof window === "undefined") return
   const wipe = scope === "user" && !!options.wipe
+  // The next sign-in must not start from this account's cached profile
+  if (scope === "user") clearLastAccount()
   if (scope === "user") void (wipe ? wipeDeviceData() : forgetSessionInMemory())
   const message: LogoutMessage = { type: "logout", scope, wipe, sender: senderId, sentAt: Date.now() }
 

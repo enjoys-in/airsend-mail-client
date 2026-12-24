@@ -15,6 +15,9 @@ import { useSockets } from '@/hooks/useSockets';
 import { SocketEventConstants } from '@/lib/sockets/socket-constants';
 import { CustomEventKey, useCustomEvent } from '@/hooks/use-custom-event';
 
+/** Accounts whose quota the API confirmed on this page load (the sidebar remounts on navigation). */
+const quotaChecked = new Set<string>();
+
 const QuotaComponent = () => {
     const quota = useMailStore(state => state.quota);
     const setQuota = useMailStore(state => state.setQuota);
@@ -34,12 +37,14 @@ const QuotaComponent = () => {
                 "settings.quota_in_percent": data.result.quota_in_percent
             })
             setQuota(data.result);
+            quotaChecked.add(currAccount.email.toLowerCase());
         } catch (error) {
             // silently fail — cached data stays
         }
     }, [currAccount?.email, setQuota]);
 
-    // On mount: show cached data from IDB; only call API if IDB has no data
+    // On mount: show the stored quota at once, then ask the API once per page load (the usage
+    // changes on other devices too; socket @@MAIL_USAGE deltas keep it current afterwards)
     useEffect(() => {
         if (!currAccount?.email) return
 
@@ -56,6 +61,7 @@ const QuotaComponent = () => {
                         Number(item.value.settings.usage) / Number(item.value.settings.mailbox_size) * 100
                     ).toFixed(2),
                 });
+                if (!quotaChecked.has(currAccount.email.toLowerCase())) fetchQuotaFromAPI();
             } else {
                 // No cached data in IDB — fetch from API
                 fetchQuotaFromAPI();
