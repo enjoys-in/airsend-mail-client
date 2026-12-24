@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pen, Eye, Clock, ChevronDown, Send, Loader2, Check } from "lucide-react";
+import { Pen, Eye, Clock, ChevronDown, Send, Loader2, Check, Undo2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { airsendDB } from "@/db";
 import { useAppSelector } from "@/store/hooks";
@@ -10,6 +10,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ScheduleSendDialog } from "./ScheduleSendDialog";
+import { describeWarning, sendWarnings, type SendWarning } from "@/lib/mail/editor/send-checks";
 import { useHtmlEditor, attachmentServerPath, isServerAttachmentId } from "./mail-editor/mail-editor";
 import { AiPromptButton } from "./mail-editor/ai/ai-tools-menu";
 import { formatShortcut } from "./mail-editor/toolbar-parts";
@@ -41,6 +53,15 @@ export interface ComposeFooterProps {
   className?: string;
 }
 
+/**
+ * Scheduled send needs the API's is_scheduled date support (apiv2 7ca300c). Off until that is
+ * deployed: build with NEXT_PUBLIC_SCHEDULE_SEND=1 to turn it on.
+ */
+const SCHEDULE_SEND_ENABLED = process.env.NEXT_PUBLIC_SCHEDULE_SEND === "1";
+
+/** Seconds a sent message is held so "Undo" can still stop it. */
+const UNDO_SEND_SECONDS = 5;
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAMED_EMAIL_RE = /^.+<([^\s@]+@[^\s@]+\.[^\s@]+)>$/;
 
@@ -51,19 +72,27 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   accountEmail: explicitAccountEmail,
   className,
 }) => {
-  const { getHTML, getPlainText, attachments, signatures, insertSignature, submitRef } = useHtmlEditor();
+  const { editor, getHTML, getPlainText, getBodyText, hasAiDrafts, attachments, signatures, insertSignature, submitRef } = useHtmlEditor();
   const reduxAccount = useAppSelector((state) => state.accounts.currAccount);
+  const orgDomains = useAppSelector((state) => state.accounts.domains);
   const accountEmail = explicitAccountEmail || reduxAccount?.email || "";
   const { focusedTab, closeTab } = useMultiTabStore();
   const footerRef = useRef<HTMLDivElement>(null);
 
   const [sending, setSending] = useState(false);
   const [signatureOpen, setSignatureOpen] = useState(false);
+  const [warnings, setWarnings] = useState<SendWarning[] | null>(null);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  /** Send time chosen for the message waiting on the warnings dialog. */
+  const [warnedSchedule, setWarnedSchedule] = useState<Date | null>(null);
+  /** While a send is held for undo: when it goes out. */
+  const [pendingUntil, setPendingUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const pendingRef = useRef<{ timer: ReturnType<typeof setTimeout>; toastId: string | number; deliver: () => void } | null>(null);
 
-  const handleSend = useCallback(async () => {
-    if (sending) return;
-    setSending(true);
-    try {
+  /** The message as it will be sent; null (after a toast) when it cannot be sent. */
+  const buildPayload = useCallback(() => {
+    {
       const html = getHTML();
       const newObject = Object.assign(
         {},
@@ -85,14 +114,24 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
 
       if (newObject.to.concat(newObject.cc, newObject.bcc).length === 0) {
         document.getElementById("to-input")?.focus();
-        return toast.error("Please enter at least one recipient");
+        toast.error("Please enter at least one recipient");
+        return null;
       }
 
       // Block send if any recipient is invalid
       const hasInvalid = [...data.to, ...data.cc, ...data.bcc].some((e) => !EMAIL_RE.test(e) && !NAMED_EMAIL_RE.test(e));
       if (hasInvalid) {
-        return toast.error("Please fix invalid email addresses before sending");
+        toast.error("Please fix invalid email addresses before sending");
+        return null;
       }
+      return { payload: newObject, text: getPlainText() };
+    }
+  }, [getHTML, getPlainText, data, attachments]);
+
+  /** Sends; `tabId` is the composer tab the writer pressed Send in (it closes afterwards). */
+  const deliver = useCallback(async (newObject: NonNullable<ReturnType<typeof buildPayload>>["payload"], plainText: string, tabId: number, scheduleAt?: Date) => {
+    setSending(true);
+    try {
 
       // Custom onSend callback if provided by decoupled caller
       if (onSendCustom) {
@@ -100,13 +139,14 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
         if (onDiscardDraft) await onDiscardDraft();
         toast.success("Email sent successfully");
-        closeTab(focusedTab);
+        closeTab(tabId);
         return;
       }
 
       const res = await API.sendMailOG({
         payload: newObject,
-        settings: {},
+        // An ISO time with a zone schedules the send; nothing means now.
+        settings: scheduleAt ? { is_scheduled: scheduleAt.toISOString() } : {},
       });
 
       if (!res.data?.success) {
@@ -138,16 +178,16 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         receipient: accountEmail,
         receipients: newObject.to,
         thread_id: res.data.result.thread_id,
-        timestamp: new Date().toString(),
-        plain_text: getPlainText(),
+        timestamp: (scheduleAt ?? new Date()).toString(),
+        plain_text: plainText,
         uid: res.data.result.uid,
       };
 
       await airsendDB.addNestedItem("mails", res.data.result.message_id, obj as any);
       void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
       if (onDiscardDraft) await onDiscardDraft();
-      toast.success("Email sent successfully");
-      closeTab(focusedTab);
+      toast.success(scheduleAt ? `Scheduled for ${scheduleAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : "Email sent successfully");
+      closeTab(tabId);
     } catch (error: any) {
       if (error instanceof AxiosError && error.response?.data.message === "Validation Error") {
         error?.response?.data.result?.forEach((message: string) => {
@@ -159,11 +199,87 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
     } finally {
       setSending(false);
     }
-  }, [sending, getHTML, getPlainText, data, attachments, onSendCustom, accountEmail, onDiscardDraft, closeTab, focusedTab]);
+  }, [onSendCustom, accountEmail, onDiscardDraft, closeTab]);
+
+  const restoreEditing = useCallback(() => {
+    editor?.setEditable(true);
+    setPendingUntil(null);
+  }, [editor]);
+
+  const undoSend = useCallback(() => {
+    const pending = pendingRef.current;
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    toast.dismiss(pending.toastId);
+    pendingRef.current = null;
+    restoreEditing();
+    toast.info("Sending undone");
+    editor?.commands.focus();
+  }, [editor, restoreEditing]);
+
+  /** Holds the message for a few seconds with an Undo, then sends it. */
+  const holdAndSend = useCallback((scheduleAt?: Date) => {
+    const built = buildPayload();
+    if (!built) return;
+    const tabId = focusedTab;
+    editor?.setEditable(false);
+    setPendingUntil(Date.now() + UNDO_SEND_SECONDS * 1000);
+    setNow(Date.now());
+    const go = () => {
+      const pending = pendingRef.current;
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      toast.dismiss(pending.toastId);
+      pendingRef.current = null;
+      void deliver(built.payload, built.text, tabId, scheduleAt).finally(restoreEditing);
+    };
+    const toastId = toast(scheduleAt ? "Scheduling…" : "Sending…", {
+      description: scheduleAt ? `The message is queued in ${UNDO_SEND_SECONDS} seconds.` : `Your message goes out in ${UNDO_SEND_SECONDS} seconds.`,
+      duration: UNDO_SEND_SECONDS * 1000,
+      action: { label: "Undo", onClick: () => undoSend() },
+    });
+    pendingRef.current = { timer: setTimeout(go, UNDO_SEND_SECONDS * 1000), toastId, deliver: go };
+  }, [buildPayload, focusedTab, editor, deliver, restoreEditing, undoSend]);
+
+  /** Send button / Ctrl+Enter: checks first, then the undo window. */
+  const handleSend = useCallback((scheduleAt?: Date) => {
+    if (sending || pendingRef.current) return;
+    if (!buildPayload()) return;
+    const found = sendWarnings({
+      subject: data.subject,
+      bodyText: getBodyText(),
+      attachmentCount: attachments.filter((a) => a.uploaded).length,
+      uploading: attachments.filter((a) => !a.uploaded).length,
+      recipients: [...data.to, ...data.cc, ...data.bcc],
+      from: data.from || accountEmail,
+      internalDomains: orgDomains,
+      hasUnreviewedAi: hasAiDrafts(),
+    });
+    if (found.length) {
+      setWarnedSchedule(scheduleAt ?? null);
+      setWarnings(found);
+    } else holdAndSend(scheduleAt);
+  }, [sending, buildPayload, data, getBodyText, attachments, accountEmail, orgDomains, hasAiDrafts, holdAndSend]);
+
+  // Closing the composer during the undo window still sends: the writer asked for it.
+  useEffect(
+    () => () => {
+      pendingRef.current?.deliver();
+    },
+    []
+  );
+
+  // Countdown on the button while the send is held.
+  useEffect(() => {
+    if (!pendingUntil) return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [pendingUntil]);
+  const secondsLeft = pendingUntil ? Math.max(0, Math.ceil((pendingUntil - now) / 1000)) : 0;
 
   // Ctrl/Cmd+Enter in the message body (registered with the editor) …
   useEffect(() => {
-    submitRef.current = () => void handleSend();
+    submitRef.current = () => handleSend();
     return () => {
       submitRef.current = null;
     };
@@ -178,7 +294,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       if (!(ev.ctrlKey || ev.metaKey) || ev.key !== "Enter" || ev.defaultPrevented) return;
       if ((ev.target as HTMLElement | null)?.closest(".ProseMirror")) return;
       ev.preventDefault();
-      void handleSend();
+      handleSend();
     };
     root.addEventListener("keydown", onKeyDown);
     return () => root.removeEventListener("keydown", onKeyDown);
@@ -250,24 +366,37 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         {/* Send Split Button */}
         <DropdownMenu>
           <div className="inline-flex shrink-0 items-center overflow-hidden rounded-xl shadow-xs border border-primary/20 bg-primary text-primary-foreground hover:bg-primary/90 transition-all">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => void handleSend()}
-              disabled={sending}
-              title={`Send (${formatShortcut("Mod-Enter")})`}
-              className="inline-flex items-center justify-center gap-2 rounded-none text-xs sm:text-sm font-semibold h-8.5 px-3.5 bg-transparent text-primary-foreground hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/15 disabled:opacity-60 transition-colors"
-            >
-              {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-              <span>{sending ? "Sending..." : "Send Now"}</span>
-            </Button>
+            {pendingUntil ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={undoSend}
+                title="Stop this message from going out"
+                className="inline-flex items-center justify-center gap-2 rounded-none text-xs sm:text-sm font-semibold h-8.5 px-3.5 bg-transparent text-primary-foreground hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/15 transition-colors"
+              >
+                <Undo2 size={14} />
+                <span>Undo · {secondsLeft}s</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => handleSend()}
+                disabled={sending}
+                title={`Send (${formatShortcut("Mod-Enter")})`}
+                className="inline-flex items-center justify-center gap-2 rounded-none text-xs sm:text-sm font-semibold h-8.5 px-3.5 bg-transparent text-primary-foreground hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/15 disabled:opacity-60 transition-colors"
+              >
+                {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                <span>{sending ? "Sending..." : "Send Now"}</span>
+              </Button>
+            )}
 
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 aria-label="More send options"
-                disabled={sending}
+                disabled={sending || !!pendingUntil}
                 className="inline-flex items-center justify-center rounded-none h-8.5 px-2 border-l border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/15 transition-colors"
               >
                 <ChevronDown size={14} />
@@ -285,14 +414,45 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
             </DropdownMenuItem>
             <DropdownMenuItem
               className="flex items-center gap-2 text-xs py-2 cursor-pointer"
-              onClick={() => toast.info("Schedule send coming soon")}
+              disabled={!SCHEDULE_SEND_ENABLED || !!onSendCustom}
+              onClick={() => setScheduleOpen(true)}
             >
               <Clock size={14} className="text-muted-foreground" />
-              <span>Schedule Send...</span>
+              <span>{SCHEDULE_SEND_ENABLED ? "Schedule send…" : "Schedule send (coming soon)"}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {SCHEDULE_SEND_ENABLED && <ScheduleSendDialog open={scheduleOpen} onOpenChange={setScheduleOpen} onSchedule={(when) => handleSend(when)} />}
+
+      <AlertDialog open={!!warnings} onOpenChange={(open) => !open && setWarnings(null)}>
+        <AlertDialogContent className="sm:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-base">
+              <AlertTriangle className="h-4 w-4 text-amber-500" /> Send this message?
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                {(warnings ?? []).map((w) => (
+                  <li key={w.kind}>{describeWarning(w)}</li>
+                ))}
+              </ul>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setTimeout(() => editor?.commands.focus(), 0)}>Go back</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setWarnings(null);
+                holdAndSend(warnedSchedule ?? undefined);
+              }}
+            >
+              Send anyway
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
