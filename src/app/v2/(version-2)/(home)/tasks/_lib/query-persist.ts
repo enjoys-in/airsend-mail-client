@@ -48,6 +48,8 @@ const PERSISTED_ROOTS = new Set([
   "active-organization",
   "config",
   "billing",
+  "current-user",
+  "import-runs",
 ]);
 // Left out on purpose: sessions, accounts, API keys, invitations and invite links, OAuth/MCP requests, integration
 // settings (they can hold webhook URLs and tokens), calendar feeds (secret feed URLs), admin screens, public pages, search.
