@@ -12,7 +12,6 @@ import { AxiosResponse } from "axios";
 import { useMailStore } from "@/store/mails";
 import { airsendDB } from "@/db";
 import { useAppSelector } from "@/store/hooks";
-import { Security } from "@/lib/security";
 import InlineReplyBox from "./inline-reply-box";
 import { type ReplyMode } from "./use-mail-actions";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
@@ -21,8 +20,6 @@ import {
     buildReplyBody,
     buildForwardBody,
 } from "./use-mail-actions";
-
-const s = new Security();
 
 export const MailDisplay = ({
   folder,

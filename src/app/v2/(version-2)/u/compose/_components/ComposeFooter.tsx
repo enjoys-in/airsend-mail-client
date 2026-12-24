@@ -21,10 +21,7 @@ import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { API } from "@/lib/api/handler";
-import { Security } from "@/lib/security";
 import { cn } from "@/lib/utils";
-
-const s = new Security();
 
 export interface EmailData {
   from: string;
@@ -148,13 +145,13 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         to: newObject.to,
         cc: newObject.cc,
         bcc: newObject.bcc,
-        subject: s.encryptAES(newObject.subject),
+        subject: newObject.subject,
         html: newObject.html,
         attachments: newObject.attachments.length > 0,
         trackers_detected: 0,
         flags: ["\\Seen"],
         folder: "sent",
-        from_email: s.encryptAES(newObject.from),
+        from_email: newObject.from,
         has_attachments: false,
         id: Date.now(),
         is_forwarded: false,
@@ -166,10 +163,10 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         message_id: res.data.result.message_id,
         priority: "normal",
         receipient: accountEmail,
-        receipients: newObject.to.map((addr: string) => s.encryptAES(addr)),
+        receipients: newObject.to,
         thread_id: res.data.result.thread_id,
         timestamp: new Date().toString(),
-        plain_text: s.encryptAES(newObject.html),
+        plain_text: newObject.html,
         uid: res.data.result.uid,
       };
 

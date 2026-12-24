@@ -5,13 +5,11 @@
 // ============================================================================
 
 import { instance } from "@/lib/api/api.instance";
-import { Security } from "@/lib/security";
 import { DecryptEncryptedMail } from "@/lib/pgp-service";
 import type { ApiResponse } from "@/lib/types";
 import type { EncodedMessageResponse } from "@/lib/types/mail.interface";
 import { useMailStore } from "@/store/mails";
 
-const security = new Security();
 const inFlight = new Map<string, Promise<string>>();
 
 /** Decrypt an encoded mail response into raw MIME and cache it. */
@@ -20,9 +18,9 @@ export async function decryptEncodedMail(messageId: string, data: EncodedMessage
   if (cached) return cached;
 
   const decrypted = await DecryptEncryptedMail({
-    encrypted: security.decryptAES(data.chiper_text),
-    privateKeyArmored: security.decryptAES(data.open_pgp.privateKey),
-    publicKeyArmored: security.decryptAES(data.open_pgp.publicKey),
+    encrypted: data.chiper_text,
+    privateKeyArmored: data.open_pgp.privateKey,
+    publicKeyArmored: data.open_pgp.publicKey,
     password: data.k,
   });
   const store = useMailStore.getState();

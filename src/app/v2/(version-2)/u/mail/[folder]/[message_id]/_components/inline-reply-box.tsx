@@ -23,7 +23,6 @@ import { useAppSelector } from "@/store/hooks";
 import { API } from "@/lib/api/handler";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
-import { Security } from "@/lib/security";
 import { } from "@/lib/utils";
 import { airsendDB } from "@/db";
 import {
@@ -32,8 +31,6 @@ import {
     buildReplyBody,
     buildForwardBody,
 } from "./use-mail-actions";
-
-const s = new Security();
 
 // ─── Chip helpers ────────────────────────────────────────────────────────────
 
@@ -316,13 +313,13 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 to: payload.to,
                 cc: payload.cc,
                 bcc: [],
-                subject: s.encryptAES(payload.subject),
+                subject: payload.subject,
                 html: payload.html,
                 attachments: false,
                 trackers_detected: 0,
                 flags: ["\\Unseen", "\\Recent"],
                 folder: "sent",
-                from_email: s.encryptAES(payload.from),
+                from_email: payload.from,
                 has_attachments: false,
                 id: Date.now(),
                 is_forwarded: mode === "forward",
@@ -334,10 +331,10 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 message_id: res.data.result.message_id,
                 priority: "normal",
                 receipient: currAccount?.email || "",
-                receipients: payload.to.map((addr: string) => s.encryptAES(addr)),
+                receipients: payload.to,
                 thread_id: res.data.result.thread_id,
                 timestamp: new Date().toString(),
-                plain_text: s.encryptAES(payload.html),
+                plain_text: payload.html,
                 uid: res.data.result.uid,
             };
             await airsendDB.addNestedItem("mails", res.data.result.message_id, obj as any);

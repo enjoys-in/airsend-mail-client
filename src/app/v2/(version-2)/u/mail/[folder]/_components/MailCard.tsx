@@ -19,23 +19,9 @@ import { OtpChip } from '@/components/common/otp-card';
 import { detectOtp } from '@/lib/mail/otp-detector';
 
 import { GetAllMailsPayload } from '@/lib/types/mail.interface';
-import { Security } from '@/lib/security';
 import { CustomEventKey, useCustomEvent } from '@/hooks/use-custom-event';
 import { useSettingsStore } from '@/store/settings';
 import { useInboxLayout } from '@/hooks/use-inbox-layout';
-
-const s = new Security();
-
-/** Safely decrypt — returns raw value when decryption fails or input is not encrypted */
-function safeDecrypt(value: string | undefined | null): string {
-    if (!value) return ""
-    if (!value.includes(":")) return value
-    const colonIdx = value.indexOf(":")
-    const isCipher = colonIdx === 24 && value.slice(0, 24).endsWith("==")
-    const result = s.decryptAES(value)
-    if (isCipher) return result
-    return result || value
-}
 
 /** Strip HTML tags and decode entities to plain text */
 function stripHtml(html: string): string {
@@ -99,9 +85,10 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     const inboxLayout = useInboxLayout()
     const isCurrentMessage = params?.message_id === item.message_id
 
-    const decryptedFromEmail = React.useMemo(() => safeDecrypt(item.from_email), [item.from_email])
-    const decryptedSubject = React.useMemo(() => safeDecrypt(item?.subject), [item?.subject])
-    const decryptedPlainText = React.useMemo(() => safeDecrypt(item?.plain_text), [item?.plain_text])
+    // The API sends these fields in plain text
+    const decryptedFromEmail = item.from_email ?? ""
+    const decryptedSubject = item?.subject ?? ""
+    const decryptedPlainText = item?.plain_text ?? ""
     const previewText = React.useMemo(() => stripHtml(decryptedPlainText), [decryptedPlainText])
     const otp = React.useMemo(() => {
         return detectOtp(decryptedSubject, decryptedPlainText, null, decryptedFromEmail);
@@ -119,7 +106,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     // For sent mail: show first recipient
     const displayName = React.useMemo(() => {
         if (isSentByMe) {
-            const firstRecipient = safeDecrypt(item.receipients?.[0] ?? "")
+            const firstRecipient = item.receipients?.[0] ?? ""
             if (!firstRecipient) return "(no recipient)"
             return filterNameAndEmail(firstRecipient, firstRecipient)
         }

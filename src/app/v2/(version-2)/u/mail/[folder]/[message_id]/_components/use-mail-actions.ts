@@ -11,13 +11,10 @@ import { API } from "@/lib/api/handler";
 import { airsendDB } from "@/db";
 import { adjustFolderUnreadCount, applyMailActionResult } from "@/db/mailbox-sync";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
-import { Security } from "@/lib/security";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 
 import { useSettingsStore } from "@/store/settings";
 import { useAppSelector } from "@/store/hooks";
-
-const s = new Security();
 
 /**
  * Applies an action's API response (body of PATCH /update-mail-event) to IndexedDB and the on-screen
@@ -31,18 +28,12 @@ async function applyActionResult(response: any, mailId: string, currentFolder: s
     setAllEmails(all_emails?.filter((m) => !gone.has(m.message_id)) || []);
 }
 
-/** Safely decrypt — returns raw value when decryption fails or input is not encrypted */
-export function safeDecrypt(value: string | undefined | null): string {
-    if (!value) return "";
-    if (!value.includes(":")) return value;
-    const colonIdx = value.indexOf(":");
-    const isCipher = colonIdx === 24 && value.slice(0, 24).endsWith("==");
-    const result = s.decryptAES(value);
-    if (isCipher) return result;
-    return result || value;
+/** A mail field as text: the API sends these fields in plain text, this only turns null/undefined into "". */
+export function mailText(value: string | undefined | null): string {
+    return value ?? "";
 }
 
-/** Decrypted mail fields commonly needed by actions */
+/** Mail fields commonly needed by actions */
 export interface DecryptedMailFields {
     fromEmail: string;
     /** Reply-To address if set, otherwise empty string */
@@ -53,18 +44,18 @@ export interface DecryptedMailFields {
     recipients: string[];
 }
 
-/** Extract & decrypt commonly used fields from a mail */
+/** Extract commonly used fields from a mail */
 export function getDecryptedFields(mail: GetAllMailsPayload): DecryptedMailFields {
     // reply_to may exist at runtime even though the TS type doesn't declare it
     const rawReplyTo = (mail as any).reply_to;
     return {
-        fromEmail: safeDecrypt(mail.from_email),
-        replyTo: safeDecrypt(rawReplyTo),
-        subject: safeDecrypt(mail.subject),
-        plainText: safeDecrypt(mail.plain_text),
-        recipient: safeDecrypt(mail.receipient),
+        fromEmail: mailText(mail.from_email),
+        replyTo: mailText(rawReplyTo),
+        subject: mailText(mail.subject),
+        plainText: mailText(mail.plain_text),
+        recipient: mailText(mail.receipient),
         recipients: Array.isArray(mail.receipients)
-            ? mail.receipients.map((r: string) => safeDecrypt(r))
+            ? mail.receipients.map((r: string) => mailText(r))
             : [],
     };
 }
@@ -454,7 +445,7 @@ export function useMailActions() {
         handleToggleStar,
         handleBlockSender,
         handleBlockDomain,
-        safeDecrypt,
+        mailText,
         getDecryptedFields,
     };
 }

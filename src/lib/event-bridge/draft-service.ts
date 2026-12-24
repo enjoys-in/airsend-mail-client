@@ -10,9 +10,7 @@ import { airsendDB, db } from '@/db';
 import { API } from '@/lib/api/handler';
 import { optimisticQueue } from './optimistic';
 import { BridgeEvent } from './constants';
-import { Security } from '@/lib/security';
 
-const security = new Security();
 
 export interface DraftData {
   from?: string;
@@ -317,13 +315,10 @@ class DraftService {
     try {
       const allDrafts = await db.mails.filter((m: any) => {
         if ((m?.folder ?? '').toLowerCase() !== 'drafts') return false;
-        const subj = security.decryptAES(m?.subject || '') || m?.subject || '';
-        const body = security.decryptAES(m?.plain_text || '') || m?.plain_text || '';
+        const subj: string = m?.subject || '';
+        const body: string = m?.plain_text || '';
         const recs = Array.isArray(m?.receipients) ? m.receipients : [];
-        const hasRecs = recs.some((r: any) => {
-          const dec = security.decryptAES(r || '') || r || '';
-          return !!dec && dec.trim().length > 0;
-        });
+        const hasRecs = recs.some((r: any) => typeof r === 'string' && r.trim().length > 0);
         const hasSubj = subj.trim().length > 0;
         const text = body.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim();
         const hasBody = text.length > 0 && text !== 'Write your content here...';
@@ -416,11 +411,11 @@ class DraftService {
             message_id: result.message_id,
             uid: result.uid ? String(result.uid) : result.message_id,
             folder: 'Drafts',
-            from_email: security.encryptAES(accountEmail),
+            from_email: accountEmail,
             receipient: accountEmail,
-            receipients: (draft.data.to ?? []).map((addr) => security.encryptAES(addr)),
-            subject: security.encryptAES(draft.data.subject ?? ''),
-            plain_text: security.encryptAES(draft.data.html ?? ''),
+            receipients: draft.data.to ?? [],
+            subject: draft.data.subject ?? '',
+            plain_text: draft.data.html ?? '',
             flags: ["\\Draft"],
             is_read: true,
             has_attachments: false,
@@ -460,11 +455,11 @@ class DraftService {
       message_id: localId, // temporary local ID
       uid: localId,
       folder: 'Drafts',
-      from_email: security.encryptAES(accountEmail),
+      from_email: accountEmail,
       receipient: accountEmail,
-      receipients: (draft.data.to ?? []).map((addr) => security.encryptAES(addr)),
-      subject: security.encryptAES(draft.data.subject ?? ''),
-      plain_text: security.encryptAES(draft.data.html ?? ''),
+      receipients: draft.data.to ?? [],
+      subject: draft.data.subject ?? '',
+      plain_text: draft.data.html ?? '',
       flags: ["\\Draft"],
       is_read: true,
       has_attachments: false,

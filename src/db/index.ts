@@ -244,6 +244,9 @@ db.version(2.4).stores({ mails: null });
 db.version(2.5).stores(tables);
 // Recipients used before, offered as suggestions in the composer.
 db.version(2.6).stores({ contacts: "id,account,[account+lastUsed]" });
+// The mail fields now arrive in plain text: drop the old cached rows, the mail lists refill them from the API.
+db.version(2.7).stores({ mails: null });
+db.version(2.8).stores({ mails: tables.mails });
 
 /** Primary key of a mail record: records with no receipient (optimistic drafts) are stored under "". */
 export const mailKeyOf = (m: { receipient?: string | null; message_id?: string }) =>

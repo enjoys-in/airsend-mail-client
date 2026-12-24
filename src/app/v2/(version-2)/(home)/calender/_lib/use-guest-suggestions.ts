@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { db } from "@/db";
-import { Security } from "@/lib/security";
 import { getAvailability, searchPeople, type PersonAvailability } from "./caldev-api";
 
 /**
@@ -30,16 +29,9 @@ export interface GuestSuggestion {
 type Status = Pick<GuestSuggestion, "availability" | "hint">;
 
 const EMAIL = /[^\s<>"',;]+@[^\s<>"',;]+\.[^\s<>"',;]+/;
-const security = new Security();
-
-function decrypt(value: unknown): string {
-  if (typeof value !== "string" || !value) return "";
-  if (!value.includes(":")) return value;
-  try {
-    return security.decryptAES(value) || value;
-  } catch {
-    return value;
-  }
+/** A stored mail field as text (the API sends them in plain text). */
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
 }
 
 /** "Ann Lee <ann@x.com>" → { name: "Ann Lee", email: "ann@x.com" } */
@@ -87,9 +79,9 @@ async function loadContacts(myEmail: string): Promise<Contact[]> {
   try {
     const mails = await db.mails.limit(CONTACT_SCAN).toArray();
     for (const m of mails) {
-      add(decrypt(m.from_email));
+      add(text(m.from_email));
       const to = m.receipients as unknown;
-      if (Array.isArray(to)) to.forEach((r) => add(decrypt(r)));
+      if (Array.isArray(to)) to.forEach((r) => add(text(r)));
     }
   } catch {
     // the local store is a convenience: suggestions still work from the team directory

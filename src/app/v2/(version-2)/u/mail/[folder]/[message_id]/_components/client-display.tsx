@@ -49,7 +49,7 @@ import { airsendDB } from "@/db";
 import { MailDropdown, type MailDropdownActions } from "./menu-dropdown";
 import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
-import { useMailActions, safeDecrypt } from "./use-mail-actions";
+import { useMailActions, mailText } from "./use-mail-actions";
 import { useInboxLayout } from "@/hooks/use-inbox-layout";
 import { OtpCard } from "@/components/common/otp-card";
 import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/mail/otp-detector";
@@ -97,11 +97,11 @@ const ClientDisplay = ({
     } = useMailActions();
 
     const senderEmail = useMemo(
-        () => (selectedMail ? safeDecrypt(selectedMail.from_email) : ""),
+        () => (selectedMail ? mailText(selectedMail.from_email) : ""),
         [selectedMail?.from_email]
     );
     const decryptedSubject = useMemo(
-        () => (selectedMail ? safeDecrypt(selectedMail.subject) : ""),
+        () => (selectedMail ? mailText(selectedMail.subject) : ""),
         [selectedMail?.subject]
     );
     const senderDomain = useMemo(
@@ -109,20 +109,20 @@ const ClientDisplay = ({
         [senderEmail]
     );
     const decryptedRecipient = useMemo(
-        () => (selectedMail ? safeDecrypt(selectedMail.receipient) : ""),
+        () => (selectedMail ? mailText(selectedMail.receipient) : ""),
         [selectedMail?.receipient]
     );
     const decryptedRecipients = useMemo(
         () => {
             if (!selectedMail?.receipients) return [];
-            if (!Array.isArray(selectedMail.receipients)) return [safeDecrypt(selectedMail.receipients as any)];
-            return selectedMail.receipients.map((r: string) => safeDecrypt(r));
+            if (!Array.isArray(selectedMail.receipients)) return [mailText(selectedMail.receipients as any)];
+            return selectedMail.receipients.map((r: string) => mailText(r));
         },
         [selectedMail?.receipients]
     );
 
     const decryptedPlainText = useMemo(
-        () => (selectedMail ? safeDecrypt(selectedMail.plain_text) : ""),
+        () => (selectedMail ? mailText(selectedMail.plain_text) : ""),
         [selectedMail?.plain_text]
     );
 
