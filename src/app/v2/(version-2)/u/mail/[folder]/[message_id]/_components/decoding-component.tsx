@@ -32,6 +32,17 @@ const MailBodyFallback = () => (
     </div>
 )
 
+/** Log a mail that could not be shown, and tell the team (best effort, never any mail content). */
+function reportMailError(message_id: string, folder: string, error: unknown) {
+    const reason = error instanceof Error ? error.message : "Unknown error"
+    console.error(`Could not load mail ${message_id}:`, reason)
+    void fetch("/api/log/mail-error", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message_id, folder, error: reason }),
+    }).catch(() => {})
+}
+
 /**
  * The mail body, loaded on the client so the local cache (memory, then IndexedDB) is checked before
  * the network (see lib/mail/load-raw-mail.ts).
@@ -56,7 +67,7 @@ const DecodingComponent = ({ folder, message_id }: { folder: string, message_id:
                     router.replace(`/v2/u/mail/${folder}?message_id=${message_id}&no_data=true`)
                     return
                 }
-                console.error(`Could not load mail ${message_id}:`, error instanceof Error ? error.message : error)
+                reportMailError(message_id, folder, error)
                 return
             }
             try {
@@ -66,7 +77,8 @@ const DecodingComponent = ({ folder, message_id }: { folder: string, message_id:
                 const detected = detectOtp(email.subject, email.text, email.html, email.from?.address);
                 if (detected) notifyOtpDiscovered(message_id, detected);
                 setHtml(email.html || "No HTML content");
-            } catch {
+            } catch (error) {
+                reportMailError(message_id, folder, error)
                 if (!cancelled) setHtml("Message could not be decrypted")
             }
         })()
