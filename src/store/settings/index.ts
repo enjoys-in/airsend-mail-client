@@ -29,7 +29,7 @@ export const useSettingsStore = create<State>()((set) => ({
         "signatures": "Signatures",
         "notifications": "Notifications",
         "import-via-easy-switch": "Import via Easy Switch",
-        "filters": "Filters",
+        "filters": "Rules",
         "email-config": "Email Config",
         "email-privacy": "Email privacy",
         "calendar": "Calendar",

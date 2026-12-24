@@ -1,5 +1,5 @@
 import { Prettify } from "."
-import type { SieveFilters } from "./sieve-filters"
+import type { MailRule } from "./mail-rules"
 import { AutoReply, EmailSettings, ICalenderConfig, IComposingSettings, IDisplay, IEncryptionSettings, IFoldersSettings, INotifications, DomainName, IPersonalization, ISignature, VacationSender } from "./get-user-settings-response"
 
 type LabelVisibility = {
@@ -95,8 +95,8 @@ export interface AccountSettings {
 
     signatures: ISignature[];
 
-    /** Server-side mail filters, by name (see sieve-filters.ts) */
-    sieve_filters?: SieveFilters;
+    /** The mail rules as stored; read and changed only through /api/v1/mail-rules (lib/api/mail-rules.ts), never saved from here */
+    sieve_filters?: { version: 2; rules: MailRule[] };
 
     organization: DomainName ;
 

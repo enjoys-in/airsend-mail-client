@@ -71,7 +71,7 @@ export function isSettingsKeyAllowed(key: string, isRestrictedSettings: boolean,
 
 export const mailItems: SettingsMenuItem[] = [
     { icon: <Users size={16} />, label: "Shared Access", key: "shared-access", description: "Share mailbox or folders" },
-    { icon: <Filter size={16} />, label: "Filters", key: "filters", description: "Rules & sieve filters" },
+    { icon: <Filter size={16} />, label: "Rules", key: "filters", description: "Filters that sort incoming mail" },
     { icon: <Server size={16} />, label: "IMAP/SMTP", key: "imap-smtp", description: "Protocol & alias access" },
     { icon: <EnvelopeOpenIcon height={16} width={16} />, label: "Email Config", key: "email-config", description: "Blocklists, auto-reply, vacation" },
     { icon: <Lock size={16} />, label: "Email privacy", key: "email-privacy", description: "Tracker & image protection" },
