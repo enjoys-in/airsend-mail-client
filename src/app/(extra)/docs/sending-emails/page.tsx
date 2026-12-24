@@ -88,8 +88,7 @@ export default function SendingEmailsDocs() {
             <pre className="text-sm bg-neutral-100 dark:bg-neutral-800 p-4 rounded-md overflow-x-auto">
               <code>{`POST /client/send
 Headers:
-  client_key: YOUR_API_KEY
-  client_secret: YOUR_API_SECRET
+  x-api-key: YOUR_API_KEY
   Content-Type: application/json
 
 Body:

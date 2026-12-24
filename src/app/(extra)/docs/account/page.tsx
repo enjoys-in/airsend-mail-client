@@ -138,8 +138,8 @@ export default function AccountDocs() {
             <ol className="list-decimal list-inside space-y-2 text-neutral-600 dark:text-neutral-400">
               <li>Navigate to <strong>Settings → API Keys</strong> in your workspace dashboard</li>
               <li>Click <Badge variant="outline">Generate New Key</Badge></li>
-              <li>Copy both the <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">client_key</code> and <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">client_secret</code></li>
-              <li>Store them securely — the secret will not be shown again</li>
+              <li>Copy the API key (it starts with <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">as_</code>) and send it in the <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">x-api-key</code> header (or <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">Authorization: Bearer</code>)</li>
+              <li>Store it securely — the key will not be shown again</li>
             </ol>
           </CardContent>
         </Card>

@@ -32,7 +32,6 @@ import { Badge } from "@/components/ui/badge"
 export default function ApiPlayground() {
   const [selectedValue, setSelectedValue] = useState({
     api_key: "",
-    api_secret: "",
     api_url: __config.APP.API_URL,
   })
   const [body, setBody] = useState({
@@ -68,8 +67,8 @@ export default function ApiPlayground() {
     try {
       const { data } = await axios.get(`${__config.APP.API_URL}/client/get`, {
         headers: {
-          client_key: selectedValue.api_key,
-          client_secret: selectedValue.api_secret,
+          // The API key alone authenticates (x-api-key, or Authorization: Bearer)
+          "x-api-key": selectedValue.api_key,
           "Content-Type": "application/json",
         },
         withCredentials: true
@@ -90,8 +89,8 @@ export default function ApiPlayground() {
     try {
       const { data } = await axios.post(`${__config.APP.API_URL}/client/send`, body, {
         headers: {
-          client_key: selectedValue.api_key,
-          client_secret: selectedValue.api_secret,
+          // The API key alone authenticates (x-api-key, or Authorization: Bearer)
+          "x-api-key": selectedValue.api_key,
           "Content-Type": "application/json",
         },
         withCredentials: true
@@ -122,7 +121,7 @@ export default function ApiPlayground() {
       {/* Credentials */}
       <div className="space-y-2">
         <p className="text-muted-foreground">
-          Please enter your API credentials to get started.
+          Please enter your API key (as_...) to get started.
         </p>
         <Input
           type="text"
@@ -130,14 +129,6 @@ export default function ApiPlayground() {
           className="w-full rounded-none outline-none focus:outline-none"
           onChange={(e) =>
             setSelectedValue({ ...selectedValue, api_key: e.target.value })
-          }
-        />
-        <Input
-          type="password"
-          placeholder="API Secret"
-          className="w-full rounded-none outline-none focus:outline-none"
-          onChange={(e) =>
-            setSelectedValue({ ...selectedValue, api_secret: e.target.value })
           }
         />
       </div>
