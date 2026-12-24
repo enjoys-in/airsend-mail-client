@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { cn, resolveAssetUrl } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAppSelector } from "@/store/hooks";
@@ -18,7 +18,8 @@ import { revalidate, ROUTE_TTL_MS } from "../_lib/workspace-cache";
 // ---------------------------------------------------------------------------
 // DMThread — the messages of one direct-message conversation, files included.
 // Loads the conversation and keeps it fresh while it is open (the file cards
-// download from the files service by file id, see FileCard).
+// download from the files service by file id, see FileCard). Scrolling to the
+// top loads older messages, from the local cache first, then the server.
 // ---------------------------------------------------------------------------
 
 const EMPTY: ChatMessage[] = [];
@@ -35,7 +36,13 @@ export default function DMThread({ dmId, currentUserId }: { dmId: string; curren
     () => directMessages.find((d) => d.id === dmId)?.participants ?? [],
     [directMessages, dmId],
   );
+  const hasMore = useChatStore((s) => s.messageHasMore[dmId] ?? false);
+  const isLoadingOlder = useChatStore((s) => s.isLoadingOlder);
+  const fetchOlderDMMessages = useChatStore((s) => s.fetchOlderDMMessages);
   const endRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  /** Scroll position before an older page was added above, to keep the same messages in view. */
+  const anchorRef = useRef<{ height: number; top: number } | null>(null);
 
   useEffect(() => {
     let last = Date.now();
@@ -63,9 +70,36 @@ export default function DMThread({ dmId, currentUserId }: { dmId: string; curren
     };
   }, [dmId, fetchDMMessages]);
 
+  // Follow the newest message only: an older page added on top must not jump to the bottom.
+  const lastId = messages[messages.length - 1]?.id;
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
+  }, [lastId]);
+
+  useEffect(() => {
+    const sentinel = topRef.current;
+    if (!sentinel || !hasMore || isLoadingOlder) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        const viewport = sentinel.closest("[data-radix-scroll-area-viewport]") as HTMLElement | null;
+        if (viewport) anchorRef.current = { height: viewport.scrollHeight, top: viewport.scrollTop };
+        void fetchOlderDMMessages(dmId);
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [dmId, hasMore, isLoadingOlder, fetchOlderDMMessages]);
+
+  const firstId = messages[0]?.id;
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    const viewport = topRef.current?.closest("[data-radix-scroll-area-viewport]") as HTMLElement | null;
+    if (!anchor || !viewport) return;
+    anchorRef.current = null;
+    viewport.scrollTop = anchor.top + (viewport.scrollHeight - anchor.height);
+  }, [firstId]);
 
   // Deleted messages stay as "deleted by <name>" placeholders; only an empty leftover of a failed send is hidden.
   const visible = useMemo(() => messages.filter((m) => !m.isDeleted || m.attachments.length > 0 || m.deletedBy), [messages]);
@@ -73,6 +107,7 @@ export default function DMThread({ dmId, currentUserId }: { dmId: string; curren
   let lastDay = "";
   return (
     <div className="space-y-1 pb-2">
+      <div ref={topRef} className="h-1" />
       {visible.map((m, i) => {
         const day = new Date(m.createdAt).toDateString();
         const showDay = day !== lastDay;

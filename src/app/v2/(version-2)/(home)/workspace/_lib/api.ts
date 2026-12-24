@@ -1206,6 +1206,13 @@ export const workspaceApi = {
     return apiFetch<CursorPaginatedResponse<ServerDMMessage>>(`/api/v1/dms/${dmId}/messages?since=${encodeURIComponent(since)}`, { email })
   },
 
+  /** The `limit` messages just before `before` (an RFC3339 created_at), oldest first: scrolling a DM up. */
+  listDMMessagesBefore: (dmId: string, email: string, before: string, limit = 100) => {
+    if (!isValidUUID(dmId)) return Promise.resolve({ items: [] as ServerDMMessage[], next_cursor: "", has_more: false, limit })
+    const params = new URLSearchParams({ latest: "1", limit: String(limit), before })
+    return apiFetch<CursorPaginatedResponse<ServerDMMessage>>(`/api/v1/dms/${dmId}/messages?${params}`, { email })
+  },
+
   listDMMessages: (dmId: string, email: string, page = 1, limit = 50) => {
     if (!isValidUUID(dmId)) return Promise.resolve({ items: [], total: 0, page, limit, total_pages: 0 })
     return apiFetch<PaginatedResponse<ServerDMMessage>>(`/api/v1/dms/${dmId}/messages?page=${page}&limit=${limit}`, { email })

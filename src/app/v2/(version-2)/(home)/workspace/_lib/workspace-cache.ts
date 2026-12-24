@@ -8,9 +8,24 @@
 // holds the latest known state and nothing here needs to be called by hand.
 // Everything is best-effort: any IndexedDB failure leaves the app working
 // exactly as it did without the cache.
+//
+// Message history is kept per conversation (newest MESSAGES_PER_CONVERSATION,
+// MESSAGES_TOTAL across all, least recently opened dropped first) with a sync
+// watermark, so opening a conversation renders the cached messages and asks
+// the server only for what changed since. The merge rules live in
+// message-history.ts. One database per account: switching accounts never
+// mixes them, and logout deletes them all.
 // ============================================================================
 
 import Dexie, { type Table } from "dexie";
+import {
+  MESSAGES_PER_CONVERSATION,
+  MESSAGES_TOTAL,
+  evictConversations,
+  isLocalOnly,
+  storableMessage,
+  timeOf,
+} from "./message-history";
 import type {
   CallRecord,
   Channel,
@@ -27,6 +42,30 @@ interface Row<T> {
   id: string;
   scope: string;
   v: T;
+  /** Message rows only: createdAt in ms, the [scope+at] index orders a conversation's history. */
+  at?: number;
+}
+
+export type ConversationKind = "channel" | "dm";
+
+/** What the cache knows about one conversation's history. */
+export interface ConversationMeta {
+  /** Channel or DM id. */
+  id: string;
+  kind: ConversationKind;
+  /** Last time it was opened (ms): the LRU order for MESSAGES_TOTAL. */
+  lastOpened: number;
+  /** The server timeline is cached without gaps up to this change time: the next delta asks `since` it. */
+  syncedAt?: string | null;
+  /** The cache reaches the first message of the conversation (the server said there is nothing older). */
+  reachedStart?: boolean;
+}
+
+export interface CachedPage {
+  /** Oldest first. */
+  messages: ChatMessage[];
+  /** The cache holds older messages than these. */
+  more: boolean;
 }
 
 interface MetaRow {
@@ -110,6 +149,7 @@ interface CacheState {
   readPositions: Record<string, string>;
   activeTeamId: string | null;
   activeChannelId: string | null;
+  activeDmId: string | null;
 }
 
 interface StoreLike {
@@ -135,7 +175,6 @@ export interface CacheStats {
 const DATA_VERSION = 2;
 const KEEP_ON_WIPE = new Set(["outbox", "drafts", "trash"]);
 const DB_PREFIX = "airsend-workspace:";
-const MESSAGES_PER_SCOPE = 200;
 const FLUSH_DELAY_MS = 400;
 const DEFAULT_TTL_MS = 60_000;
 
@@ -154,6 +193,7 @@ class WorkspaceCacheDB extends Dexie {
   drafts!: Table<DraftEntry, string>;
   trash!: Table<TrashEntry, string>;
   meta!: Table<MetaRow, string>;
+  convos!: Table<ConversationMeta, string>;
 
   constructor(name: string) {
     super(name);
@@ -175,6 +215,24 @@ class WorkspaceCacheDB extends Dexie {
     });
     this.version(3).stores({ drafts: "id" });
     this.version(4).stores({ trash: "id" });
+    this.version(5)
+      .stores({
+        messages: "id, scope, [scope+at]",
+        dmMessages: "id, scope, [scope+at]",
+        convos: "id, lastOpened",
+      })
+      .upgrade((tx) =>
+        Promise.all(
+          ["messages", "dmMessages"].map((name) =>
+            tx
+              .table(name)
+              .toCollection()
+              .modify((row: Row<ChatMessage>) => {
+                row.at = timeOf(row.v?.createdAt);
+              }),
+          ),
+        ),
+      );
   }
 }
 
@@ -185,13 +243,15 @@ interface Entry<T> {
 
 interface Syncer<T> {
   known: Map<string, T>;
-  flush(entries: Entry<T>[]): Promise<string[]>;
+  /** Writes what changed; resolves to the scopes it wrote to and the ids it pruned. */
+  flush(entries: Entry<T>[]): Promise<{ scopes: string[]; removed: string[] }>;
 }
 
 function createSyncer<T>(
   table: Table<Row<T>, string>,
   idOf: (item: T, scope: string) => string | null,
   prune: boolean,
+  toRow: (id: string, scope: string, item: T) => Row<T> = (id, scope, v) => ({ id, scope, v }),
 ): Syncer<T> {
   const known = new Map<string, T>();
   return {
@@ -206,7 +266,7 @@ function createSyncer<T>(
         seen.add(id);
         if (known.get(id) !== item) {
           known.set(id, item);
-          puts.push({ id, scope, v: item });
+          puts.push(toRow(id, scope, item));
           touchedScopes.add(scope);
         }
       }
@@ -219,7 +279,7 @@ function createSyncer<T>(
       }
       if (puts.length) await table.bulkPut(puts);
       if (removed.length) await table.bulkDelete(removed);
-      return [...touchedScopes];
+      return { scopes: [...touchedScopes], removed };
     },
   };
 }
@@ -240,20 +300,75 @@ interface Context {
   notifications: Syncer<ChatNotification>;
   calls: Syncer<CallRecord>;
   stop: () => void;
+  /** Serializes writes: the store mirror and the history operations below never interleave. */
+  queue: <R>(job: () => Promise<R>) => Promise<R>;
 }
 
 let ctx: Context | null = null;
+/** The account the in-memory store holds data for, and how to empty it (kept across logout's wipe). */
+let boundEmail: string | null = null;
+let resetStore: (() => void) | null = null;
 
 const isTemp = (id: string) => id.startsWith("temp-");
-const byCreatedAt = (a: ChatMessage, b: ChatMessage) => String(a.createdAt).localeCompare(String(b.createdAt));
+const byCreatedAt = (a: ChatMessage, b: ChatMessage) => timeOf(a.createdAt) - timeOf(b.createdAt);
 const plain = <T extends { id: string }>(item: T) => item.id;
+const messageId = (m: ChatMessage) => (isLocalOnly(m) ? null : m.id);
+const messageRow = (id: string, scope: string, m: ChatMessage): Row<ChatMessage> => ({
+  id,
+  scope,
+  at: timeOf(m.createdAt),
+  v: storableMessage(m),
+});
 
-async function pruneScope(table: Table<Row<ChatMessage>, string>, scope: string) {
-  const count = await table.where("scope").equals(scope).count();
-  if (count <= MESSAGES_PER_SCOPE) return;
-  const rows = await table.where("scope").equals(scope).toArray();
-  rows.sort((a, b) => byCreatedAt(a.v, b.v));
-  await table.bulkDelete(rows.slice(0, count - MESSAGES_PER_SCOPE).map((r) => r.id));
+/** All rows of one conversation, in [scope+at] order. */
+const inScope = (table: Table<Row<ChatMessage>, string>, scope: string) =>
+  table.where("[scope+at]").between([scope, Dexie.minKey], [scope, Dexie.maxKey]);
+
+function tableFor(c: Context, kind: ConversationKind) {
+  return kind === "channel" ? c.db.messages : c.db.dmMessages;
+}
+
+function syncerFor(c: Context, kind: ConversationKind) {
+  return kind === "channel" ? c.messages : c.dmMessages;
+}
+
+/**
+ * Keeps the newest MESSAGES_PER_CONVERSATION; trimming the old end means the start is no longer cached. Trimmed and
+ * dropped rows stay "known" to the mirror, so copies still in memory are not written straight back.
+ */
+async function trimScope(c: Context, kind: ConversationKind, scope: string) {
+  const table = tableFor(c, kind);
+  const count = await inScope(table, scope).count();
+  if (count <= MESSAGES_PER_CONVERSATION) return;
+  const ids = await inScope(table, scope).limit(count - MESSAGES_PER_CONVERSATION).primaryKeys();
+  await table.bulkDelete(ids);
+  await c.db.convos.update(scope, { reachedStart: false });
+}
+
+/** Drops whole conversations, least recently opened first, while the total is over MESSAGES_TOTAL. */
+async function enforceTotal(c: Context) {
+  const total = (await c.db.messages.count()) + (await c.db.dmMessages.count());
+  if (total <= MESSAGES_TOTAL) return;
+  const metas = new Map((await c.db.convos.toArray()).map((m) => [m.id, m]));
+  const usage = [];
+  for (const kind of ["channel", "dm"] as const) {
+    const table = tableFor(c, kind);
+    for (const scope of (await table.orderBy("scope").uniqueKeys()) as string[]) {
+      usage.push({ scope, kind, count: await table.where("scope").equals(scope).count(), lastOpened: metas.get(scope)?.lastOpened ?? 0 });
+    }
+  }
+  const s = c.store.getState();
+  const open = new Set([s.activeChannelId, s.activeDmId].filter((id): id is string => !!id));
+  const kinds = new Map(usage.map((u) => [u.scope, u.kind]));
+  for (const scope of evictConversations(usage, MESSAGES_TOTAL, open)) {
+    await dropScope(c, kinds.get(scope) ?? "channel", scope);
+  }
+}
+
+async function dropScope(c: Context, kind: ConversationKind, scope: string) {
+  const table = tableFor(c, kind);
+  await table.where("scope").equals(scope).delete();
+  await c.db.convos.delete(scope);
 }
 
 function grouped<T extends { teamId: string }>(items: T[]): Entry<T>[] {
@@ -355,8 +470,16 @@ function attach(c: Context): () => void {
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let chain: Promise<void> = Promise.resolve();
   let stopped = false;
+  const capped =
+    (kind: ConversationKind) =>
+    ({ scopes }: { scopes: string[] }) =>
+      Promise.all(scopes.map((scope) => trimScope(c, kind, scope))).then(() => (scopes.length ? enforceTotal(c) : undefined));
+  // A channel or DM gone from its list (deleted, left, access lost) takes its cached history with it.
+  const dropRemoved =
+    (kind: ConversationKind) =>
+    ({ removed }: { removed: string[] }) =>
+      Promise.all(removed.map((scope) => dropScope(c, kind, scope)));
 
   const run = async () => {
     if (stopped) return;
@@ -369,7 +492,7 @@ function attach(c: Context): () => void {
     }
     if (s.channels !== prev.channels) {
       prev.channels = s.channels;
-      jobs.push(c.channels.flush(grouped(s.channels)));
+      jobs.push(c.channels.flush(grouped(s.channels)).then(dropRemoved("channel")));
     }
     if (s.members !== prev.members) {
       prev.members = s.members;
@@ -377,7 +500,7 @@ function attach(c: Context): () => void {
     }
     if (s.directMessages !== prev.directMessages) {
       prev.directMessages = s.directMessages;
-      jobs.push(c.dms.flush(unscoped(s.directMessages)));
+      jobs.push(c.dms.flush(unscoped(s.directMessages)).then(dropRemoved("dm")));
     }
     if (s.meetings !== prev.meetings) {
       prev.meetings = s.meetings;
@@ -397,19 +520,11 @@ function attach(c: Context): () => void {
     }
     if (s.messages !== prev.messages) {
       prev.messages = s.messages;
-      jobs.push(
-        c.messages
-          .flush(s.messages.map((item) => ({ item, scope: item.channelId })))
-          .then((scopes) => Promise.all(scopes.map((scope) => pruneScope(c.db.messages, scope)))),
-      );
+      jobs.push(c.messages.flush(s.messages.map((item) => ({ item, scope: item.channelId }))).then(capped("channel")));
     }
     if (s.dmMessages !== prev.dmMessages) {
       prev.dmMessages = s.dmMessages;
-      jobs.push(
-        c.dmMessages
-          .flush(flattenDMMessages(s.dmMessages))
-          .then((scopes) => Promise.all(scopes.map((scope) => pruneScope(c.db.dmMessages, scope)))),
-      );
+      jobs.push(c.dmMessages.flush(flattenDMMessages(s.dmMessages)).then(capped("dm")));
     }
     if (s.messageCursors !== prev.messageCursors || s.messageHasMore !== prev.messageHasMore) {
       prev.messageCursors = s.messageCursors;
@@ -432,7 +547,7 @@ function attach(c: Context): () => void {
   const unsubscribe = store.subscribe(() => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      chain = chain.then(run).catch(() => undefined);
+      void c.queue(run).catch(() => undefined);
     }, FLUSH_DELAY_MS);
   });
 
@@ -451,15 +566,25 @@ function injectMessages(syncer: Syncer<ChatMessage>, messages: ChatMessage[]) {
   for (const m of messages) syncer.known.set(m.id, m);
 }
 
-export function initWorkspaceCache(email: string, store: StoreLike): Promise<void> {
+/**
+ * Opens the account's cache and fills the store from it. `reset` empties the store; it runs when the store still
+ * holds another account's data (switch, or sign-in after logout), after the old mirror stopped, so nothing of one
+ * account is ever written into another's database.
+ */
+export function initWorkspaceCache(email: string, store: StoreLike, reset?: () => void): Promise<void> {
   if (typeof window === "undefined" || typeof indexedDB === "undefined" || !email) return Promise.resolve();
-  if (ctx && ctx.email === email.trim().toLowerCase()) return ctx.ready;
+  const key = email.trim().toLowerCase();
+  if (ctx && ctx.email === key) return ctx.ready;
 
   ctx?.stop();
   ctx = null;
+  if (boundEmail && boundEmail !== key) reset?.();
+  boundEmail = key;
+  resetStore = reset ?? null;
 
   try {
     const db = new WorkspaceCacheDB(nameFor(email));
+    let chain: Promise<void> = Promise.resolve();
     const c: Context = {
       email: email.trim().toLowerCase(),
       db,
@@ -469,13 +594,21 @@ export function initWorkspaceCache(email: string, store: StoreLike): Promise<voi
       channels: createSyncer<Channel>(db.channels, plain, true),
       members: createSyncer<TeamMember>(db.members, (m) => `${m.teamId}:${m.id}`, true),
       dms: createSyncer<DirectMessage>(db.dms, plain, true),
-      messages: createSyncer<ChatMessage>(db.messages, (m) => (isTemp(m.id) ? null : m.id), false),
-      dmMessages: createSyncer<ChatMessage>(db.dmMessages, (m) => (isTemp(m.id) ? null : m.id), false),
+      messages: createSyncer<ChatMessage>(db.messages, messageId, false, messageRow),
+      dmMessages: createSyncer<ChatMessage>(db.dmMessages, messageId, false, messageRow),
       meetings: createSyncer<Meeting>(db.meetings, plain, true),
       files: createSyncer<WorkspaceFile>(db.files, plain, true),
       notifications: createSyncer<ChatNotification>(db.notifications, plain, true),
       calls: createSyncer<CallRecord>(db.calls, plain, true),
       stop: () => undefined,
+      queue: (job) => {
+        const next = chain.then(job);
+        chain = next.then(
+          () => undefined,
+          () => undefined,
+        );
+        return next;
+      },
     };
     ctx = c;
     c.ready = hydrate(c)
@@ -491,55 +624,87 @@ export function initWorkspaceCache(email: string, store: StoreLike): Promise<voi
   }
 }
 
-export async function loadCachedChannelMessages(channelId: string): Promise<ChatMessage[]> {
+/**
+ * The newest `limit` cached messages of a conversation, or the newest older than `beforeAt` (ms, inclusive: same-ms
+ * siblings are told apart by `skip`, the ids already on screen). Oldest first.
+ */
+export async function loadCachedPage(
+  kind: ConversationKind,
+  scope: string,
+  limit: number,
+  beforeAt?: number,
+  skip: Set<string> = new Set(),
+): Promise<CachedPage> {
   const c = ctx;
-  if (!c) return [];
+  if (!c) return { messages: [], more: false };
   try {
     await c.ready;
-    const rows = await c.db.messages.where("scope").equals(channelId).toArray();
-    const list = rows.map((r) => r.v).sort(byCreatedAt);
-    injectMessages(c.messages, list);
-    return list;
+    const table = tableFor(c, kind);
+    const upper = beforeAt === undefined ? Dexie.maxKey : beforeAt;
+    const rows = await table
+      .where("[scope+at]")
+      .between([scope, Dexie.minKey], [scope, upper], true, true)
+      .reverse()
+      .limit(limit + skip.size + 1)
+      .toArray();
+    const fresh = rows.filter((r) => !skip.has(r.id));
+    const list = fresh.slice(0, limit).map((r) => r.v).sort(byCreatedAt);
+    injectMessages(syncerFor(c, kind), list);
+    return { messages: list, more: fresh.length > limit };
   } catch {
-    return [];
+    return { messages: [], more: false };
   }
 }
 
-export async function loadCachedDMMessages(dmId: string): Promise<ChatMessage[]> {
+export async function getConversationMeta(scope: string): Promise<ConversationMeta | null> {
   const c = ctx;
-  if (!c) return [];
+  if (!c) return null;
   try {
     await c.ready;
-    const rows = await c.db.dmMessages.where("scope").equals(dmId).toArray();
-    const list = rows.map((r) => r.v).sort(byCreatedAt);
-    injectMessages(c.dmMessages, list);
-    return list;
+    return (await c.db.convos.get(scope)) ?? null;
   } catch {
-    return [];
+    return null;
   }
 }
 
-export function newestChange(messages: ChatMessage[]): string | null {
-  let max = 0;
-  for (const m of messages) {
-    if (isTemp(m.id)) continue;
-    const t = Date.parse(m.updatedAt ?? m.createdAt);
-    if (Number.isFinite(t) && t > max) max = t;
+/** Records what is known about a conversation's history; opening it also moves it to the front of the LRU. */
+export async function updateConversationMeta(
+  kind: ConversationKind,
+  scope: string,
+  patch: Partial<Omit<ConversationMeta, "id" | "kind">>,
+): Promise<void> {
+  const c = ctx;
+  if (!c) return;
+  try {
+    await c.ready;
+    await c.queue(async () => {
+      const prev = await c.db.convos.get(scope);
+      await c.db.convos.put({ lastOpened: 0, ...prev, ...patch, id: scope, kind });
+    });
+  } catch {
+    return;
   }
-  return max ? new Date(max - 1).toISOString() : null;
 }
 
-export function upsertById(existing: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
-  if (!incoming.length) return existing;
-  const byId = new Map(incoming.map((m) => [m.id, m]));
-  const merged = existing.map((m) => {
-    const next = byId.get(m.id);
-    if (!next) return m;
-    byId.delete(m.id);
-    return next;
-  });
-  for (const m of byId.values()) merged.push(m);
-  return merged.sort(byCreatedAt);
+/**
+ * After a full reload (the cache was too far behind): drops the cached rows of the conversation the server page did
+ * not return, so no message from the far side of the gap survives.
+ */
+export async function replaceCachedConversation(kind: ConversationKind, scope: string, keepIds: Set<string>): Promise<void> {
+  const c = ctx;
+  if (!c) return;
+  try {
+    await c.ready;
+    await c.queue(async () => {
+      const table = tableFor(c, kind);
+      const ids = ((await table.where("scope").equals(scope).primaryKeys()) as string[]).filter((id) => !keepIds.has(id));
+      await table.bulkDelete(ids);
+      const known = syncerFor(c, kind).known;
+      for (const id of ids) known.delete(id);
+    });
+  } catch {
+    return;
+  }
 }
 
 export async function searchCachedMessages(query: string, limit = 50): Promise<CachedSearchHit[]> {
@@ -680,6 +845,11 @@ export async function clearWorkspaceCache(): Promise<void> {
   const c = ctx;
   ctx = null;
   c?.stop();
+  // Logout: nothing of the account stays in memory either.
+  const reset = resetStore;
+  boundEmail = null;
+  resetStore = null;
+  reset?.();
   try {
     c?.db.close();
     const names = await Dexie.getDatabaseNames();

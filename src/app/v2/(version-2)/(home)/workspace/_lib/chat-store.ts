@@ -4,12 +4,24 @@
 
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import {
-  loadCachedChannelMessages,
-  loadCachedDMMessages,
-  newestChange,
+  getConversationMeta,
+  loadCachedPage,
+  replaceCachedConversation,
   revalidate,
-  upsertById,
+  updateConversationMeta,
+  type ConversationKind,
 } from "./workspace-cache";
+import {
+  MAX_DELTA_ROUNDS,
+  PAGE_SIZE,
+  applyDelta,
+  applyReaction,
+  nextWatermark,
+  oldestServerMessage,
+  prependOlder,
+  replaceWithPage,
+  timeOf,
+} from "./message-history";
 import type {
   Team,
   Channel,
@@ -50,6 +62,8 @@ import {
   toChatTask,
   toDMMessage,
   apiErrorMessage,
+  type ServerDMMessage,
+  type ServerMessage,
 } from "./api";
 import { uploadWorkspaceFile, deleteWorkspaceFile, filesErrorMessage } from "./files-api";
 import { categoryFor, fileKind } from "./file-utils";
@@ -93,34 +107,50 @@ function conversationTitle(s: ChatStore, conversationId: string, fallback: strin
   return dm?.name || fallback;
 }
 
-/** Merge the server's DM page with what we already show (in-flight temp messages, attachments not yet confirmed). */
-function dedupeById(list: ChatMessage[]): ChatMessage[] {
-  const seen = new Set<string>();
-  return list.filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
+/** Everything the store holds for the signed-in account; an account switch puts these back. */
+const ACCOUNT_DATA = {
+  teams: [],
+  channels: [],
+  members: [],
+  messages: [],
+  messageCursors: {},
+  messageHasMore: {},
+  readPositions: {},
+  threadReplies: [],
+  directMessages: [],
+  dmMessages: {},
+  notifications: [],
+  tasks: [],
+  typingIndicators: [],
+  meetings: [],
+  callRecords: [],
+  files: [],
+  callParticipants: [],
+  workflows: [],
+  workflowRuns: [],
+  activeTeamId: null,
+  activeChannelId: null,
+  activeDmId: null,
+  activeThreadMessageId: null,
+  sidePanelView: null,
+  replyingTo: null,
+  editingMessageId: null,
+} satisfies Partial<ChatStore>;
+
+/** Conversations whose cached history was put on screen in this session (the rest is read on demand). */
+const openedFromCache = new Set<string>();
+/** Sync watermarks reached in this session: used when IndexedDB is unavailable. */
+const sessionSynced = new Map<string, string>();
+
+/** The messages of one conversation in the store, and a setter that replaces them. */
+function conversationList(s: ChatStore, kind: ConversationKind, id: string): ChatMessage[] {
+  return kind === "channel" ? s.messages.filter((m) => m.channelId === id) : (s.dmMessages[id] ?? []);
 }
 
-function mergeIncomingDM(local: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
-  if (!incoming.length) return local;
-  const merged = incoming.map((m) => {
-    const prev = local.find((x) => x.id === m.id);
-    if (!prev) return m;
-    const missing = prev.attachments.filter((a) => a.fileId && !m.attachments.some((x) => x.fileId === a.fileId));
-    return missing.length ? { ...m, attachments: [...m.attachments, ...missing] } : m;
-  });
-  return upsertById(local, merged);
-}
-
-function mergeDMMessages(local: ChatMessage[], server: ChatMessage[]): ChatMessage[] {
-  const localById = new Map(local.map((m) => [m.id, m]));
-  const merged = server.map((m) => {
-    const prev = localById.get(m.id);
-    if (!prev) return m;
-    const missing = prev.attachments.filter((a) => a.fileId && !m.attachments.some((x) => x.fileId === a.fileId));
-    return missing.length ? { ...m, attachments: [...m.attachments, ...missing] } : m;
-  });
-  const serverIds = new Set(server.map((m) => m.id));
-  const extra = local.filter((m) => !serverIds.has(m.id) && (m.id.startsWith("temp-") || m.attachments.some((a) => a.fileId)));
-  return [...merged, ...extra].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+function withConversation(s: ChatStore, kind: ConversationKind, id: string, list: ChatMessage[]): Partial<ChatStore> {
+  return kind === "channel"
+    ? { messages: [...s.messages.filter((m) => m.channelId !== id), ...list] }
+    : { dmMessages: { ...s.dmMessages, [id]: list } };
 }
 
 // ---------------------------------------------------------------------------
@@ -134,7 +164,7 @@ interface ChatStore {
   members: TeamMember[];
   messages: ChatMessage[];
   messageCursors: Record<string, string>; // channelId → next cursor
-  messageHasMore: Record<string, boolean>; // channelId → has more pages
+  messageHasMore: Record<string, boolean>; // channel or DM id → older messages exist (cache or server)
   isLoadingOlder: boolean;
   threadReplies: ChatMessage[];
   directMessages: DirectMessage[];
@@ -254,6 +284,16 @@ interface ChatStore {
   // Actions — DMs
   setActiveDm: (dmId: string) => void;
   fetchDMMessages: (dmId: string) => Promise<void>;
+  /** Older DM messages: from the local cache first, then the server. */
+  fetchOlderDMMessages: (dmId: string) => Promise<void>;
+  /** Opens a conversation's history: cached messages at once, then only what changed on the server. */
+  _syncConversation: (kind: ConversationKind, id: string) => Promise<void>;
+  /** One page up: the local cache first, then the server. */
+  _loadOlder: (kind: ConversationKind, id: string) => Promise<void>;
+  /** A reaction added or removed elsewhere (socket event). */
+  applyRemoteReaction: (messageId: string, emoji: string, user: string, added: boolean) => void;
+  /** Clears everything held for the signed-in account (account switch); the cache keeps each account's copy. */
+  resetAccountData: () => void;
   sendDMText: (content: string) => void;
 
   // Actions — Files (message first, then the bytes under the message id, then the reference; see outbox.ts)
@@ -652,47 +692,13 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
 
   addReaction: (messageId, emoji) => {
     const { currentUserId } = get();
-    set((s) => ({
-      messages: s.messages.map((m) => {
-        if (m.id !== messageId) return m;
-        const existing = m.reactions.find((r) => r.emoji === emoji);
-        if (existing) {
-          if (existing.userIds.includes(currentUserId)) return m;
-          return {
-            ...m,
-            reactions: m.reactions.map((r) =>
-              r.emoji === emoji
-                ? { ...r, count: r.count + 1, userIds: [...r.userIds, currentUserId] }
-                : r,
-            ),
-          };
-        }
-        return {
-          ...m,
-          reactions: [...m.reactions, { emoji, count: 1, userIds: [currentUserId] }],
-        };
-      }),
-    }));
+    get().applyRemoteReaction(messageId, emoji, currentUserId, true);
     workspaceApi.addReaction(messageId, emoji, currentUserId).catch(() => {});
   },
 
   removeReaction: (messageId, emoji) => {
     const { currentUserId } = get();
-    set((s) => ({
-      messages: s.messages.map((m) => {
-        if (m.id !== messageId) return m;
-        return {
-          ...m,
-          reactions: m.reactions
-            .map((r) =>
-              r.emoji === emoji
-                ? { ...r, count: r.count - 1, userIds: r.userIds.filter((id) => id !== currentUserId) }
-                : r,
-            )
-            .filter((r) => r.count > 0),
-        };
-      }),
-    }));
+    get().applyRemoteReaction(messageId, emoji, currentUserId, false);
     workspaceApi.removeReaction(messageId, emoji, currentUserId).catch(() => {});
   },
 
@@ -800,41 +806,151 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     void useReadReceipts.getState().load("dm", dmId, get().currentUserId);
   },
 
-  fetchDMMessages: async (dmId) => {
+  fetchDMMessages: (dmId) => get()._syncConversation("dm", dmId),
+
+  fetchOlderDMMessages: (dmId) => get()._loadOlder("dm", dmId),
+
+  _syncConversation: async (kind, id) => {
     const email = get().currentUserId;
-    if (!isValidUUID(dmId) || !email) return;
-    if (!serverOnly(get().dmMessages[dmId] ?? []).length) {
-      const cached = await loadCachedDMMessages(dmId);
-      if (cached.length && !serverOnly(get().dmMessages[dmId] ?? []).length) {
-        set((s) => ({ dmMessages: { ...s.dmMessages, [dmId]: mergeDMMessages(s.dmMessages[dmId] ?? [], cached) } }));
-      }
-    }
-    try {
-      const since = newestChange(serverOnly(get().dmMessages[dmId] ?? []));
-      if (since) {
-        let cursor = since;
-        for (let round = 0; round < 5; round++) {
-          const res = await workspaceApi.listDMMessagesSince(dmId, email, cursor);
-          const incoming = (res?.items ?? []).map(toDMMessage);
-          const seen = new Set((get().dmMessages[dmId] ?? []).map((m) => m.id));
-          set((s) => ({
-            dmMessages: { ...s.dmMessages, [dmId]: mergeIncomingDM(s.dmMessages[dmId] ?? [], incoming) },
-          }));
-          for (const m of incoming) if (!seen.has(m.id)) get().noteIncoming(dmId, m);
-          if (!res?.has_more || !incoming.length) break;
-          cursor = newestChange(incoming) ?? cursor;
-        }
-      } else {
-        const res = await workspaceApi.listLatestDMMessages(dmId, email);
-        const server = (res?.items ?? []).map(toDMMessage);
+    const done = () => {
+      if (kind === "channel") set({ isLoadingMessages: false });
+    };
+    if (!isValidUUID(id) || !email) return done();
+
+    // 1. Cached history on screen first (only the newest page; scrolling up reads more from the cache).
+    const meta = await getConversationMeta(id);
+    void updateConversationMeta(kind, id, { lastOpened: Date.now() });
+    if (!openedFromCache.has(id)) {
+      openedFromCache.add(id);
+      const cached = await loadCachedPage(kind, id, PAGE_SIZE);
+      if (cached.messages.length) {
         set((s) => ({
-          dmMessages: { ...s.dmMessages, [dmId]: mergeDMMessages(s.dmMessages[dmId] ?? [], server) },
+          ...withConversation(s, kind, id, prependOlder(conversationList(s, kind, id), cached.messages)),
+          messageHasMore: { ...s.messageHasMore, [id]: cached.more || !meta?.reachedStart },
         }));
       }
-      if (get().activeDmId === dmId) get().markRead(dmId);
-    } catch {
-      // Silent: the DM view keeps what it has and refreshes on the next event or delta poll.
     }
+    if (kind === "channel") set({ isLoadingMessages: !serverOnly(conversationList(get(), kind, id)).length });
+
+    try {
+      // 2. Only what changed since the watermark (new, edited, deleted, reacted). Without one (never synced, evicted,
+      // or cached before watermarks existed) the cached rows may have gaps, so the latest page is loaded instead.
+      const since = meta?.syncedAt ?? sessionSynced.get(id) ?? null;
+      if (since) {
+        let cursor: string = since;
+        let caughtUp = false;
+        for (let round = 0; round < MAX_DELTA_ROUNDS; round++) {
+          const res =
+            kind === "channel"
+              ? await workspaceApi.listMessagesSince(id, email, cursor)
+              : await workspaceApi.listDMMessagesSince(id, email, cursor);
+          const incoming =
+            kind === "channel"
+              ? ((res?.items ?? []) as ServerMessage[]).map(toMessage)
+              : ((res?.items ?? []) as ServerDMMessage[]).map(toDMMessage);
+          const seen = new Set(conversationList(get(), kind, id).map((m) => m.id));
+          set((s) => withConversation(s, kind, id, applyDelta(conversationList(s, kind, id), incoming)));
+          for (const m of incoming) if (!seen.has(m.id)) get().noteIncoming(id, m);
+          cursor = nextWatermark(cursor, incoming) ?? cursor;
+          if (!res?.has_more || !incoming.length) {
+            caughtUp = true;
+            break;
+          }
+        }
+        if (caughtUp) {
+          sessionSynced.set(id, cursor);
+          void updateConversationMeta(kind, id, { syncedAt: cursor });
+          set((s) => ({ messageHasMore: { ...s.messageHasMore, [id]: s.messageHasMore[id] ?? !meta?.reachedStart } }));
+          done();
+          if (get().activeChannelId === id || get().activeDmId === id) get().markRead(id);
+          return;
+        }
+      }
+
+      // 3. Nothing cached, or too far behind: the latest page replaces the conversation (server truth wins).
+      const res =
+        kind === "channel"
+          ? await workspaceApi.listMessages(id, email, PAGE_SIZE)
+          : await workspaceApi.listLatestDMMessages(id, email, PAGE_SIZE);
+      const page =
+        kind === "channel"
+          ? ((res?.items ?? []) as ServerMessage[]).map(toMessage)
+          : ((res?.items ?? []) as ServerDMMessage[]).map(toDMMessage);
+      const hasMore = res?.has_more ?? false;
+      set((s) => ({
+        ...withConversation(s, kind, id, replaceWithPage(conversationList(s, kind, id), page)),
+        messageCursors: { ...s.messageCursors, [id]: res?.next_cursor ?? "" },
+        messageHasMore: { ...s.messageHasMore, [id]: hasMore },
+      }));
+      const watermark = nextWatermark(null, page);
+      if (watermark) sessionSynced.set(id, watermark);
+      await replaceCachedConversation(kind, id, new Set(page.map((m) => m.id)));
+      void updateConversationMeta(kind, id, { syncedAt: watermark, reachedStart: !hasMore });
+      done();
+      if (get().activeChannelId === id || get().activeDmId === id) get().markRead(id);
+    } catch {
+      // Silent: the conversation keeps what it shows and catches up on the next event, refresh or delta poll.
+      done();
+    }
+  },
+
+  _loadOlder: async (kind, id) => {
+    const email = get().currentUserId;
+    if (!isValidUUID(id) || !email || get().isLoadingOlder || !get().messageHasMore[id]) return;
+    const list = conversationList(get(), kind, id);
+    const oldest = oldestServerMessage(list);
+    if (!oldest) return;
+    const oldestAt = timeOf(oldest.createdAt);
+    set({ isLoadingOlder: true });
+    try {
+      // The cache first: below the oldest message on screen it holds an unbroken run of the timeline.
+      const sameMs = new Set(list.filter((m) => timeOf(m.createdAt) === oldestAt).map((m) => m.id));
+      const cached = await loadCachedPage(kind, id, PAGE_SIZE, oldestAt, sameMs);
+      if (cached.messages.length) {
+        const meta = await getConversationMeta(id);
+        set((s) => ({
+          ...withConversation(s, kind, id, prependOlder(conversationList(s, kind, id), cached.messages)),
+          messageHasMore: { ...s.messageHasMore, [id]: cached.more || !meta?.reachedStart },
+          isLoadingOlder: false,
+        }));
+        return;
+      }
+
+      const res =
+        kind === "channel"
+          ? await workspaceApi.listMessages(id, email, PAGE_SIZE, oldest.createdAt)
+          : await workspaceApi.listDMMessagesBefore(id, email, oldest.createdAt, PAGE_SIZE);
+      const older =
+        kind === "channel"
+          ? ((res?.items ?? []) as ServerMessage[]).map(toMessage)
+          : ((res?.items ?? []) as ServerDMMessage[]).map(toDMMessage);
+      const before = conversationList(get(), kind, id).length;
+      set((s) => withConversation(s, kind, id, prependOlder(conversationList(s, kind, id), older)));
+      // Nothing new (e.g. a server without `before` paging) also ends it, so the list never loops.
+      const more = (res?.has_more ?? false) && conversationList(get(), kind, id).length > before;
+      set((s) => ({
+        messageCursors: { ...s.messageCursors, [id]: res?.next_cursor ?? "" },
+        messageHasMore: { ...s.messageHasMore, [id]: more },
+        isLoadingOlder: false,
+      }));
+      if (!(res?.has_more ?? false)) void updateConversationMeta(kind, id, { reachedStart: true });
+    } catch {
+      set({ isLoadingOlder: false });
+    }
+  },
+
+  applyRemoteReaction: (messageId, emoji, user, added) => {
+    const patch = (list: ChatMessage[]) =>
+      list.some((m) => m.id === messageId)
+        ? list.map((m) => (m.id === messageId ? applyReaction(m, emoji, user, added) : m))
+        : list;
+    set((s) => ({ messages: patch(s.messages), threadReplies: patch(s.threadReplies) }));
+  },
+
+  resetAccountData: () => {
+    openedFromCache.clear();
+    sessionSynced.clear();
+    set({ ...ACCOUNT_DATA });
   },
 
   sendDMText: (content) => {
@@ -1481,95 +1597,9 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     return true;
   },
 
-  fetchMessages: async (channelId, email) => {
-    if (!isValidUUID(channelId)) {
-      set({ isLoadingMessages: false });
-      return;
-    }
-    let hasLocal = serverOnly(get().messages).some((m) => m.channelId === channelId);
-    if (!hasLocal) {
-      const cached = await loadCachedChannelMessages(channelId);
-      if (cached.length && !serverOnly(get().messages).some((m) => m.channelId === channelId)) {
-        set((s) => ({ messages: [...s.messages, ...cached] }));
-        hasLocal = true;
-      }
-    }
-    set({ isLoadingMessages: !hasLocal });
-    try {
-      const since = hasLocal ? newestChange(serverOnly(get().messages.filter((m) => m.channelId === channelId))) : null;
-      if (since) {
-        let cursor = since;
-        let caughtUp = false;
-        for (let round = 0; round < 5; round++) {
-          const res = await workspaceApi.listMessagesSince(channelId, email, cursor);
-          const incoming = (res.items ?? []).map(toMessage);
-          const seen = new Set(get().messages.filter((m) => m.channelId === channelId).map((m) => m.id));
-          set((s) => ({
-            messages: [
-              ...s.messages.filter((m) => m.channelId !== channelId),
-              // Keeps attachments still uploading (placeholders) on messages the server has without them yet.
-              ...mergeIncomingDM(s.messages.filter((m) => m.channelId === channelId), incoming),
-            ],
-          }));
-          for (const m of incoming) if (!seen.has(m.id)) get().noteIncoming(channelId, m);
-          if (!res.has_more || !incoming.length) {
-            caughtUp = true;
-            break;
-          }
-          cursor = newestChange(incoming) ?? cursor;
-        }
-        if (caughtUp) {
-          set({ isLoadingMessages: false });
-          if (get().activeChannelId === channelId) get().markRead(channelId);
-          return;
-        }
-      }
-      const res = await workspaceApi.listMessages(channelId, email, 100);
-      const msgs = (res.items ?? []).map(toMessage);
-      set((s) => ({
-        messages: [
-          ...s.messages.filter((m) => m.channelId !== channelId),
-          // Unsent (outbox) messages and in-flight uploads survive the refresh.
-          ...mergeDMMessages(s.messages.filter((m) => m.channelId === channelId), msgs),
-        ],
-        messageCursors: { ...s.messageCursors, [channelId]: res.next_cursor ?? "" },
-        messageHasMore: { ...s.messageHasMore, [channelId]: res.has_more ?? false },
-        isLoadingMessages: false,
-      }));
-      if (get().activeChannelId === channelId) get().markRead(channelId);
-    } catch {
-      set({ isLoadingMessages: false });
-    }
-  },
+  fetchMessages: (channelId) => get()._syncConversation("channel", channelId),
 
-  fetchOlderMessages: async (channelId, email) => {
-    if (!isValidUUID(channelId)) return;
-    const { messageCursors, messageHasMore, isLoadingOlder } = get();
-    if (isLoadingOlder) return;
-    if (!messageHasMore[channelId]) return;
-    const cursor = messageCursors[channelId];
-    if (!cursor) return;
-    set({ isLoadingOlder: true });
-    try {
-      const res = await workspaceApi.listMessages(channelId, email, 100, cursor);
-      const older = (res.items ?? []).map(toMessage);
-      const olderIds = new Set(older.map((o) => o.id));
-      set((s) => {
-        const existing = s.messages.filter((m) => m.channelId !== channelId || !olderIds.has(m.id));
-        const merged = [...older, ...existing].sort(
-          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        );
-        return {
-          messages: merged,
-          messageCursors: { ...s.messageCursors, [channelId]: res.next_cursor ?? "" },
-          messageHasMore: { ...s.messageHasMore, [channelId]: res.has_more ?? false },
-          isLoadingOlder: false,
-        };
-      });
-    } catch {
-      set({ isLoadingOlder: false });
-    }
-  },
+  fetchOlderMessages: (channelId) => get()._loadOlder("channel", channelId),
 
   fetchDMs: async (email) => {
     const userEmail = email || get().currentUserId;

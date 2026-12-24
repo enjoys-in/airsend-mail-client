@@ -290,6 +290,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   const hasMore = useChatStore((s) =>
     effectiveChannelId ? s.messageHasMore[effectiveChannelId] ?? false : false,
   );
+  const dmHasMore = useChatStore((s) => (effectiveDmId ? s.messageHasMore[effectiveDmId] ?? false : false));
 
   const endRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -334,7 +335,8 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
     }
   }, [messages.length]);
 
-  // Auto-scroll to bottom on new messages
+  // Auto-scroll to bottom on new messages (not when an older page is added on top).
+  const lastMessageId = messages[messages.length - 1]?.id;
   useEffect(() => {
     // Use requestAnimationFrame to ensure DOM has updated after React render
     requestAnimationFrame(() => {
@@ -348,7 +350,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
         endRef.current?.scrollIntoView({ behavior: "instant" });
       }
     });
-  }, [messages.length]);
+  }, [lastMessageId]);
 
   const scrollToBottom = useCallback(() => {
     const viewport = scrollAreaRef.current?.querySelector(
@@ -530,9 +532,11 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
                     ))}
                   </div>
                 )}
-                <p className="text-sm text-muted-foreground">
-                  This is the beginning of your conversation.
-                </p>
+                {!dmHasMore && (
+                  <p className="text-sm text-muted-foreground">
+                    This is the beginning of your conversation.
+                  </p>
+                )}
               </div>
               <DMThread dmId={dm.id} currentUserId={currentUserId} />
               <div ref={endRef} />
