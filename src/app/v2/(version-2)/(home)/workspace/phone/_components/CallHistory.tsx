@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { PhoneIncoming, PhoneOutgoing, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { formatClock, formatWhen, reasonText } from "../_lib/number";
-import type { PhoneCall } from "../_lib/types";
-import { voiceApi } from "../_lib/voice-api";
+import { useCachedQuery } from "@/hooks/use-cached-query";
+import { fetchCallHistory, PHONE_NS, phoneKey, usePhoneScope } from "../_lib/phone-cache";
 
 interface CallHistoryProps {
   refreshKey: number;
@@ -16,21 +16,15 @@ interface CallHistoryProps {
 }
 
 export default function CallHistory({ refreshKey, onCall, disabled }: CallHistoryProps) {
-  const [calls, setCalls] = useState<PhoneCall[] | undefined>(undefined);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      const result = await voiceApi.calls(30);
-      setCalls(result.calls);
-      setError("");
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Could not load call history");
-    }
-  }, []);
+  // The last known history shows at once and is refreshed on open and after every call (refreshKey).
+  const { data: calls, error: failure, revalidate } = useCachedQuery(phoneKey(usePhoneScope(), PHONE_NS.calls), fetchCallHistory, {
+    revalidateOnFocus: false,
+  });
+  const error = failure ? (failure instanceof Error ? failure.message : "Could not load call history") : "";
+  const load = useCallback(() => revalidate().catch(() => undefined), [revalidate]);
 
   useEffect(() => {
-    void load();
+    if (refreshKey > 0) void load();
   }, [load, refreshKey]);
 
   const unsettled = calls?.some((call) => call.status === "dialing" || call.status === "ringing" || call.status === "answered");

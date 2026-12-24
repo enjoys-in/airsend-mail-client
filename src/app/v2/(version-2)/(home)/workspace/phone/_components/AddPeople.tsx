@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Link2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCachedQuery } from "@/hooks/use-cached-query";
+import { fetchColleagues, PHONE_NS, phoneKey, usePhoneScope } from "../_lib/phone-cache";
 import type { Colleague, IntercomParticipant } from "../_lib/types";
-import { intercomApi } from "../_lib/voice-api";
 
 interface AddPeopleProps {
   participants: IntercomParticipant[];
@@ -15,25 +16,13 @@ interface AddPeopleProps {
 const refreshMs = 6000;
 
 export default function AddPeople({ participants, onInvite, onGuestLink }: AddPeopleProps) {
-  const [people, setPeople] = useState<Colleague[] | undefined>(undefined);
+  // Same cached list as the Colleagues tab, refreshed more often while a call is open.
+  const { data: people } = useCachedQuery(phoneKey(usePhoneScope(), PHONE_NS.colleagues), fetchColleagues, {
+    refreshInterval: refreshMs,
+  });
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const result = await intercomApi.colleagues();
-      setPeople(result.colleagues);
-    } catch {
-      setPeople([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), refreshMs);
-    return () => window.clearInterval(timer);
-  }, [load]);
 
   const engaged = new Set(
     participants.filter((person) => person.state === "ringing" || person.state === "joined").map((person) => person.email),

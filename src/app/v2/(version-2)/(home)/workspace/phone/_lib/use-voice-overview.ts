@@ -1,33 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { voiceApi } from "./voice-api";
+import { useCachedQuery } from "@/hooks/use-cached-query";
+import { fetchOverview, PHONE_NS, phoneKey, usePhoneScope } from "./phone-cache";
 import type { VoiceOverview } from "./types";
 
-let pending: Promise<VoiceOverview | null> | null = null;
-
-function loadOverview(force = false): Promise<VoiceOverview | null> {
-  if (!pending || force) {
-    pending = voiceApi.me().catch(() => {
-      pending = null;
-      return null;
-    });
-  }
-  return pending;
-}
-
+/**
+ * undefined while nothing is known yet, null when the overview could not be loaded (calling outside numbers is off).
+ * The stored overview shows at once; it is re-asked when the phone page opens (at most once a minute), not on focus.
+ */
 export function useVoiceOverview(): VoiceOverview | null | undefined {
-  const [overview, setOverview] = useState<VoiceOverview | null | undefined>(undefined);
-
-  useEffect(() => {
-    let alive = true;
-    loadOverview().then((value) => {
-      if (alive) setOverview(value);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  return overview;
+  const { data, error } = useCachedQuery(phoneKey(usePhoneScope(), PHONE_NS.overview), fetchOverview, {
+    staleTime: 60_000,
+    revalidateOnFocus: false,
+  });
+  if (data !== undefined) return data;
+  return error ? null : undefined;
 }

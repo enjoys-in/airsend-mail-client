@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import { Phone, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import type { Colleague } from "../_lib/types";
-import { intercomApi } from "../_lib/voice-api";
+import { useCachedQuery } from "@/hooks/use-cached-query";
+import { fetchColleagues, PHONE_NS, phoneKey, usePhoneScope } from "../_lib/phone-cache";
 
 interface ColleaguesProps {
   onCall: (extension: string) => void;
@@ -16,24 +15,12 @@ interface ColleaguesProps {
 const refreshMs = 8000;
 
 export default function Colleagues({ onCall, disabled }: ColleaguesProps) {
-  const [people, setPeople] = useState<Colleague[] | undefined>(undefined);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      const result = await intercomApi.colleagues();
-      setPeople(result.colleagues);
-      setError("");
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Could not load colleagues");
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), refreshMs);
-    return () => window.clearInterval(timer);
-  }, [load]);
+  // The last known list (presence included) shows at once; presence refreshes every few seconds.
+  const { data: people, error: failure, revalidate } = useCachedQuery(phoneKey(usePhoneScope(), PHONE_NS.colleagues), fetchColleagues, {
+    refreshInterval: refreshMs,
+  });
+  const error = failure ? (failure instanceof Error ? failure.message : "Could not load colleagues") : "";
+  const load = () => revalidate().catch(() => undefined);
 
   if (error && !people) {
     return (

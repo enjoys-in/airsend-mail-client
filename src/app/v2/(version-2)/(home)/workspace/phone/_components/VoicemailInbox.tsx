@@ -16,12 +16,20 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatClock, formatWhen } from "../_lib/number";
+import { useCachedQuery } from "@/hooks/use-cached-query";
+import { fetchVoicemails, PHONE_NS, phoneKey, usePhoneScope } from "../_lib/phone-cache";
 import type { PhoneVoicemail } from "../_lib/types";
 import { voiceApi } from "../_lib/voice-api";
 
 export default function VoicemailInbox() {
-  const [items, setItems] = useState<PhoneVoicemail[] | undefined>(undefined);
-  const [error, setError] = useState("");
+  // The last known list shows at once and refreshes in the background; the audio is fetched by id, never stored.
+  const {
+    data: items,
+    error: failure,
+    revalidate,
+    mutate,
+  } = useCachedQuery(phoneKey(usePhoneScope(), PHONE_NS.voicemails), fetchVoicemails, { revalidateOnFocus: false });
+  const error = failure ? (failure instanceof Error ? failure.message : "Could not load voicemail") : "";
   const [playing, setPlaying] = useState<string | undefined>(undefined);
   const [loadingAudio, setLoadingAudio] = useState<string | undefined>(undefined);
   const [pendingDelete, setPendingDelete] = useState<PhoneVoicemail | undefined>(undefined);
@@ -40,20 +48,9 @@ export default function VoicemailInbox() {
     setPlaying(undefined);
   }, []);
 
-  const load = useCallback(async () => {
-    try {
-      const result = await voiceApi.voicemails();
-      setItems(result.voicemails);
-      setError("");
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Could not load voicemail");
-    }
-  }, []);
+  const load = () => revalidate().catch(() => undefined);
 
-  useEffect(() => {
-    void load();
-    return stop;
-  }, [load, stop]);
+  useEffect(() => stop, [stop]);
 
   const toggle = async (item: PhoneVoicemail) => {
     if (playing === item.id) {
@@ -90,7 +87,7 @@ export default function VoicemailInbox() {
     if (playing === target.id) stop();
     try {
       await voiceApi.deleteVoicemail(target.id);
-      setItems((current) => current?.filter((entry) => entry.id !== target.id));
+      void mutate((current) => current?.filter((entry) => entry.id !== target.id));
       toast.success("Voicemail deleted");
     } catch (failure) {
       toast.error(failure instanceof Error ? failure.message : "Could not delete the voicemail");

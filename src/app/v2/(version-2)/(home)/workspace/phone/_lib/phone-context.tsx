@@ -8,6 +8,8 @@ import IncomingCallDialog from "../_components/IncomingCallDialog";
 import type { IncomingCall, IntercomMe } from "./types";
 import { usePhoneCall } from "./use-phone-call";
 import { intercomApi, VoiceApiError } from "./voice-api";
+import { getCached, removeCached, setCached } from "@/lib/cache";
+import { isCallingOff, PHONE_NS, phoneKey, usePhoneScope } from "./phone-cache";
 
 type PhoneCallApi = ReturnType<typeof usePhoneCall>;
 
@@ -39,9 +41,26 @@ export function PhoneProvider({ children, enabled = true }: { children: ReactNod
   const [callingDisabled, setCallingDisabled] = useState(false);
   const [incoming, setIncoming] = useState<IncomingCall | undefined>(undefined);
   const busyRef = useRef(false);
+  const scope = usePhoneScope();
+  const meKey = phoneKey(scope, PHONE_NS.me);
+  const meKeyRef = useRef(meKey);
+  meKeyRef.current = meKey;
   const ringRef = useRef<HTMLAudioElement | null>(null);
 
   busyRef.current = call.state.phase === "starting" || call.state.phase === "dialing" || call.state.phase === "connected";
+
+  // The stored profile (extension, SIP address, name) shows at once; the server's answer below replaces it, and
+  // only that answer opens the call stream.
+  useEffect(() => {
+    if (!enabled || !meKey) return;
+    let alive = true;
+    void getCached<IntercomMe>(meKey).then((cached) => {
+      if (alive && cached) setMe((current) => (current === undefined ? cached : current));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [enabled, meKey]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -54,6 +73,7 @@ export function PhoneProvider({ children, enabled = true }: { children: ReactNod
       .then((self) => {
         if (!alive) return;
         setMe(self);
+        if (meKeyRef.current) void setCached(meKeyRef.current, self);
         source = new EventSource(intercomApi.streamUrl(), { withCredentials: true });
         source.addEventListener("incoming", (event) => {
           try {
@@ -77,6 +97,8 @@ export function PhoneProvider({ children, enabled = true }: { children: ReactNod
         if (!alive) return;
         setCallingDisabled(error instanceof VoiceApiError && error.code === "CALLING_DISABLED");
         setMe(null);
+        // Calling is off (or the account is gone): forget the stored profile. A network failure keeps it.
+        if (isCallingOff(error) && meKeyRef.current) void removeCached(meKeyRef.current);
       });
 
     return () => {
