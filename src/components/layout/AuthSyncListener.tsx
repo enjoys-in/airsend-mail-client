@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useAppDispatch } from "@/store/hooks";
 import { setLogout as setUserLogout } from "@/store/slices/account";
 import { setLogout as setAdminLogout } from "@/store/slices/account/admin";
-import { onRemoteLogout } from "@/lib/auth-sync";
+import { onRemoteLogout, wipeUserMailData } from "@/lib/auth-sync";
 
 const normalize = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path);
 
@@ -29,9 +29,12 @@ const AuthSyncListener = () => {
                 void 0;
             }
             dispatch(setUserLogout());
-            if (path.startsWith("/v2") && path !== "/v2") {
-                window.location.replace("/v2");
-            }
+            // Wipe before leaving the page, so a full navigation does not cut it short
+            void wipeUserMailData().finally(() => {
+                if (path.startsWith("/v2") && path !== "/v2") {
+                    window.location.replace("/v2");
+                }
+            });
         });
     }, [dispatch]);
 

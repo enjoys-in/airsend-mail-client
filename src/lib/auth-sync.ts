@@ -33,8 +33,15 @@ function isLogoutMessage(value: unknown): value is LogoutMessage {
   )
 }
 
+/** A signed-out user's mail stays nowhere in the browser: IndexedDB, keys and decrypted mails in memory. */
+export function wipeUserMailData(): Promise<void> {
+  // Loaded on demand: the mail modules import the API client, which imports this file
+  return import("@/lib/mail/local-mail-data").then((m) => m.wipeLocalMailData()).catch(() => undefined)
+}
+
 export function broadcastLogout(scope: AuthScope): void {
   if (typeof window === "undefined") return
+  if (scope === "user") void wipeUserMailData()
   const message: LogoutMessage = { type: "logout", scope, sender: senderId, sentAt: Date.now() }
 
   const live = getChannel()
