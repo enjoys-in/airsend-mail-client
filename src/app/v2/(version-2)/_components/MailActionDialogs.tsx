@@ -22,6 +22,7 @@ export function MailActionDialogs() {
   return (
     <Dialog open={!!dialog} onOpenChange={(open) => !open && close()}>
       {dialog?.kind === "move" && <MoveDialog dialog={dialog} onDone={close} />}
+      {dialog?.kind === "snooze" && <SnoozeDialog dialog={dialog} onDone={close} />}
       {dialog?.kind === "block" && <BlockDialog dialog={dialog} onDone={close} />}
       {dialog?.kind === "add_to_tasks" && <AddToTasksDialog dialog={dialog} onDone={close} />}
     </Dialog>
@@ -29,7 +30,9 @@ export function MailActionDialogs() {
 }
 
 function MoveDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "move" }>; onDone: () => void }) {
-  const targets = useMoveTargets().filter((t) => t.path.toLowerCase() !== dialog.currentFolder.toLowerCase())
+  const targets = useMoveTargets().filter(
+    (t) => ![dialog.currentFolder.toLowerCase(), "snoozed"].includes(t.path.toLowerCase()),
+  )
   const [busy, setBusy] = useState(false)
 
   const move = async (folderPath: string) => {
@@ -59,6 +62,52 @@ function MoveDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "m
           </button>
         ))}
       </div>
+    </DialogContent>
+  )
+}
+
+/** "YYYY-MM-DDTHH:mm" in local time, the value format of a datetime-local input. */
+function localInputValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function SnoozeDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "snooze" }>; onDone: () => void }) {
+  const [value, setValue] = useState(() => {
+    const d = new Date(Date.now() + 24 * 3600 * 1000)
+    d.setHours(8, 0, 0, 0)
+    return localInputValue(d)
+  })
+  const [busy, setBusy] = useState(false)
+  const until = new Date(value)
+  const valid = !Number.isNaN(until.getTime()) && until.getTime() > Date.now()
+
+  const snooze = async () => {
+    if (!valid) return
+    setBusy(true)
+    const outcome = await runMailAction(
+      { action: "snooze", message_id: dialog.ids, until: until.toISOString() },
+      dialog.currentFolder,
+    )
+    setBusy(false)
+    if (outcome === "done") onDone()
+  }
+
+  return (
+    <DialogContent className="sm:max-w-sm">
+      <DialogHeader>
+        <DialogTitle>Snooze until</DialogTitle>
+        <DialogDescription>The mail leaves the inbox and comes back at this time.</DialogDescription>
+      </DialogHeader>
+      <Input type="datetime-local" value={value} min={localInputValue(new Date())} onChange={(e) => setValue(e.target.value)} />
+      <DialogFooter>
+        <Button variant="outline" onClick={onDone}>
+          Cancel
+        </Button>
+        <Button disabled={!valid || busy} onClick={() => void snooze()}>
+          Snooze
+        </Button>
+      </DialogFooter>
     </DialogContent>
   )
 }

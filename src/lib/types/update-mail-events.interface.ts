@@ -27,7 +27,11 @@ type MailAction =
     | "unimportance"
     | "move-to-folder"
     | "add_label"
-    | "remove_label";
+    | "remove_label"
+    | "snooze"
+    | "unsnooze"
+    | "mute"
+    | "unmute";
 export interface MailEventData {
     action: MailAction;
     id?: number[]
@@ -36,4 +40,6 @@ export interface MailEventData {
     folder_path?: string
     /** Label path for add_label / remove_label (the `path` from get-folder-labels?type=LABEL). */
     label?: string
+    /** When a snoozed mail comes back to the inbox (RFC3339). */
+    until?: string
 }

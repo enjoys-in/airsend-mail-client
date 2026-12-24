@@ -10,6 +10,8 @@ import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 export type MailDialog =
   /** Pick the folder for a move / move_all */
   | { kind: "move"; action: "move" | "move_all"; ids: string[]; currentFolder: string }
+  /** Pick when snoozed mail comes back */
+  | { kind: "snooze"; ids: string[]; currentFolder: string }
   /** Confirm blocking the senders (or their whole domains) of these mails */
   | { kind: "block"; domain: boolean; ids: string[]; currentFolder: string }
   /** Pick the project a task is created in */

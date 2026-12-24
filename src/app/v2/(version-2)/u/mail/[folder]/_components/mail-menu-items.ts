@@ -6,10 +6,14 @@
 
 import { useMemo, type ElementType } from "react";
 import {
+  AlarmClockOff,
   AlertTriangle,
   Archive,
   ArchiveRestore,
+  Bell,
+  BellOff,
   CheckSquare,
+  Clock,
   Download,
   ExternalLink,
   FileCode,
@@ -68,6 +72,26 @@ export interface MailLabel {
   title: string;
 }
 
+/** RFC3339 for `days` from today at `hour`:00 local time. */
+function at(days: number, hour: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+}
+
+/** Quick snooze times: later today (until 5 pm), tomorrow morning, next Monday morning, or a picked time. */
+function snoozeOptions(): { key: string; label: string; request: MailMenuRequest }[] {
+  const now = new Date();
+  const daysToMonday = ((8 - now.getDay()) % 7) || 7;
+  return [
+    ...(now.getHours() < 17 ? [{ key: "later", label: "Later today (6 PM)", request: { action: "snooze", until: at(0, 18) } }] : []),
+    { key: "tomorrow", label: "Tomorrow (8 AM)", request: { action: "snooze", until: at(1, 8) } },
+    { key: "next_week", label: "Next week (Mon 8 AM)", request: { action: "snooze", until: at(daysToMonday, 8) } },
+    { key: "pick", label: "Pick date & time…", request: { action: "snooze" } },
+  ];
+}
+
 /** Used when the folder list has not loaded yet. Trash is "deleted", Spam/Junk is "spam". */
 export const DEFAULT_MOVE_TARGETS: MoveTarget[] = [
   { title: "Inbox", path: "inbox" },
@@ -90,7 +114,10 @@ export function buildMailMenu({
 }): MailMenuEntry[] {
   const tags = new Set(mail.tags ?? []);
   const current = folder.toLowerCase();
-  const targets = (moveTargets.length ? moveTargets : DEFAULT_MOVE_TARGETS).filter((t) => t.path.toLowerCase() !== current);
+  // Snoozing needs a time, so the snoozed folder is not a move target.
+  const targets = (moveTargets.length ? moveTargets : DEFAULT_MOVE_TARGETS).filter(
+    (t) => t.path.toLowerCase() !== current && t.path.toLowerCase() !== "snoozed",
+  );
   const sep = (key: string): MailMenuEntry => ({ type: "separator", key });
 
   return [
@@ -167,6 +194,16 @@ export function buildMailMenu({
       ? [{ type: "item", key: "restore", label: "Restore", icon: Undo2, request: { action: "restore" } } as MailMenuEntry]
       : []),
     sep("s3"),
+    current === "snoozed"
+      ? { type: "item", key: "unsnooze", label: "Unsnooze", icon: AlarmClockOff, request: { action: "unsnooze" } }
+      : { type: "sub", key: "snooze", label: "Snooze", icon: Clock, items: snoozeOptions() },
+    {
+      type: "item",
+      key: "mute",
+      label: mail.is_muted ? "Unmute" : "Mute",
+      icon: mail.is_muted ? Bell : BellOff,
+      request: { action: mail.is_muted ? "unmute" : "mute" },
+    },
     { type: "item", key: "add_to_tasks", label: "Add to Tasks", icon: CheckSquare, request: { action: "add_to_tasks" } },
     { type: "item", key: "block", label: "Block sender", icon: UserX, request: { action: "block" } },
     { type: "item", key: "open_new_window", label: "Open in new window", icon: ExternalLink, request: { action: "open_new_window" } },

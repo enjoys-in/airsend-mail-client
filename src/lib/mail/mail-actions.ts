@@ -28,6 +28,8 @@ export interface MailActionRequest {
   folder_path?: string;
   /** Label path for add_label / remove_label */
   label?: string;
+  /** RFC3339 time a snooze ends */
+  until?: string;
   /** Set once the user confirmed an action that asks first (block) */
   confirmed?: boolean;
 }
@@ -68,6 +70,10 @@ const SERVER_ACTIONS = new Set([
   "unspam",
   "add_label",
   "remove_label",
+  "snooze",
+  "unsnooze",
+  "mute",
+  "unmute",
   "move",
   "move_all",
   "move-to-folder",
@@ -95,6 +101,8 @@ const REMOVING_ACTIONS = new Set([
   "unspam",
   "report_spam",
   "restore",
+  "snooze",
+  "unsnooze",
 ]);
 
 /** What a flag-style action changes on the row, applied locally once the server confirms. */
@@ -109,6 +117,8 @@ const FLAG_UPDATES: Record<string, Partial<GetAllMailsPayload>> = {
   read: { is_read: true },
   mark_as_unread: { is_read: false },
   unread: { is_read: false },
+  mute: { is_muted: true },
+  unmute: { is_muted: false },
 };
 
 /** The mail row for an id: from the list on screen, the opened mail, or IndexedDB. */
@@ -306,6 +316,10 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
       useMailDialogStore.getState().open({ kind: "move", action, ids, currentFolder });
       return "dialog";
     }
+    if (action === "snooze" && !request.until) {
+      useMailDialogStore.getState().open({ kind: "snooze", ids, currentFolder });
+      return "dialog";
+    }
 
     let body: ApiResponse<MailEventResult | null>;
     if (action in POST_ACTIONS) {
@@ -320,6 +334,7 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
         message_id: ids,
         ...(request.folder_path && { folder_path: request.folder_path }),
         ...(request.label && { label: request.label }),
+        ...(request.until && { until: request.until }),
       };
       const { data: res } = await API.handleMailEvents(data, currentFolder);
       body = res as ApiResponse<MailEventResult | null>;

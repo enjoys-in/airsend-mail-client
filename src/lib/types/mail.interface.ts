@@ -143,6 +143,10 @@ export interface GetAllMailsPayload {
     timestamp: string | undefined;
     /** Set by the server on rows served from the stream before they are flushed to the DB. */
     is_partial?: boolean;
+    /** The thread is muted (mute / unmute). */
+    is_muted?: boolean;
+    /** When a snoozed mail comes back to the inbox (RFC3339), null when not snoozed. */
+    snoozed_until?: string | null;
 }
 
 export interface PGPKeyPair {

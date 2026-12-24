@@ -101,7 +101,9 @@ export function ListFolders() {
 
     useEffect(() => {
         if (!cachedMailboxes) return;
-        if (cachedMailboxes.length === 0 && !initialSyncRef.current) {
+        // Refresh from the API once per load, also over a cache: mailboxes the server adds later (such as
+        // "snoozed") never showed up for an account that already had a cached list.
+        if (!initialSyncRef.current) {
             initialSyncRef.current = true;
             syncMailboxAndLables();
         }

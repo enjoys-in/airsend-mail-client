@@ -1,4 +1,4 @@
-import { Archive, File, Inbox, Send, Trash, Folder, Mailbox } from "lucide-react";
+import { Archive, Clock, File, Inbox, Send, Trash, Folder, Mailbox } from "lucide-react";
 
 export const MailBoxIcon = ({name}:{name: string}) => {
     let Icon = Folder
@@ -21,6 +21,9 @@ export const MailBoxIcon = ({name}:{name: string}) => {
             break;
         case "archive":
             Icon = Archive
+            break;
+        case "snoozed":
+            Icon = Clock
             break;
         case "trash":
         case "deleted":
