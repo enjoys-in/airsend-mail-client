@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -19,12 +20,24 @@ import { useMoveTargets } from "../u/mail/[folder]/_components/mail-menu-items"
 export function MailActionDialogs() {
   const dialog = useMailDialogStore((s) => s.dialog)
   const close = useMailDialogStore((s) => s.close)
+  const router = useRouter()
+  const params = useParams()
+  // The mail left the folder: an opened one closes, back to the list (as the message menu does for its own actions)
+  const moved = () => {
+    const opened = params?.message_id as string | undefined
+    const done = dialog
+    close()
+    if (done && "ids" in done && opened && done.ids.includes(opened)) {
+      useMailStore.getState().setSelectedMail(null as never)
+      router.push(`/v2/u/mail/${done.currentFolder}`)
+    }
+  }
   return (
     <Dialog open={!!dialog} onOpenChange={(open) => !open && close()}>
-      {dialog?.kind === "move" && <MoveDialog dialog={dialog} onDone={close} />}
-      {dialog?.kind === "snooze" && <SnoozeDialog dialog={dialog} onDone={close} />}
+      {dialog?.kind === "move" && <MoveDialog dialog={dialog} onDone={moved} />}
+      {dialog?.kind === "snooze" && <SnoozeDialog dialog={dialog} onDone={close} onMoved={moved} />}
       {dialog?.kind === "block" && <BlockDialog dialog={dialog} onDone={close} />}
-      {dialog?.kind === "unspam" && <UnspamDialog dialog={dialog} onDone={close} />}
+      {dialog?.kind === "unspam" && <UnspamDialog dialog={dialog} onDone={close} onMoved={moved} />}
       {dialog?.kind === "add_to_tasks" && <AddToTasksDialog dialog={dialog} onDone={close} />}
     </Dialog>
   )
@@ -73,7 +86,7 @@ function localInputValue(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function SnoozeDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "snooze" }>; onDone: () => void }) {
+function SnoozeDialog({ dialog, onDone, onMoved }: { dialog: Extract<MailDialog, { kind: "snooze" }>; onDone: () => void; onMoved: () => void }) {
   const [value, setValue] = useState(() => {
     const d = new Date(Date.now() + 24 * 3600 * 1000)
     d.setHours(8, 0, 0, 0)
@@ -91,7 +104,7 @@ function SnoozeDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: 
       dialog.currentFolder,
     )
     setBusy(false)
-    if (outcome === "done") onDone()
+    if (outcome === "done") onMoved()
   }
 
   return (
@@ -127,7 +140,7 @@ function useSenders(ids: string[]): { addresses: string[]; domains: string[] } {
 }
 
 /** "Not spam": moves the mail to the inbox, and can always allow its senders or their whole domains. */
-function UnspamDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "unspam" }>; onDone: () => void }) {
+function UnspamDialog({ dialog, onDone, onMoved }: { dialog: Extract<MailDialog, { kind: "unspam" }>; onDone: () => void; onMoved: () => void }) {
   const [busy, setBusy] = useState(false)
   const { addresses, domains } = useSenders(dialog.ids)
   const many = dialog.ids.length > 1
@@ -139,7 +152,7 @@ function UnspamDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: 
       dialog.currentFolder,
     )
     setBusy(false)
-    if (outcome === "done") onDone()
+    if (outcome === "done") onMoved()
   }
 
   const option = "h-auto w-full justify-start whitespace-normal py-2 text-left"
