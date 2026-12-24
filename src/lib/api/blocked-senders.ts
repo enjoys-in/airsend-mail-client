@@ -7,6 +7,16 @@
 
 import { instance } from "@/lib/api/api.instance";
 import type { ApiResponse } from "@/lib/types";
+import { accountScope, cacheKey, setCached, type Fetcher } from "@/lib/cache";
+
+/** The list in the shared SWR cache (settings show it at once); every change below writes the server's answer. */
+export const blockedSendersKey = (scope: string) => cacheKey(scope, "settings:blocked-senders");
+
+function remember(entries: string[]): string[] {
+  const scope = accountScope();
+  if (scope) void setCached(blockedSendersKey(scope), entries).catch(() => undefined);
+  return entries;
+}
 
 type EntriesResponse = ApiResponse<{ entries: string[] } | null>;
 
@@ -19,14 +29,19 @@ export const blockedSendersApi = {
   list: async (): Promise<string[]> =>
     entriesOf((await instance.get<EntriesResponse>("/api/v1/blocked-senders")).data, "Could not load the blocked senders"),
 
+  /** Fetcher for useCachedQuery(blockedSendersKey(scope), …). */
+  fetcher: (async () => blockedSendersApi.list()) as Fetcher<string[]>,
+
   /** Adds entries; resolves to the whole list after the change. */
   add: async (entries: string[]): Promise<string[]> =>
-    entriesOf((await instance.post<EntriesResponse>("/api/v1/blocked-senders", { entries })).data, "Could not block that sender"),
+    remember(entriesOf((await instance.post<EntriesResponse>("/api/v1/blocked-senders", { entries })).data, "Could not block that sender")),
 
   /** Removes one entry; resolves to the whole list after the change. */
   remove: async (entry: string): Promise<string[]> =>
-    entriesOf(
-      (await instance.delete<EntriesResponse>(`/api/v1/blocked-senders/${encodeURIComponent(entry)}`)).data,
-      "Could not unblock that sender",
+    remember(
+      entriesOf(
+        (await instance.delete<EntriesResponse>(`/api/v1/blocked-senders/${encodeURIComponent(entry)}`)).data,
+        "Could not unblock that sender",
+      ),
     ),
 };

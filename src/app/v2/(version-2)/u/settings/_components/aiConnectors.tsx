@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Activity, Bot, Check, Copy, KeyRound, Loader2, Plug, Trash2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,15 @@ import {
     type McpPermission,
     type McpScope,
     errorMessage,
+    type McpActivityPage,
+    type McpInfo,
 } from "@/lib/api/mcp";
+import { cacheKey, getCached, setCached, updateCached } from "@/lib/cache";
+import { useAppSelector } from "@/store/hooks";
+
+// Server info, connected apps and the latest activity show at once from the shared cache (per account) and are
+// refreshed from the API. API keys are never cached: their list always comes from the API.
+const MCP_NS = { info: "settings:mcp-info", connections: "settings:mcp-connections", activity: "settings:mcp-activity" } as const;
 
 /** Used until /mcp/info answers (or when it lists no servers). */
 const DEFAULT_SERVERS: { scope: string; url: string }[] = [
@@ -71,6 +79,46 @@ export default function AiConnectors({ email: _email }: { email: string }) {
     const [keys, setKeys] = useState<McpApiKey[]>([]);
     const [connections, setConnections] = useState<McpConnection[]>([]);
     const [loading, setLoading] = useState(true);
+    const [keysLoaded, setKeysLoaded] = useState(false);
+    const answered = useRef(false);
+    const activityAnswered = useRef(false);
+    const cacheScope = useAppSelector((s) => s.accounts?.currAccount?.email)?.trim().toLowerCase();
+    const mcpKey = useCallback((ns: string) => (cacheScope ? cacheKey(cacheScope, ns) : null), [cacheScope]);
+
+    const applyInfo = useCallback((info: McpInfo | null | undefined) => {
+        const listed = info?.servers ?? [];
+        if (listed.length > 0) setServers(listed);
+        if (info?.mail_permissions?.length) setMailPermissions(info.mail_permissions);
+    }, []);
+    const applyActivity = useCallback((page: McpActivityPage | null | undefined) => {
+        setActivity(page?.items ?? []);
+        setActivityNext(page?.next_before ?? null);
+        setRetentionDays(page?.retention_days ?? null);
+    }, []);
+
+    // The stored copy first: the page shows without waiting (keys say "Loading" until the API answers)
+    useEffect(() => {
+        const infoKey = mcpKey(MCP_NS.info);
+        const connKey = mcpKey(MCP_NS.connections);
+        const activityKey = mcpKey(MCP_NS.activity);
+        if (!infoKey || !connKey || !activityKey) return;
+        let alive = true;
+        void Promise.all([
+            getCached<McpInfo>(infoKey),
+            getCached<McpConnection[]>(connKey),
+            getCached<McpActivityPage>(activityKey),
+        ]).then(([info, conns, page]) => {
+            // The API's answer, if it came first, wins
+            if (!alive || answered.current || !info || !conns) return;
+            applyInfo(info);
+            setConnections(conns);
+            if (page && !activityAnswered.current) applyActivity(page);
+            setLoading(false);
+        });
+        return () => {
+            alive = false;
+        };
+    }, [mcpKey, applyInfo, applyActivity]);
     const [name, setName] = useState("");
     const [expiryDays, setExpiryDays] = useState(0);
     const [creating, setCreating] = useState(false);
@@ -80,18 +128,21 @@ export default function AiConnectors({ email: _email }: { email: string }) {
     const load = useCallback(async () => {
         try {
             const [info, keyRes, connRes] = await Promise.all([McpApi.info(), McpApi.listKeys(), McpApi.listConnections()]);
-            const listed = info.data.result?.servers ?? [];
-            if (listed.length > 0) setServers(listed);
-            const perms = info.data.result?.mail_permissions;
-            if (perms?.length) setMailPermissions(perms);
+            applyInfo(info.data.result);
             setKeys(keyRes.data.result ?? []);
+            setKeysLoaded(true);
+            answered.current = true;
             setConnections(connRes.data.result ?? []);
+            const infoKey = mcpKey(MCP_NS.info);
+            const connKey = mcpKey(MCP_NS.connections);
+            if (infoKey && info.data.result) void setCached(infoKey, info.data.result).catch(() => undefined);
+            if (connKey) void setCached(connKey, connRes.data.result ?? []).catch(() => undefined);
         } catch (err) {
             toast({ title: "Could not load AI connectors", description: errorMessage(err), variant: "destructive" });
         } finally {
             setLoading(false);
         }
-    }, [toast]);
+    }, [toast, applyInfo, mcpKey]);
 
     useEffect(() => {
         load();
@@ -102,15 +153,23 @@ export default function AiConnectors({ email: _email }: { email: string }) {
         try {
             const { data } = await McpApi.activity(before);
             const page = data.result;
-            setActivity((list) => (before ? [...list, ...(page?.items ?? [])] : page?.items ?? []));
-            setActivityNext(page?.next_before ?? null);
-            setRetentionDays(page?.retention_days ?? null);
+            if (before) {
+                setActivity((list) => [...list, ...(page?.items ?? [])]);
+                setActivityNext(page?.next_before ?? null);
+                setRetentionDays(page?.retention_days ?? null);
+            } else {
+                // Only the newest page is stored; older pages are loaded on demand
+                activityAnswered.current = true;
+                applyActivity(page);
+                const activityKey = mcpKey(MCP_NS.activity);
+                if (activityKey && page) void setCached(activityKey, page).catch(() => undefined);
+            }
         } catch (err) {
             toast({ title: "Could not load the activity", description: errorMessage(err), variant: "destructive" });
         } finally {
             setLoadingActivity(false);
         }
-    }, [toast]);
+    }, [toast, applyActivity, mcpKey]);
 
     useEffect(() => {
         loadActivity();
@@ -174,6 +233,8 @@ export default function AiConnectors({ email: _email }: { email: string }) {
         try {
             await McpApi.revokeConnection(c.id);
             setConnections((cs) => cs.filter((x) => x.id !== c.id));
+            const connKey = mcpKey(MCP_NS.connections);
+            if (connKey) void updateCached<McpConnection[]>(connKey, (cs) => cs?.filter((x) => x.id !== c.id)).catch(() => undefined);
         } catch (err) {
             toast({ title: "Could not remove access", description: errorMessage(err), variant: "destructive" });
         }
@@ -304,7 +365,9 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                         <p className="text-xs text-muted-foreground">Calendar keys have full access to your calendars.</p>
                     )}
 
-                    {keys.length === 0 ? (
+                    {!keysLoaded ? (
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading keys…</p>
+                    ) : keys.length === 0 ? (
                         <p className="text-sm text-muted-foreground">No API keys.</p>
                     ) : (
                         <ul className="divide-y">

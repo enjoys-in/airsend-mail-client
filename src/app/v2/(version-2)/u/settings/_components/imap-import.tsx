@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -10,6 +10,9 @@ import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { API } from "@/lib/api/handler"
 import type { ImapRemoteFolder, ImportJob } from "@/lib/types/mail-import"
+import { useCachedQuery } from "@/hooks/use-cached-query"
+import { cacheKey, type Fetcher } from "@/lib/cache"
+import { useAppSelector } from "@/store/hooks"
 
 const POLL_MS = 3000
 const isActive = (job: ImportJob) => job.status === "queued" || job.status === "running"
@@ -24,6 +27,12 @@ const STATUS_LABEL: Record<ImportJob["status"], string> = {
   cancelled: "Cancelled",
 }
 
+const fetchJobs: Fetcher<ImportJob[]> = async () => {
+  const { data } = await API.listImports()
+  if (!data?.success || !Array.isArray(data.result)) throw new Error(data?.message || "Could not load the imports")
+  return data.result
+}
+
 /** Import mail from another IMAP server into this mailbox, with per-folder progress. */
 export function ImapImport() {
   const [host, setHost] = useState("")
@@ -34,16 +43,20 @@ export function ImapImport() {
   const [folders, setFolders] = useState<ImapRemoteFolder[] | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState<"folders" | "start" | null>(null)
-  const [jobs, setJobs] = useState<ImportJob[]>([])
+  // Past and running imports show at once from the shared cache; the list is refreshed when the page opens and the
+  // running ones keep polling the API (each answer is written back).
+  const scope = useAppSelector((s) => s.accounts?.currAccount?.email)?.trim().toLowerCase()
+  const { data: cachedJobs, mutate } = useCachedQuery(scope ? cacheKey(scope, "settings:import-jobs") : null, fetchJobs, {
+    revalidateOnFocus: false,
+  })
+  const jobs = useMemo(() => cachedJobs ?? [], [cachedJobs])
+  const setJobs = useCallback(
+    (next: (list: ImportJob[]) => ImportJob[]) => void mutate((current) => next(current ?? [])),
+    [mutate],
+  )
 
   const server = () => ({ host: host.trim(), port: Number(port) || 993, tls, username: username.trim(), password })
   const formReady = Boolean(host.trim() && username.trim() && password)
-
-  useEffect(() => {
-    API.listImports()
-      .then(({ data }) => data?.success && Array.isArray(data.result) && setJobs(data.result))
-      .catch(() => {})
-  }, [])
 
   // Poll the jobs still in progress
   const jobsRef = useRef(jobs)
@@ -60,7 +73,7 @@ export function ImapImport() {
       if (byId.size > 0) setJobs((list) => list.map((j) => byId.get(j.id) ?? j))
     }, POLL_MS)
     return () => clearInterval(timer)
-  }, [hasActive])
+  }, [hasActive, setJobs])
 
   const loadFolders = async () => {
     if (!formReady || busy) return
@@ -102,7 +115,7 @@ export function ImapImport() {
     } catch (error) {
       toast.error(apiMessage(error, "Could not cancel the import"))
     }
-  }, [])
+  }, [setJobs])
 
   const toggle = (path: string, on: boolean) =>
     setSelected((prev) => {

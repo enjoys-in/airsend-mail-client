@@ -12,6 +12,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/use-toast";
 import { API } from "@/lib/api/handler";
 import { useMailStore } from "@/store/mails";
+import { useCachedQuery } from "@/hooks/use-cached-query";
+import { cacheKey } from "@/lib/cache";
 
 type ShareRole = "read" | "manage" | "send_as";
 type ScopeType = "mailbox" | "folders";
@@ -26,9 +28,32 @@ export default function SharedAccessSettings({ email }: { email: string }) {
         [allMailboxes, allFolders],
     );
 
-    const [loading, setLoading] = useState(true);
-    const [shares, setShares] = useState<any[]>([]);
-    const [invitations, setInvitations] = useState<any[]>([]);
+    // Who has access shows at once from the cache and refreshes in the background. Invite links (accept_url
+    // carries a one-time token) are kept in memory from the latest answer only, never stored.
+    const [acceptUrls, setAcceptUrls] = useState<Map<string, string>>(() => new Map());
+    const sharesQuery = useCachedQuery<{ shares: any[]; invitations: any[] }>(
+        email ? cacheKey(email, "settings:mailbox-shares") : null,
+        async () => {
+            const { data } = await API.listMailboxShares(email);
+            if (!data?.success) throw new Error(data?.message || "Could not load shares");
+            const invitations: any[] = data.result?.invitations || [];
+            setAcceptUrls(new Map(invitations.filter((i) => i?.accept_url).map((i) => [String(i.id), String(i.accept_url)])));
+            return {
+                shares: data.result?.shares || [],
+                invitations: invitations.map((inv) => {
+                    const rest = { ...inv };
+                    delete rest.accept_url;
+                    delete rest.token;
+                    return rest;
+                }),
+            };
+        },
+        { revalidateOnFocus: false },
+    );
+    const loading = sharesQuery.isLoading;
+    const shares = sharesQuery.data?.shares ?? [];
+    const invitations = sharesQuery.data?.invitations ?? [];
+    const acceptUrlOf = (inv: any): string | undefined => acceptUrls.get(String(inv.id));
 
     const [inviteeEmail, setInviteeEmail] = useState("");
     const [inviteeName, setInviteeName] = useState("");
@@ -37,29 +62,20 @@ export default function SharedAccessSettings({ email }: { email: string }) {
     const [selectedFolders, setSelectedFolders] = useState<number[]>([]);
     const [submitting, setSubmitting] = useState(false);
 
-    const loadShares = useCallback(async () => {
-        if (!email) return;
-        setLoading(true);
-        try {
-            const { data } = await API.listMailboxShares(email);
-            if (data?.success && data.result) {
-                setShares(data.result.shares || []);
-                setInvitations(data.result.invitations || []);
-            }
-        } catch (err: any) {
-            toast({
-                title: "Could not load shares",
-                description: err?.response?.data?.message || err?.message,
-                variant: "destructive",
-            });
-        } finally {
-            setLoading(false);
-        }
-    }, [email, toast]);
+    const { revalidate: revalidateShares, error: sharesError } = sharesQuery;
+    const loadShares = useCallback(() => {
+        void revalidateShares().catch(() => undefined);
+    }, [revalidateShares]);
 
     useEffect(() => {
-        loadShares();
-    }, [loadShares]);
+        if (!sharesError) return;
+        const err = sharesError as any;
+        toast({
+            title: "Could not load shares",
+            description: err?.response?.data?.message || err?.message,
+            variant: "destructive",
+        });
+    }, [sharesError, toast]);
 
     const toggleFolder = (id: number) => {
         setSelectedFolders((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -292,12 +308,12 @@ export default function SharedAccessSettings({ email }: { email: string }) {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        {inv.accept_url && (
+                                        {acceptUrlOf(inv) && (
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
                                                 onClick={() => {
-                                                    navigator.clipboard.writeText(inv.accept_url);
+                                                    navigator.clipboard.writeText(acceptUrlOf(inv) ?? "");
                                                     toast({ title: "Invite link copied" });
                                                 }}
                                             >

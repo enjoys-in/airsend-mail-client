@@ -33,7 +33,8 @@ import { cn } from "@/lib/utils"
 import { airsendDB } from "@/db"
 import { SettingsPageHeader, SettingsSection } from "../shared"
 import { toast } from "sonner"
-import { blockedSendersApi } from "@/lib/api/blocked-senders"
+import { blockedSendersApi, blockedSendersKey } from "@/lib/api/blocked-senders"
+import { useCachedQuery } from "@/hooks/use-cached-query"
 
 // Define the validation schema
 const emailOrDomainRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$|^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
@@ -72,8 +73,19 @@ export default function EmailSettingsForm({ email }: { email: string }) {
   const [newBlockedSender, setNewBlockedSender] = useState("")
   // Blocked senders live on the server (the mail menu's Block actions add to the same list): read and changed
   // through the API, never saved from this form
-  const [blockedSenders, setBlockedSenders] = useState<string[] | null>(null)
-  const [blockedSendersError, setBlockedSendersError] = useState("")
+  // Shown at once from the shared cache, refreshed from the API in the background; add/remove write the server's answer.
+  const accountEmail = currAccount?.email?.trim().toLowerCase()
+  const blockedQuery = useCachedQuery(accountEmail ? blockedSendersKey(accountEmail) : null, blockedSendersApi.fetcher, {
+    revalidateOnFocus: false,
+  })
+  const blockedSenders = blockedQuery.data ?? null
+  const blockedSendersError =
+    blockedQuery.error && blockedSenders === null
+      ? blockedQuery.error instanceof Error
+        ? blockedQuery.error.message
+        : "Could not load the blocked senders"
+      : ""
+  const setBlockedSenders = (entries: string[]) => void blockedQuery.mutate(entries)
   const [blockedSenderBusy, setBlockedSenderBusy] = useState<string | null>(null)
   const [newBlockedRecipient, setNewBlockedRecipient] = useState("")
   const [newCatchAllEmail, setNewCatchAllEmail] = useState("")
@@ -143,19 +155,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
       setIsSubmitting(false)
     }
   }
-
-  useEffect(() => {
-    let alive = true
-    blockedSendersApi
-      .list()
-      .then((entries) => alive && setBlockedSenders(entries))
-      .catch((err: unknown) => {
-        if (alive) setBlockedSendersError(err instanceof Error ? err.message : "Could not load the blocked senders")
-      })
-    return () => {
-      alive = false
-    }
-  }, [email])
 
   /** An address, a domain, or "@domain" */
   const isBlockableSender = (value: string) => emailOrDomainRegex.test(value.replace(/^@/, ""))
