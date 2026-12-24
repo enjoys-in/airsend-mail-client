@@ -11,31 +11,17 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
-import { X, Plus, CalendarIcon, Ban, Inbox, MessageSquare, Palmtree, Check, Sliders } from "lucide-react"
+import { X, Plus, Ban, Inbox, MessageSquare, Palmtree, Check, Sliders } from "lucide-react"
 import { useSettingsStore } from "@/store/settings"
 import { useAppSelector } from "@/store/hooks"
-import { Calendar } from "@/components/ui/calendar"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { format } from "date-fns"
-import { cn } from "@/lib/utils"
+import { Form } from "@/components/ui/form"
 import { airsendDB } from "@/db"
 import { SettingsPageHeader, SettingsSection } from "../shared"
 import { toast } from "sonner"
 import { blockedSendersApi, blockedSendersKey } from "@/lib/api/blocked-senders"
 import { AllowedSendersCard } from "./allowed-senders-card"
 import { useCachedQuery } from "@/hooks/use-cached-query"
+import { VacationResponder } from "./vacationResponder"
 
 // Define the validation schema
 const emailOrDomainRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$|^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
@@ -56,12 +42,6 @@ const formSchema = z.object({
     enabled: z.boolean().optional(),
     ON_NEW_MESSAGE: z.any().optional(),
     ON_REPLY_MESSAGE: z.any().optional(),
-  }),
-  vacationSender: z.object({
-    enabled: z.boolean().optional(),
-    message: z.string().min(1, "Message is required").optional(),
-    startDate: z.string().optional(),
-    endDate: z.string().optional(),
   }),
 })
 
@@ -103,12 +83,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
         ON_NEW_MESSAGE: "",
         ON_REPLY_MESSAGE: "",
       },
-      vacationSender: {
-        enabled: false,
-        message: "",
-        startDate: "",
-        endDate: "",
-      },
     },
   })
   const { reset } = form
@@ -140,13 +114,11 @@ export default function EmailSettingsForm({ email }: { email: string }) {
         blocked_recepient_domain: data.blockedRecipients.map((r) => r.value).filter(Boolean) as string[],
         catch_emails: data.catchAllEmails.map((c) => c.value).filter(Boolean) as string[],
         auto_reply: data.autoReply,
-        vacationSender: data.vacationSender,
       }
       await airsendDB.updateMultipleNestedItems("settings", currAccount.email, {
         "settings.blocked_recepient_domain": obj.blocked_recepient_domain,
         "settings.catch_emails": obj.catch_emails,
         "settings.auto_reply": data.autoReply as any || {},
-        "settings.vacationSender": data.vacationSender as any || {},
       })
       setSettings(obj as any)
       toast.success("Email configuration updated")
@@ -208,7 +180,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
         blockedRecipients: settings?.blocked_recepient_domain?.map((domain) => ({ value: domain })) || [],
         catchAllEmails: settings?.catch_emails?.map((e) => ({ value: e })) || [{ value: "*" }],
         autoReply: settings?.auto_reply || { enabled: false, ON_NEW_MESSAGE: "", ON_REPLY_MESSAGE: "" },
-        vacationSender: settings?.vacationSender || { enabled: false, message: "", startDate: "", endDate: "" },
       })
     }
   }, [settings, reset])
@@ -469,124 +440,8 @@ export default function EmailSettingsForm({ email }: { email: string }) {
 
             {/* ---- Vacation Tab ---- */}
             <TabsContent value="vacation" className="space-y-6 pt-2">
-              <Card className="rounded-2xl border-border/70 bg-card/70 shadow-xs">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-base sm:text-lg">Out of Office Responder</CardTitle>
-                      <CardDescription className="text-xs sm:text-sm">
-                        Notify senders that you are away during a scheduled date range
-                      </CardDescription>
-                    </div>
-                    <Controller
-                      name="vacationSender.enabled"
-                      control={form.control}
-                      render={({ field }) => (
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          id="vacation-enabled"
-                        />
-                      )}
-                    />
-                  </div>
-                </CardHeader>
-                {form.watch("vacationSender.enabled") && (
-                  <CardContent className="space-y-4 pt-2 border-t border-border/40 animate-in fade-in duration-150">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Start Date */}
-                      <FormField
-                        control={form.control}
-                        name="vacationSender.startDate"
-                        render={({ field }) => (
-                          <FormItem className="flex flex-col space-y-1">
-                            <FormLabel className="text-xs font-medium">Start Date</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant="outline"
-                                    className={cn(
-                                      "w-full h-9 pl-3 text-left font-normal text-xs sm:text-sm rounded-xl",
-                                      !field.value && "text-muted-foreground"
-                                    )}
-                                  >
-                                    {field.value ? (
-                                      format(new Date(field.value), "PPP")
-                                    ) : (
-                                      <span>Pick start date</span>
-                                    )}
-                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                  mode="single"
-                                  selected={field.value ? new Date(field.value) : undefined}
-                                  onSelect={(date: any) => field.onChange(date?.toISOString())}
-                                />
-                              </PopoverContent>
-                            </Popover>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      {/* End Date */}
-                      <FormField
-                        control={form.control}
-                        name="vacationSender.endDate"
-                        render={({ field }) => (
-                          <FormItem className="flex flex-col space-y-1">
-                            <FormLabel className="text-xs font-medium">End Date</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant="outline"
-                                    className={cn(
-                                      "w-full h-9 pl-3 text-left font-normal text-xs sm:text-sm rounded-xl",
-                                      !field.value && "text-muted-foreground"
-                                    )}
-                                  >
-                                    {field.value ? (
-                                      format(new Date(field.value), "PPP")
-                                    ) : (
-                                      <span>Pick return date</span>
-                                    )}
-                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                  mode="single"
-                                  selected={field.value ? new Date(field.value) : undefined}
-                                  onSelect={(date: any) => field.onChange(date?.toISOString())}
-                                />
-                              </PopoverContent>
-                            </Popover>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="vacation-message" className="text-xs sm:text-sm font-medium">
-                        Vacation Auto-Reply Message
-                      </Label>
-                      <textarea
-                        id="vacation-message"
-                        className="w-full min-h-[120px] p-3 text-xs sm:text-sm border rounded-xl bg-background/80 outline-none focus:ring-1 focus:ring-primary"
-                        placeholder="I am currently away and will have limited access to email until [return date]."
-                        {...form.register("vacationSender.message")}
-                      />
-                    </div>
-                  </CardContent>
-                )}
-              </Card>
+              {/* Saved on its own (PUT /api/v1/vacation), not with the Save button below */}
+              <VacationResponder />
             </TabsContent>
           </Tabs>
 

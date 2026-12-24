@@ -4,6 +4,7 @@ import { SpotToolbar } from '../../_components/SpotToolbar'
 import { MailList } from '../../_components/mail'
 import { MobileMailHeader } from './_components/MobileMailHeader'
 import MailSplitWrapper from './_components/MailSplitWrapper'
+import { VacationBanner } from './_components/VacationBanner'
 
 const MailTemplate = ({ children }: { children: React.ReactNode }) => {
 
@@ -11,6 +12,7 @@ const MailTemplate = ({ children }: { children: React.ReactNode }) => {
         <div className="flex flex-col flex-1 min-w-0">
             <MobileMailHeader />
             <SpotToolbar />
+            <VacationBanner />
             <MailList>
                 <MailSplitWrapper>
                     {children}
