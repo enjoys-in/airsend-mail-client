@@ -44,7 +44,9 @@ export function PhoneProvider({ children, enabled = true }: { children: ReactNod
   const scope = usePhoneScope();
   const meKey = phoneKey(scope, PHONE_NS.me);
   const meKeyRef = useRef(meKey);
-  meKeyRef.current = meKey;
+  useEffect(() => {
+    meKeyRef.current = meKey;
+  }, [meKey]);
   const ringRef = useRef<HTMLAudioElement | null>(null);
 
   busyRef.current = call.state.phase === "starting" || call.state.phase === "dialing" || call.state.phase === "connected";
