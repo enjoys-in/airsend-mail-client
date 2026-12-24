@@ -1,49 +1,66 @@
-// First: finishes a sign-out wipe that a navigation cut short, before this database opens
-import "./wipe-pending"
-import Dexie, { type Table } from "dexie"
+// First: finishes a device wipe that a navigation cut short, before this store opens
+import { pendingWipeResumed } from "./wipe-pending"
+import { createDexieBackend, DEXIE_BODY_DB_NAME } from "./mail-body/dexie-backend"
+import { removeSqliteBodyFiles } from "./mail-body/opfs-files"
+import { selectBodyBackend } from "./mail-body/select-backend"
+import { MAX_BODY_BYTES, type BodyBackend, type MailBodyEntry } from "./mail-body/types"
 
 /**
- * IndexedDB copy of mail bodies, PGP ciphertext only (see lib/mail/load-raw-mail.ts).
- * Decryption keys never come here: they stay in memory (lib/mail/mail-keys.ts). Drafts are never stored.
- * A database of its own so the mail database's schema/versions are never touched.
+ * The device copy of mail bodies, PGP ciphertext only (see lib/mail/load-raw-mail.ts): lookups go
+ * memory LRU → this store → the API with If-None-Match. Decryption keys never come here: they stay
+ * in memory (lib/mail/mail-keys.ts). Drafts are never stored.
+ *
+ * Stored in browser SQLite (sqlite-wasm on the opfs-sahpool VFS, in a dedicated worker:
+ * mail-body/sqlite.worker.ts), table bodies(mailbox, message_id, chiper_text, key_version, rev,
+ * size, cached_at, last_access) with an LRU index on (mailbox, last_access). Where that cannot
+ * start (old Safari, Firefox private mode, a worker failure, the pool held by another tab) the
+ * IndexedDB store `airsend-mailbody` is used instead, so mail always works. When SQLite runs, the
+ * old IndexedDB copy is dropped (a cache; it refills from the API).
+ *
+ * Caps: 5,000 bodies per mailbox, 200 MB in all (least recently used go first), no body over
+ * 10 MB, and nothing stored when the device is short of space.
  */
-export interface MailBodyEntry {
-  /** The mailbox the copy belongs to (own or shared), lowercase. */
-  mailbox: string
-  message_id: string
-  /** Armored PGP message, as get-encoded-mail returns it. */
-  chiper_text: string
-  /** Version of the mailbox key it was encrypted for. */
-  key_version: string
-  rev: string | number
-  /** chiper_text length (bytes, armored text is ASCII). */
-  size: number
-  cached_at: number
-  last_access: number
-}
+export type { MailBodyEntry }
+export { MAX_BODY_BYTES }
 
-class MailBodyDatabase extends Dexie {
-  bodies!: Table<MailBodyEntry, [string, string]>
-
-  constructor() {
-    super("airsend-mailbody")
-    this.version(1).stores({ bodies: "[mailbox+message_id], mailbox, last_access, [mailbox+last_access]" })
-  }
-}
+/** Room left free on the device before a body is stored. */
+const STORAGE_HEADROOM_BYTES = 50 * 1024 * 1024
 
 const isBrowser = typeof window !== "undefined" && typeof indexedDB !== "undefined"
 
-/** Null on the server (SSR) and where IndexedDB is unavailable; every caller handles that. */
-export const mailBodyDb: MailBodyDatabase | null = isBrowser ? new MailBodyDatabase() : null
+let backend: Promise<BodyBackend | null> | null = null
 
-/** Bodies over this size are not stored. */
-export const MAX_BODY_BYTES = 10 * 1024 * 1024
-/** Total size kept across all mailboxes. */
-const MAX_TOTAL_BYTES = 200 * 1024 * 1024
-/** Bodies kept per mailbox. */
-const MAX_PER_MAILBOX = 5000
-/** Room left free on the device before a body is stored. */
-const STORAGE_HEADROOM_BYTES = 50 * 1024 * 1024
+function deleteIndexedDbCopy(): Promise<void> {
+  return new Promise((resolve) => {
+    try {
+      const request = indexedDB.deleteDatabase(DEXIE_BODY_DB_NAME)
+      request.onsuccess = request.onerror = request.onblocked = () => resolve()
+    } catch {
+      resolve()
+    }
+  })
+}
+
+/** The store, chosen once per page (SQLite, else IndexedDB); null on the server. */
+function store(): Promise<BodyBackend | null> {
+  if (!isBrowser) return Promise.resolve(null)
+  if (!backend) {
+    backend = pendingWipeResumed.then(() =>
+      selectBodyBackend({
+        sqlite: () => import("./mail-body/sqlite-backend").then((m) => m.createSqliteBackend()),
+        indexeddb: createDexieBackend,
+        onSqlite: deleteIndexedDbCopy,
+        onFallback: (reason) => console.info("[mail-body] using IndexedDB:", reason instanceof Error ? reason.message : reason),
+      }),
+    )
+  }
+  return backend
+}
+
+/** Which store is in use (diagnostics). */
+export async function mailBodyStoreKind(): Promise<BodyBackend["kind"] | null> {
+  return (await store())?.kind ?? null
+}
 
 let estimate: { at: number; free: number } | null = null
 async function freeStorage(): Promise<number> {
@@ -59,97 +76,48 @@ async function freeStorage(): Promise<number> {
 }
 
 export async function getBody(mailbox: string, messageId: string): Promise<MailBodyEntry | undefined> {
-  if (!mailBodyDb) return undefined
   try {
-    const entry = await mailBodyDb.bodies.get([mailbox, messageId])
-    if (entry) void mailBodyDb.bodies.update([mailbox, messageId], { last_access: Date.now() }).catch(() => {})
-    return entry
+    return (await (await store())?.get(mailbox, messageId)) ?? undefined
   } catch {
     return undefined
   }
 }
 
 export async function putBody(entry: Omit<MailBodyEntry, "size" | "cached_at" | "last_access">): Promise<void> {
-  if (!mailBodyDb) return
   const size = entry.chiper_text.length
   if (size > MAX_BODY_BYTES) return
   if ((await freeStorage()) < size + STORAGE_HEADROOM_BYTES) return
   const now = Date.now()
   try {
-    await mailBodyDb.bodies.put({ ...entry, size, cached_at: now, last_access: now })
-    scheduleEviction(entry.mailbox)
+    await (await store())?.put({ ...entry, size, cached_at: now, last_access: now })
   } catch {
-    // quota or a closed database: the body is simply not cached
+    // quota or a closed store: the body is simply not cached
   }
 }
 
 export async function deleteBodies(mailbox: string, messageIds: string[]): Promise<void> {
-  if (!mailBodyDb || messageIds.length === 0) return
-  await mailBodyDb.bodies.bulkDelete(messageIds.map((id) => [mailbox, id] as [string, string])).catch(() => {})
+  if (messageIds.length === 0) return
+  await (await store())?.deleteIds(mailbox, messageIds).catch(() => {})
 }
 
 export async function deleteMailboxBodies(mailbox: string): Promise<void> {
-  if (!mailBodyDb) return
-  await mailBodyDb.bodies.where("mailbox").equals(mailbox).delete().catch(() => {})
+  await (await store())?.deleteMailbox(mailbox).catch(() => {})
 }
 
 /** Drop the bodies of every mailbox not in `keep` (e.g. a shared mailbox whose access was removed). */
 export async function pruneMailboxBodies(keep: string[]): Promise<string[]> {
-  if (!mailBodyDb) return []
-  const allowed = new Set(keep.filter(Boolean).map((m) => m.toLowerCase()))
-  if (allowed.size === 0) return []
   try {
-    const mailboxes = (await mailBodyDb.bodies.orderBy("mailbox").uniqueKeys()) as string[]
-    const gone = mailboxes.filter((m) => !allowed.has(m))
-    for (const mailbox of gone) await deleteMailboxBodies(mailbox)
-    return gone
+    return (await (await store())?.prune(keep)) ?? []
   } catch {
     return []
   }
 }
 
-/** Delete the whole database (logout). Later use reopens it empty. Rejects when the delete fails. */
+/** Delete every stored body (the device wipe): SQLite files and the IndexedDB copy. Rejects when that fails. */
 export async function wipeMailBodies(): Promise<void> {
-  if (!mailBodyDb) return
-  await mailBodyDb.delete({ disableAutoOpen: false })
-}
-
-// ─── Eviction (least recently used first) ───
-
-const pendingMailboxes = new Set<string>()
-let evictionTimer: ReturnType<typeof setTimeout> | null = null
-
-function scheduleEviction(mailbox: string) {
-  pendingMailboxes.add(mailbox)
-  if (evictionTimer) return
-  evictionTimer = setTimeout(() => {
-    evictionTimer = null
-    const mailboxes = [...pendingMailboxes]
-    pendingMailboxes.clear()
-    void evict(mailboxes)
-  }, 2000)
-}
-
-async function evict(mailboxes: string[]): Promise<void> {
-  if (!mailBodyDb) return
-  try {
-    for (const mailbox of mailboxes) {
-      const range = mailBodyDb.bodies.where("[mailbox+last_access]").between([mailbox, Dexie.minKey], [mailbox, Dexie.maxKey])
-      const extra = (await range.count()) - MAX_PER_MAILBOX
-      if (extra > 0) {
-        const oldest = await range.limit(extra).primaryKeys()
-        await mailBodyDb.bodies.bulkDelete(oldest)
-      }
-    }
-
-    let total = 0
-    const over: [string, string][] = []
-    await mailBodyDb.bodies.orderBy("last_access").reverse().each((entry) => {
-      total += entry.size
-      if (total > MAX_TOTAL_BYTES) over.push([entry.mailbox, entry.message_id])
-    })
-    if (over.length > 0) await mailBodyDb.bodies.bulkDelete(over)
-  } catch {
-    // eviction is best effort
-  }
+  if (!isBrowser) return
+  const active = backend ? await backend : null
+  if (active) await active.wipe()
+  await deleteIndexedDbCopy()
+  if (active?.kind !== "sqlite" && !(await removeSqliteBodyFiles())) throw new Error("mail body files are still in use")
 }

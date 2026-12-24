@@ -11,6 +11,8 @@
  * serves an open request only after a pending delete of the same database), then the flag is cleared.
  * Keys and decrypted mails live in memory only, so a new page starts without them anyway.
  */
+import { removeSqliteBodyFiles } from "./mail-body/opfs-files"
+
 export const WIPE_PENDING_KEY = "airsend:wipe-pending"
 /** The `airsend` mail database, the `airsend-mailbody` ciphertext cache and the API cache. */
 export const USER_MAIL_DATABASES = ["airsend", "airsend-mailbody", "airsend-api-cache"] as const
@@ -78,13 +80,25 @@ export async function deleteUserDatabases(skip: readonly string[] = []): Promise
   return (await Promise.all(names.map(deleteDatabase))).every(Boolean)
 }
 
-function resumePendingWipe() {
-  if (typeof window === "undefined" || typeof indexedDB === "undefined" || !isWipePending()) return
-  // On failure the flag stays, and the next page start tries again
-  void deleteUserDatabases().then((ok) => {
-    if (ok) clearWipePending()
-  })
+/** Also the mail bodies' SQLite files (OPFS), which are not an IndexedDB database. */
+export async function deleteUserData(skip: readonly string[] = []): Promise<boolean> {
+  const [dbs, files] = await Promise.all([deleteUserDatabases(skip), removeSqliteBodyFiles()])
+  return dbs && files
 }
 
-// Runs once, when the first module that opens one of these databases is loaded
-resumePendingWipe()
+function resumePendingWipe(): Promise<void> {
+  if (typeof window === "undefined" || typeof indexedDB === "undefined" || !isWipePending()) return Promise.resolve()
+  // On failure the flag stays, and the next page start tries again
+  return deleteUserData().then(
+    (ok) => {
+      if (ok) clearWipePending()
+    },
+    () => undefined,
+  )
+}
+
+/**
+ * Runs once, when the first module that opens one of these stores is loaded. The body store
+ * waits for it before starting its worker (which would hold the files).
+ */
+export const pendingWipeResumed: Promise<void> = resumePendingWipe()
