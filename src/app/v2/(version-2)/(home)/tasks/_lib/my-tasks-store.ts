@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { eventBus } from "@/lib/event-bus";
 import { CustomEventKey } from "@/hooks/use-custom-event";
-import { fetchAssignedTasksResult, tasksApi } from "./tasks-api";
+import { accountScope, cacheKey, cachedFetch, updateCached } from "@/lib/cache";
+import { fetchAssignedTasksResult, tasksApi, type AssignedTasksResult } from "./tasks-api";
 import type { TaskItem, TaskStatus } from "./tasks-types";
 export type { TaskItem, TaskStatus };
 
@@ -19,8 +20,20 @@ export type { TaskItem, TaskStatus };
 //
 // Data comes only from the /task/assigned endpoint. The tasks API's offline
 // fallback (locally stored / seeded tasks) is NOT used, since those aren't
-// necessarily assigned to the current user.
+// necessarily assigned to the current user. The last answer is kept in the
+// shared cache (per account): it shows at once while the list is re-checked.
 // ==========================================================================
+
+/** A cached answer: the list, or that this user has no Tasks access. "unreachable" is never stored. */
+type StoredResult = Exclude<AssignedTasksResult, { status: "unreachable" }>;
+
+class TasksUnreachable extends Error {}
+
+/** Cache key of the signed-in user's assigned tasks; null before sign-in. */
+function myTasksKey(): string | null {
+  const scope = accountScope();
+  return scope ? cacheKey(scope, "workspace:my-tasks") : null;
+}
 
 const CLOSED_STATUSES = new Set<string>(["done", "canceled", "archived"]);
 
@@ -60,18 +73,27 @@ export const useMyTasksStore = create<MyTasksState>()((set, get) => ({
     }
     inFlight = (async () => {
       set({ isLoading: true });
-      try {
-        // The workspace comes from the tasks service's own list for this user (not a constant).
+      const apply = (res: StoredResult) => {
+        if (res.status === "ok") set({ tasks: res.tasks, error: null, noAccess: false, lastFetchedAt: Date.now(), isLoading: false });
+        else set({ tasks: [], error: null, noAccess: true, lastFetchedAt: Date.now(), isLoading: false });
+      };
+      // The workspace comes from the tasks service's own list for this user (not a constant).
+      const fetcher = async (): Promise<StoredResult> => {
         const res = await fetchAssignedTasksResult();
-        if (res.status === "ok") {
-          set({ tasks: res.tasks, error: null, noAccess: false, lastFetchedAt: Date.now() });
-        } else if (res.status === "no-access") {
-          set({ tasks: [], error: null, noAccess: true, lastFetchedAt: Date.now() });
-        } else {
-          set({ error: "Service is not available right now. Please try again in a moment.", noAccess: false });
-        }
-      } catch {
-        set({ error: "Couldn't load your tasks." });
+        if (res.status === "unreachable") throw new TasksUnreachable();
+        return res;
+      };
+      try {
+        const key = myTasksKey();
+        // A stored answer is applied at once; a failed re-check then keeps it on screen.
+        if (key) await cachedFetch<StoredResult>(key, fetcher, { onData: apply });
+        else apply(await fetcher());
+      } catch (err) {
+        set(
+          err instanceof TasksUnreachable
+            ? { error: "Service is not available right now. Please try again in a moment.", noAccess: false }
+            : { error: "Couldn't load your tasks." },
+        );
       } finally {
         set({ isLoading: false });
         inFlight = null;
@@ -87,14 +109,19 @@ export const useMyTasksStore = create<MyTasksState>()((set, get) => ({
   setTaskStatus: async (taskId, status) => {
     const prev = get().tasks.find((t) => t.id === taskId);
     if (!prev) return false;
-    set((s) => ({
-      tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, status } : t)),
-    }));
+    const write = (next: TaskStatus) => {
+      set((s) => ({ tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, status: next } : t)) }));
+      const key = myTasksKey();
+      if (key) {
+        void updateCached<StoredResult>(key, (cur) =>
+          cur?.status === "ok" ? { ...cur, tasks: cur.tasks.map((t) => (t.id === taskId ? { ...t, status: next } : t)) } : cur,
+        ).catch(() => undefined);
+      }
+    };
+    write(status);
     const res = await tasksApi.updateTaskStatus(taskId, status);
     if (!res.isLive) {
-      set((s) => ({
-        tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, status: prev.status } : t)),
-      }));
+      write(prev.status);
       return false;
     }
     return true;
