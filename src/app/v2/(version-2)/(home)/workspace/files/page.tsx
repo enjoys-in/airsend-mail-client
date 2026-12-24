@@ -60,6 +60,7 @@ import {
 import { formatBytes } from "../_lib/file-utils";
 import { useFilePins } from "../_lib/file-pins";
 import { useSharedWithMe } from "../_lib/use-shared-with-me";
+import { cachedValue, patchCachedRead } from "../_lib/ws-cached";
 import { useFilesViewMode } from "../_lib/use-files-view-mode";
 import { useAutoRefresh } from "../_lib/use-auto-refresh";
 import { revalidate, ROUTE_TTL_MS, AUTO_REFRESH_MS } from "../_lib/workspace-cache";
@@ -91,6 +92,14 @@ const CATEGORIES = [
   { id: "code", label: "Code" },
   { id: "shared", label: "Shared with me" },
 ];
+
+
+/** What the storage banner needs, cached as one read. */
+interface FilesStorageSnapshot {
+  account: StorageAccount | null;
+  org: FilesOrganization | null;
+  drive: OrgDriveInfo | null;
+}
 
 export default function FilesPage() {
   return (
@@ -180,32 +189,38 @@ function FilesHubContent() {
     }
     const info = await getOrgDriveInfo(account);
     setDriveInfo(info);
+    patchCachedRead<FilesStorageSnapshot>(currentUserId, "files-storage", undefined, (cur) => ({ ...cur, drive: info }));
   };
 
+  // Storage account, organization and usage: the stored copy at once, then the files service's answer.
   useEffect(() => {
     let cancelled = false;
-    setStorage(undefined);
     setStorageError(null);
-    Promise.all([getOrgStorage(), getFilesOrganization()])
-      .then(async ([s, org]) => {
+    cachedValue<FilesStorageSnapshot, FilesStorageSnapshot>(
+      currentUserId,
+      "files-storage",
+      undefined,
+      async () => {
+        const [account, org] = await Promise.all([getOrgStorage(), getFilesOrganization()]);
+        return { account, org, drive: account ? await getOrgDriveInfo(account) : null };
+      },
+      (v) => v,
+      (v) => {
         if (cancelled) return;
-        setStorage(s);
-        setOrganization(org);
-        if (s) {
-          const info = await getOrgDriveInfo(s);
-          if (!cancelled) setDriveInfo(info);
-        }
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setStorage(null);
-        setDriveInfo(null);
-        setStorageError(filesErrorMessage(err, "Could not check your organization's storage"));
-      });
+        setStorage(v.account);
+        setOrganization(v.org);
+        setDriveInfo(v.drive);
+      },
+    ).catch((err) => {
+      if (cancelled) return;
+      setStorage(null);
+      setDriveInfo(null);
+      setStorageError(filesErrorMessage(err, "Could not check your organization's storage"));
+    });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [currentUserId]);
 
   const teamUploads = pendingUploads.filter((u) => u.contextType === "team" && u.contextId === activeTeamId);
   const channelsInTeam = channels.filter((c) => isValidUUID(c.id) && (!activeTeamId || c.teamId === activeTeamId));
@@ -282,7 +297,7 @@ function FilesHubContent() {
   const handleRefresh = () =>
     withSpinner(async () => {
       if (showShared) {
-        if (await shared.reload()) toast.success("Shared files refreshed");
+        if (await shared.reload(true)) toast.success("Shared files refreshed");
         else toast.error("Could not refresh the shared files");
       } else {
         await refreshAll(true);

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useChatStore } from "../../_lib/chat-store";
+import { cachedValue, patchCachedRead } from "../../_lib/ws-cached";
 import {
   filesErrorMessage,
   listShareUsers,
@@ -44,11 +45,20 @@ export function SharePeoplePanel({ fileId }: { fileId: string }) {
   const [sharing, setSharing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  const email = useChatStore((s) => s.currentUserId);
+  /** Applies a change to the list on screen and to its stored copy. */
+  const change = (fn: (list: ShareUser[]) => ShareUser[]) => {
+    setShares((l) => fn(l ?? []));
+    patchCachedRead<ShareUser[]>(email, "share-users", fileId, fn);
+  };
+
   useEffect(() => {
     let cancelled = false;
     setShares(null);
-    listShareUsers(fileId)
-      .then((s) => !cancelled && setShares(s))
+    // Who it is shared with: the stored list at once, then the files service's answer.
+    cachedValue(email, "share-users", fileId, () => listShareUsers(fileId), (v) => v, (s) => {
+      if (!cancelled) setShares(s);
+    })
       .catch((err) => {
         if (cancelled) return;
         setShares([]);
@@ -57,7 +67,7 @@ export function SharePeoplePanel({ fileId }: { fileId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [fileId]);
+  }, [fileId, email]);
 
   const taken = new Set([...emails, ...(shares ?? []).map((s) => s.sharedWith)].map(lower));
   const q = lower(query);
@@ -91,7 +101,7 @@ export function SharePeoplePanel({ fileId }: { fileId: string }) {
     setSharing(true);
     try {
       const added = await shareWithUsers(fileId, list);
-      setShares((s) => [...added, ...(s ?? []).filter((x) => !added.some((a) => a.id === x.id))]);
+      change((s) => [...added, ...s.filter((x) => !added.some((a) => a.id === x.id))]);
       setEmails([]);
       setQuery("");
       toast.success(`Shared with ${list.length === 1 ? list[0] : `${list.length} people`}`);
@@ -106,7 +116,7 @@ export function SharePeoplePanel({ fileId }: { fileId: string }) {
     setBusyId(s.id);
     try {
       await removeShareUser(s.id);
-      setShares((l) => (l ?? []).filter((x) => x.id !== s.id));
+      change((l) => l.filter((x) => x.id !== s.id));
       toast.success(`Removed ${s.sharedWith}`);
     } catch (err) {
       toast.error(filesErrorMessage(err, "Could not remove access"));
