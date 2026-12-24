@@ -28,6 +28,7 @@ import {
   type RuleForm,
 } from "./rule-form"
 import { LIVE_ACTIONS, LIVE_FIELDS, useRuleTargets } from "./rule-targets"
+import { ForwardTargetBadge, useForwardTargets } from "./forwardTargetBadge"
 
 interface RuleBuilderProps {
   initial: RuleForm
@@ -68,6 +69,9 @@ export function RuleBuilder({ initial, otherNames, saving, onSave, onCancel, onT
   const actionChoices = (current: RuleActionType) =>
     [...LIVE_ACTIONS, ...(LIVE_ACTIONS.includes(current) ? [] : [current])].filter((t) => t === current || !usedActions.has(t))
   const sends = form.actions.some((a) => a.type === "forward" || a.type === "redirect")
+  // Whether forwarding addresses need confirming (null: the server doesn't, or hasn't answered yet)
+  const forwardTargets = useForwardTargets()
+  const confirms = !!forwardTargets.data
 
   const submit = () => {
     setSubmitted(true)
@@ -348,6 +352,9 @@ export function RuleBuilder({ initial, otherNames, saving, onSave, onCancel, onT
               </div>
             )}
             {(a.type === "forward" || a.type === "redirect") && (
+              <ForwardTargetBadge address={a.value} query={forwardTargets} />
+            )}
+            {(a.type === "forward" || a.type === "redirect") && (
               <div className="flex items-center gap-1.5 pl-0.5">
                 <Checkbox
                   id={`spam-${i}`}
@@ -365,7 +372,10 @@ export function RuleBuilder({ initial, otherNames, saving, onSave, onCancel, onT
         {sends && (
           <p className="flex items-start gap-1.5 text-[11px] sm:text-xs text-amber-700 dark:text-amber-400">
             <TriangleAlert className="size-3.5 shrink-0 mt-px" />
-            The address isn&apos;t verified: check it&apos;s right and that its owner wants this mail. Forwarded mail counts against your sending limits.
+            {confirms
+              ? "A new address gets an email with a confirmation link when you save. Nothing is forwarded until the link is clicked."
+              : "The address isn't verified: check it's right and that its owner wants this mail."}{" "}
+            Forwarded mail counts against your sending limits.
             {form.actions.some((a) => a.type === "redirect") && " Redirected messages are moved to your Trash."}
           </p>
         )}

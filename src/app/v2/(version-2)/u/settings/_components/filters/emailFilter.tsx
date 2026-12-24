@@ -62,6 +62,8 @@ import { folderDisplayName, useRuleTargets } from "./rule-targets"
 import { RuleBuilder } from "./ruleBuilder"
 import { RuleTestPanel } from "./ruleTestPanel"
 import { ApplyRulePanel } from "./applyRulePanel"
+import { useForwardTargets } from "./forwardTargetBadge"
+import { forwardAddressStatus } from "@/lib/api/forward-targets"
 
 /** Query params "Create rule from this message" opens this page with (/v2/u/settings?rule_from=…#filters). */
 const PREFILL_PARAMS = ["rule_from", "rule_subject", "rule_message_id"] as const
@@ -155,6 +157,9 @@ export default function EmailFilters({ email }: { email: string }) {
   const rules = rulesQuery.data
   const { folders } = useRuleTargets()
   const describe = (rule: MailRule) => describeRule(rule, (p) => folderDisplayName(p, folders))
+  // Saving a rule with a new forward/redirect address makes the server mail it a confirmation link
+  const forwardTargets = useForwardTargets()
+  const sendsMail = (rule: Pick<MailRule, "actions">) => rule.actions.some((a) => a.type === "forward" || a.type === "redirect")
 
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState<Editing | null>(editingFromUrl)
@@ -206,7 +211,14 @@ export default function EmailFilters({ email }: { email: string }) {
       : await persist(null, () => mailRulesApi.create(rule), "Could not create the rule")
     if (saved) {
       setEditing(null)
-      toast.success(exists ? "Rule updated" : "Rule created")
+      // Addresses that weren't known before this save have just been mailed a confirmation link
+      const linked = rule.actions.flatMap((a) =>
+        (a.type === "forward" || a.type === "redirect") && forwardAddressStatus(forwardTargets.data, a.to) === "unknown" ? [a.to] : [],
+      )
+      if (sendsMail(rule)) void forwardTargets.revalidate()
+      toast.success(exists ? "Rule updated" : "Rule created", linked.length
+        ? { description: `A confirmation link was sent to ${linked.join(", ")}. Nothing is forwarded until it is clicked.` }
+        : undefined)
     }
   }
 
