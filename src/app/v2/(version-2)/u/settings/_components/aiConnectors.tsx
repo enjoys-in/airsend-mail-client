@@ -33,7 +33,9 @@ const DEFAULT_SERVERS: { scope: string; url: string }[] = [
     { scope: "mail", url: "https://api.airsend.in/mcp" },
     { scope: "calendar", url: "https://calender.airsend.in/mcp" },
 ];
-const SCOPE_NAMES: Record<string, string> = { mail: "Mail", calendar: "Calendar" };
+const SCOPE_NAMES: Record<string, string> = { mail: "Mail", calendar: "Calendar", api: "AirSend account" };
+/** Airsend API scopes a "Sign in with AirSend" grant (scope "api") holds, as apiv2's apiScopes.ts names them. */
+const API_SCOPE_LABELS: Record<string, string> = { "meet.rooms": "AirSend Meet meetings" };
 const scopeName = (scope: string) => SCOPE_NAMES[scope] ?? scope;
 const OUTCOME_LABELS: Record<McpActivityItem["outcome"], string> = { ok: "ok", denied: "denied", error: "error", rate_limited: "rate limited" };
 const EXPIRY_OPTIONS = [
@@ -177,8 +179,11 @@ export default function AiConnectors({ email: _email }: { email: string }) {
 
     const serverUrl = (s: string) => servers.find((x) => x.scope === s)?.url ?? "";
     const permissionLabel = (id: string) => mailPermissions.find((p) => p.id === id)?.label ?? id;
-    const describeAccess = (s: string, perms?: string[]) =>
-        s === "mail" ? (perms?.length ? perms.map(permissionLabel).join(", ") : permissionLabel("mail.read")) : "full calendar access";
+    const describeAccess = (s: string, perms?: string[]) => {
+        if (s === "mail") return perms?.length ? perms.map(permissionLabel).join(", ") : permissionLabel("mail.read");
+        if (s === "api") return perms?.length ? perms.map((p) => API_SCOPE_LABELS[p] ?? p).join(", ") : "no permissions";
+        return "full calendar access";
+    };
     const credentialName = (item: McpActivityItem) =>
         item.client_name ||
         keys.find((k) => k.id === item.credential_id)?.name ||

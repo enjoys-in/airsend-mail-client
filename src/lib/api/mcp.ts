@@ -33,8 +33,11 @@ export type McpConsentRequest = {
     scope: string
     resource: string
     email?: string
-    /** Mail only (empty for calendar): what the user can allow, each with its default. */
+    /** Mail permissions, or for "api" (Sign in with AirSend) the API scopes asked for; empty for calendar. */
     permissions?: McpPermission[]
+    /** A built-in Airsend app (e.g. AirSend Desktop), not a self-registered client */
+    first_party?: boolean
+    login_hint?: string
 }
 
 /** A mail permission an MCP credential can carry (mail.read, mail.compose, mail.send, mail.organize, mail.delete). */

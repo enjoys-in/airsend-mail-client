@@ -9,6 +9,7 @@ import {
     CalendarDays,
     CheckCircle2,
     Globe,
+    KeyRound,
     Loader2,
     Mail,
     ShieldCheck,
@@ -45,6 +46,8 @@ export default function Page() {
 const ACCESS: Record<string, { title: string; items: string[] }> = {
     // Mail access is listed per permission below (the user picks them)
     mail: { title: "Airsend Mail", items: [] },
+    // "Sign in with AirSend" (e.g. the desktop app): the API scopes are listed as permissions below
+    api: { title: "AirSend account", items: ["Stay signed in on this device until you remove its access"] },
     calendar: {
         title: "Airsend Calendar",
         items: [
@@ -121,7 +124,7 @@ function Consent() {
 
     const access = ACCESS[request.scope] ?? { title: request.resource, items: ["Use this Airsend service on your behalf"] }
     const permissions = request.permissions ?? []
-    const ScopeIcon = request.scope === "mail" ? Mail : CalendarDays
+    const ScopeIcon = request.scope === "mail" ? Mail : request.scope === "api" ? KeyRound : CalendarDays
     const togglePermission = (id: string, on: boolean) =>
         setAllowed((prev) => {
             const next = new Set(prev)
@@ -194,13 +197,23 @@ function Consent() {
                 <dt className="text-xs font-medium text-slate-500 dark:text-neutral-400">App</dt>
                 <dd className="flex min-w-0 items-center justify-end gap-2">
                     <span className="truncate font-medium text-slate-900 dark:text-white">{request.client_name}</span>
-                    <Badge
-                        variant="outline"
-                        className="shrink-0 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300"
-                        title="The app chose this name itself"
-                    >
-                        self-reported
-                    </Badge>
+                    {request.first_party ? (
+                        <Badge
+                            variant="outline"
+                            className="shrink-0 border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+                            title="An app made by Airsend"
+                        >
+                            Airsend app
+                        </Badge>
+                    ) : (
+                        <Badge
+                            variant="outline"
+                            className="shrink-0 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300"
+                            title="The app chose this name itself"
+                        >
+                            self-reported
+                        </Badge>
+                    )}
                 </dd>
                 <dt className="text-xs font-medium text-slate-500 dark:text-neutral-400">Returns to</dt>
                 <dd
