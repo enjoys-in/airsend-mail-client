@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -136,7 +137,6 @@ export default function DomainsPage() {
 
     // Settings form state
     const [settingsOrg, setSettingsOrg] = React.useState("")
-    const [settingsCatchAll, setSettingsCatchAll] = React.useState(false)
     const [settingsAutoSync, setSettingsAutoSync] = React.useState(true)
 
     const filtered = React.useMemo(() => {
@@ -195,7 +195,6 @@ export default function DomainsPage() {
     const openSettings = (domain: IDomain) => {
         setSelectedDomain(domain)
         setSettingsOrg(domain.org_id || "")
-        setSettingsCatchAll(false)
         setSettingsAutoSync(true)
         setIsSettingsOpen(true)
     }
@@ -204,7 +203,7 @@ export default function DomainsPage() {
         if (!selectedDomain) return
         try {
             const effectiveOrg = settingsOrg && settingsOrg !== "none" ? settingsOrg : null
-            await API.updateDomain(selectedDomain.id, { org_id: effectiveOrg, catch_all: settingsCatchAll, auto_sync: settingsAutoSync })
+            await API.updateDomain(selectedDomain.id, { org_id: effectiveOrg, auto_sync: settingsAutoSync })
             const org = effectiveOrg ? organizations.find((o) => o.id === effectiveOrg) : null
             setDomains((prev) =>
                 prev.map((d) =>
@@ -474,14 +473,18 @@ export default function DomainsPage() {
                             </Select>
                         </div>
                         <Separator />
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-3">
                             <div className="space-y-0.5">
                                 <Label>Catch-all address</Label>
                                 <p className="text-xs text-muted-foreground">
                                     Route all unmatched addresses to a default mailbox
                                 </p>
                             </div>
-                            <Switch checked={settingsCatchAll} onCheckedChange={setSettingsCatchAll} />
+                            {selectedDomain && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={`/h-panel/domains/${selectedDomain.id}`}>Set on the domain page</Link>
+                                </Button>
+                            )}
                         </div>
                         <div className="flex items-center justify-between">
                             <div className="space-y-0.5">

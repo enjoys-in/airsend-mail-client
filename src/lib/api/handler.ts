@@ -369,6 +369,15 @@ export class API {
         return instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/wildcard`), data)
     }
 
+    // CATCH-ALL: mail to an address of the domain that has no mailbox goes to one of its mailboxes
+    static getDomainCatchAll(domainId: string) {
+        return instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/catch-all`))
+    }
+    /** mailbox may be left out (the stored one is kept); send_as lets it also send as the caught addresses. */
+    static updateDomainCatchAll(domainId: string, data: { enabled: boolean; mailbox?: string; send_as?: boolean }) {
+        return instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/catch-all`), data)
+    }
+
     // ACCOUNT WEBHOOKS (signed HTTPS mail events, several per mailbox)
     static getWebhookEvents() { return instance.get(adminRoutes('/webhooks/events')) }
     static listWebhooks(account?: string) {

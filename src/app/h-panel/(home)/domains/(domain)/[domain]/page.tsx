@@ -12,6 +12,7 @@ import { AdditonalForm } from './_components.tsx/additonal-form'
 import RecordsTable from './_components.tsx/records-table'
 import { WorkspaceToggle } from './_components.tsx/workspace-toggle'
 import { WildcardSubdomains } from './_components.tsx/wildcard-subdomains'
+import { CatchAllCard } from './_components.tsx/catch-all'
 import { DomainTabs } from './_components.tsx/domain-tabs'
 import { DomainStatusPill } from '../../_components/domain-status'
 
@@ -69,6 +70,8 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
           domainName={result.domain_name}
           initialEnabled={result.workspace_enabled ?? false}
         />
+
+        <CatchAllCard domainId={result.id} />
 
         <WildcardSubdomains domainId={result.id} />
       </div>
