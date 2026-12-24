@@ -1,7 +1,6 @@
 "use client"
 
 import React from "react"
-import { clearWorkspaceCache } from "@/app/v2/(version-2)/(home)/workspace/_lib/workspace-cache"
 import { useChatStore } from "@/app/v2/(version-2)/(home)/workspace/_lib/chat-store"
 import {
   BadgeCheck,
@@ -43,7 +42,7 @@ import { useRouter } from "next/navigation"
 import { UserLogout } from "@/components/server-actions/logout-user"
 import { API } from "@/lib/api/handler"
 import { airsendDB } from "@/db"
-import { broadcastLogout } from "@/lib/auth-sync"
+import { broadcastLogout, wipeDeviceDataWithin } from "@/lib/auth-sync"
 
 export function NavUserV2() {
   const { isMobile } = useSidebar()
@@ -126,13 +125,18 @@ export function NavUserV2() {
     }
   }
 
-  const handleLogout = async () => {
+  /**
+   * Sign out. The device keeps this account's data (it is all there on signing back in; other
+   * accounts never see it). `clearDevice`: also delete everything stored on this device, for a
+   * shared computer. A full page load leaves nothing of the account in memory.
+   */
+  const handleLogout = async (clearDevice = false) => {
     const { data } = await API.handleLogout()
     if (data.success) {
       await UserLogout()
-      await clearWorkspaceCache()
-      broadcastLogout("user")
-      router.replace("/v2")
+      broadcastLogout("user", { wipe: clearDevice })
+      if (clearDevice) await wipeDeviceDataWithin()
+      window.location.replace("/v2")
     }
   }
 
@@ -230,9 +234,13 @@ export function NavUserV2() {
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>
+              <DropdownMenuItem onClick={() => handleLogout()}>
                 <LogOut className="mr-2 w-4 h-4" />
                 Log out
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleLogout(true)} className="text-red-400 focus:text-red-400">
+                <Trash2 className="mr-2 w-4 h-4" />
+                Sign out and clear data on this device
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -23,7 +23,6 @@ import { useRouter } from "next/navigation";
 import { handleServerlogout } from "./layout/actions/logout";
 import { useToast } from "./ui/use-toast";
 import { broadcastLogout } from "@/lib/auth-sync";
-import { clearWorkspaceCache } from "@/app/v2/(version-2)/(home)/workspace/_lib/workspace-cache";
 
 function AccountMenu({ currAccount }: { currAccount: IUser }) {
   const { socket } = useSockets()
@@ -34,7 +33,7 @@ function AccountMenu({ currAccount }: { currAccount: IUser }) {
     try {
       const data = await handleServerlogout()
       if (data.success) {
-        void clearWorkspaceCache()
+        // The device keeps this account's data (scoped per account) for the next sign-in
         broadcastLogout("user")
         router.push("/")
         socket.disconnect()

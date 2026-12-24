@@ -5,6 +5,8 @@ export type AuthScope = "user" | "admin"
 interface LogoutMessage {
   type: "logout"
   scope: AuthScope
+  /** "Clear data on this device" or a security event: other tabs drop memory too (this tab deletes the databases). */
+  wipe?: boolean
   sender: string
   sentAt: number
 }
@@ -37,12 +39,27 @@ function isLogoutMessage(value: unknown): value is LogoutMessage {
 
 let wiping: Promise<void> | null = null
 
-/** A signed-out user's mail stays nowhere in the browser: IndexedDB, keys and decrypted mails in memory. */
-export function wipeUserMailData(): Promise<void> {
+/**
+ * A normal sign-out (this tab, another tab, or an expired session): stored data stays on the device,
+ * scoped to the account, so it is all there on signing back in. Only what memory holds goes:
+ * mailbox keys and decrypted mails.
+ */
+export function forgetSessionInMemory(): Promise<void> {
+  // Loaded on demand: the mail modules import the API client, which imports this file
+  return import("@/lib/mail/local-mail-data")
+    .then((m) => m.forgetMailSecrets())
+    .catch(() => undefined)
+}
+
+/**
+ * Clear this device: every local database (mail, bodies, API cache, workspace, tasks, files), the
+ * keys and the decrypted mails. Only for security events (account revoked / banned) and the
+ * "Sign out and clear data on this device" choice.
+ */
+export function wipeDeviceData(): Promise<void> {
   if (wiping) return wiping
   // Set now: the module below loads asynchronously and a navigation may come first
   markWipePending()
-  // Loaded on demand: the mail modules import the API client, which imports this file
   wiping = import("@/lib/mail/local-mail-data")
     .then((m) => m.wipeLocalMailData())
     .catch(() => undefined)
@@ -53,14 +70,16 @@ export function wipeUserMailData(): Promise<void> {
 }
 
 /** The wipe, waited for at most `ms` before a full page navigation (the next page start finishes it). */
-export function wipeUserMailDataWithin(ms = 1500): Promise<void> {
-  return Promise.race([wipeUserMailData(), new Promise<void>((resolve) => setTimeout(resolve, ms))])
+export function wipeDeviceDataWithin(ms = 1500): Promise<void> {
+  return Promise.race([wipeDeviceData(), new Promise<void>((resolve) => setTimeout(resolve, ms))])
 }
 
-export function broadcastLogout(scope: AuthScope): void {
+/** Tell every tab about a sign-out. `wipe`: also clear this device (see wipeDeviceData). */
+export function broadcastLogout(scope: AuthScope, options: { wipe?: boolean } = {}): void {
   if (typeof window === "undefined") return
-  if (scope === "user") void wipeUserMailData()
-  const message: LogoutMessage = { type: "logout", scope, sender: senderId, sentAt: Date.now() }
+  const wipe = scope === "user" && !!options.wipe
+  if (scope === "user") void (wipe ? wipeDeviceData() : forgetSessionInMemory())
+  const message: LogoutMessage = { type: "logout", scope, wipe, sender: senderId, sentAt: Date.now() }
 
   const live = getChannel()
   if (live) {
@@ -80,12 +99,12 @@ export function broadcastLogout(scope: AuthScope): void {
   }
 }
 
-export function onRemoteLogout(handler: (scope: AuthScope) => void): () => void {
+export function onRemoteLogout(handler: (scope: AuthScope, wipe: boolean) => void): () => void {
   if (typeof window === "undefined") return () => undefined
 
   const handle = (value: unknown) => {
     if (!isLogoutMessage(value) || value.sender === senderId) return
-    handler(value.scope)
+    handler(value.scope, !!value.wipe)
   }
 
   const live = getChannel()

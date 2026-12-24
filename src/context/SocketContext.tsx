@@ -7,7 +7,7 @@ import { fetchCurrentUser } from "@/store/slices/account";
 import { syncUserSettings } from "@/lib/api/sync-user-settings";
 import { useMailStore } from "@/store/mails";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
-import { broadcastLogout, wipeUserMailDataWithin } from "@/lib/auth-sync";
+import { broadcastLogout, wipeDeviceDataWithin } from "@/lib/auth-sync";
 import { refreshSharedMailboxes } from "@/lib/mail/shared-mailboxes-cache";
 import { onAccessTokenChange } from "@/lib/api/access-token";
 import { eventBridge } from "@/lib/event-bridge";
@@ -98,10 +98,11 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 document.cookie = "access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                 document.cookie = "shield_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                 setActiveMailbox(null);
-                broadcastLogout("user");
+                // Account revoked or banned: a security event, so this device's data goes too
+                broadcastLogout("user", { wipe: true });
                 appSocket.disconnect();
-                // Let the local mail wipe finish (briefly) before leaving the page
-                void wipeUserMailDataWithin().finally(() => {
+                // Let the wipe finish (briefly) before leaving the page; the next page start completes it
+                void wipeDeviceDataWithin().finally(() => {
                     window.location.href = "/v2";
                 });
             };

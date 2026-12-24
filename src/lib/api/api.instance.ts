@@ -4,7 +4,7 @@ import Cookies from 'js-cookie'
 import { ApiResponse } from '../types';
 import { getMid } from './auth-state';
 import { getActiveMailbox, shouldAttachMailboxHeader } from './mailbox-context';
-import { broadcastLogout, wipeUserMailDataWithin } from '../auth-sync';
+import { broadcastLogout } from '../auth-sync';
 import { clearApiCache, createCachedAdapter, invalidateAfterWrite } from './api-cache';
 import { checkAccessToken } from './access-token';
 
@@ -75,9 +75,8 @@ instance.interceptors.response.use(
             document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
             document.cookie = 'shield_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
             const isHPanel = typeof window !== 'undefined' && window.location.pathname.startsWith('/h-panel');
+            // An expired session keeps the device's data (scoped per account); leaving the page drops the keys in memory
             broadcastLogout(isHPanel ? 'admin' : 'user');
-            // Let the local mail wipe finish (briefly) before leaving the page
-            if (!isHPanel) await wipeUserMailDataWithin();
             window.location.href = isHPanel ? '/h-panel' : '/v2';
         }
         return Promise.reject(error);
