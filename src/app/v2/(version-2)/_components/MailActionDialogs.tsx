@@ -138,7 +138,8 @@ function BlockDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "
       <DialogHeader>
         <DialogTitle>Block {targets.length > 1 ? `${targets.length} ${what}s` : what}</DialogTitle>
         <DialogDescription>
-          Mail from {targets.length > 0 ? targets.join(", ") : `this ${what}`} will no longer reach you.
+          Mail from {targets.length > 0 ? targets.join(", ") : `this ${what}`} will no longer reach you. You can
+          unblock it in Settings → Email Config.
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>

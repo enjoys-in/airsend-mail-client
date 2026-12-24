@@ -33,17 +33,13 @@ import { cn } from "@/lib/utils"
 import { airsendDB } from "@/db"
 import { SettingsPageHeader, SettingsSection } from "../shared"
 import { toast } from "sonner"
+import { blockedSendersApi } from "@/lib/api/blocked-senders"
 
 // Define the validation schema
 const emailOrDomainRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$|^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
 const formSchema = z.object({
-  blockedSenders: z.array(
-    z.object({
-      value: z.string().regex(emailOrDomainRegex, "Please enter a valid email or domain").optional(),
-    }),
-  ),
   blockedRecipients: z.array(
     z.object({
       value: z.string().regex(emailOrDomainRegex, "Please enter a valid email or domain").optional(),
@@ -74,6 +70,11 @@ export default function EmailSettingsForm({ email }: { email: string }) {
   const settings = useSettingsStore((s) => s.settings)
   const setSettings = useSettingsStore((s) => s.setSettings)
   const [newBlockedSender, setNewBlockedSender] = useState("")
+  // Blocked senders live on the server (the mail menu's Block actions add to the same list): read and changed
+  // through the API, never saved from this form
+  const [blockedSenders, setBlockedSenders] = useState<string[] | null>(null)
+  const [blockedSendersError, setBlockedSendersError] = useState("")
+  const [blockedSenderBusy, setBlockedSenderBusy] = useState<string | null>(null)
   const [newBlockedRecipient, setNewBlockedRecipient] = useState("")
   const [newCatchAllEmail, setNewCatchAllEmail] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -82,7 +83,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      blockedSenders: [],
       blockedRecipients: [],
       catchAllEmails: [{ value: "*" }],
       autoReply: {
@@ -99,15 +99,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     },
   })
   const { reset } = form
-
-  const {
-    fields: blockedSendersFields,
-    append: appendBlockedSender,
-    remove: removeBlockedSender,
-  } = useFieldArray({
-    control: form.control,
-    name: "blockedSenders",
-  })
 
   const {
     fields: blockedRecipientsFields,
@@ -133,14 +124,12 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     setIsSubmitting(true)
     try {
       const obj = {
-        blocked_sent_domain: data.blockedSenders.map((s) => s.value).filter(Boolean) as string[],
         blocked_recepient_domain: data.blockedRecipients.map((r) => r.value).filter(Boolean) as string[],
         catch_emails: data.catchAllEmails.map((c) => c.value).filter(Boolean) as string[],
         auto_reply: data.autoReply,
         vacationSender: data.vacationSender,
       }
       await airsendDB.updateMultipleNestedItems("settings", currAccount.email, {
-        "settings.blocked_sent_domain": obj.blocked_sent_domain,
         "settings.blocked_recepient_domain": obj.blocked_recepient_domain,
         "settings.catch_emails": obj.catch_emails,
         "settings.auto_reply": data.autoReply as any || {},
@@ -155,10 +144,46 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     }
   }
 
-  const handleAddBlockedSender = () => {
-    if (newBlockedSender && emailOrDomainRegex.test(newBlockedSender.trim())) {
-      appendBlockedSender({ value: newBlockedSender.trim() })
+  useEffect(() => {
+    let alive = true
+    blockedSendersApi
+      .list()
+      .then((entries) => alive && setBlockedSenders(entries))
+      .catch((err: unknown) => {
+        if (alive) setBlockedSendersError(err instanceof Error ? err.message : "Could not load the blocked senders")
+      })
+    return () => {
+      alive = false
+    }
+  }, [email])
+
+  /** An address, a domain, or "@domain" */
+  const isBlockableSender = (value: string) => emailOrDomainRegex.test(value.replace(/^@/, ""))
+
+  const handleAddBlockedSender = async () => {
+    const entry = newBlockedSender.trim()
+    if (!entry || !isBlockableSender(entry)) return
+    setBlockedSenderBusy(entry)
+    try {
+      setBlockedSenders(await blockedSendersApi.add([entry]))
       setNewBlockedSender("")
+      toast.success(`Blocked ${entry}`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not block that sender")
+    } finally {
+      setBlockedSenderBusy(null)
+    }
+  }
+
+  const handleUnblockSender = async (entry: string) => {
+    setBlockedSenderBusy(entry)
+    try {
+      setBlockedSenders(await blockedSendersApi.remove(entry))
+      toast.success(`Unblocked ${entry}`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not unblock that sender")
+    } finally {
+      setBlockedSenderBusy(null)
     }
   }
 
@@ -180,7 +205,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
   useEffect(() => {
     if (settings) {
       reset({
-        blockedSenders: settings?.blocked_sent_domain?.map((domain) => ({ value: domain })) || [],
         blockedRecipients: settings?.blocked_recepient_domain?.map((domain) => ({ value: domain })) || [],
         catchAllEmails: settings?.catch_emails?.map((e) => ({ value: e })) || [{ value: "*" }],
         autoReply: settings?.auto_reply || { enabled: false, ON_NEW_MESSAGE: "", ON_REPLY_MESSAGE: "" },
@@ -238,14 +262,14 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                       placeholder="e.g. spammer@domain.com or @annoying.com"
                       value={newBlockedSender}
                       onChange={(e) => setNewBlockedSender(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddBlockedSender())}
+                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), void handleAddBlockedSender())}
                       className="h-9 text-xs sm:text-sm bg-background flex-1 rounded-xl"
                     />
                     <Button
                       type="button"
                       size="sm"
-                      onClick={handleAddBlockedSender}
-                      disabled={!newBlockedSender.trim() || !emailOrDomainRegex.test(newBlockedSender.trim())}
+                      onClick={() => void handleAddBlockedSender()}
+                      disabled={!!blockedSenderBusy || !newBlockedSender.trim() || !isBlockableSender(newBlockedSender.trim())}
                       className="h-9 rounded-xl text-xs gap-1"
                     >
                       <Plus className="size-3.5" /> Block Sender
@@ -253,24 +277,29 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                   </div>
 
                   <div className="flex flex-wrap gap-2 pt-2">
-                    {blockedSendersFields.map((field, index) => (
+                    {blockedSenders?.map((entry) => (
                       <Badge
-                        key={field.id}
+                        key={entry}
                         variant="secondary"
                         className="px-2.5 py-1 text-xs font-mono rounded-lg flex items-center gap-1.5 bg-muted/80 border border-border/60"
                       >
-                        <span>{field.value}</span>
+                        <span>{entry}</span>
                         <button
                           type="button"
-                          onClick={() => removeBlockedSender(index)}
-                          className="hover:text-destructive transition-colors p-0.5 rounded-full"
-                          aria-label={`Remove ${field.value}`}
+                          disabled={blockedSenderBusy === entry}
+                          onClick={() => void handleUnblockSender(entry)}
+                          className="font-sans text-[11px] text-muted-foreground hover:text-destructive transition-colors px-1 rounded disabled:opacity-50"
+                          aria-label={`Unblock ${entry}`}
                         >
-                          <X className="size-3" />
+                          Unblock
                         </button>
                       </Badge>
                     ))}
-                    {blockedSendersFields.length === 0 && (
+                    {blockedSendersError && <p className="text-xs text-destructive py-2">{blockedSendersError}</p>}
+                    {!blockedSendersError && blockedSenders === null && (
+                      <p className="text-xs text-muted-foreground py-2">Loading…</p>
+                    )}
+                    {blockedSenders?.length === 0 && (
                       <p className="text-xs text-muted-foreground py-2">No blocked senders configured.</p>
                     )}
                   </div>

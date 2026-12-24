@@ -13,6 +13,7 @@ import { airsendDB } from "@/db";
 import { applyMailActionResult, type MailEventResult } from "@/db/mailbox-sync";
 import { API } from "@/lib/api/handler";
 import { instance } from "@/lib/api/api.instance";
+import { blockedSendersApi } from "@/lib/api/blocked-senders";
 import type { ApiResponse } from "@/lib/types";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import type { MailEventData } from "@/lib/types/update-mail-events.interface";
@@ -280,11 +281,7 @@ async function blockDomains(ids: string[]): Promise<MailActionOutcome> {
     toast.error("No sender domain to block");
     return "failed";
   }
-  const { data } = await instance.post<ApiResponse<{ entries: string[] } | null>>("/api/v1/blocked-senders", { entries });
-  if (!data?.success) {
-    toast.error(data?.message || "Could not block the domain");
-    return "failed";
-  }
+  await blockedSendersApi.add(entries);
   toast.success(`Blocked ${entries.join(", ")}`);
   return "done";
 }
