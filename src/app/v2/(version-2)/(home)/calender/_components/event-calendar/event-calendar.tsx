@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
-import { useCalendarContext } from "./calendar-context";
+import { CalendarActionsProvider, useCalendarContext, type CalendarEventActions } from "./calendar-context";
+import { EventDeleteDialog } from "./event-context-menu";
 import {
   addDays,
   addMonths,
   addWeeks,
+  endOfDay,
   endOfWeek,
   format,
   isSameDay,
   isSameMonth,
   isWithinInterval,
+  startOfDay,
   startOfWeek,
   subMonths,
   subWeeks,
@@ -158,7 +161,12 @@ export function EventCalendar({
     setIsEventDialogOpen(true);
   }, []);
 
-  const handleEventCreate = useCallback((startTime: Date) => {
+  const handleEventCreate = useCallback((startTime: Date, options?: { allDay?: boolean }) => {
+    if (options?.allDay) {
+      setSelectedEvent({ id: "", title: "", start: startOfDay(startTime), end: endOfDay(startTime), allDay: true });
+      setIsEventDialogOpen(true);
+      return;
+    }
     // Snap to 15-minute intervals
     const minutes = startTime.getMinutes();
     const remainder = minutes % 15;
@@ -223,6 +231,63 @@ export function EventCalendar({
       position: "bottom-left",
     });
   }, [onEventUpdate]);
+
+  // ── Context-menu actions ──
+  const [clipboard, setClipboard] = useState<CalendarEvent | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CalendarEvent | null>(null);
+
+  const actions = useMemo<CalendarEventActions>(() => {
+    /** A new, single event with the source's fields (no recurrence and no guests, so nobody is invited again). */
+    const copyOf = (source: CalendarEvent, start: Date, end: Date): CalendarEvent => ({
+      id: "",
+      title: source.title,
+      description: source.description,
+      start,
+      end,
+      allDay: source.allDay,
+      color: source.color,
+      label: source.label,
+      location: source.location,
+      calendarId: source.calendarId,
+      categories: source.categories,
+    });
+    return {
+      openEvent: handleEventSelect,
+      createEventAt: handleEventCreate,
+      updateEvent: (event) => {
+        onEventUpdate?.(event);
+        toast(`Event "${event.title}" updated`, { position: "bottom-left" });
+      },
+      duplicateEvent: (event) => {
+        onEventAdd?.(copyOf(event, new Date(event.start), new Date(event.end)));
+        toast(`Event "${event.title}" duplicated`, { position: "bottom-left" });
+      },
+      requestDelete: setPendingDelete,
+      clipboard,
+      copyEvent: (event) => {
+        setClipboard(event);
+        toast(`Event "${event.title}" copied`, { position: "bottom-left" });
+      },
+      pasteEventAt: (date, time) => {
+        if (!clipboard) return;
+        const copiedStart = new Date(clipboard.start);
+        const duration = new Date(clipboard.end).getTime() - copiedStart.getTime();
+        const start = new Date(date);
+        if (clipboard.allDay) start.setHours(0, 0, 0, 0);
+        else if (time !== undefined) start.setHours(Math.floor(time), Math.round((time % 1) * 60), 0, 0);
+        else start.setHours(copiedStart.getHours(), copiedStart.getMinutes(), 0, 0);
+        onEventAdd?.(copyOf(clipboard, start, new Date(start.getTime() + duration)));
+        toast(`Event "${clipboard.title}" pasted`, {
+          description: format(start, "MMM d, yyyy"),
+          position: "bottom-left",
+        });
+      },
+      goToDay: (date) => {
+        setCurrentDate(date);
+        setView("day");
+      },
+    };
+  }, [handleEventSelect, handleEventCreate, onEventAdd, onEventUpdate, clipboard, setCurrentDate]);
 
   const viewTitle = useMemo(() => {
     if (view === "month") {
@@ -378,39 +443,41 @@ export function EventCalendar({
         </header>
 
         {/* ── Scrollable content area ── */}
-        <div ref={scrollRef} className="flex-1 overflow-auto">
-          {view === "month" && (
-            <MonthView
-              currentDate={currentDate}
-              events={events}
-              onEventSelect={handleEventSelect}
-              onEventCreate={handleEventCreate}
-            />
-          )}
-          {view === "week" && (
-            <WeekView
-              currentDate={currentDate}
-              events={events}
-              onEventSelect={handleEventSelect}
-              onEventCreate={handleEventCreate}
-            />
-          )}
-          {view === "day" && (
-            <DayView
-              currentDate={currentDate}
-              events={events}
-              onEventSelect={handleEventSelect}
-              onEventCreate={handleEventCreate}
-            />
-          )}
-          {view === "agenda" && (
-            <AgendaView
-              currentDate={currentDate}
-              events={events}
-              onEventSelect={handleEventSelect}
-            />
-          )}
-        </div>
+        <CalendarActionsProvider value={actions}>
+          <div ref={scrollRef} className="flex-1 overflow-auto">
+            {view === "month" && (
+              <MonthView
+                currentDate={currentDate}
+                events={events}
+                onEventSelect={handleEventSelect}
+                onEventCreate={handleEventCreate}
+              />
+            )}
+            {view === "week" && (
+              <WeekView
+                currentDate={currentDate}
+                events={events}
+                onEventSelect={handleEventSelect}
+                onEventCreate={handleEventCreate}
+              />
+            )}
+            {view === "day" && (
+              <DayView
+                currentDate={currentDate}
+                events={events}
+                onEventSelect={handleEventSelect}
+                onEventCreate={handleEventCreate}
+              />
+            )}
+            {view === "agenda" && (
+              <AgendaView
+                currentDate={currentDate}
+                events={events}
+                onEventSelect={handleEventSelect}
+              />
+            )}
+          </div>
+        </CalendarActionsProvider>
 
         <EventDialog
           event={selectedEvent}
@@ -421,6 +488,15 @@ export function EventCalendar({
           }}
           onSave={handleEventSave}
           onDelete={handleEventDelete}
+        />
+
+        <EventDeleteDialog
+          event={pendingDelete}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={(eventId, scope) => {
+            setPendingDelete(null);
+            handleEventDelete(eventId, scope);
+          }}
         />
       </CalendarDndProvider>
     </div>

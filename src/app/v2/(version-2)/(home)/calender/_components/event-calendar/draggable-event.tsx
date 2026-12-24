@@ -10,6 +10,7 @@ import {
   EventItem,
   useCalendarDnd,
 } from ".";
+import { EventContextMenu } from "./event-context-menu";
 
 interface DraggableEventProps {
   event: CalendarEvent;
@@ -114,28 +115,30 @@ export function DraggableEvent({
   };
 
   return (
-    <div
-      ref={(node) => {
-        setNodeRef(node);
-        if (elementRef) elementRef.current = node;
-      }}
-      style={style}
-      className="touch-none"
-    >
-      <EventItem
-        event={event}
-        view={view}
-        showTime={showTime}
-        isFirstDay={isFirstDay}
-        isLastDay={isLastDay}
-        isDragging={isDragging}
-        onClick={onClick}
-        onMouseDown={handleMouseDown}
-        onTouchStart={handleTouchStart}
-        dndListeners={listeners}
-        dndAttributes={attributes}
-        aria-hidden={ariaHidden}
-      />
-    </div>
+    <EventContextMenu event={event}>
+      <div
+        ref={(node) => {
+          setNodeRef(node);
+          if (elementRef) elementRef.current = node;
+        }}
+        style={style}
+        className="touch-none"
+      >
+        <EventItem
+          event={event}
+          view={view}
+          showTime={showTime}
+          isFirstDay={isFirstDay}
+          isLastDay={isLastDay}
+          isDragging={isDragging}
+          onClick={onClick}
+          onMouseDown={handleMouseDown}
+          onTouchStart={handleTouchStart}
+          dndListeners={listeners}
+          dndAttributes={attributes}
+          aria-hidden={ariaHidden}
+        />
+      </div>
+    </EventContextMenu>
   );
 }

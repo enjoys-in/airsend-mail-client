@@ -12,7 +12,7 @@ import React, {
 } from "react";
 import { useCalDevStore } from "../../_lib/caldev-store";
 import { hexToEventColor } from "../../_lib/caldev-types";
-import type { EventColor } from "./types";
+import type { CalendarEvent, EventColor } from "./types";
 
 interface CalendarContextType {
   // Date management
@@ -37,6 +37,42 @@ export function useCalendarContext() {
     );
   }
   return context;
+}
+
+/**
+ * What the event and time-slot context menus can do. EventCalendar provides it; outside it the menus render
+ * their children without a menu.
+ */
+export interface CalendarEventActions {
+  /** Open the event dialog for an event */
+  openEvent: (event: CalendarEvent) => void;
+  /** Open the dialog for a new event starting at `start`; `allDay` makes it span that whole day */
+  createEventAt: (start: Date, options?: { allDay?: boolean }) => void;
+  /** Save a changed event (a whole series when `editScope` is "series") */
+  updateEvent: (event: CalendarEvent) => void;
+  /** Create a copy of the event at the same time, in the same calendar */
+  duplicateEvent: (event: CalendarEvent) => void;
+  /** Ask to delete the event: a confirm step, and a scope choice for an occurrence of a series */
+  requestDelete: (event: CalendarEvent) => void;
+  /** The event copied with copyEvent, kept in memory only */
+  clipboard: CalendarEvent | null;
+  copyEvent: (event: CalendarEvent) => void;
+  /**
+   * Create a copy of the clipboard event in the slot, keeping its duration. `time` is the slot's hour (9.25 =
+   * 9:15); without it (a day cell) the copied event keeps its time of day.
+   */
+  pasteEventAt: (date: Date, time?: number) => void;
+  /** Switch to the day view of `date` */
+  goToDay: (date: Date) => void;
+}
+
+const CalendarActionsContext = createContext<CalendarEventActions | null>(null);
+
+export const CalendarActionsProvider = CalendarActionsContext.Provider;
+
+/** The calendar's event actions, or null outside EventCalendar. */
+export function useCalendarActions(): CalendarEventActions | null {
+  return useContext(CalendarActionsContext);
 }
 
 interface CalendarProviderProps {

@@ -22,6 +22,7 @@ import {
   WeekCellsHeight,
   type CalendarEvent,
 } from ".";
+import { EventContextMenu } from "./event-context-menu";
 import { StartHour, EndHour } from "./constants";
 import { cn } from "@/lib/utils";
 
@@ -206,17 +207,18 @@ export function DayView({
                 const isLastDay = isSameDay(currentDate, eventEnd);
 
                 return (
-                  <EventItem
-                    key={`spanning-${event.id}`}
-                    onClick={(e) => handleEventClick(event, e)}
-                    event={event}
-                    view="month"
-                    isFirstDay={isFirstDay}
-                    isLastDay={isLastDay}
-                  >
-                    {/* Always show the title in day view for better usability */}
-                    <div>{event.title}</div>
-                  </EventItem>
+                  <EventContextMenu key={`spanning-${event.id}`} event={event}>
+                    <EventItem
+                      onClick={(e) => handleEventClick(event, e)}
+                      event={event}
+                      view="month"
+                      isFirstDay={isFirstDay}
+                      isLastDay={isLastDay}
+                    >
+                      {/* Always show the title in day view for better usability */}
+                      <div>{event.title}</div>
+                    </EventItem>
+                  </EventContextMenu>
                 );
               })}
             </div>

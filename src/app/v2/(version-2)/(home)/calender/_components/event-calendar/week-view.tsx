@@ -27,6 +27,7 @@ import {
   WeekCellsHeight,
   type CalendarEvent,
 } from ".";
+import { EventContextMenu } from "./event-context-menu";
 import { StartHour, EndHour } from "./constants";
 import { cn } from "@/lib/utils";
 
@@ -280,25 +281,26 @@ export function WeekView({
                     const shouldShowTitle = isFirstDay || isFirstVisibleDay;
 
                     return (
-                      <EventItem
-                        key={`spanning-${event.id}`}
-                        onClick={(e) => handleEventClick(event, e)}
-                        event={event}
-                        view="month"
-                        isFirstDay={isFirstDay}
-                        isLastDay={isLastDay}
-                      >
-                        {/* Show title if it's the first day of the event or the first visible day in the week */}
-                        <div
-                          className={cn(
-                            "truncate",
-                            !shouldShowTitle && "invisible",
-                          )}
-                          aria-hidden={!shouldShowTitle}
+                      <EventContextMenu key={`spanning-${event.id}`} event={event}>
+                        <EventItem
+                          onClick={(e) => handleEventClick(event, e)}
+                          event={event}
+                          view="month"
+                          isFirstDay={isFirstDay}
+                          isLastDay={isLastDay}
                         >
-                          {event.title}
-                        </div>
-                      </EventItem>
+                          {/* Show title if it's the first day of the event or the first visible day in the week */}
+                          <div
+                            className={cn(
+                              "truncate",
+                              !shouldShowTitle && "invisible",
+                            )}
+                            aria-hidden={!shouldShowTitle}
+                          >
+                            {event.title}
+                          </div>
+                        </EventItem>
+                      </EventContextMenu>
                     );
                   })}
                 </div>

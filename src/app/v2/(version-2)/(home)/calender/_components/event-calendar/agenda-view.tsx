@@ -10,6 +10,7 @@ import {
   EventItem,
   getAgendaEventsForDay,
 } from ".";
+import { EventContextMenu } from "./event-context-menu";
 
 interface AgendaViewProps {
   currentDate: Date;
@@ -69,14 +70,15 @@ export function AgendaView({
               >
                 {format(day, "d MMM, EEEE")}
               </span>
-              <div className="mt-6 space-y-2">
+              <div className="mt-6 flex flex-col gap-2">
                 {dayEvents.map((event) => (
-                  <EventItem
-                    key={event.id}
-                    event={event}
-                    view="agenda"
-                    onClick={(e) => handleEventClick(event, e)}
-                  />
+                  <EventContextMenu key={event.id} event={event}>
+                    <EventItem
+                      event={event}
+                      view="agenda"
+                      onClick={(e) => handleEventClick(event, e)}
+                    />
+                  </EventContextMenu>
                 ))}
               </div>
             </div>

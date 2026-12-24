@@ -32,6 +32,7 @@ import {
   useEventVisibility,
   type CalendarEvent,
 } from ".";
+import { EventContextMenu } from "./event-context-menu";
 import { DefaultStartHour } from ".";
 
 interface MonthViewProps {
@@ -173,25 +174,27 @@ export function MonthView({
                               className="aria-hidden:hidden"
                               aria-hidden={isHidden ? "true" : undefined}
                             >
-                              <EventItem
-                                onClick={(e) => handleEventClick(event, e)}
-                                event={event}
-                                view="month"
-                                isFirstDay={isFirstDay}
-                                isLastDay={isLastDay}
-                              >
-                                <div className="invisible" aria-hidden={true}>
-                                  {!event.allDay && (
-                                    <span>
-                                      {format(
-                                        new Date(event.start),
-                                        "h:mm",
-                                      )}{" "}
-                                    </span>
-                                  )}
-                                  {event.title}
-                                </div>
-                              </EventItem>
+                              <EventContextMenu event={event}>
+                                <EventItem
+                                  onClick={(e) => handleEventClick(event, e)}
+                                  event={event}
+                                  view="month"
+                                  isFirstDay={isFirstDay}
+                                  isLastDay={isLastDay}
+                                >
+                                  <div className="invisible" aria-hidden={true}>
+                                    {!event.allDay && (
+                                      <span>
+                                        {format(
+                                          new Date(event.start),
+                                          "h:mm",
+                                        )}{" "}
+                                      </span>
+                                    )}
+                                    {event.title}
+                                  </div>
+                                </EventItem>
+                              </EventContextMenu>
                             </div>
                           );
                         }

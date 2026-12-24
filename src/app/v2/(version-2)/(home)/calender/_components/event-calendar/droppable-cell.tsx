@@ -4,6 +4,7 @@ import { useDroppable } from "@dnd-kit/core";
 
 import { cn } from "@/lib/utils";
 import { useCalendarDnd } from ".";
+import { SlotContextMenu } from "./slot-context-menu";
 
 interface DroppableCellProps {
   id: string;
@@ -41,17 +42,19 @@ export function DroppableCell({
       : null;
 
   return (
-    <div
-      ref={setNodeRef}
-      onClick={onClick}
-      className={cn(
-        "data-[dragging]:bg-accent flex h-full flex-col px-0.5 py-1 sm:px-1",
-        className,
-      )}
-      title={formattedTime ? `${formattedTime}` : undefined}
-      data-dragging={isOver && activeEvent ? true : undefined}
-    >
-      {children}
-    </div>
+    <SlotContextMenu date={date} time={time}>
+      <div
+        ref={setNodeRef}
+        onClick={onClick}
+        className={cn(
+          "data-[dragging]:bg-accent flex h-full flex-col px-0.5 py-1 sm:px-1",
+          className,
+        )}
+        title={formattedTime ? `${formattedTime}` : undefined}
+        data-dragging={isOver && activeEvent ? true : undefined}
+      >
+        {children}
+      </div>
+    </SlotContextMenu>
   );
 }
