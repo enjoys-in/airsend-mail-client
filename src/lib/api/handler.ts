@@ -35,6 +35,9 @@ export class API {
     static subcribeWebPush(data: any) {
         return instance.post("/api/v1/subscribe", data)
     }
+    static unsubscribeWebPush(endpoint: string) {
+        return instance.delete("/api/v1/subscribe", { data: { endpoint } })
+    }
     static handleLogout() {
         void clearApiCache()
         return instance.post('/api/v1/auth/logout')

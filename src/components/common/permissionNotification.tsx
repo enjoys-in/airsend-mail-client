@@ -1,5 +1,4 @@
 'use client'
-import { API } from '@/lib/api/handler'
 import React, { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Bell, X } from 'lucide-react'
@@ -7,68 +6,51 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
  
 import { useAppSelector } from '@/store/hooks'
-import { registerAppServiceWorker } from "@/lib/sw-url"
-function urlBase64ToUint8Array(base64String: string) {
-    const padding = "=".repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding).replace(/\-/g, "+").replace(/_/g, "/");
-    const rawData = atob(base64);
-    return new Uint8Array([...rawData].map((char) => char.charCodeAt(0)));
-}
-
-const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i])
+import { useSettingsStore } from '@/store/settings'
+import { airsendDB } from '@/db'
+import { enablePush, pushSupported, subscribeToPush } from '@/lib/web-push'
+import { toast } from 'sonner'
 
 /**
- * Subscribes this browser to new-mail pushes with the server's current VAPID key (fetched from
- * the API, so keys can be rotated server-side). An old subscription made with another key is replaced.
+ * Offers new-mail push notifications once. Permission is asked only from the Allow click; with
+ * permission already granted and push on in the settings, the subscription is refreshed quietly.
  */
-async function subscribeToPush(registration: ServiceWorkerRegistration) {
-    const { data } = await API.getWebPushKey()
-    const publicKey: string | null = data?.result?.publicKey ?? null
-    if (!publicKey) return // web push is not configured on the server
-    const serverKey = urlBase64ToUint8Array(publicKey)
-
-    let subscription = await registration.pushManager.getSubscription()
-    const currentKey = subscription?.options.applicationServerKey
-    if (subscription && !(currentKey && sameBytes(new Uint8Array(currentKey), serverKey))) {
-        await subscription.unsubscribe()
-        subscription = null
-    }
-    subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey })
-    await API.subcribeWebPush(subscription.toJSON())
-}
 export default function NotificationRequest() {
     const [isVisible, setIsVisible] = React.useState(false);
     const currAcc = useAppSelector((state) => state.accounts.currAccount)
+    const pushOn = useSettingsStore((s) => s.settings?.notifications?.push_notification)
 
     useEffect(() => {
-        const checkNotificationPreference = () => {
-            if ("Notification" in window && Notification.permission !== "granted") {
-                currAcc && currAcc.role === "USER" && setIsVisible(true);
+        if (!pushSupported() || !currAcc || currAcc.role !== "USER") return
+        const timer = setTimeout(() => {
+            if (Notification.permission === "granted") {
+                if (pushOn) subscribeToPush().catch((err) => console.error("Push subscription failed", err))
+                return
             }
-
-            if ("serviceWorker" in navigator) {
-                registerAppServiceWorker()
-                    .then(subscribeToPush)
-                    .catch((err) => console.error("Omffo Ji, Aj me sed hu or cry bhi aa rha", err));
-
-
-            }
-            const preference = localStorage.getItem('notificationPreference')
-            if (preference === null) {
-                setIsVisible(true)
-            } else if (preference === 'denied') {
+            if (Notification.permission === "default" && localStorage.getItem('notificationPreference') === null) {
                 setIsVisible(true)
             }
-
-        }
-        const timer = setTimeout(checkNotificationPreference, 2000)
+        }, 2000)
         return () => clearTimeout(timer)
-    }, [])
+    }, [currAcc, pushOn])
 
-    const handleAllow = () => {
-        localStorage.setItem('notificationPreference', 'allowed')
+    const handleAllow = async () => {
         setIsVisible(false)
-       
+        let enabled = false
+        try {
+            enabled = await enablePush()
+        } catch (err) {
+            console.error("Push subscription failed", err)
+        }
+        localStorage.setItem('notificationPreference', enabled ? 'allowed' : 'denied')
+        if (!enabled) {
+            toast.error("Notifications are blocked or unavailable in this browser")
+            return
+        }
+        const current = useSettingsStore.getState().settings?.notifications
+        const notifications = { ...(current ?? {}), push_notification: true } as NonNullable<typeof current>
+        if (currAcc?.email) await airsendDB.updateNestedItem("settings", currAcc.email, "settings.notifications", notifications).catch(() => {})
+        useSettingsStore.getState().setSettings({ notifications })
     }
 
     const handleConfirmDeny = () => {

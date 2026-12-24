@@ -12,6 +12,7 @@ import { useSettingsStore } from "@/store/settings"
 import { SettingsPageHeader, SettingsSection, SettingToggleRow } from "./shared"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
+import { disablePush, enablePush } from "@/lib/web-push"
 
 // Define the schema based on the provided interface
 const notificationFormSchema = z.object({
@@ -46,6 +47,18 @@ export default function NotificationPreferencesForm({ email }: { email: string }
   async function onSubmit(data: NotificationFormValues) {
     setIsSubmitting(true)
     try {
+      // Push on/off also subscribes or unsubscribes this browser (permission is asked here, from the click)
+      const wasOn = Boolean(settings?.notifications?.push_notification)
+      if (data.push_notification && !wasOn) {
+        const enabled = await enablePush().catch(() => false)
+        if (!enabled) {
+          data = { ...data, push_notification: false }
+          form.setValue("push_notification", false)
+          toast.error("Push notifications are blocked or unavailable in this browser")
+        }
+      } else if (!data.push_notification && wasOn) {
+        await disablePush().catch(() => {})
+      }
       await airsendDB.updateNestedItem("settings", email, "settings.notifications", data)
       setSettings({ notifications: data })
       toast.success("Notification preferences saved")

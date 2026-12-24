@@ -9,6 +9,7 @@ import { airsendDB } from "@/db";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { useMailStore } from '../../store/mails/index';
 import { db } from "@/db";
+import { useSettingsStore } from "@/store/settings";
 
 /** Folders (canonical paths) whose new mail is the user's own and never unread. */
 const NO_UNREAD_FOLDERS = new Set(["sent", "drafts", "deleted"])
@@ -35,7 +36,8 @@ const NewMailRecived = () => {
             }
             setIsNewReceived(true);
             setHasNewMessage(true);
-            audio.play()
+            // The new-mail sound follows the "New email arrival" notification setting
+            if (useSettingsStore.getState().settings?.notifications?.new_email !== false) audio.play()
 
             // Store in IDB (use putItem to upsert — avoids ConstraintError
             // when EventBridge's message.received handler already inserted it)

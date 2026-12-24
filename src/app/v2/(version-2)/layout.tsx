@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { Spinner } from "@/components/common/spinner";
 import SocketContextProvider from "@/context/SocketContext";
 import NewMailRecived from "@/components/common/new-mail-recived";
+import NotificationRequest from "@/components/common/permissionNotification";
 import DesktopLayoutV2 from "./_components/desktop-layout";
 import { CalendarProvider } from "./(home)/calender/_components/event-calendar/calendar-context";
 import { useCalDevSync } from "./(home)/calender/_lib/use-caldev-sync";
@@ -89,6 +90,7 @@ function MainLayout({ children }: { children: ReactNode }) {
             <DesktopLayoutV2>{isMobile ? null : pageContent}</DesktopLayoutV2>
           </div>
           <NewMailRecived />
+          <NotificationRequest />
           <MeetingWaitingRoom enabled={canAccessWorkspace} />
           <PresenceSync enabled={canAccessWorkspace} />
           <SentMailToast />
