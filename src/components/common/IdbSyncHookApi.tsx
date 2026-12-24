@@ -6,7 +6,7 @@ import { useSettingsStore } from '@/store/settings'
 import dot from 'dot-object';
 import { API } from '@/lib/api/handler';
 import { toast } from 'sonner';
-import { isSyncingFromBackend } from '@/lib/api/sync-guard';
+import { isSyncingFromBackend, withSyncGuard } from '@/lib/api/sync-guard';
 
 const IdbSyncHookApi = () => {
     // Selector only — destructuring the whole settings store re-rendered on every settings change
@@ -48,6 +48,14 @@ const IdbSyncHookApi = () => {
                         continue;
                     }
 
+                    /* The save failed: put the changed fields back in IndexedDB (without syncing that) and in Zustand */
+                    const rollback = async () => {
+                        const previous = Object.fromEntries(Object.keys(settingsDelta).map((k) => [k, oldSettings[k]]))
+                        setSettings(previous)
+                        const changes = Object.fromEntries(Object.entries(previous).map(([k, v]) => [`settings.${k}`, v]))
+                        await withSyncGuard(() => db.settings.update(email, changes as any)).catch(() => undefined)
+                    }
+
                     /* Backend-first: push only changed fields to API, rollback on failure */
                     toast.promise(
                         API.handleUpdateMailUserSetting({
@@ -55,12 +63,12 @@ const IdbSyncHookApi = () => {
                             settings: settingsDelta,
                         }).then(({ data }: any) => {
                             if (!data.success) {
-                                /* Restore previous settings in Zustand so UI reverts */
-                                if (e?.oldObj?.settings) {
-                                    setSettings(e.oldObj.settings)
-                                }
+                                void rollback()
                                 throw new Error(data.message || "Update rejected by server")
                             }
+                        }, (error: unknown) => {
+                            void rollback()
+                            throw error
                         }),
                         {
                             loading: "Syncing settings…",
