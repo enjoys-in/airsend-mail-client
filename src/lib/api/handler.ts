@@ -196,6 +196,18 @@ export class API {
     static fetchUserFolderLabels(type?: MailLablesType) {
         return instance.get<ApiResponse<MailBoxListAPIResponse[]>>(`/api/v1/get-folder-labels?type=${type}`)
     }
+    /** A user folder or label; the path is derived from the title by the API. */
+    static createFolder(data: { title: string; type?: "FOLDER" | "LABEL"; color?: string; parent_id?: number }) {
+        return instance.post<ApiResponse<MailBoxListAPIResponse>>(`/api/v1/folders`, data)
+    }
+    /** Renaming moves the path (its mails follow). */
+    static updateFolder(id: number, data: { title?: string; color?: string; listed?: boolean; subscribed?: boolean }) {
+        return instance.patch<ApiResponse<MailBoxListAPIResponse>>(`/api/v1/folders/${id}`, data)
+    }
+    /** A folder's mails go to the trash; a label is removed from its mails. */
+    static deleteFolder(id: number) {
+        return instance.delete<ApiResponse<{ id: number; path: string; trashed_mails: number }>>(`/api/v1/folders/${id}`)
+    }
     static sendMailOG(data: any) {
         return instance.post<ApiResponse<{ uid: string, message_id: string, thread_id: string }>>(`/api/v1/send-mail`, data)
     }

@@ -1,8 +1,7 @@
 "use client"
 
 import { memo, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Folder, Tag, Plus, Palette } from "lucide-react"
+import { Folder, Tag, Palette } from "lucide-react"
 import { useSettingsPersist } from "@/hooks/use-settings-persist"
 import type { IFoldersSettings } from "@/lib/types/get-user-settings-response"
 import {
@@ -12,6 +11,7 @@ import {
   SaveSettingsBar,
 } from "./shared"
 import { Badge } from "@/components/ui/badge"
+import { FolderLabelList } from "./folder-label-list"
 
 const DEFAULT_FOLDERS: IFoldersSettings = {
   use_folder_colors: true,
@@ -58,17 +58,11 @@ function FoldersAndLabels({ email }: { email: string }) {
       />
 
       <div className="space-y-6">
-        {/* Folders Section */}
+        {/* Folder colors */}
         <SettingsSection
           title="Folder Color Markers"
           description="Customize the visual badge colors for custom mail folders"
           icon={<Palette className="size-4" />}
-          action={
-            <Button size="sm" className="h-8 rounded-xl text-xs sm:text-sm gap-1.5">
-              <Plus className="size-3.5" />
-              New Folder
-            </Button>
-          }
         >
           <SettingToggleRow
             label="Enable custom folder colors"
@@ -85,37 +79,25 @@ function FoldersAndLabels({ email }: { email: string }) {
           />
         </SettingsSection>
 
+        {/* Folders Section */}
+        <SettingsSection
+          title="Your Folders"
+          description="Create, rename, recolor or delete your own folders (deleting one moves its mails to the trash)"
+          icon={<Folder className="size-4" />}
+        >
+          <FolderLabelList kind="FOLDER" />
+        </SettingsSection>
+
         {/* Labels Section */}
         <SettingsSection
           title="Message Labels & Tags"
           description="Tags that can be applied to any message regardless of its current folder"
           icon={<Tag className="size-4" />}
-          action={
-            <Button size="sm" variant="outline" className="h-8 rounded-xl text-xs sm:text-sm gap-1.5">
-              <Plus className="size-3.5" />
-              New Label
-            </Button>
-          }
         >
-          <div className="py-3 px-2 space-y-3">
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Labels allow you to tag messages across multiple categories without moving them from your inbox.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Badge variant="outline" className="border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs px-2.5 py-1">
-                Work
-              </Badge>
-              <Badge variant="outline" className="border-purple-500/40 bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs px-2.5 py-1">
-                Personal
-              </Badge>
-              <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs px-2.5 py-1">
-                Finance
-              </Badge>
-              <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs px-2.5 py-1">
-                Receipts
-              </Badge>
-            </div>
-          </div>
+          <p className="text-xs sm:text-sm text-muted-foreground px-1 pt-2">
+            Labels allow you to tag messages across multiple categories without moving them from your inbox.
+          </p>
+          <FolderLabelList kind="LABEL" />
         </SettingsSection>
       </div>
 
