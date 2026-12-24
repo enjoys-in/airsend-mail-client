@@ -64,7 +64,8 @@ export default function WorkspaceInit() {
     setCacheReady(false);
     didInit.current = false;
     resetRevalidation();
-    void initWorkspaceCache(email, useChatStore as never).finally(() => {
+    const reset = () => useChatStore.getState().resetAccountData();
+    void initWorkspaceCache(email, useChatStore as never, reset).finally(() => {
       if (!cancelled) setCacheReady(true);
     });
     return () => {
