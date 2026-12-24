@@ -22,20 +22,15 @@ import { blockedSendersApi, blockedSendersKey } from "@/lib/api/blocked-senders"
 import { AllowedSendersCard } from "./allowed-senders-card"
 import { useCachedQuery } from "@/hooks/use-cached-query"
 import { VacationResponder } from "./vacationResponder"
+import { CatchAllStatusCard } from "./catchAllStatus"
 
 // Define the validation schema
 const emailOrDomainRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$|^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
 const formSchema = z.object({
   blockedRecipients: z.array(
     z.object({
       value: z.string().regex(emailOrDomainRegex, "Please enter a valid email or domain").optional(),
-    }),
-  ),
-  catchAllEmails: z.array(
-    z.object({
-      value: z.string().regex(emailRegex, "Please enter a valid email").or(z.literal("*")).optional(),
     }),
   ),
   autoReply: z.object({
@@ -69,7 +64,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
   const setBlockedSenders = (entries: string[]) => void blockedQuery.mutate(entries)
   const [blockedSenderBusy, setBlockedSenderBusy] = useState<string | null>(null)
   const [newBlockedRecipient, setNewBlockedRecipient] = useState("")
-  const [newCatchAllEmail, setNewCatchAllEmail] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Initialize form with default values
@@ -77,7 +71,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       blockedRecipients: [],
-      catchAllEmails: [{ value: "*" }],
       autoReply: {
         enabled: false,
         ON_NEW_MESSAGE: "",
@@ -96,15 +89,6 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     name: "blockedRecipients",
   })
 
-  const {
-    fields: catchAllEmailsFields,
-    append: appendCatchAllEmail,
-    remove: removeCatchAllEmail,
-  } = useFieldArray({
-    control: form.control,
-    name: "catchAllEmails",
-  })
-
   // Handle form submission
   const onSubmit = async (data: FormValues) => {
     if (!currAccount?.email) return
@@ -112,12 +96,10 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     try {
       const obj = {
         blocked_recepient_domain: data.blockedRecipients.map((r) => r.value).filter(Boolean) as string[],
-        catch_emails: data.catchAllEmails.map((c) => c.value).filter(Boolean) as string[],
         auto_reply: data.autoReply,
       }
       await airsendDB.updateMultipleNestedItems("settings", currAccount.email, {
         "settings.blocked_recepient_domain": obj.blocked_recepient_domain,
-        "settings.catch_emails": obj.catch_emails,
         "settings.auto_reply": data.autoReply as any || {},
       })
       setSettings(obj as any)
@@ -166,19 +148,10 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     }
   }
 
-  const handleAddCatchAllEmail = () => {
-    const trimmed = newCatchAllEmail.trim()
-    if (trimmed && (emailRegex.test(trimmed) || trimmed === "*")) {
-      appendCatchAllEmail({ value: trimmed })
-      setNewCatchAllEmail("")
-    }
-  }
-
   useEffect(() => {
     if (settings) {
       reset({
         blockedRecipients: settings?.blocked_recepient_domain?.map((domain) => ({ value: domain })) || [],
-        catchAllEmails: settings?.catch_emails?.map((e) => ({ value: e })) || [{ value: "*" }],
         autoReply: settings?.auto_reply || { enabled: false, ON_NEW_MESSAGE: "", ON_REPLY_MESSAGE: "" },
       })
     }
@@ -334,55 +307,8 @@ export default function EmailSettingsForm({ email }: { email: string }) {
 
             {/* ---- Catch All Tab ---- */}
             <TabsContent value="catchall" className="space-y-6 pt-2">
-              <Card className="rounded-2xl border-border/70 bg-card/70 shadow-xs">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base sm:text-lg">Catch-All Addresses</CardTitle>
-                  <CardDescription className="text-xs sm:text-sm">
-                    Designate mailboxes that will intercept all emails sent to non-existent addresses on your domain. Use &quot;*&quot; to route all unmatched mail.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <Input
-                      placeholder="Enter catch email or *"
-                      value={newCatchAllEmail}
-                      onChange={(e) => setNewCatchAllEmail(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddCatchAllEmail())}
-                      className="h-9 text-xs sm:text-sm bg-background flex-1 rounded-xl"
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={handleAddCatchAllEmail}
-                      disabled={!newCatchAllEmail.trim() || !(emailRegex.test(newCatchAllEmail.trim()) || newCatchAllEmail.trim() === "*")}
-                      className="h-9 rounded-xl text-xs gap-1"
-                    >
-                      <Plus className="size-3.5" /> Add Catch-All
-                    </Button>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {catchAllEmailsFields.map((field, index) => (
-                      <Badge
-                        key={field.id}
-                        variant="secondary"
-                        className="px-2.5 py-1 text-xs font-mono rounded-lg flex items-center gap-1.5 bg-muted/80 border border-border/60"
-                      >
-                        <span>{field.value}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeCatchAllEmail(index)}
-                          disabled={catchAllEmailsFields.length === 1 && field.value === "*"}
-                          className="hover:text-destructive transition-colors p-0.5 rounded-full disabled:opacity-40"
-                          aria-label={`Remove ${field.value}`}
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Read-only: catch-all is a per-domain setting the domain's admin changes */}
+              <CatchAllStatusCard />
             </TabsContent>
 
             {/* ---- Auto Reply Tab ---- */}
