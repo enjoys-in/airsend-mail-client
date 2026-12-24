@@ -10,10 +10,12 @@ import {
     CheckCircle2,
     Globe,
     Loader2,
+    Mail,
     ShieldCheck,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { LogoImage } from "@/components/logo-image"
 import { McpApi, type McpConsentRequest, errorMessage, isUnauthorized, signInUrl } from "@/lib/api/mcp"
 
@@ -41,6 +43,8 @@ export default function Page() {
 }
 
 const ACCESS: Record<string, { title: string; items: string[] }> = {
+    // Mail access is listed per permission below (the user picks them)
+    mail: { title: "Airsend Mail", items: [] },
     calendar: {
         title: "Airsend Calendar",
         items: [
@@ -57,6 +61,8 @@ function Consent() {
     const [request, setRequest] = useState<McpConsentRequest | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [busy, setBusy] = useState<"allow" | "deny" | null>(null)
+    // Mail permissions the user allows (starts from each permission's default: read-only)
+    const [allowed, setAllowed] = useState<Set<string>>(new Set())
 
     useEffect(() => {
         // Coming back from login adds ?token=; it must not stay in the address bar or history.
@@ -70,7 +76,10 @@ function Consent() {
             return
         }
         McpApi.getConsentRequest(requestId)
-            .then((res) => setRequest(res.data.result))
+            .then((res) => {
+                setRequest(res.data.result)
+                setAllowed(new Set((res.data.result.permissions ?? []).filter((p) => p.default).map((p) => p.id)))
+            })
             .catch((err) => {
                 if (isUnauthorized(err)) {
                     window.location.href = signInUrl(`/v2/oauth/authorize?request_id=${encodeURIComponent(requestId)}`)
@@ -84,7 +93,8 @@ function Consent() {
     const decide = async (approved: boolean) => {
         setBusy(approved ? "allow" : "deny")
         try {
-            const res = await McpApi.decideConsentRequest(requestId, approved)
+            const choices = request?.permissions?.length ? [...allowed] : undefined
+            const res = await McpApi.decideConsentRequest(requestId, approved, choices)
             window.location.assign(res.data.result.redirect)
         } catch (err) {
             setBusy(null)
@@ -110,6 +120,15 @@ function Consent() {
     if (!request) return <Spinner />
 
     const access = ACCESS[request.scope] ?? { title: request.resource, items: ["Use this Airsend service on your behalf"] }
+    const permissions = request.permissions ?? []
+    const ScopeIcon = request.scope === "mail" ? Mail : CalendarDays
+    const togglePermission = (id: string, on: boolean) =>
+        setAllowed((prev) => {
+            const next = new Set(prev)
+            if (on) next.add(id)
+            else next.delete(id)
+            return next
+        })
     return (
         <Shell>
             {/* Visual app <-> Airsend bridge + heading */}
@@ -120,7 +139,7 @@ function Consent() {
                     </div>
                     <ArrowLeftRight className="h-3.5 w-3.5 text-slate-400 dark:text-neutral-500" />
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5a61ff]/30 bg-[#5a61ff]/15 text-[#5a61ff] dark:text-indigo-400">
-                        <CalendarDays className="h-4 w-4" />
+                        <ScopeIcon className="h-4 w-4" />
                     </div>
                 </div>
 
@@ -138,10 +157,28 @@ function Consent() {
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-4 dark:border-white/10 dark:bg-white/[0.03]">
                 <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-neutral-300">
                     <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#5a61ff]/25 bg-[#5a61ff]/10 text-[#5a61ff] dark:text-indigo-400">
-                        <CalendarDays className="h-3.5 w-3.5" />
+                        <ScopeIcon className="h-3.5 w-3.5" />
                     </span>
                     It will be able to
                 </div>
+                {permissions.length > 0 && (
+                    <ul className="space-y-2.5 text-sm text-slate-700 dark:text-neutral-300">
+                        {permissions.map((p) => (
+                            <li key={p.id} className="flex items-start gap-2.5">
+                                <Checkbox
+                                    id={`perm-${p.id}`}
+                                    className="mt-0.5"
+                                    checked={allowed.has(p.id)}
+                                    onCheckedChange={(v) => togglePermission(p.id, v === true)}
+                                />
+                                <label htmlFor={`perm-${p.id}`} className="cursor-pointer leading-snug">
+                                    <span className="font-medium text-slate-900 dark:text-white">{p.label}</span>
+                                    {p.description && <span className="block text-xs text-slate-500 dark:text-neutral-400">{p.description}</span>}
+                                </label>
+                            </li>
+                        ))}
+                    </ul>
+                )}
                 <ul className="space-y-2.5 text-sm text-slate-700 dark:text-neutral-300">
                     {access.items.map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
@@ -199,7 +236,7 @@ function Consent() {
                 <Button
                     size="lg"
                     className="h-11 rounded-xl bg-[#5a61ff] font-medium text-white shadow-lg shadow-[#5a61ff]/25 hover:bg-[#4b52eb] dark:bg-[#5a61ff] dark:text-white dark:hover:bg-[#6a70ff]"
-                    disabled={busy !== null}
+                    disabled={busy !== null || (permissions.length > 0 && allowed.size === 0)}
                     onClick={() => decide(true)}
                 >
                     {busy === "allow" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

@@ -33,7 +33,23 @@ export type McpConsentRequest = {
     scope: string
     resource: string
     email?: string
+    /** Mail only (empty for calendar): what the user can allow, each with its default. */
+    permissions?: McpPermission[]
 }
+
+/** A mail permission an MCP credential can carry (mail.read, mail.compose, mail.send, mail.organize, mail.delete). */
+export type McpPermission = { id: string; label: string; description: string; default: boolean }
+
+export type McpScope = "mail" | "calendar"
+
+/** Shown when the server sends no list (same ids and defaults as the API: read-only). */
+export const DEFAULT_MAIL_PERMISSIONS: McpPermission[] = [
+    { id: "mail.read", label: "Read mail", description: "List and read mail and folders", default: true },
+    { id: "mail.compose", label: "Write drafts", description: "Create and change drafts", default: false },
+    { id: "mail.send", label: "Send mail", description: "Send and reply to mail", default: false },
+    { id: "mail.organize", label: "Organize", description: "Mark, star, move, archive and label mail", default: false },
+    { id: "mail.delete", label: "Move to trash", description: "Move mail to the trash (never deletes for good)", default: false },
+]
 
 export type McpApiKey = {
     id: string
@@ -44,6 +60,8 @@ export type McpApiKey = {
     last_used_at: string | null
     expires_at: string | null
     expired: boolean
+    /** Mail keys: what the key may do. Calendar keys carry [] (full calendar access). */
+    permissions?: string[]
 }
 
 export type McpConnection = {
@@ -53,9 +71,33 @@ export type McpConnection = {
     created_at: string
     last_used_at: string | null
     expires_at: string
+    permissions?: string[]
 }
 
-export type McpInfo = { oauth: boolean; servers: { scope: string; url: string }[] }
+export type McpInfo = {
+    oauth: boolean
+    servers: { scope: string; url: string }[]
+    mail_permissions?: McpPermission[]
+}
+
+/** One MCP tool call (no bodies or subjects are kept). */
+export type McpActivityItem = {
+    id: string
+    created_at: string
+    tool: string
+    outcome: "ok" | "denied" | "error" | "rate_limited"
+    credential_kind: "api_key" | "oauth" | "keypal"
+    /** A key id or a connection id from the lists. */
+    credential_id: string | null
+    client_name: string | null
+    message_ids: string[]
+    recipients_count: number | null
+    ip: string | null
+    user_agent: string | null
+    duration_ms: number | null
+}
+
+export type McpActivityPage = { items: McpActivityItem[]; next_before: string | null; retention_days: number }
 
 /** The login page, coming back to `path` after signing in. */
 export function signInUrl(path: string): string {
@@ -76,14 +118,23 @@ export const McpApi = {
 
     getConsentRequest: (requestId: string) =>
         http.get<ApiResponse<McpConsentRequest>>(`/api/v1/mcp/authorize/request/${encodeURIComponent(requestId)}`),
-    decideConsentRequest: (requestId: string, approved: boolean) =>
-        http.post<ApiResponse<{ redirect: string }>>(`/api/v1/mcp/authorize/request/${encodeURIComponent(requestId)}`, { approved }),
+    /** permissions: the mail permissions the user allowed (left out: read-only). */
+    decideConsentRequest: (requestId: string, approved: boolean, permissions?: string[]) =>
+        http.post<ApiResponse<{ redirect: string }>>(
+            `/api/v1/mcp/authorize/request/${encodeURIComponent(requestId)}`,
+            approved && permissions ? { approved, permissions } : { approved },
+        ),
 
     listKeys: () => http.get<ApiResponse<McpApiKey[]>>("/api/v1/mcp/keys"),
-    createKey: (body: { name: string; scope?: string; expires_in_days?: number }) =>
+    /** permissions (mail only): left out or [] gives read-only. */
+    createKey: (body: { name: string; scope?: McpScope; expires_in_days?: number; permissions?: string[] }) =>
         http.post<ApiResponse<McpApiKey & { key: string }>>("/api/v1/mcp/keys", body),
     revokeKey: (id: string) => http.delete<ApiResponse<null>>(`/api/v1/mcp/keys/${encodeURIComponent(id)}`),
 
     listConnections: () => http.get<ApiResponse<McpConnection[]>>("/api/v1/mcp/connections"),
     revokeConnection: (id: string) => http.delete<ApiResponse<null>>(`/api/v1/mcp/connections/${encodeURIComponent(id)}`),
+
+    /** Newest first; pass next_before as `before` for the page after. */
+    activity: (before?: string, limit = 50) =>
+        http.get<ApiResponse<McpActivityPage>>("/api/v1/mcp/activity", { params: { limit, ...(before ? { before } : {}) } }),
 }
