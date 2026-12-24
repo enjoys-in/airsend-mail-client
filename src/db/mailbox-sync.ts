@@ -153,3 +153,65 @@ export async function applyMailActionResult(opts: {
     await applyFolderCounts(result?.counts);
     return ids;
 }
+
+// ─── Account scoping of the folder list ───
+
+/** The account whose folder list is in the `mailboxes` table (rows carry no account of their own). */
+const MAILBOXES_OWNER_KEY = "mailboxes::owner";
+
+/**
+ * Called before the folder list is shown or written: when the stored list belongs to another
+ * account (a different sign-in on this browser), it is dropped and refilled from the API, so one
+ * account never sees another's folders or counts. The account's mails stay (they are keyed per mailbox).
+ */
+export async function claimMailboxesFor(email: string | null | undefined): Promise<boolean> {
+    const me = (email ?? "").trim().toLowerCase();
+    if (!me) return false;
+    try {
+        const owner = (await db.sync_meta.get(MAILBOXES_OWNER_KEY))?.value;
+        if (owner === me) return true;
+        if (owner) await db.mailboxes.clear();
+        await db.sync_meta.put({ key: MAILBOXES_OWNER_KEY, value: me });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** Shared access to `mailbox` was removed: its mails and list state go from this browser. */
+export async function forgetMailboxLists(mailbox: string): Promise<void> {
+    const box = mailbox.trim().toLowerCase();
+    if (!box) return;
+    await db.mails.where("receipient").equalsIgnoreCase(box).delete().catch(() => { });
+    await db.sync_meta.where("key").startsWith(prefixOf(box)).delete().catch(() => { });
+}
+
+// ─── Folder list refresh ───
+
+/** The folder list is re-asked at most this often per account (every sidebar mount used to ask). */
+const FOLDER_SYNC_EVERY_MS = 60 * 1000;
+let folderSync: { email: string; at: number; job: Promise<any[] | null> } | null = null;
+
+/**
+ * Refresh the folder/label list from the API into the `mailboxes` table (the sidebar renders the
+ * stored list meanwhile, and its live query picks the answer up). Deduplicated: a call within a
+ * minute of the last one for the same account shares its answer. Resolves with the list, or null.
+ */
+export function syncFolderLabels(email: string | null | undefined, force = false): Promise<any[] | null> {
+    const me = (email ?? "").trim().toLowerCase();
+    if (!me) return Promise.resolve(null);
+    if (!force && folderSync && folderSync.email === me && Date.now() - folderSync.at < FOLDER_SYNC_EVERY_MS) return folderSync.job;
+    const job = (async () => {
+        const [{ API }, { MailLablesType }] = await Promise.all([import("@/lib/api/handler"), import("@/lib/types/MailBoxListResponse.interface")]);
+        const { data } = await API.fetchUserFolderLabels(MailLablesType.ALL);
+        if (!data?.success || !Array.isArray(data.result)) return null;
+        if (!(await claimMailboxesFor(me))) return null;
+        await airsendDB.bulkPutItems("mailboxes", data.result as any);
+        return data.result as any[];
+    })().catch(() => {
+        if (folderSync?.job === job) folderSync = null;
+        return null;
+    });
+    folderSync = { email: me, at: Date.now(), job };
+    return job;
+}

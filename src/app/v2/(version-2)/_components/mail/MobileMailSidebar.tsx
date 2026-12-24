@@ -40,7 +40,8 @@ import { useMailStore } from "@/store/mails";
 import { AccountSwitcherV2 } from "./AccountSwitcher";
 import { airsendDB } from "@/db";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
-import { API } from "@/lib/api/handler";
+import { claimMailboxesFor, syncFolderLabels } from "@/db/mailbox-sync";
+import { useAppSelector } from "@/store/hooks";
 
 // Well-known folder icons
 const folderIconMap: Record<string, React.ElementType> = {
@@ -75,27 +76,23 @@ export function MobileMailSidebar() {
   const [creatingLabel, setCreatingLabel] = useState(false);
   const [newItemName, setNewItemName] = useState("");
 
+  const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email) ?? null;
+
   // Hydrate folders/labels from IndexDB (or API) if the desktop sidebar hasn't loaded them
   useEffect(() => {
     if (all_folders && all_folders.length > 0) return;
     if (all_mailbox && all_mailbox.length > 0) return;
 
-    airsendDB.getAllItems("mailboxes").then((data) => {
+    if (!accountEmail) return;
+    // Only the signed-in account's stored list; the API is asked only when there is none
+    claimMailboxesFor(accountEmail).then((ok) => (ok ? airsendDB.getAllItems("mailboxes") : [])).then((data) => {
       if (!data || data.length === 0) {
-        // Nothing cached — fetch from API
-        API.fetchUserFolderLabels(MailLablesType.ALL)
-          .then(({ data: res }) => {
-            if (!res?.success) return;
-            setAllMailbox(
-              res.result.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]
-            );
-            setAllLabels(
-              res.result.filter((item: any) => item.type === MailLablesType.LABEL) as any[]
-            );
-            setAllFolders(
-              res.result.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]
-            );
-            airsendDB.bulkPutItems("mailboxes", res.result as any);
+        syncFolderLabels(accountEmail)
+          .then((result) => {
+            if (!result) return;
+            setAllMailbox(result.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]);
+            setAllLabels(result.filter((item: any) => item.type === MailLablesType.LABEL) as any[]);
+            setAllFolders(result.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]);
           })
           .catch(() => {});
         return;
@@ -111,7 +108,8 @@ export function MobileMailSidebar() {
         data.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]
       );
     });
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountEmail]);
 
   // Extract current folder from pathname
   const folderMatch = pathname.match(/\/mail\/([^/]+)/);

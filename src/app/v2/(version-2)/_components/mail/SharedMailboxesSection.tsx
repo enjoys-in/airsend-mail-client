@@ -4,9 +4,9 @@ import React, { useEffect, useRef, useState } from "react"
 import { ChevronDown, ChevronRight, Inbox, Mail, Send, FileText, Trash2, Archive, ShieldAlert, Folder, Users } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { API } from "@/lib/api/handler"
 import { setActiveMailbox, getActiveMailbox } from "@/lib/api/mailbox-context"
-import { keepOnlyMailboxes } from "@/lib/mail/load-raw-mail"
+import { fetchSharedMailboxes, sharedMailboxesKey } from "@/lib/mail/shared-mailboxes-cache"
+import { useCachedQuery } from "@/hooks/use-cached-query"
 import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
 import Badge from "@/components/common/badges"
@@ -30,12 +30,8 @@ function FolderIcon({ path }: { path: string }) {
 
 export function SharedMailboxesSection() {
     const router = useRouter()
-    const pathname = usePathname()
     const currAccount = useAppSelector((s) => s.accounts.currAccount)
-    // Read by the fetch below without refetching when it changes
-    const accounts = useAppSelector((s) => s.accounts.accounts)
-    const accountsRef = useRef(accounts)
-    useEffect(() => { accountsRef.current = accounts }, [accounts])
+    const pathname = usePathname()
     const sharedMailboxes = useMailStore((s) => s.sharedMailboxes)
     const setSharedMailboxes = useMailStore((s) => s.setSharedMailboxes)
     const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox)
@@ -46,46 +42,47 @@ export function SharedMailboxesSection() {
     const [sectionOpen, setSectionOpen] = useState(true)
     const [expandedBoxes, setExpandedBoxes] = useState<Record<string, boolean>>({})
 
+    // The stored list renders at once; the API is asked once per load, on focus and on the socket event
+    const accountEmail = currAccount?.email ?? null
+    const { data: list, isStale } = useCachedQuery(accountEmail ? sharedMailboxesKey(accountEmail) : null, fetchSharedMailboxes, {
+        staleTime: 30_000,
+    })
+    // Read by the effect below without re-running it on every navigation
+    const pathnameRef = useRef(pathname)
+    useEffect(() => { pathnameRef.current = pathname }, [pathname])
+
     useEffect(() => {
-        if (!currAccount?.email) return
-        let cancelled = false
-        API.getSharedMailboxes()
-            .then(({ data }) => {
-                if (cancelled || !data?.success) return
-                const list: SharedMailboxItem[] = Array.isArray(data.result) ? data.result : []
-                setSharedMailboxes(list)
-                // Cached mail of a shared mailbox the user can no longer open goes
-                void keepOnlyMailboxes([currAccount.email, ...(accountsRef.current ?? []).map((a) => a.email), ...list.map((m) => m.owner_email)])
+        if (!list || !accountEmail) return
+        // A stored copy is shown at once, but only the API's answer may take a selection away.
+        // Data of a mailbox no longer listed is dropped by the fetcher (shared-mailboxes-cache.ts).
+        const confirmed = !isStale
+        setSharedMailboxes(list)
 
-                // Restore cookie-selected shared mailbox or auto-open first shared mailbox for guests
-                const cookieMailbox = getActiveMailbox()
-                const matched = cookieMailbox
-                    ? list.find((m) => m.owner_email.toLowerCase() === cookieMailbox.toLowerCase())
-                    : null
+        // Restore cookie-selected shared mailbox or auto-open first shared mailbox for guests
+        const cookieMailbox = getActiveMailbox()
+        const matched = cookieMailbox
+            ? list.find((m) => m.owner_email.toLowerCase() === cookieMailbox.toLowerCase())
+            : null
 
-                if (matched) {
-                    setActiveSharedMailbox(matched.owner_email, matched.role)
-                    setExpandedBoxes((prev) => ({ ...prev, [matched.owner_email]: true }))
-                } else if (currAccount.account_origin === "guest" && list.length > 0) {
-                    const first = list[0]
-                    setActiveMailbox(first.owner_email)
-                    setActiveSharedMailbox(first.owner_email, first.role)
-                    setExpandedBoxes((prev) => ({ ...prev, [first.owner_email]: true }))
-                    const firstFolder = first.folders[0]?.path?.toLowerCase() || "inbox"
-                    setSelectedMailbox(firstFolder)
-                    if (pathname === "/v2/u/mail" || pathname === "/v2/u/mail/") {
-                        router.replace(`/v2/u/mail/${firstFolder}`)
-                    }
-                } else if (cookieMailbox) {
-                    setActiveMailbox(null)
-                    setActiveSharedMailbox(null, null)
-                }
-            })
-            .catch(() => { })
-        return () => {
-            cancelled = true
+        if (matched) {
+            setActiveSharedMailbox(matched.owner_email, matched.role)
+            setExpandedBoxes((prev) => ({ ...prev, [matched.owner_email]: true }))
+        } else if (currAccount?.account_origin === "guest" && list.length > 0) {
+            const first = list[0]
+            setActiveMailbox(first.owner_email)
+            setActiveSharedMailbox(first.owner_email, first.role)
+            setExpandedBoxes((prev) => ({ ...prev, [first.owner_email]: true }))
+            const firstFolder = first.folders[0]?.path?.toLowerCase() || "inbox"
+            setSelectedMailbox(firstFolder)
+            const path = pathnameRef.current
+            if (path === "/v2/u/mail" || path === "/v2/u/mail/") {
+                router.replace(`/v2/u/mail/${firstFolder}`)
+            }
+        } else if (cookieMailbox && confirmed) {
+            setActiveMailbox(null)
+            setActiveSharedMailbox(null, null)
         }
-    }, [currAccount?.email, currAccount?.account_origin, setSharedMailboxes, setActiveSharedMailbox, setSelectedMailbox, pathname, router])
+    }, [list, isStale, accountEmail, currAccount?.account_origin, setSharedMailboxes, setActiveSharedMailbox, setSelectedMailbox, router])
 
     if (!sharedMailboxes || sharedMailboxes.length === 0) return null
 

@@ -15,7 +15,9 @@ import { MailBoxIcon } from "./MailboxIcons";
 
 import { API } from "@/lib/api/handler";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
-import { airsendDB, db } from "@/db";
+import { db } from "@/db";
+import { claimMailboxesFor, syncFolderLabels } from "@/db/mailbox-sync";
+import { useAppSelector } from "@/store/hooks";
 import { usePathname, useRouter } from "next/navigation";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
@@ -72,30 +74,22 @@ export function ListFolders() {
     }, [setAllMailbox]);
     const syncMailboxAndLables = async () => {
         try {
-            const { data } = await API.fetchUserFolderLabels(MailLablesType.ALL);
-            if (!data.success) return;
-            setAllMailbox(
-                data?.result.filter(
-                    (item: any) => item.type === MailLablesType.MAILBOX
-                ) as any[]
-            );
-            setAllLabels(
-                data?.result.filter(
-                    (item: any) => item.type === MailLablesType.LABEL
-                ) as any[]
-            );
-            setAllFolders(
-                data?.result.filter(
-                    (item: any) => item.type === MailLablesType.FOLDER
-                ) as any[]
-            );
-            await airsendDB.bulkPutItems("mailboxes", data.result as any);
+            const result = await syncFolderLabels(accountEmail);
+            if (!result) return;
+            setAllMailbox(result.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]);
+            setAllLabels(result.filter((item: any) => item.type === MailLablesType.LABEL) as any[]);
+            setAllFolders(result.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]);
         } catch (error) { }
     };
     // Live view of the mailboxes table: counts written by the EventBridge
     // (socket read/unread/move/delete events) now reach the sidebar. Before,
     // Dexie was read once on mount and those writes were never shown.
-    const cachedMailboxes = useLiveQuery(() => db.mailboxes.toArray(), []);
+    // Only the signed-in account's list (another sign-in's stored list is dropped first)
+    const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email) ?? null;
+    const cachedMailboxes = useLiveQuery(async () => {
+        if (!accountEmail || !(await claimMailboxesFor(accountEmail))) return undefined;
+        return db.mailboxes.toArray();
+    }, [accountEmail]);
     const initialSyncRef = useRef(false);
     const collectionsLoadedRef = useRef(false);
 
@@ -103,6 +97,7 @@ export function ListFolders() {
         if (!cachedMailboxes) return;
         // Refresh from the API once per load, also over a cache: mailboxes the server adds later (such as
         // "snoozed") never showed up for an account that already had a cached list.
+        // (syncFolderLabels asks at most once a minute per account, so remounting the sidebar doesn't.)
         if (!initialSyncRef.current) {
             initialSyncRef.current = true;
             syncMailboxAndLables();

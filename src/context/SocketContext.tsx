@@ -5,13 +5,13 @@ import { SocketEventConstants } from "@/lib/sockets/socket-constants";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchCurrentUser } from "@/store/slices/account";
 import { syncUserSettings } from "@/lib/api/sync-user-settings";
-import { API } from "@/lib/api/handler";
 import { useMailStore } from "@/store/mails";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
 import { broadcastLogout, wipeUserMailDataWithin } from "@/lib/auth-sync";
+import { refreshSharedMailboxes } from "@/lib/mail/shared-mailboxes-cache";
 import { onAccessTokenChange } from "@/lib/api/access-token";
 import { eventBridge } from "@/lib/event-bridge";
-import { forgetMailbox, forgetMails, keepOnlyMailboxes } from "@/lib/mail/load-raw-mail";
+import { forgetMailbox, forgetMails } from "@/lib/mail/load-raw-mail";
 import { toast } from "sonner";
 import React, { PropsWithChildren, useRef } from "react";
 import { Socket } from "socket.io-client";
@@ -122,13 +122,14 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
 
             const handleSharedMailboxUpdated = async () => {
                 try {
-                    const { data } = await API.getSharedMailboxes();
-                    if (!data?.success) return;
-                    const list = Array.isArray(data.result) ? data.result : [];
+                    const account = ownMailboxesRef.current[0];
+                    if (!account) return;
+                    // Through the API cache: the sidebar and the stored copy update with it
+                    const list = await refreshSharedMailboxes(account);
+                    if (!list) return;
                     const store = useMailStore.getState();
                     store.setSharedMailboxes(list);
-                    // Cached mail of a shared mailbox the user can no longer open goes
-                    void keepOnlyMailboxes([...ownMailboxesRef.current, ...list.map((m: any) => m.owner_email)]);
+                    // Mail of a shared mailbox no longer listed is dropped by the fetcher (shared-mailboxes-cache.ts)
                     if (store.activeSharedMailbox) {
                         const stillActive = list.find(
                             (m: any) => m.owner_email.toLowerCase() === store.activeSharedMailbox!.toLowerCase(),
