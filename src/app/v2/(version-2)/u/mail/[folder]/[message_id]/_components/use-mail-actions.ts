@@ -12,6 +12,7 @@ import { airsendDB } from "@/db";
 import { adjustFolderUnreadCount, applyMailActionResult } from "@/db/mailbox-sync";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
+import { replyFromCandidates } from "@/lib/mail/from-options";
 
 
 /**
@@ -116,6 +117,7 @@ export function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode) {
         const body = buildForwardBody(mail, f);
         createTabWithData(`Fwd: ${f.subject || "(no subject)"}`, {
             to: [],
+            from: replyFromCandidates(mail),
             subject: f.subject?.startsWith("Fwd:") ? f.subject : `Fwd: ${f.subject || ""}`,
             body,
         });
@@ -154,6 +156,7 @@ export function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode) {
         inReplyTo: mail.uid,
         references: replyRefs,
         thread_id: mail.thread_id,
+        from: replyFromCandidates(mail),
     });
 }
 

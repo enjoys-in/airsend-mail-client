@@ -19,6 +19,7 @@ import { airsendDB } from "@/db";
 import { useDraftAutoSave } from "@/lib/event-bridge/useDraftAutoSave";
 import { useSettingsStore } from "@/store/settings";
 import { useMailStore } from "@/store/mails";
+import { pickFrom, useFromOptions, type FromOption } from "@/lib/mail/from-options";
 import { cn } from "@/lib/utils";
 
 interface EmailChip {
@@ -36,6 +37,8 @@ export interface ComposeInitialData {
   inReplyTo?: string;
   references?: string[];
   thread_id?: string;
+  /** Addresses to send from, best first (a reply: the address the mail came in at); the first one offered wins */
+  from?: string[];
 }
 
 export interface EmailComposerProps {
@@ -105,10 +108,11 @@ export function EmailComposer({
   const activeSharedItem = activeSharedMailbox
     ? sharedMailboxes.find((m) => m.owner_email.toLowerCase() === activeSharedMailbox.toLowerCase())
     : null;
-  const accounts = explicitAccountsList ?? reduxAccounts.accounts;
+  // Accounts, aliases and shared mailboxes the user may send as (lib/mail/from-options)
+  const fromOptions = useFromOptions(explicitAccountsList);
   const initialCurrAccount = explicitAccount ?? (activeSharedItem
     ? { email: activeSharedItem.owner_email, name: reduxAccounts.currAccount?.name || activeSharedItem.name }
-    : reduxAccounts.currAccount);
+    : pickFrom(fromOptions, initialData?.from) ?? reduxAccounts.currAccount);
 
   // Settings font preferences
   const settingsComposing = useSettingsStore((s) => s.settings?.composing);
@@ -135,15 +139,19 @@ export function EmailComposer({
     name: initialCurrAccount?.name || "",
   });
 
-  // Keep selectedAccount in sync if initialCurrAccount changes
+  // Follow the default From (aliases and shared mailboxes load after the composer opens) until the user picks one
+  const fromPickedRef = useRef(false);
   useEffect(() => {
-    if (initialCurrAccount?.email && !selectedAccount.email) {
-      setSelectedAccount({
-        email: initialCurrAccount.email,
-        name: initialCurrAccount.name || "",
-      });
-    }
-  }, [initialCurrAccount, selectedAccount.email]);
+    if (fromPickedRef.current || !initialCurrAccount?.email || initialCurrAccount.email === selectedAccount.email) return;
+    setSelectedAccount({
+      email: initialCurrAccount.email,
+      name: initialCurrAccount.name || "",
+    });
+  }, [initialCurrAccount?.email, initialCurrAccount?.name, selectedAccount.email]);
+  const pickFromOption = (option: FromOption) => {
+    fromPickedRef.current = true;
+    setSelectedAccount({ email: option.email, name: option.name });
+  };
 
   const makeChips = (emails: string[] | undefined): EmailChip[] =>
     (emails || []).map((e, i) => ({
@@ -359,7 +367,7 @@ export function EmailComposer({
               From
             </span>
 
-            {!activeSharedItem && accounts.length > 0 ? (
+            {!activeSharedItem && fromOptions.length > 0 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -373,10 +381,10 @@ export function EmailComposer({
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent align="start" className="w-72 p-1.5 rounded-xl shadow-lg border-border">
-                  {accounts.map((account) => (
+                  {fromOptions.map((account) => (
                     <DropdownMenuItem
                       key={account.email}
-                      onClick={() => setSelectedAccount(account)}
+                      onClick={() => pickFromOption(account)}
                       className="flex cursor-pointer items-center gap-2.5 rounded-lg p-2 text-xs"
                     >
                       <Avatar className="h-7 w-7">
@@ -395,6 +403,7 @@ export function EmailComposer({
                         </span>
                         <span className="truncate text-[11px] text-muted-foreground">
                           {account.email}
+                          {account.kind !== "account" && (account.kind === "shared" ? " · shared mailbox" : " · alias")}
                         </span>
                       </div>
                       {account.email === selectedAccount.email && (

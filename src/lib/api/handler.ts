@@ -6,6 +6,7 @@ import { MailEventData } from "../types/update-mail-events.interface";
 import { ApiResponse } from "../types";
 import { MailBoxListAPIResponse, MailLablesType } from "../types/MailBoxListResponse.interface";
 import type { ImapRemoteFolder, ImapServer, ImportJob } from "../types/mail-import";
+import { sendAsMailbox } from "../mail/send-as";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
@@ -227,7 +228,13 @@ export class API {
         return instance.delete<ApiResponse<ImportJob>>(`/api/v1/import/jobs/${encodeURIComponent(id)}`)
     }
     static sendMailOG(data: any) {
-        return instance.post<ApiResponse<{ uid: string, message_id: string, thread_id: string }>>(`/api/v1/send-mail`, data)
+        // From a shared mailbox the user may send as: send in that mailbox (the server then forces its address as From)
+        const mailbox = sendAsMailbox(data?.payload?.from)
+        return instance.post<ApiResponse<{ uid: string, message_id: string, thread_id: string }>>(
+            `/api/v1/send-mail`,
+            data,
+            mailbox ? { headers: { "X-Mailbox-Email": mailbox } } : undefined,
+        )
     }
     static uploadFiles(data: any) {
         return instance.post(`/api/v1/attachment/upload`, data, {
