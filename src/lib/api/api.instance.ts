@@ -1,7 +1,6 @@
 import { __config } from '@/constants/config'
 import axios, { AxiosResponse } from 'axios'
 import Cookies from 'js-cookie'
-import { Security } from '../security';
 import { ApiResponse } from '../types';
 import { getMid } from './auth-state';
 import { getActiveMailbox, shouldAttachMailboxHeader } from './mailbox-context';
@@ -9,7 +8,6 @@ import { broadcastLogout } from '../auth-sync';
 import { clearApiCache, createCachedAdapter, invalidateAfterWrite } from './api-cache';
 import { checkAccessToken } from './access-token';
 
-const security = new Security();
 
 
 const instance = axios.create({
@@ -38,12 +36,8 @@ instance.interceptors.request.use(async (config) => {
         config.headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const signature = await security.GenerateSignature(
-        (config.method as string).toUpperCase(),
-        `${config.baseURL}${config.url}` as string,
-        config?.data,
-    )
-    config.headers['X-Signature'] = signature
+    // No X-Signature from the browser: the API checks it only on /domains, which the browser does not call.
+    // Server-side calls (serverAxios) still sign.
 
     const mid = getMid();
     if (mid) config.headers['X-Tenant-ID'] = mid;

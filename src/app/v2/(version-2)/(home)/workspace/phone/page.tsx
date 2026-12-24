@@ -17,7 +17,7 @@ import { useVoiceOverview } from "./_lib/use-voice-overview";
 
 function PhoneWorkspace() {
   const overview = useVoiceOverview();
-  const { state, start, hangup, toggleMute, toggleCamera, toggleScreenShare, sendDigit, reset, invite, guestLink, answerGuest, me } = usePhone();
+  const { state, start, hangup, toggleMute, toggleCamera, toggleScreenShare, sendDigit, reset, invite, guestLink, answerGuest, me, callingDisabled } = usePhone();
   const [number, setNumber] = useState("");
   const [trunkId, setTrunkId] = useState<string | undefined>(undefined);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -49,10 +49,16 @@ function PhoneWorkspace() {
         data-testid="phone-disabled"
       >
         <PhoneOff className="size-10 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">Calling is not available</h1>
-        <p className="text-sm text-muted-foreground">
-          Sign in with your AirSend workspace account to call colleagues. Calling outside numbers needs an administrator to enable it.
-        </p>
+        {callingDisabled ? (
+          <h1 className="text-lg font-semibold">Calling is not enabled on this server</h1>
+        ) : (
+          <>
+            <h1 className="text-lg font-semibold">Calling is not available</h1>
+            <p className="text-sm text-muted-foreground">
+              Sign in with your AirSend workspace account to call colleagues. Calling outside numbers needs an administrator to enable it.
+            </p>
+          </>
+        )}
       </div>
     );
   }

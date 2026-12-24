@@ -42,6 +42,8 @@ import MobileWorkspaceSidebar from "./MobileWorkspaceSidebar";
 import ChannelMeetingBanner from "./meet/ChannelMeetingBanner";
 import { useChannelMeetings } from "../_lib/meet/meeting-state";
 import { isValidUUID, meetingApi, workspaceApi } from "../_lib/api";
+import { meetingErrorMessage, openMeeting } from "@/lib/meet-url";
+import { toast } from "sonner";
 import { fetchRoomPresence } from "../_lib/meet/presence/meeting-service";
 import {
   completeMeeting,
@@ -137,7 +139,8 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   const handleStartChannelMeeting = async (channelName: string, channelId?: string) => {
     if (startingChannelMeeting) return;
     if (channelMeeting?.phase === "live" && channelMeeting.meeting.meetingUrl) {
-      router.push(channelMeeting.meeting.meetingUrl);
+      const url = channelMeeting.meeting.meetingUrl;
+      if (!openMeeting(url, (path) => router.push(path))) router.push(url);
       return;
     }
 
@@ -152,8 +155,13 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
         members.find((m) => m.email?.toLowerCase() === selfEmail.toLowerCase())?.displayName ||
         (selfEmail ? selfEmail.split("@")[0] : "Organizer");
 
-      // Register room on dedicated meeting server (best-effort) using the same UUID
-      meetingApi.createRoom(title, callId, selfEmail || undefined).catch(() => {});
+      // Register the room on the meeting server under the same UUID before anyone is sent to it
+      try {
+        await meetingApi.createRoom(title, callId, selfEmail || undefined);
+      } catch (err) {
+        toast.error(meetingErrorMessage(err));
+        return;
+      }
 
       const meeting = await addMeeting({
         title,

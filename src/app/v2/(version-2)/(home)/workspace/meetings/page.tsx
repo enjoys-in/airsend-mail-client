@@ -42,7 +42,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useChatStore } from "../_lib/chat-store";
-import { meetingApi, generateMeetCode, formatMeetUrl } from "../_lib/api";
+import { meetingApi, formatMeetUrl } from "../_lib/api";
+import { meetingErrorMessage, openMeeting } from "@/lib/meet-url";
+import { toast } from "sonner";
 import { extractMeetingCallId } from "../_lib/meet/channel-meeting-lifecycle";
 import WorkspaceErrorBoundary from "../_components/WorkspaceErrorBoundary";
 import LiveMeetingCard from "../_components/LiveMeetingCard";
@@ -101,19 +103,17 @@ function MeetingsHubContent() {
 
   const handleJoinCall = (meet: Meeting) => {
     const targetId = extractMeetingCallId(meet);
-    router.push(`/v2/workspace/calls/${targetId}`);
+    if (!openMeeting(targetId, (path) => router.push(path))) router.push(`/v2/workspace/calls/${targetId}`);
   };
 
   const handleMeetNow = async () => {
-    let callId = generateMeetCode();
     const newTitle = `${activeTeam?.name || "Team"} Instant Sync`;
+    let callId: string;
     try {
-      const res = await meetingApi.createRoom(newTitle, undefined, currentUserId || undefined);
-      if (res.roomId) {
-        callId = res.roomId;
-      }
-    } catch (e) {
-      console.warn("[MeetingsHub] Meeting server offline, using generated code:", e);
+      callId = (await meetingApi.createRoom(newTitle, undefined, currentUserId || undefined)).roomId;
+    } catch (err) {
+      toast.error(meetingErrorMessage(err));
+      return;
     }
 
     addMeeting({
@@ -139,23 +139,28 @@ function MeetingsHubContent() {
         },
       ],
     });
-    router.push(`/v2/workspace/calls/${callId}`);
+    openMeeting(callId, (path) => router.push(path));
   };
 
   const handleScheduleSubmit = async () => {
     if (!title.trim()) return;
-    let callId = generateMeetCode();
-    try {
-      const res = await meetingApi.createRoom(title.trim(), undefined, currentUserId || undefined);
-      if (res.roomId) {
-        callId = res.roomId;
-      }
-    } catch (e) {
-      console.warn("[MeetingsHub] Meeting server offline, using generated code:", e);
+    // The date and times are picked in the user's local time zone.
+    const start = new Date(`${meetingDate}T${startTime}`);
+    const end = new Date(`${meetingDate}T${endTime}`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      toast.error("Pick a valid date and time");
+      return;
     }
+    const startIso = start.toISOString();
+    const endIso = end.toISOString();
 
-    const startIso = `${meetingDate}T${startTime}:00Z`;
-    const endIso = `${meetingDate}T${endTime}:00Z`;
+    let callId: string;
+    try {
+      callId = (await meetingApi.createRoom(title.trim(), undefined, currentUserId || undefined, startIso)).roomId;
+    } catch (err) {
+      toast.error(meetingErrorMessage(err));
+      return;
+    }
     const chosenChannel = channels.find((c) => c.id === selectedChannelId);
     const organizerName = members.find((m) => m.email?.toLowerCase() === currentUserId?.toLowerCase())?.displayName || (currentUserId ? currentUserId.split("@")[0] : "You");
 

@@ -36,7 +36,8 @@ type KnownProvider = Exclude<MeetingProviderId, "other">;
 const PROVIDERS: { id: KnownProvider; label: string; host: RegExp; path?: RegExp }[] = [
   { id: "airsend", label: "AirSend Meet", host: /(^|\.)meet\.airsend\.in$/i },
   { id: "airsend", label: "AirSend Meet", host: /(^|\.)airsend\.in$/i, path: /^\/(v2\/workspace\/calls|meet)\//i },
-  { id: "airsend", label: "AirSend Meet", host: /^(localhost|127\.0\.0\.1):5173$/i },
+  // the meet dev server (only accepted as a link in dev, see isDevLocalHost)
+  { id: "airsend", label: "AirSend Meet", host: /^(localhost|127\.0\.0\.1)$/i, path: /^\/meet\//i },
   { id: "meet", label: "Google Meet", host: /(^|\.)meet\.google\.com$/i },
   { id: "meet", label: "Google Meet", host: /^g\.co$/i, path: /^\/meet\//i },
   { id: "teams", label: "Microsoft Teams", host: /(^|\.)teams\.(microsoft|live)\.(com|us)$/i },
@@ -78,6 +79,13 @@ function providerOf(u: URL) {
   return PROVIDERS.find((p) => p.host.test(u.hostname) && (!p.path || p.path.test(u.pathname)));
 }
 
+/** localhost links (the meet dev server) count as links when the app runs in dev. */
+function isDevLocalHost(u: URL): boolean {
+  if (u.hostname !== "localhost" && u.hostname !== "127.0.0.1") return false;
+  if (typeof window === "undefined") return false;
+  return (window as { __RUNTIME_CONFIG__?: Record<string, string> }).__RUNTIME_CONFIG__?.APP_ENV === "DEV";
+}
+
 /** Describe a URL (scheme optional). Returns null when it isn't a valid web link. */
 export function toMeetingLink(raw: string): MeetingLink | null {
   let url = trimUrl(raw.trim());
@@ -87,7 +95,7 @@ export function toMeetingLink(raw: string): MeetingLink | null {
     url = `https://${url}`;
   }
   const u = parseUrl(url);
-  if (!u || !/\.[a-z]{2,}$/i.test(u.hostname)) return null;
+  if (!u || !(/\.[a-z]{2,}$/i.test(u.hostname) || isDevLocalHost(u))) return null;
   const known = providerOf(u);
   return known
     ? { url, provider: known.id, label: known.label }

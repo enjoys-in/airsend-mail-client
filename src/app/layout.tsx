@@ -67,7 +67,6 @@ export default async function RootLayout({
         >
           {/* <PingletWidget /> */}
           <RuntimeConfigProvider
-            appSecret={process.env.APP_SECRET || ""}
             encryptionKey={process.env.ENCRYPTION_KEY || ""}
           >
             <StoreProvider>

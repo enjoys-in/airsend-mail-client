@@ -26,6 +26,7 @@ import type {
 } from "./chat-types"
 import { extensionOf } from "./file-utils"
 import { resolveAssetUrl } from "@/lib/utils"
+import { getMeetApiUrl } from "@/lib/meet-url"
 
 export function getWorkspaceApiUrl(): string {
   let url = "";
@@ -1718,55 +1719,7 @@ export const workspaceApi = {
 
 // ── Dedicated Meeting Backend Service (../meeting, meet.airsend.in) ──
 
-export function getMeetApiUrl(): string {
-  let url = "";
-  if (typeof window !== "undefined") {
-    if ((window as any).__RUNTIME_CONFIG__?.MEET_API_URL) {
-      url = (window as any).__RUNTIME_CONFIG__.MEET_API_URL;
-    }
-    // Local dev: meeting server is on port 8085
-    if (!url && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
-      return "http://localhost:8085";
-    }
-  }
-  if (!url) {
-    url = process.env.MEET_API_URL || "http://localhost:8085";
-  }
-  url = url.trim().replace(/\/+$/, "");
-  if (typeof window !== "undefined" && window.location.protocol === "https:") {
-    if (url.startsWith("http://")) {
-      url = url.replace(/^http:\/\//, "https://");
-    } else if (url.startsWith("//")) {
-      url = `https:${url}`;
-    }
-  }
-  return url;
-}
-
-export function getMeetBaseUrl(): string {
-  let url = "";
-  if (typeof window !== "undefined") {
-    if ((window as any).__RUNTIME_CONFIG__?.MEET_URL) {
-      return (window as any).__RUNTIME_CONFIG__.MEET_URL;
-    }
-    // Local dev: meeting app is on Vite dev port 5173
-    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
-      return "http://localhost:5173";
-    }
-  }
-  if (!url) {
-    url = process.env.MEET_URL || "https://meet.airsend.in";
-  }
-  url = url.trim().replace(/\/+$/, "");
-  if (typeof window !== "undefined" && window.location.protocol === "https:") {
-    if (url.startsWith("http://")) {
-      url = url.replace(/^http:\/\//, "https://");
-    } else if (url.startsWith("//")) {
-      url = `https:${url}`;
-    }
-  }
-  return url;
-}
+export { getMeetApiUrl, getMeetBaseUrl, formatMeetUrl, parseMeetInput } from "@/lib/meet-url"
 
 export interface MeetingWaitingGuest {
   id: string;
@@ -1807,8 +1760,16 @@ export const meetingApi = {
     }
   },
 
-  /** Creates room in meeting backend (../meeting server POST /api/rooms) */
-  createRoom: async (title?: string, customRoomId?: string, email?: string): Promise<{ roomId: string; hostGrant: string }> => {
+  /**
+   * Creates room in meeting backend (../meeting server POST /api/rooms). A 401 error carries `status: 401`.
+   * `scheduledStart` is an RFC3339 timestamp.
+   */
+  createRoom: async (
+    title?: string,
+    customRoomId?: string,
+    email?: string,
+    scheduledStart?: string
+  ): Promise<{ roomId: string; hostGrant: string }> => {
     const apiUrl = getMeetApiUrl().replace(/\/+$/, "");
     const token = getAuthToken();
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -1822,8 +1783,10 @@ export const meetingApi = {
       body: JSON.stringify({
         title: title || "AirSend Meeting",
         customRoomId,
+        ...(scheduledStart ? { scheduledStart } : {}),
       }),
     });
+    if (res.status === 401) throw Object.assign(new Error("Sign in to create a meeting"), { status: 401 });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "Failed to create meeting room");
@@ -1869,41 +1832,5 @@ export const meetingApi = {
     return res.json();
   },
 };
-
-// ── Google Meet Link & Code Helpers (meet.airsend.in) ──
-
-export function generateMeetCode(): string {
-  const chars = "abcdefghijklmnopqrstuvwxyz"
-  const rand = (n: number) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("")
-  return `${rand(3)}-${rand(4)}-${rand(3)}`
-}
-
-export function formatMeetUrl(code: string): string {
-  const id = parseMeetInput(code)
-  const baseUrl = getMeetBaseUrl().replace(/\/+$/, "")
-  return id ? `${baseUrl}/meet/${id}` : baseUrl
-}
-
-export function parseMeetInput(input: string): string {
-  const clean = input.trim()
-  if (!clean) return ""
-  // Handle https://meet.airsend.in/meet/{id}, http://localhost:5173/meet/{id}, /v2/workspace/calls/{id}
-  const routeMatch = clean.match(
-    /(?:https?:\/\/)?(?:(?:[a-z0-9-]+\.)*meet\.airsend\.in|(?:localhost|127\.0\.0\.1)(?::\d+)?|airsend\.in)\/(?:v2\/workspace\/calls|meet)\/([a-zA-Z0-9_-]+)/i
-  )
-  if (routeMatch?.[1]) {
-    return routeMatch[1]
-  }
-  // Legacy https://meet.airsend.in/{id} without /meet/
-  const legacyMatch = clean.match(
-    /(?:https?:\/\/)?(?:(?:[a-z0-9-]+\.)*meet\.airsend\.in|(?:localhost|127\.0\.0\.1)(?::\d+)?)\/([a-zA-Z0-9_-]+)/i
-  )
-  if (legacyMatch?.[1] && legacyMatch[1].toLowerCase() !== "meet") {
-    return legacyMatch[1]
-  }
-  return clean
-    .replace(/^\/?(?:v2\/workspace\/calls|meet)\//i, "")
-    .replace(/^\/+|\/+$/g, "")
-}
 
 export default workspaceApi

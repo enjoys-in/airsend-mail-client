@@ -49,7 +49,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useChatStore } from "../_lib/chat-store";
-import { generateMeetCode, formatMeetUrl, parseMeetInput, meetingApi } from "../_lib/api";
+import { formatMeetUrl, meetingApi } from "../_lib/api";
+import { isWorkspaceCallId, meetingErrorMessage, openMeeting } from "@/lib/meet-url";
+import { toast } from "sonner";
 import WorkspaceErrorBoundary from "../_components/WorkspaceErrorBoundary";
 import type { CallRecord } from "../_lib/chat-types";
 
@@ -109,21 +111,17 @@ function CallsHubContent() {
         // fall back to the room-based call below
       }
     }
-    let meetCode = generateMeetCode();
+    const title = `${type === "video" ? "Video Call with" : "Call with"} ${memberName}`;
+    let meetCode: string;
     try {
-      const room = await meetingApi.createRoom(
-        `${type === "video" ? "Video Call with" : "Call with"} ${memberName}`,
-        undefined,
-        currentUserId || undefined
-      );
-      if (room.roomId) {
-        meetCode = room.roomId;
-      }
-    } catch {
-      // offline fallback
+      const room = await meetingApi.createRoom(title, undefined, currentUserId || undefined);
+      meetCode = room.roomId;
+    } catch (err) {
+      toast.error(meetingErrorMessage(err));
+      return;
     }
 
-    startCall(meetCode, `${type === "video" ? "Video Call with" : "Call with"} ${memberName}`);
+    if (isWorkspaceCallId(meetCode)) startCall(meetCode, title);
 
     // Add to call records
     addCallRecord({
@@ -138,40 +136,32 @@ function CallsHubContent() {
     });
 
     setDialerOpen(false);
-    router.push(`/v2/workspace/calls/${meetCode}`);
+    openMeeting(meetCode, (path) => router.push(path));
   };
 
   const handleInstantMeeting = async () => {
     try {
       const room = await meetingApi.createRoom("Instant Meeting", undefined, currentUserId || undefined);
-      startCall(room.roomId, "Instant Meeting");
-      router.push(`/v2/workspace/calls/${room.roomId}`);
-    } catch {
-      const meetCode = generateMeetCode();
-      startCall(meetCode, "Instant Meeting");
-      router.push(`/v2/workspace/calls/${meetCode}`);
+      if (isWorkspaceCallId(room.roomId)) startCall(room.roomId, "Instant Meeting");
+      openMeeting(room.roomId, (path) => router.push(path));
+    } catch (err) {
+      toast.error(meetingErrorMessage(err));
     }
   };
 
   const handleCreateMeetingForLater = async () => {
     try {
       const room = await meetingApi.createRoom("AirSend Meeting", undefined, currentUserId || undefined);
-      const url = formatMeetUrl(room.roomId);
-      setCreatedLaterLink(url);
+      setCreatedLaterLink(formatMeetUrl(room.roomId));
       setCopiedLater(false);
-    } catch {
-      const meetCode = generateMeetCode();
-      const url = formatMeetUrl(meetCode);
-      setCreatedLaterLink(url);
-      setCopiedLater(false);
+    } catch (err) {
+      toast.error(meetingErrorMessage(err));
     }
   };
 
   const handleJoinByCode = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const code = parseMeetInput(meetCodeInput);
-    if (!code) return;
-    router.push(`/v2/workspace/calls/${code}`);
+    if (!openMeeting(meetCodeInput, (path) => router.push(path))) toast.error("That is not a valid meeting code or link");
   };
 
   const formatDuration = (seconds: number) => {
@@ -572,10 +562,7 @@ function CallsHubContent() {
             </Button>
             <Button
               onClick={() => {
-                if (createdLaterLink) {
-                  const code = parseMeetInput(createdLaterLink);
-                  router.push(`/v2/workspace/calls/${code}`);
-                }
+                if (createdLaterLink) openMeeting(createdLaterLink, (path) => router.push(path));
               }}
               className="text-xs h-9 bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-1.5"
             >

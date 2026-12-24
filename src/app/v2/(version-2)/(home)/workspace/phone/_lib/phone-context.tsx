@@ -7,12 +7,14 @@ import FloatingCallPanel from "../_components/FloatingCallPanel";
 import IncomingCallDialog from "../_components/IncomingCallDialog";
 import type { IncomingCall, IntercomMe } from "./types";
 import { usePhoneCall } from "./use-phone-call";
-import { intercomApi } from "./voice-api";
+import { intercomApi, VoiceApiError } from "./voice-api";
 
 type PhoneCallApi = ReturnType<typeof usePhoneCall>;
 
 interface PhoneContextValue extends PhoneCallApi {
   me: IntercomMe | null | undefined;
+  /** The meeting server has no calling gateway (it answers CALLING_DISABLED). */
+  callingDisabled: boolean;
   incoming: IncomingCall | undefined;
   accept: () => void;
   decline: () => void;
@@ -34,6 +36,7 @@ export function PhoneProvider({ children, enabled = true }: { children: ReactNod
   const pathname = usePathname();
   const call = usePhoneCall();
   const [me, setMe] = useState<IntercomMe | null | undefined>(undefined);
+  const [callingDisabled, setCallingDisabled] = useState(false);
   const [incoming, setIncoming] = useState<IncomingCall | undefined>(undefined);
   const busyRef = useRef(false);
   const ringRef = useRef<HTMLAudioElement | null>(null);
@@ -70,8 +73,10 @@ export function PhoneProvider({ children, enabled = true }: { children: ReactNod
         });
         pinger = window.setInterval(() => void intercomApi.ping().catch(() => undefined), pingMs);
       })
-      .catch(() => {
-        if (alive) setMe(null);
+      .catch((error: unknown) => {
+        if (!alive) return;
+        setCallingDisabled(error instanceof VoiceApiError && error.code === "CALLING_DISABLED");
+        setMe(null);
       });
 
     return () => {
@@ -117,8 +122,8 @@ export function PhoneProvider({ children, enabled = true }: { children: ReactNod
   }, [incoming]);
 
   const value = useMemo<PhoneContextValue>(
-    () => ({ ...call, me, incoming, accept, decline }),
-    [call, me, incoming, accept, decline],
+    () => ({ ...call, me, callingDisabled, incoming, accept, decline }),
+    [call, me, callingDisabled, incoming, accept, decline],
   );
 
   return (

@@ -30,6 +30,11 @@ function getAirsendToken(): string {
   }
 }
 
+function isDevEnv(): boolean {
+  if (typeof window === "undefined") return false;
+  return (window as { __RUNTIME_CONFIG__?: Record<string, string> }).__RUNTIME_CONFIG__?.APP_ENV === "DEV";
+}
+
 /** "Join Google Meet" / "Join Teams" / "Join meeting" — opens the link in a new tab. */
 export function JoinMeetingButton({
   link,
@@ -48,7 +53,8 @@ export function JoinMeetingButton({
       : `Join ${link.provider === "teams" ? "Teams" : link.label}`;
 
   let targetHref = link.url;
-  if (link.provider === "airsend") {
+  // The token goes into the URL in dev only: a token in a URL leaks through history, logs and the Referer header.
+  if (link.provider === "airsend" && isDevEnv()) {
     try {
       const token = getAirsendToken();
       if (token) {

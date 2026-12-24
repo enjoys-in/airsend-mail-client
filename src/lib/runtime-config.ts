@@ -1,12 +1,12 @@
 /**
  * Runtime configuration approach:
  *
- * `APP_SECRET` and `ENCRYPTION_KEY` are read in the server component (layout.tsx)
- * and passed as props to RuntimeConfigProvider (client component).
- * RuntimeConfigProvider calls setSecurityConfig() to store them in module-level
- * memory — no window globals, no network round-trips.
+ * `ENCRYPTION_KEY` is read in the server component (layout.tsx) and passed as a
+ * prop to RuntimeConfigProvider (client component), which calls setSecurityConfig()
+ * to store it in module-level memory — no window globals.
  *
- * - HMAC signing is done client-side using CryptoJS.HmacSHA512.
+ * - `APP_SECRET` stays on the server. HMAC signing runs server-side (serverAxios,
+ *   route handlers); the browser can ask /api/sign, which needs a signed-in session.
  * - AES encrypt/decrypt is done client-side using CryptoJS.AES.
  *
  * Non-secret runtime values (APP_ENV, APP_URL, API_KEY, etc.) are

@@ -4,21 +4,20 @@ import CryptoJS from 'crypto-js'
 /**
  * Module-level security config.
  * - Server: reads from process.env directly.
- * - Client: set once via setSecurityConfig() from RuntimeConfigProvider
- *   (server component passes secrets as props → client component stores them here).
+ * - Client: set once via setSecurityConfig() from RuntimeConfigProvider.
+ *   The signing secret is server-only: the browser asks /api/sign instead.
  */
-let _appSecret: string = "";
 let _encryptionKey: string = "";
 
-/** Called once by RuntimeConfigProvider to store secrets in memory. */
-export function setSecurityConfig(config: { appSecret: string; encryptionKey: string }) {
-    _appSecret = config.appSecret;
+/** Called once by RuntimeConfigProvider to store the client config in memory. */
+export function setSecurityConfig(config: { encryptionKey: string }) {
     _encryptionKey = config.encryptionKey;
 }
 
-function getAppSecret(): string {
-    if (typeof window === "undefined") return process.env.APP_SECRET || "";
-    return _appSecret;
+/** Server only. Always "" in the browser. */
+function getServerAppSecret(): string {
+    if (typeof window !== "undefined") return "";
+    return process.env.APP_SECRET || "";
 }
 
 function getEncryptionKey(): string {
@@ -34,8 +33,8 @@ export async function ensureEncryptionKey(): Promise<string> {
 export class Security {
     /**
     * Generates a signature for the given method, URI, body, and client secret.
-    * On the server uses process.env.APP_SECRET directly.
-    * On the client calls /api/sign to keep the secret server-side.
+    * On the server signs with process.env.APP_SECRET.
+    * On the client calls /api/sign, which needs a signed-in session.
     */
     async GenerateSignature(
         method: any,
@@ -49,18 +48,28 @@ export class Security {
             decodedString = this.PurifiedString(method, uri, body);
         }
 
-        const secret = getAppSecret();
-
         // Server-side: use Node crypto
         if (typeof window === "undefined") {
             const hmac = crypto
-                .createHmac("sha512", secret)
+                .createHmac("sha512", getServerAppSecret())
                 .update(decodedString);
             return hmac.digest("hex");
         }
 
-        // Client-side: sign directly with CryptoJS (no server round-trip)
-        return CryptoJS.HmacSHA512(decodedString, secret).toString(CryptoJS.enc.Hex);
+        // Client-side: the server signs it for a signed-in session (empty when it refuses)
+        try {
+            const res = await fetch("/api/sign", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ payload: decodedString }),
+            });
+            if (!res.ok) return "";
+            const { signature } = await res.json();
+            return typeof signature === "string" ? signature : "";
+        } catch {
+            return "";
+        }
     }
 
     /**
@@ -142,7 +151,7 @@ export class Security {
     encryptAES(plaintext: string, secret?: string): string {
         if (!plaintext) return "";
         try {
-            const rawKey = secret || getEncryptionKey() || getAppSecret();
+            const rawKey = secret || getEncryptionKey() || getServerAppSecret();
             if (!rawKey) return plaintext;
             const key = CryptoJS.enc.Utf8.parse(rawKey);
             const iv = CryptoJS.lib.WordArray.random(16);
@@ -163,7 +172,7 @@ export class Security {
             const cipherB64 = ciphertextB64.slice(colonIdx + 1);
             if (!ivB64 || !cipherB64) return ciphertextB64;
 
-            const rawKey = secret || getEncryptionKey() || getAppSecret();
+            const rawKey = secret || getEncryptionKey() || getServerAppSecret();
             if (!rawKey) return ciphertextB64;
 
             const key = CryptoJS.enc.Utf8.parse(rawKey);

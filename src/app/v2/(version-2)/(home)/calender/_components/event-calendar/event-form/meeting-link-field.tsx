@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { JoinMeetingButton } from "@/components/common/join-meeting-button";
 import { normalizeLink, toMeetingLink } from "@/lib/calendar/meeting-link";
 import { createAirSendMeeting } from "@/lib/calendar/generate-meeting";
+import { meetingErrorMessage } from "@/lib/meet-url";
 import { bareInputClass } from "./primitives";
 import { Sparkles, Loader2, Copy, Check, X } from "lucide-react";
 import { toast } from "sonner";
@@ -35,8 +36,8 @@ export function MeetingLinkField({
       const result = await createAirSendMeeting(eventTitle);
       onChange(result.url);
       toast.success("AirSend Meet link generated!");
-    } catch {
-      toast.error("Could not generate meeting link");
+    } catch (err) {
+      toast.error(meetingErrorMessage(err));
     } finally {
       setIsGenerating(false);
     }

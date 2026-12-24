@@ -51,7 +51,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useChatStore } from "../_lib/chat-store";
-import { workspaceApi } from "../_lib/api";
+import { getWorkspaceApiUrl, workspaceApi } from "../_lib/api";
 import WorkspaceErrorBoundary from "../_components/WorkspaceErrorBoundary";
 import type {
   Workflow as WorkflowType,
@@ -59,6 +59,11 @@ import type {
   WorkflowActionType,
   WorkflowRun,
 } from "../_lib/chat-types";
+
+/** Public receiver of a workflow's incoming webhook, on the workspace server. */
+function incomingWebhookUrl(token: string): string {
+  return `${getWorkspaceApiUrl()}/api/v1/workflows/incoming/${encodeURIComponent(token)}`;
+}
 
 export default function WorkflowsPage() {
   return (
@@ -455,21 +460,20 @@ function WorkflowsContent() {
                       </div>
 
                       {/* If incoming webhook: display webhook URL & copy button */}
-                      {flow.triggerType === "webhook_received" && (
+                      {flow.triggerType === "webhook_received" && flow.webhookToken && (
                         <div className="rounded-xl bg-muted/60 p-2.5 border border-border/60 space-y-1">
                           <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
                             Incoming Webhook Target URL
                           </span>
                           <div className="flex items-center justify-between text-[11px] font-mono text-foreground">
                             <span className="truncate pr-2 select-all">
-                              https://meet.airsend.in/api/v1/workflows/incoming/{flow.webhookToken || "wh_tok_demo"}
+                              {incomingWebhookUrl(flow.webhookToken)}
                             </span>
                             <Button
                               size="icon"
                               variant="ghost"
                               onClick={() => {
-                                const url = `https://meet.airsend.in/api/v1/workflows/incoming/${flow.webhookToken || "wh_tok_demo"}`;
-                                navigator.clipboard?.writeText(url);
+                                navigator.clipboard?.writeText(incomingWebhookUrl(flow.webhookToken ?? ""));
                                 setCopiedToken(flow.id);
                                 setTimeout(() => setCopiedToken(null), 2000);
                               }}

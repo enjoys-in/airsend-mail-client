@@ -42,6 +42,8 @@ import { Label } from "@/components/ui/label";
 import { useChatStore } from "../_lib/chat-store";
 import { useMyPendingTaskCount } from "../../tasks/_lib/my-tasks-store";
 import { meetingApi } from "../_lib/api";
+import { meetingErrorMessage } from "@/lib/meet-url";
+import { toast } from "sonner";
 import { generateUuid, postChannelMeetingEvent } from "../_lib/meet/channel-meeting-lifecycle";
 import MobileWorkspaceSidebar from "./MobileWorkspaceSidebar";
 
@@ -150,7 +152,13 @@ export default function TeamsNavBar() {
       (selfEmail ? selfEmail.split("@")[0] : "Organizer");
     const activeChannel = activeChannelId ? channels.find((c) => c.id === activeChannelId) : undefined;
 
-    meetingApi.createRoom(title, meetCode, selfEmail || undefined).catch(() => {});
+    // Register the room on the meeting server under the same UUID before anyone is sent to it
+    try {
+      await meetingApi.createRoom(title, meetCode, selfEmail || undefined);
+    } catch (err) {
+      toast.error(meetingErrorMessage(err));
+      return;
+    }
 
     const meeting = await addMeeting({
       title,
