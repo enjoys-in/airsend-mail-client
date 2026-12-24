@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { FilesForbiddenError, getSession, ORG_ONLY_MESSAGE } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { OrgAccessDenied } from "@/app/v2/(version-2)/(home)/files/_components/org-access-denied";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
@@ -17,8 +17,16 @@ export const Route = createFileRoute("/_protected")({
 			return new Promise<never>(() => {});
 		}
 
-		// Storage belongs to an organization: an account outside one has no files.
-		if (!session.organization) throw new FilesForbiddenError(ORG_ONLY_MESSAGE);
+		// Storage belongs to an organization: an account outside one has no files. A session with no `organization` field at
+		// all means the files service didn't report one (an older deployment), which is a different problem from "not in one".
+		if (!session.organization) {
+			const reported = "organization" in session;
+			throw new FilesForbiddenError(ORG_ONLY_MESSAGE, {
+				reason: reported ? "not_in_org" : "org_unconfirmed",
+				code: reported ? "organization_required" : "organization_not_reported",
+				email: session.user.email,
+			});
+		}
 
 		return { session };
 	},
@@ -32,7 +40,15 @@ function ProtectedLayout() {
 
 function ProtectedError({ error: thrown, reset }: ErrorComponentProps) {
 	const error = thrown as Error;
-	if (error instanceof FilesForbiddenError) return <OrgAccessDenied message={error.message} />;
-	if (isServiceUnavailable(error)) return <ServiceUnavailable onRetry={reset} />;
-	return <OrgAccessDenied title="Couldn't open files" message={error.message || "The files service could not be reached."} onRetry={reset} />;
+	const router = useRouter();
+	// The failure came from beforeLoad, so a retry has to run it again, not only clear the error boundary.
+	const retry = () => {
+		reset();
+		void router.invalidate();
+	};
+	if (error instanceof FilesForbiddenError) {
+		return <OrgAccessDenied reason={error.reason} code={error.code} email={error.email} onRetry={retry} />;
+	}
+	if (isServiceUnavailable(error)) return <ServiceUnavailable onRetry={retry} />;
+	return <OrgAccessDenied title="Couldn't open files" message={error.message || "The files service could not be reached."} onRetry={retry} />;
 }

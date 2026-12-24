@@ -28,12 +28,42 @@ export const SESSION_QUERY_KEY = ["session"] as const;
 
 export const ORG_ONLY_MESSAGE = "Files are available to organization accounts only.";
 
-/** The backend refused the request (403): the account is not in an organization, or has no files access. */
+/**
+ * Why files can't be opened, so the page can say what happened and what to do:
+ *  - not_in_org        the account's domain is not under an organization
+ *  - org_unconfirmed   the session came back without an `organization` field at all: the files service did not report one
+ *                      (an older deployment), which is not the same as "you are not in an organization"
+ *  - no_access         the organization has not given this account files
+ *  - denied            any other refusal
+ */
+export type FilesAccessReason = "not_in_org" | "org_unconfirmed" | "no_access" | "denied";
+
+/** The backend refused the request (403), or the session shows the account can't use files. */
 export class FilesForbiddenError extends Error {
-	constructor(message: string = ORG_ONLY_MESSAGE) {
+	readonly reason: FilesAccessReason;
+	/** The backend's error code, shown under "Details" for support. */
+	readonly code?: string;
+	/** The signed-in address, when the session is known. */
+	readonly email?: string;
+
+	constructor(
+		message: string = ORG_ONLY_MESSAGE,
+		options: { reason?: FilesAccessReason; code?: string; email?: string } = {}
+	) {
 		super(message);
 		this.name = "FilesForbiddenError";
+		this.reason = options.reason ?? "not_in_org";
+		this.code = options.code;
+		this.email = options.email;
 	}
+}
+
+/** Maps the backend's 403 code to a reason. */
+export function reasonForCode(code: string | undefined): FilesAccessReason {
+	if (!code) return "denied";
+	if (code === "organization_required") return "not_in_org";
+	if (code.endsWith("_scope_missing") || code.endsWith("_scope_insufficient")) return "no_access";
+	return "denied";
 }
 
 /**
@@ -44,8 +74,11 @@ export async function getSession(): Promise<Session | null> {
 	const response = await serviceFetch(`${env.VITE_BACKEND_URL}/api/auth/get-session`, { credentials: "include" });
 	if (response.status === 401) return null;
 	if (response.status === 403) {
-		const body = (await response.json().catch(() => null)) as { message?: string } | null;
-		throw new FilesForbiddenError(body?.message || ORG_ONLY_MESSAGE);
+		const body = (await response.json().catch(() => null)) as { message?: string; code?: string } | null;
+		throw new FilesForbiddenError(body?.message || ORG_ONLY_MESSAGE, {
+			reason: reasonForCode(body?.code),
+			code: body?.code,
+		});
 	}
 	if (!response.ok) throw new Error(`Failed to load the session (${response.status})`);
 	const data = (await response.json().catch(() => null)) as Session | null;
