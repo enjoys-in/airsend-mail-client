@@ -1,6 +1,8 @@
 import Cookies from "js-cookie"
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from "axios"
-import { apiCacheDb, isBrowser, type ApiCacheEntry } from "@/db/api-cache"
+import { apiCacheDb, isBrowser, CACHE_SCHEMA_VERSION, type ApiCacheEntry } from "@/db/api-cache"
+import { cacheStore, hashString as hash } from "@/lib/cache/cache-store"
+import { MAX_ENTRY_BYTES, scheduleEviction } from "@/lib/cache/query-cache"
 
 /**
  * Stale-while-revalidate for h-panel (admin) API reads, stored in IndexedDB.
@@ -34,6 +36,10 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000
 /** A copy checked this recently is served without asking the API again. */
 const REVALIDATE_AFTER_MS = 15 * 1000
 
+/** Namespace of the adapter's entries in the shared `airsend-api-cache` store (eviction, versions). */
+export const H_PANEL_NS = "h-panel"
+const H_PANEL_SCHEMA = CACHE_SCHEMA_VERSION * 1000 + 1
+
 /** GETs that change state: never cached, and they invalidate like a write. */
 const SIDE_EFFECT_GETS = [/\/verify-records\//, /\/verify-domain-ownership\//, /\/claim-domain-ownership\//]
 /** Reads that must not be persisted in the browser. */
@@ -43,20 +49,6 @@ const NEVER_STORE = [
   /\/webhooks\/[^/]+\/deliveries\/[^/?]+/, // one delivery: full payload, raw mail included
   ...SIDE_EFFECT_GETS,
 ]
-
-/** cyrb53: small, fast, stable string hash (not for security). */
-function hash(input: string, seed = 0): string {
-  let h1 = 0xdeadbeef ^ seed
-  let h2 = 0x41c6ce57 ^ seed
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i)
-    h1 = Math.imul(h1 ^ ch, 2654435761)
-    h2 = Math.imul(h2 ^ ch, 1597334677)
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
-}
 
 /** The admin session the cache belongs to (hash of its token; never the token itself). */
 export function cacheScope(): string {
@@ -117,25 +109,43 @@ async function purgeOnce(): Promise<void> {
   purged = true
   const scope = cacheScope()
   const cutoff = Date.now() - MAX_AGE_MS
-  await apiCacheDb.entries.filter((e) => e.scope !== scope || e.checkedAt < cutoff).delete().catch(() => undefined)
+  const old = await apiCacheDb.entries
+    .where("ns")
+    .equals(H_PANEL_NS)
+    .filter((e) => e.scope !== scope || e.checkedAt < cutoff || e.schemaVersion !== H_PANEL_SCHEMA)
+    .primaryKeys()
+    .catch(() => [] as string[])
+  if (old.length) await cacheStore().remove(old)
 }
 
 async function readEntry(key: string): Promise<ApiCacheEntry | undefined> {
-  return apiCacheDb?.entries.get(key).catch(() => undefined)
+  return cacheStore().get(key)
 }
 
 async function storeEntry(key: string, url: string, data: unknown): Promise<void> {
   if (!apiCacheDb) return
   const now = Date.now()
-  const contentHash = hash(JSON.stringify(data))
+  const json = JSON.stringify(data) ?? "null"
+  const contentHash = hash(json)
   const existing = await readEntry(key)
   if (existing && existing.hash === contentHash) {
-    await apiCacheDb.entries.update(key, { checkedAt: now }).catch(() => undefined)
+    await cacheStore().update(key, { checkedAt: now })
     return
   }
-  await apiCacheDb.entries
-    .put({ key, scope: key.split("|")[0], url, data, hash: contentHash, updatedAt: now, checkedAt: now })
-    .catch(() => undefined)
+  if (json.length > MAX_ENTRY_BYTES) return
+  await cacheStore().put({
+    key,
+    scope: key.split("|")[0],
+    ns: H_PANEL_NS,
+    url,
+    data,
+    hash: contentHash,
+    updatedAt: now,
+    checkedAt: now,
+    size: json.length,
+    schemaVersion: H_PANEL_SCHEMA,
+  })
+  scheduleEviction()
 }
 
 /**
@@ -150,10 +160,12 @@ export async function invalidateApiCache(): Promise<void> {
   await apiCacheDb.entries.where("scope").equals(scope).modify({ checkedAt: 0 }).catch(() => undefined)
 }
 
-/** Drop everything (logout / login). */
+/** Drop the h-panel entries (admin logout / login; user caches in the same store are kept). */
 export async function clearApiCache(): Promise<void> {
   generation++
-  await apiCacheDb?.entries.clear().catch(() => undefined)
+  if (!apiCacheDb) return
+  const keys = await apiCacheDb.entries.where("ns").equals(H_PANEL_NS).primaryKeys().catch(() => [] as string[])
+  if (keys.length) await cacheStore().remove(keys)
 }
 
 // ── axios integration ─────────────────────────────────
