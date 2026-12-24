@@ -7,12 +7,11 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/react";
 import { Check, ChevronDown, CornerDownLeft, Loader2, RefreshCw, Replace, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAppSelector } from "@/store/hooks";
 import { AI_DRAFT_MARK, RAW_BLOCK_NODE } from "@/lib/mail/editor/email-serializer";
 import { cn } from "@/lib/utils";
 import { useOptionalHtmlEditor } from "../mail-editor";
 import { Tip } from "../toolbar-parts";
-import { aiAvailability, runAi, AI_LANGUAGES, type AiAction, type AiAvailability } from "./ai-backend";
+import { AI_LANGUAGES, AiServiceError, disabledMessage, getAiStatus, runAi, type AiAction, type AiStatus } from "./ai-backend";
 
 type Target = { kind: "selection" | "draft"; from: number; to: number };
 
@@ -24,12 +23,15 @@ interface AiRun {
   status: "running" | "done" | "error";
   result: string;
   error?: string;
-  download?: number;
+  /** The answer hit the length cap. */
+  truncated?: boolean;
 }
 
 interface AiAssistantValue {
+  /** False when the server has no AI (the tools are hidden). */
   allowed: boolean;
-  availability: AiAvailability | "checking";
+  /** Why AI is refused for this account / mailbox (guest, organisation policy), shown instead of the tools. */
+  blocked: string | null;
   run: AiRun | null;
   /** Panel to type a request ("Ask AI"). */
   prompting: boolean;
@@ -43,12 +45,6 @@ interface AiAssistantValue {
 
 const AiContext = createContext<AiAssistantValue | null>(null);
 export const useAiAssistant = () => useContext(AiContext);
-
-/** Guests (external accounts) do not get AI tools. */
-function useAiAllowed() {
-  const account = useAppSelector((s) => s.accounts.currAccount);
-  return !(account?.role === "GUEST" || account?.account_origin === "guest");
-}
 
 const leafText = (node: PMNode) =>
   node.type.name === "hardBreak" ? "\n" : node.type.name === "mention" ? `@${node.attrs.label ?? node.attrs.id}` : node.type.name === "emoji" ? "" : "";
@@ -85,8 +81,9 @@ function toContent(text: string, marked: boolean): JSONContent[] {
 export function AiAssistantProvider({ children }: { children: React.ReactNode }) {
   const ctx = useOptionalHtmlEditor();
   const editor = ctx?.editor ?? null;
-  const allowed = useAiAllowed();
-  const [availability, setAvailability] = useState<AiAvailability | "checking">("checking");
+  const [status, setStatus] = useState<AiStatus | null>(null);
+  const allowed = status ? status.enabled || status.reason !== "AI_DISABLED" : false;
+  const blocked = status && !status.enabled && status.reason !== "AI_DISABLED" ? disabledMessage(status.reason) : null;
   const [run, setRun] = useState<AiRun | null>(null);
   const [prompting, setPrompting] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -94,13 +91,13 @@ export function AiAssistantProvider({ children }: { children: React.ReactNode })
   const targetRef = useRef<Target | null>(null);
 
   useEffect(() => {
-    if (!allowed) return;
     let cancelled = false;
-    aiAvailability().then((a) => !cancelled && setAvailability(a));
+    getAiStatus().then((st) => !cancelled && setStatus(st));
     return () => {
       cancelled = true;
     };
-  }, [allowed]);
+    // The answer depends on the active mailbox (shared mailboxes need send-as).
+  }, [ctx?.accountEmail]);
 
   // Keep the target range in place while the writer keeps typing.
   useEffect(() => {
@@ -120,7 +117,7 @@ export function AiAssistantProvider({ children }: { children: React.ReactNode })
 
   const start = useCallback(
     (action: AiAction, label: string) => {
-      if (!editor || !allowed) return;
+      if (!editor || !allowed || blocked) return;
       if (action.kind === "reply" && !action.thread) action = { ...action, thread: ctx?.getQuoteText() ?? "" };
       abortRef.current?.abort();
       const { from, to, empty } = editor.state.selection;
@@ -135,29 +132,30 @@ export function AiAssistantProvider({ children }: { children: React.ReactNode })
       const abort = new AbortController();
       abortRef.current = abort;
       runAi(
-        { action, text: original },
+        { action, text: original, scope: target.kind },
         {
           signal: abort.signal,
-          onText: (t) => !abort.signal.aborted && setRun((r) => (r ? { ...r, result: t, download: undefined } : r)),
-          onProgress: (p) => !abort.signal.aborted && setRun((r) => (r ? { ...r, download: p.download } : r)),
+          limits: status?.limits,
+          onText: (t) => !abort.signal.aborted && setRun((r) => (r ? { ...r, result: t } : r)),
         }
       )
-        .then((result) => {
+        .then(({ text, truncated }) => {
           if (abort.signal.aborted) return;
-          setRun((r) => (r ? { ...r, status: result ? "done" : "error", result, error: result ? undefined : "The AI returned nothing. Try again." } : r));
+          setRun((r) => (r ? { ...r, status: text ? "done" : "error", result: text, truncated, error: text ? undefined : "The AI returned nothing. Try again." } : r));
         })
         .catch((e: Error) => {
           if (abort.signal.aborted || e?.name === "AbortError") return;
-          setRun((r) => (r ? { ...r, status: "error", error: e.message } : r));
+          if (e instanceof AiServiceError && e.disablesAi) setStatus((st) => ({ limits: st?.limits ?? { text_max: 20000, thread_max: 12000, prompt_max: 1000 }, enabled: false, reason: e.code as AiStatus["reason"] }));
+          setRun((r) => (r ? { ...r, status: "error", error: e.message || "The AI request failed." } : r));
         });
     },
-    [editor, allowed, ctx]
+    [editor, allowed, blocked, ctx, status?.limits]
   );
 
   const value = useMemo<AiAssistantValue>(
     () => ({
       allowed,
-      availability,
+      blocked,
       run,
       prompting,
       setPrompting,
@@ -166,7 +164,7 @@ export function AiAssistantProvider({ children }: { children: React.ReactNode })
       hasThread: () => !!ctx?.getQuoteText().trim(),
       setSlot,
     }),
-    [allowed, availability, run, prompting, start, editor, ctx]
+    [allowed, blocked, run, prompting, start, editor, ctx]
   );
 
   const discard = useCallback(() => {
@@ -251,9 +249,10 @@ function AiPreview({ run, onDiscard, onApply, onRetry }: { run: AiRun; onDiscard
         ) : (
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            {run.download !== undefined && run.download < 1 ? `Downloading the on-device AI model… ${Math.round(run.download * 100)}%` : "Writing…"}
+            Writing…
           </p>
         )}
+        {run.truncated && <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">The answer was cut off at the length limit.</p>}
         {run.original && (
           <div className="mt-2">
             <button type="button" onClick={() => setShowOriginal((v) => !v)} className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground">
@@ -336,7 +335,7 @@ function AiPromptPanel() {
         </Button>
       </div>
       <p className="mt-1 px-1 text-[10px] text-muted-foreground/80">
-        Enter to ask · Shift+Enter for a new line · The result is shown for review before anything changes. Runs on this device.
+        Enter to ask · Shift+Enter for a new line · You review the result before anything changes.
       </p>
     </div>
   );

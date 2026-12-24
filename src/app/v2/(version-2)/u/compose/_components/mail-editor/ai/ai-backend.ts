@@ -1,11 +1,15 @@
 /**
- * Writing help for the composer, run by the browser's built-in, on-device AI (Chrome's Prompt,
- * Rewriter, Writer, Proofreader, Translator and Language Detector APIs). Nothing leaves the
- * device and no API key or paid provider is involved; where the browser has none of these
- * APIs the AI tools say so instead of working.
- *
- * Each action prefers the task-specific API and falls back to the general Prompt API.
+ * Writing help for the composer, from the API's AI endpoint (POST /api/v1/ai/compose, streamed as
+ * server-sent events; GET /api/v1/ai/status says whether it is on for the active mailbox).
+ * The server holds the provider key, enforces guest / organisation policy and rate limits, and
+ * neither logs nor stores the text.
  */
+import Cookies from "js-cookie";
+import { __config } from "@/constants/config";
+import { instance } from "@/lib/api/api.instance";
+import { getMid } from "@/lib/api/auth-state";
+import { getActiveMailbox, shouldAttachMailboxHeader } from "@/lib/api/mailbox-context";
+import { capThread, createSseParser } from "@/lib/mail/editor/sse";
 
 export type AiTone = "formal" | "friendly" | "concise";
 export type AiAction =
@@ -15,20 +19,23 @@ export type AiAction =
   | { kind: "expand" }
   | { kind: "tone"; tone: AiTone }
   | { kind: "translate"; language: string }
-  | { kind: "reply"; thread: string; instructions?: string }
+  | { kind: "reply"; thread: string }
   | { kind: "prompt"; prompt: string; thread?: string };
 
 export interface AiRequest {
   action: AiAction;
-  /** The text to work on (selection or whole draft); empty for reply/prompt without a draft. */
+  /** The text to work on (selection or whole draft); may be empty for reply/prompt. */
   text: string;
+  scope: "selection" | "draft";
+  subject?: string;
 }
 
-export type AiAvailability = "available" | "downloadable" | "unavailable";
+export type AiDisabledReason = "AI_DISABLED" | "GUEST" | "ORG_POLICY" | "MAILBOX_FORBIDDEN";
 
-export interface AiProgress {
-  /** 0..1 while the on-device model downloads. */
-  download?: number;
+export interface AiStatus {
+  enabled: boolean;
+  reason?: AiDisabledReason;
+  limits: { text_max: number; thread_max: number; prompt_max: number };
 }
 
 export const AI_LANGUAGES: { code: string; name: string }[] = [
@@ -38,6 +45,7 @@ export const AI_LANGUAGES: { code: string; name: string }[] = [
   { code: "de", name: "German" },
   { code: "it", name: "Italian" },
   { code: "pt", name: "Portuguese" },
+  { code: "pt-BR", name: "Portuguese (Brazil)" },
   { code: "nl", name: "Dutch" },
   { code: "hi", name: "Hindi" },
   { code: "bn", name: "Bengali" },
@@ -48,270 +56,182 @@ export const AI_LANGUAGES: { code: string; name: string }[] = [
   { code: "ko", name: "Korean" },
   { code: "zh", name: "Chinese" },
 ];
-const languageName = (code: string) => AI_LANGUAGES.find((l) => l.code === code)?.name ?? code;
 
-/* The browser APIs are new and not in TypeScript's DOM types: the parts used here. */
-type Availability = "unavailable" | "downloadable" | "downloading" | "available";
-interface Monitor {
-  addEventListener(type: "downloadprogress", cb: (e: { loaded: number }) => void): void;
-}
-interface CreateOptions {
-  signal?: AbortSignal;
-  monitor?: (m: Monitor) => void;
-  [key: string]: unknown;
-}
-interface Factory<T> {
-  availability(options?: Record<string, unknown>): Promise<Availability>;
-  create(options?: CreateOptions): Promise<T>;
-}
-interface Destroyable {
-  destroy?: () => void;
-}
-interface LanguageModelSession extends Destroyable {
-  prompt(input: string, opts?: { signal?: AbortSignal }): Promise<string>;
-  promptStreaming?(input: string, opts?: { signal?: AbortSignal }): ReadableStream<string>;
-}
-interface RewriterSession extends Destroyable {
-  rewrite(input: string, opts?: { context?: string; signal?: AbortSignal }): Promise<string>;
-  rewriteStreaming?(input: string, opts?: { context?: string; signal?: AbortSignal }): ReadableStream<string>;
-}
-interface WriterSession extends Destroyable {
-  write(input: string, opts?: { context?: string; signal?: AbortSignal }): Promise<string>;
-  writeStreaming?(input: string, opts?: { context?: string; signal?: AbortSignal }): ReadableStream<string>;
-}
-interface ProofreaderSession extends Destroyable {
-  proofread(input: string, opts?: { signal?: AbortSignal }): Promise<{ correctedInput?: string; corrected?: string }>;
-}
-interface TranslatorSession extends Destroyable {
-  translate(input: string, opts?: { signal?: AbortSignal }): Promise<string>;
-  translateStreaming?(input: string, opts?: { signal?: AbortSignal }): ReadableStream<string>;
-}
-interface DetectorSession extends Destroyable {
-  detect(input: string): Promise<{ detectedLanguage: string; confidence: number }[]>;
-}
+const DEFAULT_LIMITS = { text_max: 20000, thread_max: 12000, prompt_max: 1000 };
 
-const api = <T>(name: string): Factory<T> | null => {
-  if (typeof self === "undefined") return null;
-  const f = (self as unknown as Record<string, unknown>)[name];
-  return f && typeof (f as Factory<T>).create === "function" && typeof (f as Factory<T>).availability === "function" ? (f as Factory<T>) : null;
-};
-
-const LM = () => api<LanguageModelSession>("LanguageModel");
-const RW = () => api<RewriterSession>("Rewriter");
-const WR = () => api<WriterSession>("Writer");
-const PR = () => api<ProofreaderSession>("Proofreader");
-const TR = () => api<TranslatorSession>("Translator");
-const LD = () => api<DetectorSession>("LanguageDetector");
-
-const TEXT_IO = { expectedInputs: [{ type: "text", languages: ["en"] }], expectedOutputs: [{ type: "text", languages: ["en"] }] };
-
-async function usable<T>(factory: Factory<T> | null, options?: Record<string, unknown>): Promise<boolean> {
-  if (!factory) return false;
-  try {
-    const a = await factory.availability(options);
-    return a !== "unavailable";
-  } catch {
-    return false;
+/** A refusal or failure from the AI endpoint, with a message fit to show. */
+export class AiServiceError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string,
+    readonly retryAfter?: number
+  ) {
+    super(message);
+  }
+  /** The feature is off for this mailbox: the AI tools should disappear. */
+  get disablesAi() {
+    return this.code === "AI_DISABLED" || this.code === "GUEST" || this.code === "ORG_POLICY" || this.code === "MAILBOX_FORBIDDEN";
   }
 }
 
-/** Whether this browser can run the AI tools (they may still need a one-time model download). */
-export async function aiAvailability(): Promise<AiAvailability> {
-  const checks: [Factory<unknown> | null, Record<string, unknown> | undefined][] = [
-    [LM(), TEXT_IO],
-    [RW(), undefined],
-    [WR(), undefined],
-  ];
-  let downloadable = false;
-  for (const [factory, options] of checks) {
-    if (!factory) continue;
-    try {
-      const a = await factory.availability(options);
-      if (a === "available") return "available";
-      if (a === "downloadable" || a === "downloading") downloadable = true;
-    } catch {
-      /* try the next one */
-    }
-  }
-  return downloadable ? "downloadable" : "unavailable";
-}
-
-async function open<T extends Destroyable>(factory: Factory<T>, options: Record<string, unknown>, signal: AbortSignal, onProgress?: (p: AiProgress) => void): Promise<T> {
-  return factory.create({
-    ...options,
-    signal,
-    monitor: (m) => m.addEventListener("downloadprogress", (e) => onProgress?.({ download: e.loaded })),
-  });
-}
-
-/** Reads a stream of text chunks; works whether the browser sends deltas or the text so far. */
-async function drain(stream: ReadableStream<string>, onText?: (text: string) => void): Promise<string> {
-  const reader = stream.getReader();
-  let text = "";
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    if (!value) continue;
-    text = value.startsWith(text) && text.length > 0 ? value : text + value;
-    onText?.(text);
-  }
-  return text;
-}
-
-const PLAIN = "Answer with the email text only: no preamble, no quotes around it, no Markdown.";
-const instructionFor = (action: AiAction): string => {
-  switch (action.kind) {
-    case "improve":
-      return "Improve the writing of this email text: clearer, better flow, same meaning, same language, same length roughly.";
-    case "fix":
-      return "Fix spelling, grammar and punctuation in this email text. Change nothing else; keep the wording and language.";
-    case "shorten":
-      return "Make this email text shorter while keeping every important point, in the same language.";
-    case "expand":
-      return "Expand this email text with a little more detail and context, keeping its meaning and language.";
-    case "tone":
-      return action.tone === "formal"
-        ? "Rewrite this email text in a formal, professional tone, in the same language."
-        : action.tone === "friendly"
-          ? "Rewrite this email text in a warm, friendly tone, in the same language."
-          : "Rewrite this email text to be concise and direct, in the same language.";
-    case "translate":
-      return `Translate this email text into ${languageName(action.language)}. Keep names, numbers and formatting of lines.`;
-    case "reply":
-      return `Write a reply to the email thread below${action.instructions ? `, following these instructions: ${action.instructions}` : ""}. Write only the reply body (greeting, message, sign-off without a name).`;
-    case "prompt":
-      return action.prompt;
-  }
-};
-
-async function viaPrompt(req: AiRequest, signal: AbortSignal, onText?: (t: string) => void, onProgress?: (p: AiProgress) => void): Promise<string> {
-  const factory = LM();
-  if (!factory || !(await usable(factory, TEXT_IO))) throw new AiUnavailableError();
-  const session = await open(factory, {
-    ...TEXT_IO,
-    initialPrompts: [{ role: "system", content: `You help write emails. ${PLAIN}` }],
-  }, signal, onProgress);
-  try {
-    const { action, text } = req;
-    const thread = action.kind === "reply" ? action.thread : action.kind === "prompt" ? action.thread : undefined;
-    const parts = [instructionFor(action)];
-    if (thread) parts.push(`Email thread:\n"""\n${thread.slice(0, 6000)}\n"""`);
-    if (text) parts.push(`${action.kind === "prompt" || action.kind === "reply" ? "Current draft" : "Text"}:\n"""\n${text}\n"""`);
-    const input = parts.join("\n\n");
-    if (session.promptStreaming) return await drain(session.promptStreaming(input, { signal }), onText);
-    return await session.prompt(input, { signal });
-  } finally {
-    session.destroy?.();
+export function disabledMessage(reason?: string): string {
+  switch (reason) {
+    case "GUEST":
+      return "AI writing is not available for guest accounts.";
+    case "ORG_POLICY":
+      return "Your organisation has turned AI writing off.";
+    case "MAILBOX_FORBIDDEN":
+      return "AI writing is not available for this shared mailbox (it needs send-as permission).";
+    default:
+      return "AI writing is not available on this server.";
   }
 }
 
-export class AiUnavailableError extends Error {
-  constructor() {
-    super("AI writing is not available in this browser. It runs on-device and needs a browser with built-in AI, such as a recent Chrome on desktop.");
+function messageFor(status: number, code: string, message: string | undefined, retryAfter?: number): string {
+  switch (code) {
+    case "RATE_LIMITED":
+      return `You've used AI writing a lot just now. Try again${retryAfter ? ` in ${retryAfter < 90 ? `${retryAfter} seconds` : `${Math.ceil(retryAfter / 60)} minutes`}` : " later"}.`;
+    case "TOO_LONG":
+      return "That is too much text for the AI. Select a shorter part.";
+    case "AI_OVERLOADED":
+      return "The AI service is busy. Try again in a moment.";
+    case "AI_TIMEOUT":
+      return "The AI took too long to answer. Try again.";
+    case "AI_REFUSED":
+      return "The AI declined this request.";
+    case "AI_DISABLED":
+    case "GUEST":
+    case "ORG_POLICY":
+    case "MAILBOX_FORBIDDEN":
+      return disabledMessage(code);
+    case "VALIDATION":
+      return message || "The request was not accepted.";
+    default:
+      return message || (status >= 500 ? "The AI service failed. Try again." : "The AI request failed.");
   }
+}
+
+/** The headers the API instance adds to every request (auth, tenant, active mailbox). */
+function apiHeaders(url: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "text/event-stream",
+    "X-App-Version": "1.0.0",
+    "X-App-Name": "AirSend",
+  };
+  const token = Cookies.get("access_token") || (typeof window !== "undefined" ? localStorage.getItem("access_token") : null);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const mid = getMid();
+  if (mid) headers["X-Tenant-ID"] = mid;
+  const mailbox = getActiveMailbox();
+  if (mailbox && shouldAttachMailboxHeader(url)) headers["X-Mailbox-Email"] = mailbox;
+  return headers;
+}
+
+const statusCache = new Map<string, Promise<AiStatus>>();
+
+/** Whether AI writing is on for the active mailbox. Cached per mailbox for the session. */
+export function getAiStatus(force = false): Promise<AiStatus> {
+  const key = getActiveMailbox() ?? "";
+  if (!force && statusCache.has(key)) return statusCache.get(key)!;
+  const request = instance
+    .get("/api/v1/ai/status")
+    .then(({ data }) => {
+      const r = data?.result ?? {};
+      return { enabled: !!r.enabled, reason: r.reason, limits: { ...DEFAULT_LIMITS, ...(r.limits ?? {}) } } as AiStatus;
+    })
+    .catch((e) => {
+      const status = e?.response?.status as number | undefined;
+      const code = e?.response?.data?.code as string | undefined;
+      // An API without the endpoint (404), or one with AI off, means no AI tools.
+      if (status === 404 || status === 503 || status === 403) {
+        return { enabled: false, reason: (code as AiDisabledReason) ?? "AI_DISABLED", limits: DEFAULT_LIMITS };
+      }
+      statusCache.delete(key);
+      // Network trouble: let the tools show and report the error when used.
+      return { enabled: true, limits: DEFAULT_LIMITS };
+    });
+  statusCache.set(key, request);
+  return request;
+}
+
+/** Forget the cached status (e.g. after the server said AI is off). */
+export function markAiDisabled(reason: AiDisabledReason) {
+  statusCache.set(getActiveMailbox() ?? "", Promise.resolve({ enabled: false, reason, limits: DEFAULT_LIMITS }));
+}
+
+function body(req: AiRequest, limits: AiStatus["limits"]) {
+  const { action, text, scope, subject } = req;
+  const out: Record<string, unknown> = { action: action.kind, text, scope };
+  if (subject) out.subject = subject.slice(0, 500);
+  if (action.kind === "tone") out.tone = action.tone;
+  if (action.kind === "translate") out.language = action.language;
+  if (action.kind === "prompt") out.prompt = action.prompt.slice(0, limits.prompt_max);
+  const thread = action.kind === "reply" ? action.thread : action.kind === "prompt" ? action.thread : undefined;
+  if (thread) out.thread = capThread(thread, limits.thread_max);
+  return out;
 }
 
 /** Runs an AI action and returns the new text. `onText` receives the text so far while it streams. */
 export async function runAi(
   req: AiRequest,
-  { signal, onText, onProgress }: { signal: AbortSignal; onText?: (text: string) => void; onProgress?: (p: AiProgress) => void }
-): Promise<string> {
-  const { action, text } = req;
-  const finish = (s: string) => s.replace(/^\s*["“]|["”]\s*$/g, "").trim();
-
-  try {
-    // Task-specific APIs first: they are smaller and faster than the general model.
-    if (action.kind === "fix") {
-      const pr = PR();
-      if (pr && (await usable(pr, { expectedInputLanguages: ["en"] }))) {
-        const s = await open(pr, { expectedInputLanguages: ["en"] }, signal, onProgress);
-        try {
-          const out = await s.proofread(text, { signal });
-          const corrected = out.correctedInput ?? out.corrected ?? text;
-          onText?.(corrected);
-          return finish(corrected);
-        } finally {
-          s.destroy?.();
-        }
-      }
-    }
-
-    if (action.kind === "translate") {
-      const tr = TR();
-      if (tr) {
-        let source = "en";
-        const ld = LD();
-        if (ld && (await usable(ld))) {
-          const d = await open(ld, {}, signal, onProgress);
-          try {
-            source = (await d.detect(text))[0]?.detectedLanguage || "en";
-          } finally {
-            d.destroy?.();
-          }
-        }
-        const pair = { sourceLanguage: source, targetLanguage: action.language };
-        if (source !== action.language && (await usable(tr, pair))) {
-          const t = await open(tr, pair, signal, onProgress);
-          try {
-            if (t.translateStreaming) return finish(await drain(t.translateStreaming(text, { signal }), onText));
-            const out = await t.translate(text, { signal });
-            onText?.(out);
-            return finish(out);
-          } finally {
-            t.destroy?.();
-          }
-        }
-      }
-    }
-
-    if (["improve", "shorten", "expand", "tone", "fix"].includes(action.kind)) {
-      const rw = RW();
-      if (rw && (await usable(rw))) {
-        const options: Record<string, unknown> = { format: "plain-text", sharedContext: "An email being written in a mail client." };
-        if (action.kind === "shorten") options.length = "shorter";
-        if (action.kind === "expand") options.length = "longer";
-        if (action.kind === "tone") {
-          if (action.tone === "formal") options.tone = "more-formal";
-          if (action.tone === "friendly") options.tone = "more-casual";
-          if (action.tone === "concise") options.length = "shorter";
-        }
-        const s = await open(rw, options, signal, onProgress);
-        try {
-          const context = instructionFor(action);
-          if (s.rewriteStreaming) return finish(await drain(s.rewriteStreaming(text, { context, signal }), onText));
-          const out = await s.rewrite(text, { context, signal });
-          onText?.(out);
-          return finish(out);
-        } finally {
-          s.destroy?.();
-        }
-      }
-    }
-
-    if (action.kind === "reply" || action.kind === "prompt") {
-      const wr = WR();
-      if (wr && !LM() && (await usable(wr))) {
-        const s = await open(wr, { format: "plain-text", tone: "neutral", length: "medium", sharedContext: "Emails written in a mail client." }, signal, onProgress);
-        try {
-          const thread = action.thread;
-          const context = [thread ? `Email thread:\n${thread.slice(0, 6000)}` : "", text ? `Current draft:\n${text}` : ""].filter(Boolean).join("\n\n");
-          const task = instructionFor(action);
-          if (s.writeStreaming) return finish(await drain(s.writeStreaming(task, { context, signal }), onText));
-          const out = await s.write(task, { context, signal });
-          onText?.(out);
-          return finish(out);
-        } finally {
-          s.destroy?.();
-        }
-      }
-    }
-
-    return finish(await viaPrompt(req, signal, onText, onProgress));
-  } catch (e) {
-    if (e instanceof AiUnavailableError) throw e;
-    if ((e as Error)?.name === "AbortError") throw e;
-    if ((e as Error)?.name === "NotAllowedError") throw new Error("The browser needs a click to start downloading its AI model. Try again.");
-    if ((e as Error)?.name === "QuotaExceededError") throw new Error("The text is too long for the on-device AI. Select a shorter part.");
-    throw e instanceof Error ? e : new Error(String(e));
+  { signal, onText, limits = DEFAULT_LIMITS }: { signal: AbortSignal; onText?: (text: string) => void; limits?: AiStatus["limits"] }
+): Promise<{ text: string; truncated: boolean }> {
+  if (req.text.length > limits.text_max) {
+    throw new AiServiceError("That is too much text for the AI. Select a shorter part.", 413, "TOO_LONG");
   }
+  const path = "/api/v1/ai/compose";
+  const res = await fetch(`${__config.APP.BASE_URL}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers: apiHeaders(path),
+    body: JSON.stringify(body(req, limits)),
+    signal,
+  });
+
+  if (!res.ok) {
+    let data: { code?: string; message?: string; retry_after?: number } = {};
+    try {
+      data = await res.json();
+    } catch {
+      /* not JSON */
+    }
+    const retryAfter = data.retry_after ?? (Number(res.headers.get("Retry-After")) || undefined);
+    const code = data.code ?? (res.status === 429 ? "RATE_LIMITED" : res.status === 503 ? "AI_DISABLED" : "AI_ERROR");
+    const err = new AiServiceError(messageFor(res.status, code, data.message, retryAfter), res.status, code, retryAfter);
+    if (err.disablesAi) markAiDisabled(code as AiDisabledReason);
+    throw err;
+  }
+
+  const type = res.headers.get("Content-Type") ?? "";
+  if (!type.includes("text/event-stream") || !res.body) {
+    const data = await res.json();
+    const text = String(data?.result?.text ?? "");
+    onText?.(text);
+    return { text: text.trim(), truncated: !!data?.result?.truncated };
+  }
+
+  let text = "";
+  let truncated = false;
+  let failure = null as AiServiceError | null;
+  const parser = createSseParser((event) => {
+    if ("delta" in event && typeof event.delta === "string") {
+      text += event.delta;
+      onText?.(text);
+    } else if ("done" in event) {
+      truncated = !!event.truncated;
+    } else if ("error" in event) {
+      failure = new AiServiceError(messageFor(502, event.error.code, event.error.message), 502, event.error.code);
+    }
+  });
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    parser.push(value);
+  }
+  parser.end();
+  if (failure) throw failure;
+  return { text: text.trim(), truncated };
 }

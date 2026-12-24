@@ -37,15 +37,12 @@ const TONES: Entry[] = [
   { id: "concise", label: "Concise", icon: Scissors, action: { kind: "tone", tone: "concise" } },
 ];
 
-const unavailableText =
-  "AI writing runs on this device and needs a browser with built-in AI (a recent desktop Chrome). It is not available in this browser.";
-
 /** "AI" menu at the end of the toolbar: acts on the selection, or the whole draft when nothing is selected. */
 export function AiToolsMenu() {
   const ai = useAiAssistant();
   const [scope, setScope] = useState<"selection" | "draft">("draft");
   if (!ai?.allowed) return null;
-  const unavailable = ai.availability === "unavailable";
+  const unavailable = !!ai.blocked;
   const hasThread = ai.hasThread();
   const scoped = (label: string) => `${label}${scope === "selection" ? "" : " (whole draft)"}`;
 
@@ -66,7 +63,7 @@ export function AiToolsMenu() {
       </Tip>
       <DropdownMenuContent align="end" className="w-64" onCloseAutoFocus={(e) => e.preventDefault()}>
         {unavailable ? (
-          <p className="px-2 py-2 text-xs text-muted-foreground">{unavailableText}</p>
+          <p className="px-2 py-2 text-xs text-muted-foreground">{ai.blocked}</p>
         ) : (
           <>
             <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground">
@@ -116,9 +113,6 @@ export function AiToolsMenu() {
             <DropdownMenuItem className="gap-2 text-xs" onClick={() => ai.setPrompting(true)}>
               <Sparkles className="h-4 w-4 text-violet-500" /> Ask AI…
             </DropdownMenuItem>
-            {ai.availability === "downloadable" && (
-              <p className="px-2 pb-1 pt-1.5 text-[10px] text-muted-foreground">The first use downloads the browser&apos;s on-device model.</p>
-            )}
           </>
         )}
       </DropdownMenuContent>
@@ -131,11 +125,11 @@ export function AiBubbleList({ onBack }: { onBack: () => void }) {
   const ai = useAiAssistant();
   const [sub, setSub] = useState<null | "tone" | "translate">(null);
   if (!ai?.allowed) return null;
-  if (ai.availability === "unavailable") {
+  if (ai.blocked) {
     return (
       <div className="w-64 p-2 text-xs text-muted-foreground">
         <BackRow onBack={onBack} label="AI" />
-        {unavailableText}
+        {ai.blocked}
       </div>
     );
   }
@@ -210,9 +204,9 @@ export function AiBubbleButton({ onClick }: { onClick: () => void }) {
 export function AiPromptButton({ className }: { className?: string }) {
   const ai = useAiAssistant();
   if (!ai?.allowed) return null;
-  const unavailable = ai.availability === "unavailable";
+  const unavailable = !!ai.blocked;
   return (
-    <Tip label={unavailable ? "Needs a browser with built-in AI (recent desktop Chrome)" : "Write or rework the message with AI"}>
+    <Tip label={ai.blocked ?? "Write or rework the message with AI"}>
       <button
         type="button"
         disabled={unavailable}
