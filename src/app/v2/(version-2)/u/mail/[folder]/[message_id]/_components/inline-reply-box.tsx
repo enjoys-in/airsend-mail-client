@@ -23,8 +23,9 @@ import { useAppSelector } from "@/store/hooks";
 import { API } from "@/lib/api/handler";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
-import { } from "@/lib/utils";
 import { airsendDB } from "@/db";
+import { MailEditor, useHtmlEditor, attachmentServerPath, isServerAttachmentId } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
+import { formatShortcut } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/toolbar-parts";
 import {
     type ReplyMode,
     getDecryptedFields,
@@ -171,17 +172,8 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
     const [ccChips, setCcChips] = useState<EmailChip[]>([]);
     const [subject, setSubject] = useState("");
     const [sending, setSending] = useState(false);
-    const editorRef = useRef<HTMLDivElement>(null);
-
-    // Clean up contentEditable children on unmount to prevent removeChild errors
-    useEffect(() => {
-        const editor = editorRef.current;
-        return () => {
-            if (editor) {
-                while (editor.firstChild) editor.removeChild(editor.firstChild);
-            }
-        };
-    }, []);
+    /** Quoted original the editor opens with; a new value (reply ↔ forward) reloads it. */
+    const [initialBody, setInitialBody] = useState("");
 
     // Fetch display_name from IDB settings on mount
     useEffect(() => {
@@ -226,15 +218,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
             }
             setCcChips([]);
 
-            // Set quoted body after a tick so the ref is mounted
-            requestAnimationFrame(() => {
-                if (!editorRef.current) return;
-                const body =
-                    m === "forward"
-                        ? buildForwardBody(selectedMail, f)
-                        : buildReplyBody(selectedMail, f);
-                editorRef.current.innerHTML = body;
-            });
+            setInitialBody(m === "forward" ? buildForwardBody(selectedMail, f) : buildReplyBody(selectedMail, f));
         },
         [selectedMail]
     );
@@ -244,7 +228,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
         setToChips([]);
         setCcChips([]);
         setSubject("");
-        if (editorRef.current) editorRef.current.innerHTML = "";
+        setInitialBody("");
     }, []);
 
     const handlePopOut = useCallback(() => {
@@ -254,7 +238,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
         handleDiscard();
     }, [mode, onPopOut, handleDiscard]);
 
-    const handleSend = useCallback(async () => {
+    const handleSend = useCallback(async (content: { html: string; text: string; attachments: string[] }) => {
         if (!selectedMail || !currAccount?.email) return;
 
         const toList = toChips.map((c) => c.email);
@@ -274,7 +258,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
 
         setSending(true);
         try {
-            const html = editorRef.current?.innerHTML || "";
+            const { html } = content;
             const from = displayName ? `${displayName} <${currAccount.email}>` : currAccount.email;
             // Build threading fields for reply/reply-all
             const isReply = mode === "reply" || mode === "reply-all";
@@ -292,7 +276,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 bcc: [],
                 subject: subject || "no subject",
                 html,
-                attachments: [],
+                attachments: content.attachments,
                 ...(isReply ? {
                     inReplyTo: selectedMail.uid,
                     references: replyRefs,
@@ -315,7 +299,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 bcc: [],
                 subject: payload.subject,
                 html: payload.html,
-                attachments: false,
+                attachments: content.attachments.length > 0,
                 trackers_detected: 0,
                 flags: ["\\Unseen", "\\Recent"],
                 folder: "sent",
@@ -334,7 +318,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 receipients: payload.to,
                 thread_id: res.data.result.thread_id,
                 timestamp: new Date().toString(),
-                plain_text: payload.html,
+                plain_text: content.text,
                 uid: res.data.result.uid,
             };
             await airsendDB.addNestedItem("mails", res.data.result.message_id, obj as any);
@@ -382,7 +366,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
 
     // ── Expanded state: inline compose ───────────────────────────
     return (
-        <div className="mx-4 mb-4 border rounded-xl bg-background shadow-sm">
+        <div className="mx-4 mb-4 border rounded-xl bg-background shadow-sm" data-composer-root="">
             {/* Header bar */}
             <div className="flex items-center justify-between px-3 py-2 border-b">
                 <span className="text-xs font-medium text-muted-foreground capitalize">
@@ -416,51 +400,91 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
 
             <Separator />
 
-            {/* Editor area */}
-            <div
-                ref={editorRef}
-                contentEditable
-                suppressContentEditableWarning
-                className="px-4 py-3 min-h-[120px] max-h-[300px] overflow-y-auto text-sm focus:outline-none prose prose-sm max-w-none"
-                data-placeholder="Write your reply..."
+            {/* Editor */}
+            <MailEditor
+                key={`${selectedMail.message_id}-${mode}`}
+                compact
+                autoFocus
+                autoSignature
+                defaultValue={initialBody}
+                placeholder="Write your reply…  Type / for blocks, @ to mention"
+                height="120px"
+                maxHeight="320px"
+                accountEmail={currAccount?.email}
+                tabId={`inline-${selectedMail.message_id}`}
+                className="px-2 pb-1"
+                footerElement={<InlineReplyFooter mode={mode} sending={sending} onSwitch={(m) => activate(m)} onSend={handleSend} />}
             />
+        </div>
+    );
+}
 
-            <Separator />
+/** Send row of the inline reply: inside the editor, so it can read the message from it. */
+function InlineReplyFooter({
+    mode,
+    sending,
+    onSwitch,
+    onSend,
+}: {
+    mode: ReplyMode;
+    sending: boolean;
+    onSwitch: (mode: ReplyMode) => void;
+    onSend: (content: { html: string; text: string; attachments: string[] }) => void | Promise<void>;
+}) {
+    const { getHTML, getPlainText, attachments, submitRef } = useHtmlEditor();
+    const rootRef = useRef<HTMLDivElement>(null);
 
-            {/* Footer */}
-            <div className="flex items-center justify-between px-3 py-2">
-                <div className="flex items-center gap-1">
-                    {mode !== "forward" && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-xs gap-1.5 h-7"
-                            onClick={() => activate("forward")}
-                        >
-                            <Forward className="h-3 w-3" /> Switch to forward
-                        </Button>
-                    )}
-                    {mode === "forward" && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-xs gap-1.5 h-7"
-                            onClick={() => activate("reply")}
-                        >
-                            <Reply className="h-3 w-3" /> Switch to reply
-                        </Button>
-                    )}
-                </div>
-                <Button
-                    size="sm"
-                    className="gap-2 h-8 px-4 rounded-lg"
-                    onClick={handleSend}
-                    disabled={sending}
-                >
-                    <Send className="h-3.5 w-3.5" />
-                    {sending ? "Sending..." : "Send"}
-                </Button>
+    const send = useCallback(() => {
+        if (attachments.some((a) => !a.uploaded)) {
+            toast.error("Wait for the attachments to finish uploading");
+            return;
+        }
+        void onSend({
+            html: getHTML(),
+            text: getPlainText(),
+            attachments: attachments.filter((a) => a.uploaded && isServerAttachmentId(a.id)).map(attachmentServerPath),
+        });
+    }, [attachments, getHTML, getPlainText, onSend]);
+
+    useEffect(() => {
+        submitRef.current = send;
+        return () => {
+            submitRef.current = null;
+        };
+    }, [submitRef, send]);
+
+    // Ctrl/Cmd+Enter from the recipient fields of this reply box.
+    useEffect(() => {
+        const root = rootRef.current?.closest("[data-composer-root]");
+        if (!root) return;
+        const onKeyDown = (e: Event) => {
+            const ev = e as globalThis.KeyboardEvent;
+            if (!(ev.ctrlKey || ev.metaKey) || ev.key !== "Enter" || ev.defaultPrevented) return;
+            if ((ev.target as HTMLElement | null)?.closest(".ProseMirror")) return;
+            ev.preventDefault();
+            send();
+        };
+        root.addEventListener("keydown", onKeyDown);
+        return () => root.removeEventListener("keydown", onKeyDown);
+    }, [send]);
+
+    return (
+        <div ref={rootRef} className="flex items-center justify-between px-3 py-2">
+            <div className="flex items-center gap-1">
+                {mode !== "forward" ? (
+                    <Button variant="ghost" size="sm" className="text-xs gap-1.5 h-7" onClick={() => onSwitch("forward")}>
+                        <Forward className="h-3 w-3" /> Switch to forward
+                    </Button>
+                ) : (
+                    <Button variant="ghost" size="sm" className="text-xs gap-1.5 h-7" onClick={() => onSwitch("reply")}>
+                        <Reply className="h-3 w-3" /> Switch to reply
+                    </Button>
+                )}
             </div>
+            <Button size="sm" className="gap-2 h-8 px-4 rounded-lg" onClick={send} disabled={sending} title={`Send (${formatShortcut("Mod-Enter")})`}>
+                <Send className="h-3.5 w-3.5" />
+                {sending ? "Sending..." : "Send"}
+            </Button>
         </div>
     );
 }

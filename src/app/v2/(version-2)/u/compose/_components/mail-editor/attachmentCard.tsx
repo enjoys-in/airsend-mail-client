@@ -9,7 +9,7 @@ import {
   Trash2,
   X,
 } from "lucide-react"
-import { AttachmentWithProgress } from './htmlEditor'
+import type { AttachmentWithProgress } from './use-attachments'
 
 // ⬇️ import shadcn tooltip
 import {

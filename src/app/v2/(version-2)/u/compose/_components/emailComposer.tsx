@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ArrowLeft, Check, ChevronDown } from "lucide-react";
-import { HtmlEditor } from "./plain-editor/htmlEditor";
+import { MailEditor } from "./mail-editor/mail-editor";
 import ComposeFooter from "./ComposeFooter";
 import RecipientChips, { avatarColor, parseEmailChip, type RecipientSuggestion } from "./RecipientChips";
 import { searchContacts, contactToRecipient } from "@/db/contacts";
@@ -326,6 +326,7 @@ export function EmailComposer({
 
   return (
     <div
+      data-composer-root=""
       className={cn(
         "w-full h-full flex flex-col bg-background text-foreground transition-colors overflow-hidden",
         className
@@ -501,7 +502,7 @@ export function EmailComposer({
 
       {/* Rich Text Editor Body */}
       <div className="flex-1 min-h-0 flex flex-col px-2 pb-2 pt-2">
-        <HtmlEditor
+        <MailEditor
           fontFamily={resolvedFont}
           fontSize={resolvedFontSize}
           accountEmail={selectedAccount.email}
@@ -509,6 +510,15 @@ export function EmailComposer({
           setAttachments={setAttachments}
           onChange={(html) => setBody(html)}
           tabId={tabId}
+          autoSignature
+          onMention={(contact) => {
+            // @mentioning someone copies them in, unless they already receive the mail.
+            const address = contact.id.toLowerCase();
+            const already = [...toChips, ...ccChips, ...bccChips].some((c) => parseEmailChip(c.email).address.toLowerCase() === address);
+            if (already) return;
+            addChip(contact.label && contact.label !== contact.id ? `${contact.label} <${contact.id}>` : contact.id, "cc");
+            setShowCc(true);
+          }}
           footerElement={
             footer ?? (
               <ComposeFooter

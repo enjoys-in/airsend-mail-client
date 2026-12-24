@@ -1,0 +1,128 @@
+/* Mail composer (TipTap). Close to how the email serializer renders the message, so what the
+   writer sees is what the recipient gets. Colours follow the app theme. */
+
+.mail-editor-content {
+  min-height: 100%;
+  line-height: 1.5;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.mail-editor-content > * + * { margin-top: 0; }
+.mail-editor-content p { margin: 0; min-height: 1.5em; }
+.mail-editor-content h1 { font-size: 1.6em; font-weight: 700; line-height: 1.25; margin: 0.2em 0 0.3em; }
+.mail-editor-content h2 { font-size: 1.3em; font-weight: 700; line-height: 1.3; margin: 0.2em 0 0.25em; }
+.mail-editor-content h3 { font-size: 1.1em; font-weight: 700; line-height: 1.35; margin: 0.15em 0 0.2em; }
+.mail-editor-content ul, .mail-editor-content ol { padding-left: 1.5em; margin: 0; }
+.mail-editor-content ul { list-style: disc; }
+.mail-editor-content ol { list-style: decimal; }
+.mail-editor-content ul ul { list-style: circle; }
+.mail-editor-content li > p { margin: 0; }
+
+.mail-editor-content ul[data-type="taskList"] { list-style: none; padding-left: 0.25em; }
+.mail-editor-content ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.5em; }
+.mail-editor-content ul[data-type="taskList"] li > label { flex-shrink: 0; margin-top: 0.2em; user-select: none; }
+.mail-editor-content ul[data-type="taskList"] li > label input { accent-color: hsl(var(--primary)); width: 0.95em; height: 0.95em; cursor: pointer; }
+.mail-editor-content ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
+.mail-editor-content ul[data-type="taskList"] li[data-checked="true"] > div { color: hsl(var(--muted-foreground)); text-decoration: line-through; }
+
+.mail-editor-content blockquote {
+  margin: 0.25em 0 0.25em 0.25em;
+  padding-left: 0.75em;
+  border-left: 3px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+.mail-editor-content a { color: #1a73e8; text-decoration: underline; cursor: text; }
+.mail-editor-content code {
+  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+  font-size: 0.9em;
+  background: hsl(var(--muted));
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+.mail-editor-content pre {
+  margin: 0.5em 0;
+  padding: 0.75em 1em;
+  border-radius: 6px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--muted) / 0.6);
+  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+  font-size: 0.85em;
+  white-space: pre-wrap;
+}
+.mail-editor-content pre code { background: none; padding: 0; font-size: inherit; }
+.mail-editor-content hr { border: 0; border-top: 1px solid hsl(var(--border)); margin: 1em 0; }
+.mail-editor-content hr.ProseMirror-selectednode { border-top-color: hsl(var(--primary)); }
+.mail-editor-content mark { border-radius: 2px; padding: 0 1px; color: inherit; }
+.mail-editor-content .mail-mention { color: #1a73e8; font-weight: 600; background: rgb(26 115 232 / 0.08); border-radius: 4px; padding: 0 2px; }
+.mail-editor-content span[data-type="emoji"] { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.mail-editor-content span[data-type="emoji"] img { display: inline; height: 1em; width: 1em; vertical-align: -0.1em; }
+
+/* Images and resize handles */
+.mail-editor-content img { max-width: 100%; height: auto; border-radius: 4px; }
+.mail-editor-content img[data-upload-id] { opacity: 0.55; filter: grayscale(0.3); }
+.mail-editor-content [data-resize-container] { max-width: 100%; vertical-align: bottom; }
+.mail-editor-content [data-resize-wrapper] { max-width: 100%; }
+.mail-editor-content [data-resize-handle] {
+  width: 10px; height: 10px; border-radius: 2px;
+  background: hsl(var(--background)); border: 1.5px solid hsl(var(--primary));
+  opacity: 0; transition: opacity 120ms; z-index: 2;
+}
+.mail-editor-content [data-resize-container]:hover [data-resize-handle],
+.mail-editor-content .ProseMirror-selectednode [data-resize-handle],
+.mail-editor-content [data-resize-container].ProseMirror-selectednode [data-resize-handle] { opacity: 1; }
+.mail-editor-content [data-resize-handle="top-left"], .mail-editor-content [data-resize-handle="bottom-right"] { cursor: nwse-resize; }
+.mail-editor-content [data-resize-handle="top-right"], .mail-editor-content [data-resize-handle="bottom-left"] { cursor: nesw-resize; }
+.mail-editor-content .ProseMirror-selectednode img,
+.mail-editor-content img.ProseMirror-selectednode { outline: 2px solid hsl(var(--primary)); outline-offset: 1px; }
+
+/* Tables */
+.mail-editor-content .tableWrapper { overflow-x: auto; margin: 0.5em 0; }
+.mail-editor-content table { border-collapse: collapse; table-layout: fixed; width: 100%; overflow: hidden; }
+.mail-editor-content td, .mail-editor-content th {
+  border: 1px solid hsl(var(--border));
+  padding: 4px 8px; vertical-align: top; position: relative; min-width: 3em;
+}
+.mail-editor-content th { background: hsl(var(--muted)); font-weight: 700; text-align: left; }
+.mail-editor-content .selectedCell::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background: hsl(var(--primary) / 0.12);
+}
+.mail-editor-content .column-resize-handle {
+  position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: hsl(var(--primary) / 0.6); pointer-events: none;
+}
+.mail-editor-content.resize-cursor { cursor: col-resize; }
+
+/* AI suggestions waiting for review */
+.mail-editor-content span[data-ai-draft] {
+  background: rgb(139 92 246 / 0.12);
+  border-bottom: 1.5px dashed rgb(139 92 246 / 0.7);
+  border-radius: 2px;
+}
+
+/* Placeholder on the first empty line */
+.mail-editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left; height: 0; pointer-events: none;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+/* Code highlighting (lowlight / highlight.js classes; editor only — sent mail is plain monospace) */
+.mail-editor-content .hljs-comment, .mail-editor-content .hljs-quote { color: #6a737d; font-style: italic; }
+.mail-editor-content .hljs-keyword, .mail-editor-content .hljs-selector-tag, .mail-editor-content .hljs-built_in { color: #d73a49; }
+.mail-editor-content .hljs-string, .mail-editor-content .hljs-attr, .mail-editor-content .hljs-template-tag { color: #032f62; }
+.mail-editor-content .hljs-number, .mail-editor-content .hljs-literal, .mail-editor-content .hljs-variable { color: #005cc5; }
+.mail-editor-content .hljs-title, .mail-editor-content .hljs-section, .mail-editor-content .hljs-function { color: #6f42c1; }
+.mail-editor-content .hljs-type, .mail-editor-content .hljs-name, .mail-editor-content .hljs-tag { color: #22863a; }
+.dark .mail-editor-content .hljs-keyword, .dark .mail-editor-content .hljs-selector-tag, .dark .mail-editor-content .hljs-built_in { color: #ff7b72; }
+.dark .mail-editor-content .hljs-string, .dark .mail-editor-content .hljs-attr { color: #a5d6ff; }
+.dark .mail-editor-content .hljs-number, .dark .mail-editor-content .hljs-literal, .dark .mail-editor-content .hljs-variable { color: #79c0ff; }
+.dark .mail-editor-content .hljs-title, .dark .mail-editor-content .hljs-function { color: #d2a8ff; }
+.dark .mail-editor-content .hljs-type, .dark .mail-editor-content .hljs-name, .dark .mail-editor-content .hljs-tag { color: #7ee787; }
+.dark .mail-editor-content a, .dark .mail-editor-content .mail-mention { color: #8ab4f8; }
+
+/* Quoted original / signature previews */
+.mail-raw-html { font-size: 0.95em; overflow-x: auto; }
+.mail-raw-html img { max-width: 100%; height: auto; }
+.mail-raw-html a { color: #1a73e8; text-decoration: underline; }
+.mail-raw-html p { margin: 0; }
