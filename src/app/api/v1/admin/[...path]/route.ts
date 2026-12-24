@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { __config } from "@/constants/config"
+import { adminProxyTarget } from "@/lib/api/admin-proxy-path"
 
 export const dynamic = "force-dynamic"
 
@@ -27,11 +28,12 @@ const FORWARD_RESPONSE = ["cache-control", "content-disposition", "content-type"
 const SESSION_COOKIES = ["admin_access_token", "access_token"]
 
 async function forward(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
-    const baseUrl = (__config.APP.BASE_URL || "").replace(/\/+$/, "")
+    const baseUrl = __config.APP.BASE_URL || ""
     if (!baseUrl) return NextResponse.json({ message: "API base URL not configured" }, { status: 500 })
 
     const { path } = await params
-    const target = `${baseUrl}/api/v1/admin/${path.map(encodeURIComponent).join("/")}${req.nextUrl.search}`
+    const target = adminProxyTarget(baseUrl, path ?? [], req.nextUrl.search)
+    if (!target) return NextResponse.json({ success: false, message: "Invalid path" }, { status: 400 })
 
     const headers = new Headers()
     for (const name of FORWARD_REQUEST) {
