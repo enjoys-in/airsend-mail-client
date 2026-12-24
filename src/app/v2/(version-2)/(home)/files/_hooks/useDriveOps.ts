@@ -2,9 +2,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreatePinnedFile, DriveInfo, PinnedFile } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
+import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 
 export const useDriveInfo = () => {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
+	usePersistedQuery(["driveInfo", providerId, accountId], !!providerId && !!accountId);
 
 	return useQuery<DriveInfo>({
 		queryKey: ["driveInfo", providerId, accountId],
@@ -26,6 +28,7 @@ const PINNED_FILES_QUERY_KEY = "pinnedFiles";
 
 export const usePinnedFiles = () => {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
+	usePersistedQuery([PINNED_FILES_QUERY_KEY], !!providerId && !!accountId);
 
 	return useQuery<PinnedFile[]>({
 		queryKey: [PINNED_FILES_QUERY_KEY],

@@ -13,8 +13,7 @@ import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_component
 import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
 import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
 import { toast } from "sonner";
-import { useEffect } from "react";
-import { readCachedList, writeCachedList } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 
 /**
  * A folder's files: the last known list from IndexedDB shows at once and the fresh one replaces it. Fetched only when
@@ -22,24 +21,8 @@ import { readCachedList, writeCachedList } from "@/app/v2/(version-2)/(home)/fil
  */
 export function useGetFiles({ parentId, pageSize, pageToken, returnedValues }: GetFilesSchema) {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
-	const queryClient = useQueryClient();
 	const queryKey = ["files", providerId, accountId, parentId];
-	const cacheKey = `${providerId}:${accountId}:${parentId}`;
-
-	useEffect(() => {
-		if (!providerId || !accountId) return;
-		let live = true;
-		void readCachedList(cacheKey).then(cached => {
-			// Only while nothing fresher arrived; `updatedAt` keeps it stale so it is fetched again.
-			if (live && cached && !queryClient.getQueryData(queryKey)) {
-				queryClient.setQueryData(queryKey, cached.files, { updatedAt: cached.at });
-			}
-		});
-		return () => {
-			live = false;
-		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [cacheKey]);
+	usePersistedQuery(queryKey, !!providerId && !!accountId);
 
 	return useQuery({
 		queryKey,
@@ -52,9 +35,7 @@ export function useGetFiles({ parentId, pageSize, pageToken, returnedValues }: G
 					}),
 				"Failed to fetch files"
 			);
-			const files = (await response.json()) as File[];
-			void writeCachedList(cacheKey, files);
-			return files;
+			return (await response.json()) as File[];
 		},
 		enabled: !!providerId && !!accountId,
 		retry: 2,

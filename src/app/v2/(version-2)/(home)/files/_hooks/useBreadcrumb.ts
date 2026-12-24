@@ -4,6 +4,7 @@ import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_component
 import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
 import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
 import { useQuery } from "@tanstack/react-query";
+import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 
 export interface BreadcrumbItem {
 	id: string;
@@ -12,6 +13,8 @@ export interface BreadcrumbItem {
 
 export function useBreadcrumbPath(fileId?: string) {
 	const { clientPromise } = useAccountProvider();
+	// Walking up to the root costs one request per level: the stored path shows at once.
+	usePersistedQuery(["breadcrumbs", fileId], !!fileId && fileId !== "root");
 
 	return useQuery({
 		queryKey: ["breadcrumbs", fileId],

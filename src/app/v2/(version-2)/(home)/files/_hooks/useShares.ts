@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import { toast } from "sonner";
+import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 
 // Sharing a file of the open storage account: public links and sharing with people (files server /api/shares).
 
@@ -102,6 +103,8 @@ export function useSharePeople(fileId: string, enabled: boolean) {
 
 export function useSharedWithMe(enabled: boolean) {
 	const { clientPromise } = useAccountProvider();
+	// Names, sizes and who shared them; downloads always go through the API.
+	usePersistedQuery(["sharedWithMe"], enabled);
 	const list = useQuery({
 		queryKey: ["sharedWithMe"],
 		queryFn: () => call<SharedWithMe[]>(clientPromise, c => c.api.shares["with-me"].$get()),

@@ -6,6 +6,7 @@ import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_uti
 import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
 import type { File, Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { toast } from "sonner";
+import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 
 const TAGS_QUERY_KEY = "tags";
 const FILES_QUERY_KEY = "files";
@@ -18,6 +19,7 @@ export function useTags(parentId?: string) {
 
 	const tagsQueryKey = [TAGS_QUERY_KEY, providerId, accountId];
 	const filesQueryKey = [FILES_QUERY_KEY, providerId, accountId, parentId];
+	usePersistedQuery(tagsQueryKey, !!providerId && !!accountId);
 
 	const {
 		data: tags,
