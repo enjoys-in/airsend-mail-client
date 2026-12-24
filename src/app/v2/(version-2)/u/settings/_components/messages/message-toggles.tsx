@@ -3,10 +3,13 @@
 import { memo } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { SettingToggleRow, SettingSelectRow, SettingsSection } from "../shared"
+import { SettingToggleRow, SettingsSection } from "../shared"
 import type { EmailSettings as EmailSettingsType } from "@/lib/types/get-user-settings-response"
-import { MessageSquare, ShieldAlert, Sparkles, Layers, Sliders, Hash } from "lucide-react"
+import { ShieldAlert, Layers, Sliders } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+
+/** Saved, but the mail server does not apply it yet: shown switched off and locked. */
+const notYet = <Badge variant="secondary" className="text-[10px]">Soon</Badge>
 
 interface MessageTogglesProps {
     local: EmailSettingsType | undefined
@@ -28,8 +31,11 @@ function MessageToggles({ local, onChange }: MessageTogglesProps) {
                     label="Conversation grouping (threading)"
                     description="Group related emails with the same subject into unified threads"
                     tooltip="Group related messages into threaded conversations"
-                    checked={local?.conversationGrouping ?? false}
-                    onCheckedChange={(v) => onChange("conversationGrouping", v)}
+                    // The server always lists mail by conversation
+                    checked
+                    disabled
+                    onCheckedChange={() => { }}
+                    badge={<Badge variant="secondary" className="text-[10px]">Always on</Badge>}
                 />
                 <SettingToggleRow
                     label="Keep messages in Sent & Drafts"
@@ -42,15 +48,19 @@ function MessageToggles({ local, onChange }: MessageTogglesProps) {
                     label="Exclude Spam/Trash from 'All Mail'"
                     description="Hide filtered spam and trashed emails from general search"
                     tooltip="Hide spam and trash messages from the all-mail view"
-                    checked={local?.excludeSpam ?? false}
-                    onCheckedChange={(v) => onChange("excludeSpam", v)}
+                    checked={false}
+                    disabled
+                    onCheckedChange={() => { }}
+                    badge={notYet}
                 />
                 <SettingToggleRow
                     label="Sticky labels"
                     description="Keep custom labels attached even when messages are moved across folders"
                     tooltip="Keep applied labels even when messages are moved"
-                    checked={local?.stickyLabels ?? false}
-                    onCheckedChange={(v) => onChange("stickyLabels", v)}
+                    checked={false}
+                    disabled
+                    onCheckedChange={() => { }}
+                    badge={notYet}
                 />
             </SettingsSection>
 
@@ -61,36 +71,17 @@ function MessageToggles({ local, onChange }: MessageTogglesProps) {
             >
                 <SettingToggleRow
                     label="Confirm external link URLs"
-                    description="Show a protective warning before navigating to suspicious external URLs"
+                    description="Ask before opening a web link from a message"
                     tooltip="Show a confirmation dialog before opening external links"
                     checked={local?.confirmLinks ?? false}
                     onCheckedChange={(v) => onChange("confirmLinks", v)}
                 />
                 <SettingToggleRow
                     label="Auto-delete unwanted messages"
-                    description="Intelligently prune spam and unwanted automated emails"
-                    tooltip="Automatically delete messages flagged as unwanted by AI"
+                    description="Permanently delete spam older than 30 days"
+                    tooltip="Checked hourly by the mail server; deleted spam cannot be recovered"
                     checked={local?.autoDeleteUnwanted ?? false}
                     onCheckedChange={(v) => onChange("autoDeleteUnwanted", v)}
-                    badge={
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-600 dark:text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded-full">
-                            <Sparkles className="size-2.5" />
-                            AI Smart
-                        </span>
-                    }
-                />
-                <SettingSelectRow
-                    label="Mailing list auto-unsubscribe"
-                    description="Specify how unsubscribe headers are handled when viewing bulk emails"
-                    tooltip="How to handle unsubscribe requests from mailing lists"
-                    value="ask"
-                    onValueChange={() => { }}
-                    placeholder="Ask each time"
-                    options={[
-                        { value: "ask", label: "Ask each time" },
-                        { value: "always", label: "Always unsubscribe" },
-                        { value: "never", label: "Never prompt" },
-                    ]}
                 />
             </SettingsSection>
 

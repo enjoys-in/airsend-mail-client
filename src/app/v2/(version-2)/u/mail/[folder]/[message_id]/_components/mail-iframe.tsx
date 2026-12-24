@@ -8,6 +8,8 @@ import { toast } from "sonner";
 
 import { DynamicIframe } from "./dynamic-iframe";
 import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
+import { useSettingsStore } from "@/store/settings";
+import { guardExternalLinks } from "@/lib/mail/confirm-links";
 export function MailIframe({ html }: { html: string }) {
   const {
     renderStyle,
@@ -18,12 +20,16 @@ export function MailIframe({ html }: { html: string }) {
     setImagesEnabled,
   } = useMailRenderSettings();
 
+  // "Always show images" (Settings → Email privacy) loads remote images without asking
+  const autoShowImages = useSettingsStore((s) => s.settings?.email_privacy?.autoShowImages ?? false);
+  const showImages = imagesEnabled || autoShowImages;
+
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(400);
 
   const iframeDoc = useMemo(
-    () => template(html, imagesEnabled),
-    [html, imagesEnabled]
+    () => template(html, showImages),
+    [html, showImages]
   );
 
   const calculateAndSetHeight = useCallback(() => {
@@ -47,6 +53,7 @@ export function MailIframe({ html }: { html: string }) {
       if (iframeRef.current?.contentWindow?.document.body) {
         calculateAndSetHeight();
         fixNonReadableColors(iframeRef.current.contentWindow.document.body);
+        guardExternalLinks(iframeRef.current.contentWindow.document);
       }
       setTimeout(calculateAndSetHeight, 500);
     };
@@ -83,7 +90,7 @@ export function MailIframe({ html }: { html: string }) {
   }, []);
   return (
     <>
-      {cspViolation && !imagesEnabled && (
+      {cspViolation && !showImages && (
         <div className="flex items-center justify-start bg-amber-500 p-2 text-sm text-amber-900">
           <p>Hidden Images</p>
           <button

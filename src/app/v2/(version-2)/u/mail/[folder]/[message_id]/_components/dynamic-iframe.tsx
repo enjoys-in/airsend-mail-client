@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import DOMPurify from 'dompurify';
 import { cn } from '@/lib/utils';
+import { guardExternalLinks } from '@/lib/mail/confirm-links';
 
 export interface DynamicIframeProps extends React.HTMLAttributes<HTMLIFrameElement> {
   html: string;
@@ -102,6 +103,7 @@ export function DynamicIframe({
       </html>
     `);
     iframeDoc.close();
+    guardExternalLinks(iframeDoc);
 
     // Apply parent's text color to iframe body
     const updateStyles = () => {
