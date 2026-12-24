@@ -1,7 +1,7 @@
 "use client"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Archive, Check, ChevronDown, Flag, MoreHorizontal, RefreshCw, Shield, Trash2 } from "lucide-react"
+import { Archive, Check, ChevronDown, Clock, Flag, MoreHorizontal, RefreshCw, Shield, Trash2 } from "lucide-react"
 import { useMailStore } from "@/store/mails"
 import { useCallback, useEffect } from "react"
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
@@ -114,6 +114,9 @@ export function SpotToolbar() {
               </DropdownMenuItem>
               <DropdownMenuItem className="text-xs gap-2" onClick={() => handleImapEvents({ action: "move_all", message_id: checkedItems })}>
                 Move All
+              </DropdownMenuItem>
+              <DropdownMenuItem className="text-xs gap-2" onClick={() => handleImapEvents({ action: "snooze", message_id: checkedItems })}>
+                <Clock className="w-3.5 h-3.5" /> Snooze…
               </DropdownMenuItem>
               <DropdownMenuItem className="text-xs gap-2 text-destructive" onClick={() => handleImapEvents({ action: "delete_all", message_id: checkedItems })}>
                 Delete All

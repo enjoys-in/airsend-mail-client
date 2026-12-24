@@ -5,6 +5,7 @@ import {
     ContextMenu,
     ContextMenuContent,
     ContextMenuItem,
+    ContextMenuPortal,
     ContextMenuSeparator,
     ContextMenuSub,
     ContextMenuSubContent,
@@ -16,6 +17,7 @@ import { useParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { GetAllMailsPayload } from "@/lib/types/mail.interface"
 import { Check } from "lucide-react"
+import type { MailActionRequest } from "@/lib/mail/mail-actions"
 import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } from "./mail-menu-items"
 
 /* ──────────────────────── Types ──────────────────────── */
@@ -23,7 +25,8 @@ import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } fr
 interface EmailContextMenuProps {
     children: React.ReactNode
     item: GetAllMailsPayload
-    onAction: (action: string, messageIds: string[], folderPath?: string) => void
+    /** The menu's request (folder_path, label, until…) for this row's mail */
+    onAction: (request: MailActionRequest) => void
 }
 
 /* ──────────────────────── Helpers ──────────────────────── */
@@ -91,7 +94,7 @@ export function EmailContextMenu({ children, item, onAction }: EmailContextMenuP
         () => buildMailMenu({ mail: item, folder: folder ?? "", moveTargets, labels }),
         [item, folder, moveTargets, labels]
     )
-    const run = (request: MailMenuRequest) => () => onAction(request.action, [item.message_id], request.folder_path)
+    const run = (request: MailMenuRequest) => () => onAction({ ...request, message_id: [item.message_id] })
 
     return (
         <ContextMenu>
@@ -112,18 +115,22 @@ export function EmailContextMenu({ children, item, onAction }: EmailContextMenuP
                         return (
                             <ContextMenuSub key={entry.key}>
                                 <SubTrigger icon={entry.icon} label={entry.label} />
-                                <ContextMenuSubContent className="w-44 max-h-72 overflow-y-auto rounded-xl p-1.5 border-border/50 bg-popover/95 backdrop-blur-xl shadow-xl">
-                                    {entry.items.map((sub) => (
-                                        <ContextMenuItem
-                                            key={sub.key}
-                                            className="flex items-center gap-2 text-[13px] px-2.5 py-1.5 rounded-md"
-                                            onClick={run(sub.request)}
-                                        >
-                                            <span className="flex-1 truncate">{sub.label}</span>
-                                            {sub.checked && <Check className="h-3.5 w-3.5 text-primary" />}
-                                        </ContextMenuItem>
-                                    ))}
-                                </ContextMenuSubContent>
+                                {/* Portalled: the menu's backdrop-blur makes it the containing block of a nested
+                                    fixed-position submenu, and its overflow-hidden then clipped the submenu away */}
+                                <ContextMenuPortal>
+                                    <ContextMenuSubContent className="w-44 max-h-72 overflow-y-auto rounded-xl p-1.5 border-border/50 bg-popover/95 backdrop-blur-xl shadow-xl">
+                                        {entry.items.map((sub) => (
+                                            <ContextMenuItem
+                                                key={sub.key}
+                                                className="flex items-center gap-2 text-[13px] px-2.5 py-1.5 rounded-md"
+                                                onClick={run(sub.request)}
+                                            >
+                                                <span className="flex-1 truncate">{sub.label}</span>
+                                                {sub.checked && <Check className="h-3.5 w-3.5 text-primary" />}
+                                            </ContextMenuItem>
+                                        ))}
+                                    </ContextMenuSubContent>
+                                </ContextMenuPortal>
                             </ContextMenuSub>
                         )
                     }

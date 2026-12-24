@@ -19,6 +19,7 @@ import { OtpChip } from '@/components/common/otp-card';
 import { detectOtp } from '@/lib/mail/otp-detector';
 
 import { GetAllMailsPayload } from '@/lib/types/mail.interface';
+import type { MailActionRequest } from '@/lib/mail/mail-actions';
 import { CustomEventKey, useCustomEvent } from '@/hooks/use-custom-event';
 import { useSettingsStore } from '@/store/settings';
 import { useInboxLayout } from '@/hooks/use-inbox-layout';
@@ -152,13 +153,8 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
         [emit, item.message_id]
     )
 
-    /** Handler for context-menu and hover actions */
-    const handleContextAction = useCallback(
-        (action: string, messageIds: string[], folderPath?: string) => {
-            emit({ action, message_id: messageIds, ...(folderPath && { folder_path: folderPath }) })
-        },
-        [emit]
-    )
+    /** Right-click menu actions, with all their fields (folder_path, label, until) */
+    const handleContextAction = useCallback((request: MailActionRequest) => emit(request), [emit])
 
     return (
         <EmailContextMenu item={item} onAction={handleContextAction}>
