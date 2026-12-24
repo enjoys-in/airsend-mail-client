@@ -17,7 +17,6 @@ const http = axios.create({
         "Content-Type": "application/json",
         "X-App-Version": "1.0.0",
         "X-App-Name": "AirSend",
-        "x-api-key": __config.APP.API_KEY,
     },
 })
 

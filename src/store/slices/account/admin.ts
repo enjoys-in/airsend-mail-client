@@ -13,13 +13,13 @@ export const fetchAdminFromServer = createAsyncThunk<IAdmin>(
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        'x-api-key': __config.APP.API_KEY as string,
       };
       if (adminToken) {
         headers['Authorization'] = `Bearer ${adminToken}`;
       }
 
-      const { data } = await axios.get(`${__config.APP.BASE_URL}/api/v1/admin/profile`, {
+      // Through the Next server, which adds the API key (src/app/api/v1/admin)
+      const { data } = await axios.get(`/api/v1/admin/profile`, {
         withCredentials: true,
         method: "GET",
         headers,

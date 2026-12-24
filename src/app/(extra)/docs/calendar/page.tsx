@@ -230,8 +230,8 @@ export default function CalendarDocs() {
           />
 
           <Callout type="info" title="What the Airsend web client sends">
-            Besides the cookie, the web app adds <Code>X-Tenant-ID</Code> (your mailbox ID) and <Code>x-api-key</Code> (the Airsend API key)
-            to every request. They are not part of the documented service contract, so ask your administrator whether your deployment requires them.
+            Besides the cookie, the web app adds <Code>X-Tenant-ID</Code> (your mailbox ID) to every request. It is not part of the
+            documented service contract, so ask your administrator whether your deployment requires it.
           </Callout>
           <Callout type="danger" title="Keep the token private">
             The access token grants full access to the account&apos;s calendars. Never ship it in client-side code or commit it to a repository.

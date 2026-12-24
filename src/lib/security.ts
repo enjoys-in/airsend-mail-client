@@ -1,33 +1,12 @@
 import * as crypto from 'crypto'
-import CryptoJS from 'crypto-js'
 
 /**
- * Module-level security config.
- * - Server: reads from process.env directly.
- * - Client: set once via setSecurityConfig() from RuntimeConfigProvider.
- *   Request signing is server-only.
+ * Request signing for the API (X-Signature). Server only: the secret is read from process.env,
+ * and in the browser GenerateSignature returns "" without signing.
  */
-let _encryptionKey: string = "";
-
-/** Called once by RuntimeConfigProvider to store the client config in memory. */
-export function setSecurityConfig(config: { encryptionKey: string }) {
-    _encryptionKey = config.encryptionKey;
-}
-
-/** Server only. Always "" in the browser. */
 function getServerAppSecret(): string {
     if (typeof window !== "undefined") return "";
     return process.env.APP_SECRET || "";
-}
-
-function getEncryptionKey(): string {
-    if (typeof window === "undefined") return process.env.ENCRYPTION_KEY || "";
-    return _encryptionKey;
-}
-
-/** Kept for backward compatibility. Returns the encryption key synchronously. */
-export async function ensureEncryptionKey(): Promise<string> {
-    return getEncryptionKey();
 }
 
 export class Security {
@@ -130,43 +109,4 @@ export class Security {
             return "%" + c.charCodeAt(0).toString(16).toUpperCase();
         });
     };
-    
-    encryptAES(plaintext: string, secret?: string): string {
-        if (!plaintext) return "";
-        try {
-            const rawKey = secret || getEncryptionKey() || getServerAppSecret();
-            if (!rawKey) return plaintext;
-            const key = CryptoJS.enc.Utf8.parse(rawKey);
-            const iv = CryptoJS.lib.WordArray.random(16);
-            const encrypted = CryptoJS.AES.encrypt(plaintext, key, { iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
-            return `${CryptoJS.enc.Base64.stringify(iv)}:${encrypted.ciphertext.toString(CryptoJS.enc.Base64)}`;
-        } catch (e) {
-            console.error("[Security] encryptAES failed:", e);
-            return plaintext;
-        }
-    }
-
-    decryptAES(ciphertextB64: string, secret?: string): string {
-        if (!ciphertextB64) return "";
-        try {
-            const colonIdx = ciphertextB64.indexOf(":");
-            if (colonIdx === -1) return ciphertextB64;
-            const ivB64 = ciphertextB64.slice(0, colonIdx);
-            const cipherB64 = ciphertextB64.slice(colonIdx + 1);
-            if (!ivB64 || !cipherB64) return ciphertextB64;
-
-            const rawKey = secret || getEncryptionKey() || getServerAppSecret();
-            if (!rawKey) return ciphertextB64;
-
-            const key = CryptoJS.enc.Utf8.parse(rawKey);
-            const decrypted = CryptoJS.AES.decrypt(
-                { ciphertext: CryptoJS.enc.Base64.parse(cipherB64) } as any,
-                key,
-                { iv: CryptoJS.enc.Base64.parse(ivB64), mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 },
-            );
-            return decrypted.toString(CryptoJS.enc.Utf8);
-        } catch {
-            return "";
-        }
-    }
 }

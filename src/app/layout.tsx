@@ -8,7 +8,6 @@ import { IndexDbProvider } from "@/context/IndexDbContext";
 
 import StoreProvider from "@/components/layout/StoreProvider";
 import AuthSyncListener from "@/components/layout/AuthSyncListener";
-import { RuntimeConfigProvider } from "@/components/RuntimeConfigProvider";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { ServiceWorker } from "@/components/shared/ServiceWorker";
@@ -43,7 +42,6 @@ export default async function RootLayout({
   const runtimeConfigJson = JSON.stringify({
     APP_ENV: process.env.APP_ENV || "",
     APP_URL: process.env.APP_URL || "",
-    API_KEY: process.env.API_KEY || "",
     CALDEV_URL: process.env.CALDEV_URL || "",
     WORKSPACE_API_URL: process.env.WORKSPACE_API_URL || "",
     TASKS_API_URL: process.env.TASKS_API_URL || "http://localhost:1337",
@@ -66,18 +64,14 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           {/* <PingletWidget /> */}
-          <RuntimeConfigProvider
-            encryptionKey={process.env.ENCRYPTION_KEY || ""}
-          >
-            <StoreProvider>
-              <AuthSyncListener />
-              <IndexDbProvider>
-                <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
-              </IndexDbProvider>
-              {/* Inside the store: the support chat reads the signed-in user from it. */}
-              <ServiceWorker />
-            </StoreProvider>
-          </RuntimeConfigProvider>
+          <StoreProvider>
+            <AuthSyncListener />
+            <IndexDbProvider>
+              <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
+            </IndexDbProvider>
+            {/* Inside the store: the support chat reads the signed-in user from it. */}
+            <ServiceWorker />
+          </StoreProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -16,7 +16,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
                 ...PLAIN_CREDENTIALS,
             },
             withCredentials: true
@@ -27,7 +26,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
             }
         })
     }
@@ -45,10 +43,6 @@ export class API {
         void clearApiCache()
         return instance.get('/api/v1/auth/admin/logout')
     }
-    static getDomains() {
-        return instance.get('/api/v1/domains')
-    }
-
     static checkUserName(username: string) {
         return instance.get('/api/v1/check-username?username=' + username)
     }
@@ -412,7 +406,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
             },
         })
     }
@@ -421,7 +414,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
             },
         })
     }
@@ -503,7 +495,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
             },
             withCredentials: true,
         })
@@ -513,7 +504,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
             },
             withCredentials: true,
         })
@@ -523,7 +513,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
                 ...PLAIN_CREDENTIALS,
             },
             withCredentials: true,
@@ -534,7 +523,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
             },
             withCredentials: true,
         })
@@ -544,7 +532,6 @@ export class API {
             headers: {
                 'X-App-Version': '1.0.0',
                 'X-App-Name': 'Airsend',
-                'x-api-key': __config.APP.API_KEY,
             },
             withCredentials: true,
         })
