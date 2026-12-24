@@ -1,0 +1,324 @@
+// ============================================================================
+// One dispatcher for every mail action: the list's right-click menu, hover
+// buttons, the selection toolbar and the opened message's menu.
+//
+// Client actions (reply, open in a new window, print, …) run here in the
+// browser. Server actions go to PATCH /update-mail-event, and only the ones
+// the API accepts are sent: anything else used to come back as an error.
+// ============================================================================
+
+import { toast } from "sonner";
+
+import { airsendDB } from "@/db";
+import { applyMailActionResult, type MailEventResult } from "@/db/mailbox-sync";
+import { API } from "@/lib/api/handler";
+import { instance } from "@/lib/api/api.instance";
+import type { ApiResponse } from "@/lib/types";
+import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
+import type { MailEventData } from "@/lib/types/update-mail-events.interface";
+import { useMailStore } from "@/store/mails";
+import { getDecryptedFields, openComposeFor } from "@/app/v2/(version-2)/u/mail/[folder]/[message_id]/_components/use-mail-actions";
+import { loadRawMail } from "./load-raw-mail";
+import { useMailDialogStore } from "./mail-dialogs";
+
+export interface MailActionRequest {
+  action: string;
+  message_id: string[];
+  /** Target folder of a move (canonical path, e.g. "spam", "deleted") */
+  folder_path?: string;
+  /** Set once the user confirmed an action that asks first (block) */
+  confirmed?: boolean;
+}
+
+/** Actions that run in the browser, never sent to the API. */
+const CLIENT_ACTIONS = new Set([
+  "reply",
+  "reply_all",
+  "forward",
+  "open_new_window",
+  "add_to_tasks",
+  "print",
+  "view_source",
+  "download_eml",
+]);
+
+/** The actions PATCH /update-mail-event accepts (apiv2 MailDataService.applyAction). */
+const SERVER_ACTIONS = new Set([
+  "delete",
+  "delete_all",
+  "mark_as_read",
+  "mark_as_unread",
+  "mark_all_as_read",
+  "mark_all_as_unread",
+  "read",
+  "unread",
+  "pin",
+  "unpin",
+  "star",
+  "unstar",
+  "importance",
+  "unimportance",
+  "archive",
+  "unarchive",
+  "spam",
+  "block",
+  "unblock",
+  "unspam",
+  "move",
+  "move_all",
+  "move-to-folder",
+]);
+
+/** Actions with their own endpoint, which answers like update-mail-event. Both take mail out of the folder. */
+const POST_ACTIONS: Record<string, string> = {
+  report_spam: "/api/v1/report-spam",
+  restore: "/api/v1/restore-mail",
+};
+
+/** Client names of server actions. "Flag for follow-up" is the importance flag. */
+const ALIASES: Record<string, string> = { flag: "importance", unflag: "unimportance" };
+
+/** Actions that take mail out of the folder on screen (the server applies them to whole threads). */
+const REMOVING_ACTIONS = new Set([
+  "delete",
+  "delete_all",
+  "move",
+  "move_all",
+  "move-to-folder",
+  "archive",
+  "spam",
+  "unspam",
+  "report_spam",
+  "restore",
+]);
+
+/** What a flag-style action changes on the row, applied locally once the server confirms. */
+const FLAG_UPDATES: Record<string, Partial<GetAllMailsPayload>> = {
+  star: { is_starred: true },
+  unstar: { is_starred: false },
+  pin: { is_pinned: true },
+  unpin: { is_pinned: false },
+  importance: { is_important: true },
+  unimportance: { is_important: false },
+  mark_as_read: { is_read: true },
+  read: { is_read: true },
+  mark_as_unread: { is_read: false },
+  unread: { is_read: false },
+};
+
+/** The mail row for an id: from the list on screen, the opened mail, or IndexedDB. */
+async function findMail(id: string): Promise<GetAllMailsPayload | null> {
+  const { all_emails, selectedMail } = useMailStore.getState();
+  const found = all_emails?.find((m) => m.message_id === id) ?? (selectedMail?.message_id === id ? selectedMail : null);
+  if (found) return found;
+  return ((await airsendDB.getItemByKey("mails", id).catch(() => null)) as GetAllMailsPayload | null) ?? null;
+}
+
+function saveFile(name: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function fileNameOf(subject: string | undefined): string {
+  return (subject || "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "message";
+}
+
+/** Prints the mail from a sandboxed frame: the sanitized body under a From / To / Date / Subject header. */
+async function printMail(raw: string) {
+  const [{ default: PostalMime }, { default: DOMPurify }] = await Promise.all([import("postal-mime"), import("dompurify")]);
+  const email = await PostalMime.parse(raw);
+  const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const who = (a?: { name?: string; address?: string }) => (a ? esc(a.name ? `${a.name} <${a.address ?? ""}>` : a.address ?? "") : "");
+  // Nothing remote is loaded (no images, styles or backgrounds by URL), so printing does not trip trackers.
+  const body = email.html
+    ? DOMPurify.sanitize(email.html, {
+        FORBID_TAGS: ["style", "link", "form", "input", "button"],
+        FORBID_ATTR: ["style", "background", "srcset"],
+        ALLOWED_URI_REGEXP: /^(?:data:image\/|mailto:|#)/i,
+      })
+    : `<pre style="white-space:pre-wrap;font:inherit">${esc(email.text ?? "")}</pre>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(email.subject ?? "")}</title>
+<style>body{font-family:system-ui,sans-serif;font-size:13px;margin:24px}header{border-bottom:1px solid #ccc;margin-bottom:16px;padding-bottom:8px}h1{font-size:18px;margin:0 0 8px}header div{color:#444}img{max-width:100%}</style>
+</head><body><header><h1>${esc(email.subject ?? "(no subject)")}</h1>
+<div>From: ${who(email.from)}</div><div>To: ${(email.to ?? []).map(who).join(", ")}</div>
+<div>Date: ${esc(email.date ? new Date(email.date).toLocaleString() : "")}</div></header>${body}</body></html>`;
+
+  const frame = document.createElement("iframe");
+  // Same-origin without scripts: the page can call print() on it, the mail cannot run anything.
+  frame.setAttribute("sandbox", "allow-same-origin allow-modals");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  frame.srcdoc = html;
+  frame.onload = () => {
+    const win = frame.contentWindow;
+    if (!win) return frame.remove();
+    win.onafterprint = () => frame.remove();
+    win.print();
+  };
+  document.body.appendChild(frame);
+}
+
+async function runClientAction(action: string, ids: string[], currentFolder: string): Promise<MailActionOutcome> {
+  const id = ids[0];
+  if (!id) return "failed";
+  if (action === "open_new_window") {
+    window.open(`/v2/u/mail/${encodeURIComponent(currentFolder)}/${encodeURIComponent(id)}`, "_blank", "noopener");
+    return "done";
+  }
+
+  const mail = await findMail(id);
+  if (!mail) {
+    toast.error("This mail is no longer available");
+    return "failed";
+  }
+  switch (action) {
+    case "reply":
+      openComposeFor(mail, "reply");
+      return "done";
+    case "reply_all":
+      openComposeFor(mail, "reply-all");
+      return "done";
+    case "forward":
+      openComposeFor(mail, "forward");
+      return "done";
+    case "add_to_tasks":
+      useMailDialogStore.getState().open({ kind: "add_to_tasks", mail, folder: currentFolder });
+      return "dialog";
+  }
+
+  // The rest needs the raw message, decrypted in the browser.
+  const raw = await loadRawMail(id);
+  if (action === "download_eml") {
+    saveFile(`${fileNameOf(getDecryptedFields(mail).subject)}.eml`, raw, "message/rfc822");
+  } else if (action === "view_source") {
+    // text/plain, so nothing in the message is rendered or run
+    const url = URL.createObjectURL(new Blob([raw], { type: "text/plain;charset=utf-8" }));
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } else if (action === "print") {
+    await printMail(raw);
+  }
+  return "done";
+}
+
+/**
+ * Applies a server action's response to IndexedDB and the list on screen: the touched messages (whole threads
+ * when mail left the folder), the folder counts and the flags. Returns the ids that were touched.
+ */
+async function applyServerResult(action: string, ids: string[], currentFolder: string, result: MailEventResult | null) {
+  const removesMail = REMOVING_ACTIONS.has(action);
+  const affected = await applyMailActionResult({ result, fallbackIds: ids, currentFolder, removesMail });
+  const store = useMailStore.getState();
+  if (removesMail) {
+    const gone = new Set(affected);
+    store.setAllEmails(store.all_emails?.filter((m) => !gone.has(m.message_id)) || []);
+    store.setCheckedItems([]);
+  }
+  const changes = FLAG_UPDATES[action];
+  if (changes && ids.length) {
+    const touched = new Set(ids);
+    if (store.all_emails) {
+      store.setAllEmails(store.all_emails.map((m) => (touched.has(m.message_id) ? { ...m, ...changes } : m)));
+    }
+    if (store.selectedMail && touched.has(store.selectedMail.message_id)) {
+      store.setSelectedMail({ ...store.selectedMail, ...changes });
+    }
+    await Promise.all(ids.map((id) => airsendDB.updateItem("mails", id, changes as any).catch(() => {})));
+  }
+  if (action === "move_all" || action === "delete_all") store.setCheckedItems([]);
+  return affected;
+}
+
+/** The sender address in a From value ("Name <a@b.com>" or "a@b.com"). */
+export function senderAddress(from: string): string {
+  return (from.match(/<([^<>\s]+@[^<>\s]+)>/)?.[1] ?? from.match(/[^\s<>"]+@[^\s<>"]+/)?.[0] ?? "").toLowerCase();
+}
+
+/** Blocks the sender domains of these mails ("@example.com" entries in the blocked-senders list). */
+async function blockDomains(ids: string[]): Promise<MailActionOutcome> {
+  const mails = await Promise.all(ids.map(findMail));
+  const entries = [
+    ...new Set(
+      mails
+        .map((m) => (m ? senderAddress(getDecryptedFields(m).fromEmail).split("@")[1] : ""))
+        .filter((d): d is string => !!d)
+        .map((d) => `@${d}`),
+    ),
+  ];
+  if (entries.length === 0) {
+    toast.error("No sender domain to block");
+    return "failed";
+  }
+  const { data } = await instance.post<ApiResponse<{ entries: string[] } | null>>("/api/v1/blocked-senders", { entries });
+  if (!data?.success) {
+    toast.error(data?.message || "Could not block the domain");
+    return "failed";
+  }
+  toast.success(`Blocked ${entries.join(", ")}`);
+  return "done";
+}
+
+/** "dialog": a dialog was opened to finish the action (it runs the action itself). */
+export type MailActionOutcome = "done" | "dialog" | "failed";
+
+/** Runs a mail action. Errors are shown as toasts. */
+export async function runMailAction(request: MailActionRequest, currentFolder: string): Promise<MailActionOutcome> {
+  const ids = request.message_id ?? [];
+  try {
+    if (CLIENT_ACTIONS.has(request.action)) {
+      return await runClientAction(request.action, ids, currentFolder);
+    }
+
+    const action = ALIASES[request.action] ?? request.action;
+    if ((action === "block" || action === "block_domain") && !request.confirmed) {
+      if (ids.length === 0) return "failed";
+      useMailDialogStore.getState().open({ kind: "block", domain: action === "block_domain", ids, currentFolder });
+      return "dialog";
+    }
+    if (action === "block_domain") return await blockDomains(ids);
+    if (!SERVER_ACTIONS.has(action) && !(action in POST_ACTIONS)) {
+      toast.error("This action is not available yet");
+      return "failed";
+    }
+    if (ids.length === 0) return "failed";
+    if ((action === "move" || action === "move_all") && !request.folder_path) {
+      useMailDialogStore.getState().open({ kind: "move", action, ids, currentFolder });
+      return "dialog";
+    }
+
+    let body: ApiResponse<MailEventResult | null>;
+    if (action in POST_ACTIONS) {
+      const { data: res } = await instance.post<ApiResponse<MailEventResult | null>>(
+        `${POST_ACTIONS[action]}?current_mailbox=${encodeURIComponent(currentFolder)}`,
+        { message_id: ids },
+      );
+      body = res;
+    } else {
+      const data: MailEventData = {
+        action: action as MailEventData["action"],
+        message_id: ids,
+        ...(request.folder_path && { folder_path: request.folder_path }),
+      };
+      const { data: res } = await API.handleMailEvents(data, currentFolder);
+      body = res as ApiResponse<MailEventResult | null>;
+    }
+    if (!body?.success) {
+      toast.error(body?.message || "That did not work");
+      return "failed";
+    }
+    await applyServerResult(action, ids, currentFolder, body.result);
+    toast.success(body.message);
+    return "done";
+  } catch (err) {
+    toast.error(err instanceof Error && err.message ? err.message : "That did not work");
+    return "failed";
+  }
+}
+
+/** Actions that take the mail out of the folder on screen (the opened mail should close). */
+export function removesMail(action: string): boolean {
+  return REMOVING_ACTIONS.has(ALIASES[action] ?? action);
+}

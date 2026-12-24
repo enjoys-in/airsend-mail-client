@@ -161,7 +161,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     )
 
     return (
-        <EmailContextMenu item={item} onAction={handleContextAction} senderName={displayName}>
+        <EmailContextMenu item={item} onAction={handleContextAction}>
             <div
                 onClick={handleClick}
                 onMouseEnter={() => setHovered(true)}

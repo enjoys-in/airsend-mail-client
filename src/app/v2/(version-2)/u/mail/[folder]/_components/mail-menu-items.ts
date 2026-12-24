@@ -1,0 +1,166 @@
+// ============================================================================
+// The mail menu, shared by the list's right-click menu (EmailContextMenu) and
+// the opened message's "more" menu (MailDropdown). Each renders it with its
+// own primitives; every entry runs through lib/mail/mail-actions.
+// ============================================================================
+
+import { useMemo, type ElementType } from "react";
+import {
+  AlertTriangle,
+  Archive,
+  ArchiveRestore,
+  CheckSquare,
+  Download,
+  ExternalLink,
+  FileCode,
+  FolderInput,
+  Forward,
+  Mail,
+  MailCheck,
+  MailOpen,
+  MailWarning,
+  Pin,
+  Printer,
+  Reply,
+  ReplyAll,
+  Star,
+  Trash2,
+  Undo2,
+  UserX,
+} from "lucide-react";
+
+import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
+import type { MailActionRequest } from "@/lib/mail/mail-actions";
+import { useMailStore } from "@/store/mails";
+
+export type MailMenuRequest = Omit<MailActionRequest, "message_id">;
+
+export type MailMenuEntry =
+  | {
+      type: "item";
+      key: string;
+      label: string;
+      icon: ElementType;
+      request: MailMenuRequest;
+      shortcut?: string;
+      danger?: boolean;
+      /** Toggle that is on (star, pin, important): its icon is drawn in `activeColor` */
+      active?: boolean;
+      activeColor?: string;
+    }
+  | { type: "sub"; key: string; label: string; icon: ElementType; items: { key: string; label: string; request: MailMenuRequest }[] }
+  | { type: "separator"; key: string };
+
+export interface MoveTarget {
+  path: string;
+  title: string;
+}
+
+/** Used when the folder list has not loaded yet. Trash is "deleted", Spam/Junk is "spam". */
+export const DEFAULT_MOVE_TARGETS: MoveTarget[] = [
+  { title: "Inbox", path: "inbox" },
+  { title: "Archive", path: "archive" },
+  { title: "Spam", path: "spam" },
+  { title: "Trash", path: "deleted" },
+];
+
+export function buildMailMenu({
+  mail,
+  folder,
+  moveTargets,
+}: {
+  mail: GetAllMailsPayload;
+  /** Folder on screen (canonical path) */
+  folder: string;
+  moveTargets: MoveTarget[];
+}): MailMenuEntry[] {
+  const current = folder.toLowerCase();
+  const targets = (moveTargets.length ? moveTargets : DEFAULT_MOVE_TARGETS).filter((t) => t.path.toLowerCase() !== current);
+  const sep = (key: string): MailMenuEntry => ({ type: "separator", key });
+
+  return [
+    { type: "item", key: "reply", label: "Reply", icon: Reply, shortcut: "R", request: { action: "reply" } },
+    { type: "item", key: "reply_all", label: "Reply all", icon: ReplyAll, shortcut: "⇧R", request: { action: "reply_all" } },
+    { type: "item", key: "forward", label: "Forward", icon: Forward, shortcut: "F", request: { action: "forward" } },
+    sep("s1"),
+    {
+      type: "item",
+      key: "star",
+      label: mail.is_starred ? "Unstar" : "Star",
+      icon: Star,
+      active: !!mail.is_starred,
+      activeColor: "text-yellow-500",
+      request: { action: mail.is_starred ? "unstar" : "star" },
+    },
+    {
+      type: "item",
+      key: "pin",
+      label: mail.is_pinned ? "Unpin" : "Pin",
+      icon: Pin,
+      active: !!mail.is_pinned,
+      activeColor: "text-blue-500",
+      request: { action: mail.is_pinned ? "unpin" : "pin" },
+    },
+    {
+      type: "item",
+      key: "importance",
+      label: mail.is_important ? "Not important" : "Mark as important",
+      icon: AlertTriangle,
+      active: !!mail.is_important,
+      activeColor: "text-orange-500",
+      request: { action: mail.is_important ? "unimportance" : "importance" },
+    },
+    {
+      type: "item",
+      key: "read",
+      label: mail.is_read ? "Mark as unread" : "Mark as read",
+      icon: mail.is_read ? MailOpen : Mail,
+      shortcut: "⇧U",
+      request: { action: mail.is_read ? "mark_as_unread" : "mark_as_read" },
+    },
+    sep("s2"),
+    current === "archive"
+      ? { type: "item", key: "unarchive", label: "Move to inbox", icon: ArchiveRestore, request: { action: "unarchive" } }
+      : { type: "item", key: "archive", label: "Archive", icon: Archive, shortcut: "E", request: { action: "archive" } },
+    {
+      type: "sub",
+      key: "move",
+      label: "Move to",
+      icon: FolderInput,
+      items: targets.map((t) => ({ key: t.path, label: t.title, request: { action: "move", folder_path: t.path } })),
+    },
+    current === "spam"
+      ? { type: "item", key: "unspam", label: "Not spam", icon: MailCheck, request: { action: "unspam" } }
+      : { type: "item", key: "report_spam", label: "Report spam", icon: MailWarning, request: { action: "report_spam" } },
+    ...(current === "deleted"
+      ? [{ type: "item", key: "restore", label: "Restore", icon: Undo2, request: { action: "restore" } } as MailMenuEntry]
+      : []),
+    sep("s3"),
+    { type: "item", key: "add_to_tasks", label: "Add to Tasks", icon: CheckSquare, request: { action: "add_to_tasks" } },
+    { type: "item", key: "block", label: "Block sender", icon: UserX, request: { action: "block" } },
+    { type: "item", key: "open_new_window", label: "Open in new window", icon: ExternalLink, request: { action: "open_new_window" } },
+    { type: "item", key: "print", label: "Print", icon: Printer, request: { action: "print" } },
+    { type: "item", key: "view_source", label: "View source", icon: FileCode, request: { action: "view_source" } },
+    { type: "item", key: "download_eml", label: "Download .eml", icon: Download, request: { action: "download_eml" } },
+    sep("s4"),
+    {
+      type: "item",
+      key: "delete",
+      label: current === "deleted" ? "Delete forever" : "Delete",
+      icon: Trash2,
+      shortcut: "⌫",
+      danger: true,
+      request: { action: "delete" },
+    },
+  ];
+}
+
+/** Folders mail can be moved to: the mailboxes and the user's folders, as loaded for the sidebar. */
+export function useMoveTargets(): MoveTarget[] {
+  const mailboxes = useMailStore((s) => s.all_mailbox);
+  const folders = useMailStore((s) => s.all_folders);
+  return useMemo(
+    () => [...(mailboxes ?? []), ...(folders ?? [])].map((f) => ({ path: f.path, title: f.title || f.path })),
+    [mailboxes, folders],
+  );
+}

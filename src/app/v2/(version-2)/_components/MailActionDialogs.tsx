@@ -1,0 +1,261 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import { toast } from "sonner"
+
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { runMailAction, senderAddress } from "@/lib/mail/mail-actions"
+import { useMailDialogStore, type MailDialog } from "@/lib/mail/mail-dialogs"
+import { useMailStore } from "@/store/mails"
+import { getDecryptedFields } from "../u/mail/[folder]/[message_id]/_components/use-mail-actions"
+import { useMoveTargets } from "../u/mail/[folder]/_components/mail-menu-items"
+
+/** The dialog a mail action asked for (lib/mail/mail-dialogs), mounted once for the mail pages. */
+export function MailActionDialogs() {
+  const dialog = useMailDialogStore((s) => s.dialog)
+  const close = useMailDialogStore((s) => s.close)
+  return (
+    <Dialog open={!!dialog} onOpenChange={(open) => !open && close()}>
+      {dialog?.kind === "move" && <MoveDialog dialog={dialog} onDone={close} />}
+      {dialog?.kind === "block" && <BlockDialog dialog={dialog} onDone={close} />}
+      {dialog?.kind === "add_to_tasks" && <AddToTasksDialog dialog={dialog} onDone={close} />}
+    </Dialog>
+  )
+}
+
+function MoveDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "move" }>; onDone: () => void }) {
+  const targets = useMoveTargets().filter((t) => t.path.toLowerCase() !== dialog.currentFolder.toLowerCase())
+  const [busy, setBusy] = useState(false)
+
+  const move = async (folderPath: string) => {
+    setBusy(true)
+    const outcome = await runMailAction({ action: dialog.action, message_id: dialog.ids, folder_path: folderPath }, dialog.currentFolder)
+    setBusy(false)
+    if (outcome === "done") onDone()
+  }
+
+  return (
+    <DialogContent className="sm:max-w-sm">
+      <DialogHeader>
+        <DialogTitle>Move {dialog.ids.length === 1 ? "mail" : `${dialog.ids.length} mails`} to</DialogTitle>
+        <DialogDescription>Pick a folder.</DialogDescription>
+      </DialogHeader>
+      <div className="-mx-1 max-h-72 overflow-y-auto">
+        {targets.length === 0 && <p className="px-1 text-sm text-muted-foreground">There are no other folders.</p>}
+        {targets.map((t) => (
+          <button
+            key={t.path}
+            type="button"
+            disabled={busy}
+            onClick={() => void move(t.path)}
+            className="w-full rounded-md px-2 py-1.5 text-left text-sm capitalize transition-colors hover:bg-accent disabled:opacity-50"
+          >
+            {t.title}
+          </button>
+        ))}
+      </div>
+    </DialogContent>
+  )
+}
+
+function BlockDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "block" }>; onDone: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const mails = useMailStore((s) => s.all_emails)
+  const selected = useMailStore((s) => s.selectedMail)
+  // What gets blocked: the sender addresses, or "@domain" for whole domains
+  const targets = useMemo(() => {
+    const ids = new Set(dialog.ids)
+    const rows = [...(mails ?? []), ...(selected ? [selected] : [])].filter((m) => ids.has(m.message_id))
+    const addresses = rows.map((m) => senderAddress(getDecryptedFields(m).fromEmail)).filter(Boolean)
+    return [...new Set(dialog.domain ? addresses.map((a) => `@${a.split("@")[1]}`) : addresses)]
+  }, [dialog.ids, dialog.domain, mails, selected])
+  const what = dialog.domain ? "domain" : "sender"
+
+  const block = async () => {
+    setBusy(true)
+    const action = dialog.domain ? "block_domain" : "block"
+    const outcome = await runMailAction({ action, message_id: dialog.ids, confirmed: true }, dialog.currentFolder)
+    setBusy(false)
+    if (outcome === "done") onDone()
+  }
+
+  return (
+    <DialogContent className="sm:max-w-sm">
+      <DialogHeader>
+        <DialogTitle>Block {targets.length > 1 ? `${targets.length} ${what}s` : what}</DialogTitle>
+        <DialogDescription>
+          Mail from {targets.length > 0 ? targets.join(", ") : `this ${what}`} will no longer reach you.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <Button variant="outline" onClick={onDone}>
+          Cancel
+        </Button>
+        <Button variant="destructive" disabled={busy} onClick={() => void block()}>
+          Block
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  )
+}
+
+interface Option {
+  id: string
+  name: string
+}
+
+function errorText(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback
+}
+
+/** Creates a task from a mail, in a project the user picks (the tasks API accepts the AirSend session). */
+function AddToTasksDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "add_to_tasks" }>; onDone: () => void }) {
+  const [initial] = useState(() => {
+    const fields = getDecryptedFields(dialog.mail)
+    const mailUrl = `${window.location.origin}/v2/u/mail/${encodeURIComponent(dialog.folder)}/${encodeURIComponent(dialog.mail.message_id)}`
+    return { title: fields.subject || "(no subject)", description: `From: ${fields.fromEmail}\n\n${mailUrl}` }
+  })
+  const [title, setTitle] = useState(initial.title)
+  const [description, setDescription] = useState(initial.description)
+  const [workspaces, setWorkspaces] = useState<Option[] | null>(null)
+  const [workspaceId, setWorkspaceId] = useState("")
+  const [projects, setProjects] = useState<Option[] | null>(null)
+  const [projectId, setProjectId] = useState("")
+  const [error, setError] = useState("")
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    import("@tasks/_fetchers/workspace/get-workspaces")
+      .then(({ default: getWorkspaces }) => getWorkspaces())
+      .then((list) => {
+        if (!alive) return
+        const options = list.map((w) => ({ id: w.id, name: w.name }))
+        setWorkspaces(options)
+        if (options.length === 1) setWorkspaceId(options[0].id)
+      })
+      .catch((err: unknown) => {
+        if (alive) setError(errorText(err, "Could not load your workspaces"))
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!workspaceId) return
+    let alive = true
+    import("@tasks/_fetchers/project/get-projects")
+      .then(({ default: getProjects }) => getProjects({ workspaceId }))
+      .then((list) => {
+        if (!alive) return
+        const options = ((list ?? []) as Option[]).map((p) => ({ id: p.id, name: p.name }))
+        setProjects(options)
+        if (options.length === 1) setProjectId(options[0].id)
+      })
+      .catch((err: unknown) => {
+        if (alive) setError(errorText(err, "Could not load the projects"))
+      })
+    return () => {
+      alive = false
+    }
+  }, [workspaceId])
+
+  const pickWorkspace = (id: string) => {
+    setWorkspaceId(id)
+    setProjects(null)
+    setProjectId("")
+  }
+
+  const create = async () => {
+    if (!projectId || !title.trim()) return
+    setSaving(true)
+    try {
+      const [{ default: createTask }, { default: getColumns }, { getInitialTaskColumn }] = await Promise.all([
+        import("@tasks/_fetchers/task/create-task"),
+        import("@tasks/_fetchers/column/get-columns"),
+        import("@tasks/_components/shared/modals/initial-task-column"),
+      ])
+      // The project's first open column, as the tasks app's own "new task" picks it
+      const columns = await getColumns(projectId).catch(() => undefined)
+      const status = getInitialTaskColumn(columns as Parameters<typeof getInitialTaskColumn>[0])?.slug ?? "to-do"
+      await createTask(title.trim(), description, projectId, undefined, status, undefined, undefined, "no-priority")
+      toast.success("Task created")
+      onDone()
+    } catch (err) {
+      toast.error(errorText(err, "Could not create the task"))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <DialogContent className="sm:max-w-md">
+      <DialogHeader>
+        <DialogTitle>Add to Tasks</DialogTitle>
+        <DialogDescription>Create a task from this mail.</DialogDescription>
+      </DialogHeader>
+
+      {error ? (
+        <p className="text-sm text-destructive">{error}</p>
+      ) : (
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="mail-task-title">Title</Label>
+            <Input id="mail-task-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="mail-task-description">Description</Label>
+            <Textarea id="mail-task-description" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1.5">
+              <Label>Workspace</Label>
+              <Select value={workspaceId} onValueChange={pickWorkspace} disabled={!workspaces}>
+                <SelectTrigger>
+                  <SelectValue placeholder={workspaces ? "Pick one" : "Loading…"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {workspaces?.map((w) => (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Project</Label>
+              <Select value={projectId} onValueChange={setProjectId} disabled={!projects || projects.length === 0}>
+                <SelectTrigger>
+                  <SelectValue placeholder={!workspaceId ? "—" : projects ? (projects.length ? "Pick one" : "No projects") : "Loading…"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {projects?.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <DialogFooter>
+        <Button variant="outline" onClick={onDone}>
+          Cancel
+        </Button>
+        <Button disabled={!!error || !projectId || !title.trim() || saving} onClick={() => void create()}>
+          {saving ? "Creating…" : "Create task"}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  )
+}

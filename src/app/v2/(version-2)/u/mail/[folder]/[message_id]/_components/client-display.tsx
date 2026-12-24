@@ -46,7 +46,9 @@ import { MailDisplaySkeleton, MailHeaderSkeleton } from "./mail-skeleton";
 import { useMailStore } from "@/store/mails";
 import { airsendDB } from "@/db";
 
-import { MailDropdown, type MailDropdownActions } from "./menu-dropdown";
+import { MailDropdown } from "./menu-dropdown";
+import type { MailMenuRequest } from "../../_components/mail-menu-items";
+import { removesMail, runMailAction } from "@/lib/mail/mail-actions";
 import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
 import { useMailActions, mailText } from "./use-mail-actions";
@@ -86,14 +88,7 @@ const ClientDisplay = ({
         handleReplyAll,
         handleForward,
         handleDelete,
-        handleArchive,
         handleMarkRead,
-        handleMarkUnread,
-        handleSpam,
-        handleMoveTo,
-        handleToggleStar,
-        handleBlockSender,
-        handleBlockDomain,
     } = useMailActions();
 
     const senderEmail = useMemo(
@@ -103,10 +98,6 @@ const ClientDisplay = ({
     const decryptedSubject = useMemo(
         () => (selectedMail ? mailText(selectedMail.subject) : ""),
         [selectedMail?.subject]
-    );
-    const senderDomain = useMemo(
-        () => (senderEmail || "").split("@")[1] || "",
-        [senderEmail]
     );
     const decryptedRecipient = useMemo(
         () => (selectedMail ? mailText(selectedMail.receipient) : ""),
@@ -174,18 +165,15 @@ const ClientDisplay = ({
         }
     }, [selectedMail?.message_id, selectedMail?.is_read]);
 
-    const dropdownActions: MailDropdownActions = {
-        onReply: handleReply,
-        onReplyAll: handleReplyAll,
-        onForward: handleForward,
-        onDelete: handleDelete,
-        onArchive: handleArchive,
-        onMarkUnread: handleMarkUnread,
-        onSpam: handleSpam,
-        onMoveTo: handleMoveTo,
-        onToggleStar: handleToggleStar,
-        onBlockSender: handleBlockSender,
-        onBlockDomain: handleBlockDomain,
+    // The "more" menu runs through the same dispatcher as the list's right-click menu
+    const handleMenuAction = async (request: MailMenuRequest) => {
+        if (!selectedMail) return;
+        const outcome = await runMailAction({ ...request, message_id: [selectedMail.message_id] }, folder);
+        // Back to the list when the mail left this folder, or was marked unread
+        if (outcome === "done" && (removesMail(request.action) || request.action === "mark_as_unread")) {
+            setSelectedMail(null as any);
+            router.push(`/v2/u/mail/${folder}`);
+        }
     };
     if (!selectedMail)
         return (
@@ -397,7 +385,7 @@ const ClientDisplay = ({
                         </AlertDialogContent>
                     </AlertDialog>
                     )}
-                    <MailDropdown actions={dropdownActions} senderEmail={senderEmail} senderDomain={senderDomain}>
+                    <MailDropdown mail={selectedMail} folder={folder} onAction={(request) => void handleMenuAction(request)}>
                         <Button variant="ghost" size="icon" disabled={!selectedMail}>
                             <MoreVertical className="h-4 w-4" />
                             <span className="sr-only">More</span>
