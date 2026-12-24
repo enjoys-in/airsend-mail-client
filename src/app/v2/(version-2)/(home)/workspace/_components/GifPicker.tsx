@@ -10,10 +10,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
+import { configureNamespace } from "@/lib/cache";
+import { useChatStore } from "../_lib/chat-store";
+import { cachedValue, WS_NS } from "../_lib/ws-cached";
 
 // ---------------------------------------------------------------------------
 // GifPicker — search & select GIFs via Tenor API
 // ---------------------------------------------------------------------------
+
+// Featured GIFs and recent searches are kept briefly: they render at once and are re-checked in the background.
+configureNamespace(`${WS_NS}gifs`, { maxAge: 24 * 60 * 60_000, maxEntries: 50, maxBytes: 2 * 1024 * 1024 });
+const GIFS_STALE_MS = 10 * 60_000;
 
 const TENOR_API_KEY = (typeof window !== 'undefined' && (window as any).__RUNTIME_CONFIG__?.TENOR_API_KEY) || process.env.TENOR_API_KEY || "";
 
@@ -61,16 +68,21 @@ export default function GifPicker({ onSelect, trigger }: GifPickerProps) {
     setError(null);
 
     try {
-      const endpoint = query.trim()
-        ? `https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(query)}&key=${TENOR_API_KEY}&limit=24&media_filter=tinygif,gif`
+      const q = query.trim();
+      const endpoint = q
+        ? `https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(q)}&key=${TENOR_API_KEY}&limit=24&media_filter=tinygif,gif`
         : `https://tenor.googleapis.com/v2/featured?key=${TENOR_API_KEY}&limit=24&media_filter=tinygif,gif`;
-
-      const res = await fetch(endpoint);
-      if (!res.ok) throw new Error("Failed to fetch GIFs");
-
-      const data: TenorResponse = await res.json();
-      setGifs(data.results ?? []);
-    } catch (err) {
+      const load = async () => {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error("Failed to fetch GIFs");
+        const data: TenorResponse = await res.json();
+        return data.results ?? [];
+      };
+      // Only the results are stored (keyed by the search text), never the request URL with its key.
+      await cachedValue(useChatStore.getState().currentUserId, "gifs", q.toLowerCase(), load, (v) => v, setGifs, {
+        staleTime: GIFS_STALE_MS,
+      });
+    } catch {
       setError("Failed to load GIFs");
       setGifs([]);
     } finally {
