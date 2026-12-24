@@ -1,9 +1,10 @@
 "use client"
 
-import { Import, Mail, ArrowRight, ShieldCheck } from "lucide-react"
+import { Import, Mail, ShieldCheck, Server } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SettingsPageHeader, SettingsSection } from "./shared"
+import { ImapImport } from "./imap-import"
 
 export default function ImportViaEasySwitch({ email }: { email: string }) {
   return (
@@ -90,20 +91,16 @@ export default function ImportViaEasySwitch({ email }: { email: string }) {
               <Badge variant="secondary" className="text-[10px]">Soon</Badge>
             </div>
 
-            {/* Custom IMAP */}
-            <div className="p-4 rounded-xl border border-border/70 bg-background/50 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-base">
-                  @
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-semibold text-foreground">Standard IMAP</h4>
-                  <p className="text-[11px] text-muted-foreground">Any generic IMAP/Mbox</p>
-                </div>
-              </div>
-              <Badge variant="secondary" className="text-[10px]">Soon</Badge>
-            </div>
           </div>
+        </SettingsSection>
+
+        {/* IMAP import */}
+        <SettingsSection
+          title="Import from an IMAP server"
+          description="Copy mail from any provider that offers IMAP (Yahoo, iCloud, Fastmail, your own server…) into this mailbox"
+          icon={<Server className="size-4" />}
+        >
+          <ImapImport />
         </SettingsSection>
       </div>
     </div>

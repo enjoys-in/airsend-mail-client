@@ -5,6 +5,7 @@ import { __config } from "@/constants/config";
 import { MailEventData } from "../types/update-mail-events.interface";
 import { ApiResponse } from "../types";
 import { MailBoxListAPIResponse, MailLablesType } from "../types/MailBoxListResponse.interface";
+import type { ImapRemoteFolder, ImapServer, ImportJob } from "../types/mail-import";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
@@ -207,6 +208,23 @@ export class API {
     /** A folder's mails go to the trash; a label is removed from its mails. */
     static deleteFolder(id: number) {
         return instance.delete<ApiResponse<{ id: number; path: string; trashed_mails: number }>>(`/api/v1/folders/${id}`)
+    }
+    /** IMAP import: the remote folders (also tests the login). */
+    static importImapFolders(server: ImapServer) {
+        return instance.post<ApiResponse<ImapRemoteFolder[]>>(`/api/v1/import/imap/folders`, server)
+    }
+    /** Queue an IMAP import; folders: remote paths, or [] for the default set. */
+    static startImapImport(data: ImapServer & { folders?: string[] }) {
+        return instance.post<ApiResponse<ImportJob>>(`/api/v1/import/jobs`, { provider: "imap", ...data })
+    }
+    static listImports() {
+        return instance.get<ApiResponse<ImportJob[]>>(`/api/v1/import/jobs`)
+    }
+    static getImport(id: string) {
+        return instance.get<ApiResponse<ImportJob>>(`/api/v1/import/jobs/${encodeURIComponent(id)}`)
+    }
+    static cancelImport(id: string) {
+        return instance.delete<ApiResponse<ImportJob>>(`/api/v1/import/jobs/${encodeURIComponent(id)}`)
     }
     static sendMailOG(data: any) {
         return instance.post<ApiResponse<{ uid: string, message_id: string, thread_id: string }>>(`/api/v1/send-mail`, data)
