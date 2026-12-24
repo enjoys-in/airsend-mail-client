@@ -12,6 +12,7 @@
 
 import { create } from "zustand";
 import { workspaceApi, isValidUUID } from "./api";
+import { cachedRead } from "./ws-cached";
 import type { ReadReceipts } from "./chat-types";
 
 export type ConversationKind = "channel" | "dm";
@@ -39,12 +40,17 @@ export const useReadReceipts = create<ReceiptsState>()((set, get) => ({
 
   load: async (kind, conversationId, me) => {
     if (!me || !isValidUUID(conversationId)) return;
-    try {
-      const rows = await workspaceApi.listReads(kind, conversationId, me);
-      for (const r of rows ?? []) get().apply(conversationId, r.email, r.read_at);
-    } catch {
-      // Receipts are a nicety: without them messages just show the "sent" tick.
-    }
+    // The stored positions show at once; `apply` never moves a position back, so an older copy is harmless.
+    // Receipts are a nicety: on failure messages just show the "sent" tick.
+    await cachedRead(
+      me,
+      "reads",
+      { kind, id: conversationId },
+      () => workspaceApi.listReads(kind, conversationId, me),
+      (rows) => {
+        for (const r of rows ?? []) get().apply(conversationId, r.email, r.read_at);
+      },
+    );
   },
 }));
 

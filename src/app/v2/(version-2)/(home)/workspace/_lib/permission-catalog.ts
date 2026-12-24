@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { workspaceApi, type ServerPermissionCatalog } from "./api";
 import { useChatStore } from "./chat-store";
 import type { ChannelPermissions, ChannelRolePermissionOverrides } from "./chat-types";
+import { cachedValue } from "./ws-cached";
 
 export interface ChannelPermissionDefaults {
   everyone: Partial<ChannelPermissions>;
@@ -18,7 +19,10 @@ export interface ChannelPermissionDefaults {
 const EMPTY: ChannelPermissionDefaults = { everyone: {}, roles: {}, loaded: false };
 
 let cached: ChannelPermissionDefaults | null = null;
-let inflight: Promise<ServerPermissionCatalog> | null = null;
+let inflight: Promise<ChannelPermissionDefaults> | null = null;
+
+/** The defaults only change with a server release. */
+const STALE_MS = 6 * 60 * 60_000;
 
 function fromCatalog(c: ServerPermissionCatalog): ChannelPermissionDefaults {
   return {
@@ -35,11 +39,21 @@ export function useChannelPermissionDefaults(): ChannelPermissionDefaults {
   useEffect(() => {
     if (cached) return;
     let alive = true;
-    inflight ??= workspaceApi.getChannelPermissionCatalog(email);
+    // The stored copy (ws-cached) answers at once; the server is re-asked at most every STALE_MS.
+    inflight ??= cachedValue(
+      email,
+      "channel-permission-catalog",
+      undefined,
+      () => workspaceApi.getChannelPermissionCatalog(email),
+      fromCatalog,
+      (d) => {
+        cached = d;
+      },
+      { staleTime: STALE_MS },
+    );
     inflight
-      .then((c) => {
-        cached = fromCatalog(c);
-        if (alive) setDefaults(cached);
+      .then((d) => {
+        if (alive) setDefaults(d);
       })
       .catch(() => {
         inflight = null; // retry on next mount

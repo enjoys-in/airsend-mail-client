@@ -160,7 +160,7 @@ export function ChannelOverridesEditor({ channel, s }: { channel: Channel; s: Te
       const allow = channelPerms.filter((k) => draft[k] === "allow");
       const deny = channelPerms.filter((k) => draft[k] === "deny");
       await workspaceApi.setOverwrite(channel.id, { target_type: selected.type, target_id: selected.id, allow, deny });
-      await fetchOverwrites(channel.id);
+      await fetchOverwrites(channel.id, true);
       refreshMine();
       toast.success(`Saved overrides for ${targetLabel(selected, current)}`);
     } catch (err) {
@@ -175,7 +175,7 @@ export function ChannelOverridesEditor({ channel, s }: { channel: Channel; s: Te
     if (!(await confirmAction({ title: `Remove the override for ${label}?`, description: "They go back to their role's permissions in this channel.", confirmLabel: "Remove", destructive: true }))) return;
     try {
       if (current) await workspaceApi.deleteOverwrite(channel.id, selected.type, selected.id);
-      await fetchOverwrites(channel.id);
+      await fetchOverwrites(channel.id, true);
       refreshMine();
       setSelected({ type: "everyone", id: s.teamId });
       toast.success(`Removed the override for ${label}`);

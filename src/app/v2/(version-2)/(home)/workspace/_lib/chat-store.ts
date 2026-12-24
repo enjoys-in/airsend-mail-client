@@ -73,6 +73,7 @@ import { createDeletes } from "./message-delete";
 import { announceRead, useReadReceipts } from "./read-receipts";
 import { notifyIncoming } from "./notify";
 import { WorkspaceNotificationSourceType } from "./ws-events";
+import { cachedRead } from "./ws-cached";
 
 // ---------------------------------------------------------------------------
 // File sending helpers
@@ -714,18 +715,26 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
       activeThreadMessageId: messageId,
       sidePanelView: "thread",
     });
-    // Fetch thread replies from API
+    // Replies: the stored copy at once, then the API's answer (unsent replies of this thread stay).
     const { currentUserId } = get();
-    if (currentUserId) {
-      workspaceApi.getThread(messageId, currentUserId).then((serverMsgs) => {
-        const replies = serverMsgs.map((m) => {
-          const msg = toMessage(m);
-          msg.threadId = messageId;
-          return msg;
-        });
-        set({ threadReplies: replies });
-      }).catch(() => {});
-    }
+    if (!currentUserId || !isValidUUID(messageId)) return;
+    void cachedRead(
+      currentUserId,
+      "thread",
+      messageId,
+      () => workspaceApi.getThread(messageId, currentUserId),
+      (serverMsgs) => {
+        if (get().activeThreadMessageId !== messageId) return;
+        const replies = (serverMsgs ?? []).map((m) => ({ ...toMessage(m), threadId: messageId }));
+        const ids = new Set(replies.map((r) => r.id));
+        set((s) => ({
+          threadReplies: [
+            ...replies,
+            ...s.threadReplies.filter((r) => r.threadId === messageId && r.id.startsWith("temp-") && !ids.has(r.id)),
+          ],
+        }));
+      },
+    );
   },
 
   closeThread: () =>
@@ -1109,17 +1118,18 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
   },
 
   fetchPolls: async (channelId, email) => {
-    try {
-      const serverPolls = await workspaceApi.listChannelPolls(channelId, email);
-      const polls = (serverPolls ?? []).map(toPoll);
-      set((s) => {
-        // Merge: replace polls for this channel, keep others
-        const otherPolls = s.polls.filter((p) => p.channelId !== channelId);
-        return { polls: [...polls, ...otherPolls] };
-      });
-    } catch (e: any) {
-      set({ apiError: e.message });
-    }
+    await cachedRead(
+      email,
+      "polls",
+      channelId,
+      () => workspaceApi.listChannelPolls(channelId, email),
+      (serverPolls) => {
+        const polls = (serverPolls ?? []).map(toPoll);
+        // Replace this channel's polls, keep the others.
+        set((s) => ({ polls: [...polls, ...s.polls.filter((p) => p.channelId !== channelId)] }));
+      },
+      { onError: (e) => set({ apiError: (e as Error).message }) },
+    );
   },
 
   getChannelPolls: (channelId) => {
