@@ -34,6 +34,7 @@ import { airsendDB } from "@/db"
 import { SettingsPageHeader, SettingsSection } from "../shared"
 import { toast } from "sonner"
 import { blockedSendersApi, blockedSendersKey } from "@/lib/api/blocked-senders"
+import { AllowedSendersCard } from "./allowed-senders-card"
 import { useCachedQuery } from "@/hooks/use-cached-query"
 
 // Define the validation schema
@@ -304,6 +305,8 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                   </div>
                 </CardContent>
               </Card>
+
+              <AllowedSendersCard accountEmail={accountEmail} />
 
               <Card className="rounded-2xl border-border/70 bg-card/70 shadow-xs">
                 <CardHeader className="pb-3">

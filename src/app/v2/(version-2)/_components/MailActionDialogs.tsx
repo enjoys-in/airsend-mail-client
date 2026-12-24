@@ -24,6 +24,7 @@ export function MailActionDialogs() {
       {dialog?.kind === "move" && <MoveDialog dialog={dialog} onDone={close} />}
       {dialog?.kind === "snooze" && <SnoozeDialog dialog={dialog} onDone={close} />}
       {dialog?.kind === "block" && <BlockDialog dialog={dialog} onDone={close} />}
+      {dialog?.kind === "unspam" && <UnspamDialog dialog={dialog} onDone={close} />}
       {dialog?.kind === "add_to_tasks" && <AddToTasksDialog dialog={dialog} onDone={close} />}
     </Dialog>
   )
@@ -106,6 +107,69 @@ function SnoozeDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: 
         </Button>
         <Button disabled={!valid || busy} onClick={() => void snooze()}>
           Snooze
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  )
+}
+
+/** The sender addresses of these mails (from the list on screen or the opened mail), and their domains. */
+function useSenders(ids: string[]): { addresses: string[]; domains: string[] } {
+  const mails = useMailStore((s) => s.all_emails)
+  const selected = useMailStore((s) => s.selectedMail)
+  return useMemo(() => {
+    const wanted = new Set(ids)
+    const rows = [...(mails ?? []), ...(selected ? [selected] : [])].filter((m) => wanted.has(m.message_id))
+    const addresses = [...new Set(rows.map((m) => senderAddress(getDecryptedFields(m).fromEmail)).filter(Boolean))]
+    const domains = [...new Set(addresses.map((a) => a.split("@")[1]).filter(Boolean))]
+    return { addresses, domains }
+  }, [ids, mails, selected])
+}
+
+/** "Not spam": moves the mail to the inbox, and can always allow its senders or their whole domains. */
+function UnspamDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "unspam" }>; onDone: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const { addresses, domains } = useSenders(dialog.ids)
+  const many = dialog.ids.length > 1
+
+  const unspam = async (allow?: "sender" | "domain") => {
+    setBusy(true)
+    const outcome = await runMailAction(
+      { action: "unspam", message_id: dialog.ids, confirmed: true, ...(allow && { allow }) },
+      dialog.currentFolder,
+    )
+    setBusy(false)
+    if (outcome === "done") onDone()
+  }
+
+  const option = "h-auto w-full justify-start whitespace-normal py-2 text-left"
+  return (
+    <DialogContent className="sm:max-w-sm">
+      <DialogHeader>
+        <DialogTitle>Not spam</DialogTitle>
+        <DialogDescription>
+          {many ? "These mails move" : "This mail moves"} to your inbox. Authenticated mail from an allowed sender always
+          goes to your inbox.
+        </DialogDescription>
+      </DialogHeader>
+      <div className="flex flex-col gap-2">
+        {addresses.length > 0 && (
+          <Button variant="outline" className={option} disabled={busy} onClick={() => void unspam("sender")}>
+            Always allow {addresses.length > 1 ? "these senders" : "this sender"} ({addresses.join(", ")})
+          </Button>
+        )}
+        {domains.length > 0 && (
+          <Button variant="outline" className={option} disabled={busy} onClick={() => void unspam("domain")}>
+            Always allow everyone from {domains.join(", ")}
+          </Button>
+        )}
+        <Button variant="outline" className={option} disabled={busy} onClick={() => void unspam()}>
+          {many ? "Just these messages" : "Just this message"}
+        </Button>
+      </div>
+      <DialogFooter>
+        <Button variant="ghost" onClick={onDone}>
+          Cancel
         </Button>
       </DialogFooter>
     </DialogContent>

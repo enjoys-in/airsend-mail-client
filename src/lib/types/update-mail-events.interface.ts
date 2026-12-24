@@ -42,4 +42,6 @@ export interface MailEventData {
     label?: string
     /** When a snoozed mail comes back to the inbox (RFC3339). */
     until?: string
+    /** unspam: also always allow each mail's sender address, or its whole domain */
+    allow?: "sender" | "domain"
 }

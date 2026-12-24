@@ -12,6 +12,8 @@ export type MailDialog =
   | { kind: "move"; action: "move" | "move_all"; ids: string[]; currentFolder: string }
   /** Pick when snoozed mail comes back */
   | { kind: "snooze"; ids: string[]; currentFolder: string }
+  /** "Not spam": move to the inbox, and maybe always allow the senders or their domains */
+  | { kind: "unspam"; ids: string[]; currentFolder: string }
   /** Confirm blocking the senders (or their whole domains) of these mails */
   | { kind: "block"; domain: boolean; ids: string[]; currentFolder: string }
   /** Pick the project a task is created in */

@@ -14,6 +14,7 @@ import { applyMailActionResult, type MailEventResult } from "@/db/mailbox-sync";
 import { API } from "@/lib/api/handler";
 import { instance } from "@/lib/api/api.instance";
 import { blockedSendersApi } from "@/lib/api/blocked-senders";
+import { rememberAllowedSenders } from "@/lib/api/allowed-senders";
 import type { ApiResponse } from "@/lib/types";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import type { MailEventData } from "@/lib/types/update-mail-events.interface";
@@ -31,7 +32,9 @@ export interface MailActionRequest {
   label?: string;
   /** RFC3339 time a snooze ends */
   until?: string;
-  /** Set once the user confirmed an action that asks first (block) */
+  /** unspam: also always allow each mail's sender address, or its whole domain */
+  allow?: "sender" | "domain";
+  /** Set once the user confirmed an action that asks first (block, unspam) */
   confirmed?: boolean;
 }
 
@@ -304,6 +307,11 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
       return "dialog";
     }
     if (action === "block_domain") return await blockDomains(ids);
+    if (action === "unspam" && !request.confirmed) {
+      if (ids.length === 0) return "failed";
+      useMailDialogStore.getState().open({ kind: "unspam", ids, currentFolder });
+      return "dialog";
+    }
     if (!SERVER_ACTIONS.has(action) && !(action in POST_ACTIONS)) {
       toast.error("This action is not available yet");
       return "failed";
@@ -332,6 +340,7 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
         ...(request.folder_path && { folder_path: request.folder_path }),
         ...(request.label && { label: request.label }),
         ...(request.until && { until: request.until }),
+        ...(action === "unspam" && request.allow && { allow: request.allow }),
       };
       const { data: res } = await API.handleMailEvents(data, currentFolder);
       body = res as ApiResponse<MailEventResult | null>;
@@ -341,6 +350,8 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
       return "failed";
     }
     await applyServerResult(action, ids, currentFolder, body.result, request.label);
+    const allowed = (body.result as { allowed?: unknown } | null)?.allowed;
+    if (Array.isArray(allowed)) rememberAllowedSenders(allowed as string[]);
     toast.success(body.message);
     return "done";
   } catch (err) {
