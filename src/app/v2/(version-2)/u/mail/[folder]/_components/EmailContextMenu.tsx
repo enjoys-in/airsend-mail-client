@@ -15,7 +15,8 @@ import {
 import { useParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { GetAllMailsPayload } from "@/lib/types/mail.interface"
-import { buildMailMenu, useMoveTargets, type MailMenuRequest } from "./mail-menu-items"
+import { Check } from "lucide-react"
+import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } from "./mail-menu-items"
 
 /* ──────────────────────── Types ──────────────────────── */
 
@@ -85,9 +86,10 @@ SubTrigger.displayName = "SubTrigger"
 export function EmailContextMenu({ children, item, onAction }: EmailContextMenuProps) {
     const { folder } = useParams() as { folder?: string }
     const moveTargets = useMoveTargets()
+    const labels = useMailLabels()
     const entries = useMemo(
-        () => buildMailMenu({ mail: item, folder: folder ?? "", moveTargets }),
-        [item, folder, moveTargets]
+        () => buildMailMenu({ mail: item, folder: folder ?? "", moveTargets, labels }),
+        [item, folder, moveTargets, labels]
     )
     const run = (request: MailMenuRequest) => () => onAction(request.action, [item.message_id], request.folder_path)
 
@@ -114,10 +116,11 @@ export function EmailContextMenu({ children, item, onAction }: EmailContextMenuP
                                     {entry.items.map((sub) => (
                                         <ContextMenuItem
                                             key={sub.key}
-                                            className="text-[13px] px-2.5 py-1.5 rounded-md"
+                                            className="flex items-center gap-2 text-[13px] px-2.5 py-1.5 rounded-md"
                                             onClick={run(sub.request)}
                                         >
-                                            {sub.label}
+                                            <span className="flex-1 truncate">{sub.label}</span>
+                                            {sub.checked && <Check className="h-3.5 w-3.5 text-primary" />}
                                         </ContextMenuItem>
                                     ))}
                                 </ContextMenuSubContent>

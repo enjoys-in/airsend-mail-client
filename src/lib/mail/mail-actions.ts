@@ -26,6 +26,8 @@ export interface MailActionRequest {
   message_id: string[];
   /** Target folder of a move (canonical path, e.g. "spam", "deleted") */
   folder_path?: string;
+  /** Label path for add_label / remove_label */
+  label?: string;
   /** Set once the user confirmed an action that asks first (block) */
   confirmed?: boolean;
 }
@@ -64,6 +66,8 @@ const SERVER_ACTIONS = new Set([
   "block",
   "unblock",
   "unspam",
+  "add_label",
+  "remove_label",
   "move",
   "move_all",
   "move-to-folder",
@@ -86,6 +90,7 @@ const REMOVING_ACTIONS = new Set([
   "move_all",
   "move-to-folder",
   "archive",
+  "unarchive",
   "spam",
   "unspam",
   "report_spam",
@@ -208,7 +213,13 @@ async function runClientAction(action: string, ids: string[], currentFolder: str
  * Applies a server action's response to IndexedDB and the list on screen: the touched messages (whole threads
  * when mail left the folder), the folder counts and the flags. Returns the ids that were touched.
  */
-async function applyServerResult(action: string, ids: string[], currentFolder: string, result: MailEventResult | null) {
+async function applyServerResult(
+  action: string,
+  ids: string[],
+  currentFolder: string,
+  result: MailEventResult | null,
+  label?: string,
+) {
   const removesMail = REMOVING_ACTIONS.has(action);
   const affected = await applyMailActionResult({ result, fallbackIds: ids, currentFolder, removesMail });
   const store = useMailStore.getState();
@@ -217,16 +228,23 @@ async function applyServerResult(action: string, ids: string[], currentFolder: s
     store.setAllEmails(store.all_emails?.filter((m) => !gone.has(m.message_id)) || []);
     store.setCheckedItems([]);
   }
-  const changes = FLAG_UPDATES[action];
-  if (changes && ids.length) {
+  const isLabel = (action === "add_label" || action === "remove_label") && !!label;
+  const changesOf = (m: GetAllMailsPayload): Partial<GetAllMailsPayload> | undefined => {
+    if (!isLabel || !label) return FLAG_UPDATES[action];
+    const tags = (m.tags ?? []).filter((t) => t !== label);
+    return { tags: action === "add_label" ? [...tags, label] : tags };
+  };
+  if ((FLAG_UPDATES[action] || isLabel) && ids.length) {
     const touched = new Set(ids);
-    if (store.all_emails) {
-      store.setAllEmails(store.all_emails.map((m) => (touched.has(m.message_id) ? { ...m, ...changes } : m)));
-    }
-    if (store.selectedMail && touched.has(store.selectedMail.message_id)) {
-      store.setSelectedMail({ ...store.selectedMail, ...changes });
-    }
-    await Promise.all(ids.map((id) => airsendDB.updateItem("mails", id, changes as any).catch(() => {})));
+    const update = (m: GetAllMailsPayload) => (touched.has(m.message_id) ? { ...m, ...changesOf(m) } : m);
+    if (store.all_emails) store.setAllEmails(store.all_emails.map(update));
+    if (store.selectedMail && touched.has(store.selectedMail.message_id)) store.setSelectedMail(update(store.selectedMail));
+    await Promise.all(
+      ids.map(async (id) => {
+        const row = (await findMail(id)) ?? ({ message_id: id, tags: [] } as unknown as GetAllMailsPayload);
+        await airsendDB.updateItem("mails", id, changesOf(row) as any).catch(() => {});
+      }),
+    );
   }
   if (action === "move_all" || action === "delete_all") store.setCheckedItems([]);
   return affected;
@@ -301,6 +319,7 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
         action: action as MailEventData["action"],
         message_id: ids,
         ...(request.folder_path && { folder_path: request.folder_path }),
+        ...(request.label && { label: request.label }),
       };
       const { data: res } = await API.handleMailEvents(data, currentFolder);
       body = res as ApiResponse<MailEventResult | null>;
@@ -309,7 +328,7 @@ export async function runMailAction(request: MailActionRequest, currentFolder: s
       toast.error(body?.message || "That did not work");
       return "failed";
     }
-    await applyServerResult(action, ids, currentFolder, body.result);
+    await applyServerResult(action, ids, currentFolder, body.result, request.label);
     toast.success(body.message);
     return "done";
   } catch (err) {

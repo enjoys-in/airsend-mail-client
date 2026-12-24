@@ -24,6 +24,7 @@ import {
   Reply,
   ReplyAll,
   Star,
+  Tag,
   Trash2,
   Undo2,
   UserX,
@@ -48,10 +49,21 @@ export type MailMenuEntry =
       active?: boolean;
       activeColor?: string;
     }
-  | { type: "sub"; key: string; label: string; icon: ElementType; items: { key: string; label: string; request: MailMenuRequest }[] }
+  | {
+      type: "sub";
+      key: string;
+      label: string;
+      icon: ElementType;
+      items: { key: string; label: string; request: MailMenuRequest; checked?: boolean }[];
+    }
   | { type: "separator"; key: string };
 
 export interface MoveTarget {
+  path: string;
+  title: string;
+}
+
+export interface MailLabel {
   path: string;
   title: string;
 }
@@ -68,12 +80,15 @@ export function buildMailMenu({
   mail,
   folder,
   moveTargets,
+  labels,
 }: {
   mail: GetAllMailsPayload;
   /** Folder on screen (canonical path) */
   folder: string;
   moveTargets: MoveTarget[];
+  labels: MailLabel[];
 }): MailMenuEntry[] {
+  const tags = new Set(mail.tags ?? []);
   const current = folder.toLowerCase();
   const targets = (moveTargets.length ? moveTargets : DEFAULT_MOVE_TARGETS).filter((t) => t.path.toLowerCase() !== current);
   const sep = (key: string): MailMenuEntry => ({ type: "separator", key });
@@ -129,6 +144,22 @@ export function buildMailMenu({
       icon: FolderInput,
       items: targets.map((t) => ({ key: t.path, label: t.title, request: { action: "move", folder_path: t.path } })),
     },
+    ...(labels.length > 0
+      ? [
+          {
+            type: "sub",
+            key: "labels",
+            label: "Label as",
+            icon: Tag,
+            items: labels.map((l) => ({
+              key: l.path,
+              label: l.title,
+              checked: tags.has(l.path),
+              request: { action: tags.has(l.path) ? "remove_label" : "add_label", label: l.path },
+            })),
+          } as MailMenuEntry,
+        ]
+      : []),
     current === "spam"
       ? { type: "item", key: "unspam", label: "Not spam", icon: MailCheck, request: { action: "unspam" } }
       : { type: "item", key: "report_spam", label: "Report spam", icon: MailWarning, request: { action: "report_spam" } },
@@ -163,4 +194,10 @@ export function useMoveTargets(): MoveTarget[] {
     () => [...(mailboxes ?? []), ...(folders ?? [])].map((f) => ({ path: f.path, title: f.title || f.path })),
     [mailboxes, folders],
   );
+}
+
+/** The user's labels, as loaded for the sidebar (get-folder-labels?type=LABEL). */
+export function useMailLabels(): MailLabel[] {
+  const labels = useMailStore((s) => s.all_labels);
+  return useMemo(() => (labels ?? []).map((l) => ({ path: l.path, title: l.title || l.path })), [labels]);
 }

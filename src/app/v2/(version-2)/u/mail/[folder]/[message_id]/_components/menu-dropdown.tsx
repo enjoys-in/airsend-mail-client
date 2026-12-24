@@ -12,11 +12,11 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
-import { ShieldBan } from "lucide-react";
+import { Check, ShieldBan } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
-import { buildMailMenu, useMoveTargets, type MailMenuRequest } from "../../_components/mail-menu-items";
+import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } from "../../_components/mail-menu-items";
 
 /** The opened message's "more" menu: the same entries as the list's right-click menu, plus Block domain. */
 export function MailDropdown({
@@ -32,7 +32,11 @@ export function MailDropdown({
     onAction: (request: MailMenuRequest) => void;
 }) {
     const moveTargets = useMoveTargets();
-    const entries = useMemo(() => buildMailMenu({ mail, folder, moveTargets }), [mail, folder, moveTargets]);
+    const labels = useMailLabels();
+    const entries = useMemo(
+        () => buildMailMenu({ mail, folder, moveTargets, labels }),
+        [mail, folder, moveTargets, labels]
+    );
 
     return (
         <DropdownMenu>
@@ -50,10 +54,11 @@ export function MailDropdown({
                                     {entry.items.map((sub) => (
                                         <DropdownMenuItem
                                             key={sub.key}
-                                            className="text-xs capitalize"
+                                            className="gap-2 text-xs"
                                             onClick={() => onAction(sub.request)}
                                         >
-                                            {sub.label}
+                                            <span className="flex-1 truncate">{sub.label}</span>
+                                            {sub.checked && <Check className="h-3.5 w-3.5 text-primary" />}
                                         </DropdownMenuItem>
                                     ))}
                                 </DropdownMenuSubContent>
