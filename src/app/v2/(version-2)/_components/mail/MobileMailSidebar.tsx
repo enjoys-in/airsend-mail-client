@@ -44,6 +44,7 @@ import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { claimMailboxesFor, syncFolderLabels } from "@/db/mailbox-sync";
 import { useAppSelector } from "@/store/hooks";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
+import { NextMeetingCard } from "./NextMeetingCard";
 
 // Well-known folder icons
 const folderIconMap: Record<string, React.ElementType> = {
@@ -133,6 +134,8 @@ export function MobileMailSidebar() {
 
         <ScrollArea className="flex-1">
           <div className="px-2 py-2">
+            <NextMeetingCard className="mb-2" onNavigate={() => setSheetOpen(false)} />
+
             {/* Mailboxes (Inbox, Sent, Drafts, Trash, etc.) */}
             <nav className="space-y-0.5">
               {(all_mailbox || []).map((mailbox) => {

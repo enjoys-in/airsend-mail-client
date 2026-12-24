@@ -16,6 +16,7 @@ import SidebarCollections from "./SidebarCollections"
 import { SharedMailboxesSection } from "./SharedMailboxesSection"
 import QuotaComponent from "./QuotaComponent"
 import ShowMeetings from "./ShowMeetings"
+import { NextMeetingCard } from "./NextMeetingCard"
 import { AccountSwitcherV2 } from "./AccountSwitcher"
 import MultiTabSystem from "./composeMail"
 import { useMailStore } from "@/store/mails"
@@ -36,6 +37,7 @@ export function Mailboxes() {
         {!isGuest && <SidbarTabs />}
       </SidebarHeader>
       <SidebarContent className="py-2">
+        <NextMeetingCard className="mx-2 mb-1" />
         <SidebarGroup className="p-0">
           <SidebarGroupContent>
             {!isGuest && (
