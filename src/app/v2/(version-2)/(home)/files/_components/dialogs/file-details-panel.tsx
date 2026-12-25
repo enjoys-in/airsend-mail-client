@@ -63,7 +63,7 @@ function activityText(a: Activity): string {
 		case "share":
 			return a.detail?.via === "link"
 				? "shared a link"
-				: `shared it with ${a.detail?.with?.join(", ") || "people"}${a.detail?.role ? ` (${a.detail.role})` : ""}`;
+				: `shared it with ${a.detail?.with?.join(", ") || "people"}`;
 		case "trash":
 			return "moved it to the trash";
 		case "restore":
@@ -127,7 +127,8 @@ export function FileDetailsPanel({ isOpen, onClose, file, isFolder }: { isOpen: 
 							{peopleList.map(p => (
 								<li key={p.id} className="flex items-center justify-between gap-2">
 									<span className="truncate">{p.sharedWith}</span>
-									{p.role && <span className="shrink-0 text-xs capitalize text-muted-foreground">{p.role}</span>}
+									{/* People are viewers (an older "editor" share granted nothing more). */}
+									{p.role && <span className="shrink-0 text-xs text-muted-foreground">Viewer</span>}
 								</li>
 							))}
 						</ul>

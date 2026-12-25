@@ -5,9 +5,7 @@ import {
 	useShareLinks,
 	useSharePeople,
 	useUpdateShareLink,
-	useUpdateShareRole,
 	type ShareLink,
-	type ShareRole,
 } from "@/app/v2/(version-2)/(home)/files/_hooks/useShares";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,9 +47,13 @@ const SELECT =
 	"h-8 rounded-md border border-input bg-background px-2 text-xs ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * Share, as in Google Drive: people with access (added by email, Viewer or Editor), then General access, Restricted
- * or Anyone with the link, with an optional expiry date and password. On an older files service a link has a lifetime
- * in days and no password, and people have no role.
+ * Share, as in Google Drive: people with access (added by email, as viewers), then General access, Restricted or Anyone
+ * with the link, with an optional expiry date and password. On an older files service a link has a lifetime in days and
+ * no password, and people have no role.
+ *
+ * People are only ever Viewers: every member of the organization already opens and changes the files of its storage
+ * (the files roles only decide who manages the storage), so an "Editor" share would grant nothing. A person added here
+ * gets the item in Shared with me.
  */
 export function ShareFileDialog({ isOpen, onClose, fileId, fileName, isFolder = false }: ShareFileDialogProps) {
 	const access = useShareAccess(fileId, isOpen);
@@ -75,7 +77,7 @@ export function ShareFileDialog({ isOpen, onClose, fileId, fileName, isFolder = 
 						</p>
 					) : (
 						<>
-							<PeopleSection fileId={fileId} enabled={isOpen} roles={modern} />
+							<PeopleSection fileId={fileId} enabled={isOpen} roles={modern} orgName={access.data?.organization?.name} />
 							<GeneralAccess fileId={fileId} enabled={isOpen} modern={modern} links={links} orgName={access.data?.organization?.name} />
 						</>
 					)}
@@ -98,11 +100,9 @@ export function ShareFileDialog({ isOpen, onClose, fileId, fileName, isFolder = 
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function PeopleSection({ fileId, enabled, roles }: { fileId: string; enabled: boolean; roles: boolean }) {
+function PeopleSection({ fileId, enabled, roles, orgName }: { fileId: string; enabled: boolean; roles: boolean; orgName?: string }) {
 	const { list, share, remove } = useSharePeople(fileId, enabled);
-	const updateRole = useUpdateShareRole(fileId);
 	const [text, setText] = useState("");
-	const [role, setRole] = useState<ShareRole>("viewer");
 	const people = list.data ?? [];
 
 	const submit = () => {
@@ -113,7 +113,7 @@ function PeopleSection({ fileId, enabled, roles }: { fileId: string; enabled: bo
 		const bad = emails.filter(e => !EMAIL.test(e));
 		if (!emails.length) return;
 		if (bad.length) return void toast.error(`Not an email: ${bad.join(", ")}`);
-		share.mutate(roles ? { emails, role } : emails, {
+		share.mutate(roles ? { emails, role: "viewer" } : emails, {
 			onSuccess: () => {
 				setText("");
 				toast.success("Shared");
@@ -134,16 +134,16 @@ function PeopleSection({ fileId, enabled, roles }: { fileId: string; enabled: bo
 					onKeyDown={e => e.key === "Enter" && submit()}
 					aria-label="Emails"
 				/>
-				{roles && (
-					<select aria-label="Role" className={cn(SELECT, "h-10")} value={role} onChange={e => setRole(e.target.value as ShareRole)}>
-						<option value="viewer">Viewer</option>
-						<option value="editor">Editor</option>
-					</select>
-				)}
 				<Button onClick={submit} disabled={share.isPending || !text.trim()}>
 					<UserPlus /> Share
 				</Button>
 			</div>
+			{roles && (
+				<p className="text-xs text-muted-foreground">
+					People you add can view and download it from Shared with me. Everyone in {orgName || "your organization"} can already open
+					and change the files in this storage, so there is no separate Editor role.
+				</p>
+			)}
 			{list.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
 			{!list.isLoading && !people.length && <p className="text-sm text-muted-foreground">Not shared with anyone yet.</p>}
 			<ul className="space-y-1">
@@ -156,17 +156,8 @@ function PeopleSection({ fileId, enabled, roles }: { fileId: string; enabled: bo
 							<p className="truncate text-sm">{p.sharedWith}</p>
 							<p className="truncate text-xs text-muted-foreground">Shared by {p.sharedBy}</p>
 						</div>
-						{roles && p.role && (
-							<select
-								aria-label={`Role of ${p.sharedWith}`}
-								className={SELECT}
-								value={p.role}
-								onChange={e => updateRole.mutate({ id: p.id, role: e.target.value as ShareRole })}
-							>
-								<option value="viewer">Viewer</option>
-								<option value="editor">Editor</option>
-							</select>
-						)}
+						{/* Older shares may say "editor": it never granted more, so it shows as what it is. */}
+						{roles && p.role && <span className="shrink-0 px-2 text-xs text-muted-foreground">Viewer</span>}
 						<Button variant="ghost" size="icon" className="size-8 shrink-0" onClick={() => remove.mutate(p.id)} title="Stop sharing">
 							<X />
 							<span className="sr-only">Stop sharing with {p.sharedWith}</span>

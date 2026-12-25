@@ -32,7 +32,10 @@ export interface ShareUser {
 	sharedBy: string;
 	sharedWith: string;
 	createdAt: string;
-	/** A newer service: Viewer or Editor (recorded and shown; org members reach the storage anyway). */
+	/**
+	 * A newer service: the role recorded. Only "viewer" is given out: org members reach the storage anyway, so older
+	 * "editor" shares granted nothing more and show as Viewer.
+	 */
 	role?: ShareRole;
 	type?: "file" | "folder";
 }
@@ -213,21 +216,6 @@ export function useUpdateShareLink(fileId: string) {
 			call<ShareLink>(clientPromise, c => c.api.shares.links[":id"].$patch({ param: { id }, json })),
 		onSuccess: () => {
 			void qc.invalidateQueries({ queryKey: ["shareLinks", target.accountId, fileId] });
-			void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
-		},
-		onError: fail,
-	});
-}
-
-/** Changes a person's role. A newer service only. */
-export function useUpdateShareRole(fileId: string) {
-	const { clientPromise, target } = useTarget(fileId);
-	const qc = useQueryClient();
-	return useMutation({
-		mutationFn: ({ id, role }: { id: string; role: ShareRole }) =>
-			call<ShareUser>(clientPromise, c => c.api.shares.users[":id"].$patch({ param: { id }, json: { role } })),
-		onSuccess: () => {
-			void qc.invalidateQueries({ queryKey: ["shareUsers", target.accountId, fileId] });
 			void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
 		},
 		onError: fail,
