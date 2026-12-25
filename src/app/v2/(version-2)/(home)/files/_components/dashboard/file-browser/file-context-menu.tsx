@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { FILE_MENU, type FileMenuEntry } from "./file-menu-items";
 import type { FileItemActions } from "./use-file-item-actions";
 import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "./menu-styles";
+import { NEW_ENTRIES, useNewActions } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
 
 const CONTENT = cn(MENU_CONTENT, "animate-in fade-in-0 zoom-in-95 duration-150");
 
@@ -46,13 +47,27 @@ export function FileContextMenu({
 	);
 }
 
-/** Right-click on empty space in the file area: Refresh only (reloads the list, not the page). */
+/**
+ * Right-click on empty space in the file area: New folder, Upload files, Upload folder (the New menu's actions, in this
+ * folder), then Refresh (reloads the list, not the page).
+ */
 export function EmptyAreaContextMenu({ refresh, children }: { refresh: () => void; children: ReactNode }) {
+	const newActions = useNewActions();
+	const entries: FileMenuEntry[] = [];
+	if (newActions) {
+		// New folder first, as in the desktop file managers' menus.
+		for (const action of ["create-folder", "upload-files", "upload-folder"] as const) {
+			const entry = NEW_ENTRIES.find(e => e.action === action)!;
+			entries.push({ label: entry.label, icon: entry.icon, run: () => newActions.open(action) });
+		}
+		entries.push("separator");
+	}
+	entries.push({ label: "Refresh", icon: RefreshCw, run: refresh });
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-			<ContextMenuContent className={cn(CONTENT, "w-44")}>
-				<MenuEntries entries={[{ label: "Refresh", icon: RefreshCw, run: refresh }]} />
+			<ContextMenuContent className={cn(CONTENT, "w-48")}>
+				<MenuEntries entries={entries} />
 			</ContextMenuContent>
 		</ContextMenu>
 	);

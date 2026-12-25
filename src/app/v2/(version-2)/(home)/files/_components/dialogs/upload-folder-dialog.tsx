@@ -1,94 +1,61 @@
 import { FilesDialog, FilesDialogBody, FilesDialogContent, FilesDialogFooter, FilesDialogHeader } from "./files-dialog";
 import { UploadZone } from "@/app/v2/(version-2)/(home)/files/_components/upload/upload-zone";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { UploadFileDialogProps } from "@/app/v2/(version-2)/(home)/files/_lib/types";
+import { useTreeUpload } from "@/app/v2/(version-2)/(home)/files/_hooks/useTreeUpload";
+import { browserRelativePath, planTree } from "@/app/v2/(version-2)/(home)/files/_lib/zip/extract-plan";
 import { Button } from "@/components/ui/button";
 import { FolderUp } from "lucide-react";
-import { toast } from "sonner";
 
-export function UploadFolderDialog({ open, onOpenChange }: UploadFileDialogProps) {
-	const [selectedFolder, setSelectedFolder] = useState<FileList | null>(null);
-	const [isUploading, setIsUploading] = useState(false);
-	const [uploadProgress, setUploadProgress] = useState(0);
+/** The picked folder's files, with their folder paths, as a tree upload plan. */
+export function planBrowserFiles(files: File[]) {
+	return planTree(files.map(file => ({ path: browserRelativePath(file), dir: false, size: file.size, ref: file })));
+}
 
-	// Reset states when dialog closes
-	useEffect(() => {
-		if (!open) {
-			setSelectedFolder(null);
-			setIsUploading(false);
-			setUploadProgress(0);
-		}
-	}, [open]);
+/**
+ * Upload a folder: its folders are created in the open folder (one of the same name is reused) and its files join the
+ * upload queue, each into its own folder. Progress, pause / cancel and retries are in the upload panel.
+ */
+export function UploadFolderDialog({ open, onOpenChange, parentId }: UploadFileDialogProps) {
+	const [selectedFolder, setSelectedFolder] = useState<File[] | null>(null);
+	const uploadTree = useTreeUpload();
 
-	const simulateUploadProgress = () => {
-		setIsUploading(true);
-		let progress = 0;
-		const interval = setInterval(() => {
-			progress += 5;
-			setUploadProgress(progress);
-			if (progress >= 100) {
-				clearInterval(interval);
-				setTimeout(() => {
-					if (selectedFolder) {
-						// Get the folder name from the first file's path
-						const folderName = selectedFolder[0]?.webkitRelativePath?.split("/")[0] || "Folder";
-						toast.success(
-							`Successfully uploaded folder "${folderName}" with ${selectedFolder.length} ${selectedFolder.length === 1 ? "file" : "files"}`
-						);
-					}
-					onOpenChange(false);
-					setIsUploading(false);
-					setUploadProgress(0);
-				}, 500);
-			}
-		}, 100);
+	const setOpen = (isOpen: boolean) => {
+		if (!isOpen) setSelectedFolder(null);
+		onOpenChange(isOpen);
 	};
-
-	// TODO: Implement upload folder handler using the mutation hooks in "useFileOperations"
 
 	const handleUploadFolder = (event: FormEvent) => {
 		event.preventDefault();
-		if (selectedFolder && selectedFolder.length > 0) {
-			simulateUploadProgress();
-		}
+		if (!selectedFolder || selectedFolder.length === 0) return;
+		const plan = planBrowserFiles(selectedFolder);
+		const label = plan.folders[0]?.[0] ?? "Folder";
+		setOpen(false);
+		void uploadTree({ plan, parentId, label, fileOf: file => file }).catch(() => {
+			// toasted by useTreeUpload
+		});
 	};
 
 	return (
-		<FilesDialog open={open} onOpenChange={onOpenChange}>
+		<FilesDialog open={open} onOpenChange={setOpen}>
 			<FilesDialogContent size="md">
 				<FilesDialogHeader icon={<FolderUp />} title="Upload Folder" description="Click or drag and drop a folder below to upload." />
 				<form className="flex min-h-0 flex-1 flex-col" onSubmit={handleUploadFolder}>
 					<FilesDialogBody className="py-0">
-						<UploadZone
-							onFilesSelected={files => setSelectedFolder(files as FileList)}
-							isFolder={true}
-							isUploading={isUploading}
-							uploadProgress={uploadProgress}
-						/>
+						<UploadZone onFilesSelected={files => setSelectedFolder(Array.from(files))} isFolder={true} />
 					</FilesDialogBody>
-					<FilesDialogFooter className={isUploading ? "hidden" : undefined}>
-						{!isUploading && (
-							<>
-								<Button
-									type="button"
-									variant="outline"
-									onClick={() => {
-										onOpenChange(false);
-										setSelectedFolder(null);
-									}}
-									className="cursor-pointer"
-								>
-									Cancel
-								</Button>
-								<Button
-									type="submit"
-									disabled={!selectedFolder || selectedFolder.length === 0}
-									className="cursor-pointer"
-								>
-									Upload {selectedFolder && selectedFolder.length > 0 ? `(${selectedFolder.length} files)` : ""}
-								</Button>
-							</>
-						)}
+					<FilesDialogFooter>
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => setOpen(false)}
+							className="cursor-pointer"
+						>
+							Cancel
+						</Button>
+						<Button type="submit" disabled={!selectedFolder || selectedFolder.length === 0} className="cursor-pointer">
+							Upload {selectedFolder && selectedFolder.length > 0 ? `(${selectedFolder.length} files)` : ""}
+						</Button>
 					</FilesDialogFooter>
 				</form>
 			</FilesDialogContent>

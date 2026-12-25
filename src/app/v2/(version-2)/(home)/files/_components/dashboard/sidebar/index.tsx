@@ -22,10 +22,11 @@ import { lastStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-storage
 import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useFilesSidebarSlot } from "../../../_lib/sidebar-slot";
 import { SidebarRow } from "./sidebar-ui";
+import { NewSidebarButton } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
 
 /**
  * The Files sidebar, laid out like the mail sidebar and flat like it (labels and rows, no nested menus): the storage
- * switcher on top (where mail has the account switcher), "My files" and "Shared with me", Favorites and Tags, then the
+ * switcher on top (where mail has the account switcher), New (like mail's Compose), "My files" and "Shared with me", Favorites and Tags, then the
  * storage used, Storage, Add storage, Settings, the theme switch and the signed-in user. The same sidebar is on every
  * Files page. `onNavigate` closes the mobile sheet after a choice.
  */
@@ -54,6 +55,11 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 			</div>
 
 			<div className="min-h-0 flex-1 space-y-1 overflow-y-auto py-2">
+				{providerId && accountId && (
+					<div className="px-2 pb-1">
+						<NewSidebarButton />
+					</div>
+				)}
 				<nav className="flex flex-col gap-0.5 px-2" aria-label="Files">
 					<SidebarRow active={onDrive && !search.folderId} onClick={openRoot}>
 						<HardDrive className="size-4 shrink-0" />

@@ -9,6 +9,7 @@ import { Suspense, useEffect } from "react";
 import { rememberStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-storage";
 import { slugToProvider, type DriveProviderSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import { NewActionsProvider } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
 
 type DashboardSearch = {
 	folderId?: string;
@@ -50,24 +51,27 @@ function DrivePage() {
 	return (
 		<AccountProvider>
 			<Suspense fallback={null}>
-				{/* Desktop: the sidebar renders into the AirSend sidebar panel; phones open it from the header. */}
-				<div className="flex h-full min-h-0 w-full">
-					<AppSidebar />
-					<main className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
-						<DndKitProvider parentId={currentFolderId}>
-							<Header />
-							<div className="min-h-0 flex-1">
-								<FileTable
-									files={data || []}
-									isLoading={isLoading}
-									refetch={refetch}
-									error={offline ? null : error}
-									offline={offline}
-								/>
-							</div>
-						</DndKitProvider>
-					</main>
-				</div>
+				{/* New (upload files / folder, new folder) for the open folder: the header, sidebar and file list open it. */}
+				<NewActionsProvider folderId={currentFolderId}>
+					{/* Desktop: the sidebar renders into the AirSend sidebar panel; phones open it from the header. */}
+					<div className="flex h-full min-h-0 w-full">
+						<AppSidebar />
+						<main className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+							<DndKitProvider parentId={currentFolderId}>
+								<Header />
+								<div className="min-h-0 flex-1">
+									<FileTable
+										files={data || []}
+										isLoading={isLoading}
+										refetch={refetch}
+										error={offline ? null : error}
+										offline={offline}
+									/>
+								</div>
+							</DndKitProvider>
+						</main>
+					</div>
+				</NewActionsProvider>
 			</Suspense>
 		</AccountProvider>
 	);

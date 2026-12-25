@@ -9,6 +9,7 @@ import {
 	CloudOff,
 	Code,
 	FolderOpen,
+	FolderPlus,
 	FileIcon,
 	FileSpreadsheet,
 	FileText,
@@ -16,6 +17,7 @@ import {
 	ImageIcon,
 	Music,
 	Presentation,
+	Upload,
 	Video,
 } from "lucide-react";
 import {
@@ -41,6 +43,7 @@ import { FileToolbar, useFileViewMode } from "./file-toolbar";
 import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import { FileTags } from "./file-tags";
+import { useNewActions } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
 import { format } from "date-fns";
 
 // Utility function for date formatting
@@ -391,15 +394,33 @@ function FileListSkeleton() {
 }
 
 function EmptyFolder({ filtered }: { filtered: boolean }) {
+	const newActions = useNewActions();
 	return (
-		<div className="flex h-full flex-col items-center justify-center py-24 text-center">
+		<div className="flex h-full flex-col items-center justify-center px-4 py-24 text-center">
 			<div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-muted/50">
 				<FolderOpen className="size-6 text-muted-foreground/40" strokeWidth={1.5} />
 			</div>
 			<p className="text-sm font-medium text-muted-foreground">
 				{filtered ? "Nothing of this type here" : "This folder is empty"}
 			</p>
-			<p className="mt-1 text-xs text-muted-foreground/50">Drop files here, or use New to upload or create a folder</p>
+			<p className="mt-1 text-xs text-muted-foreground/50">Drop files here, or upload files or create a folder</p>
+			{newActions && !filtered && (
+				<div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+					<Button size="sm" className="h-8 gap-1.5 rounded-lg text-xs" onClick={() => newActions.open("upload-files")}>
+						<Upload className="size-3.5" />
+						Upload files
+					</Button>
+					<Button
+						size="sm"
+						variant="outline"
+						className="h-8 gap-1.5 rounded-lg text-xs"
+						onClick={() => newActions.open("create-folder")}
+					>
+						<FolderPlus className="size-3.5" />
+						New folder
+					</Button>
+				</div>
+			)}
 		</div>
 	);
 }

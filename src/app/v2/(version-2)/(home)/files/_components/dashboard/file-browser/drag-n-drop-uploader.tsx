@@ -5,14 +5,17 @@ import { useDropzone } from "react-dropzone";
 import { CloudUpload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useTreeUpload } from "@/app/v2/(version-2)/(home)/files/_hooks/useTreeUpload";
+import { planBrowserFiles } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/upload-folder-dialog";
 
 /**
  * Drop files on the list to upload them into the open folder. Progress, pause / cancel and retries are in the app's
  * upload panel (components/uploads), which stays on screen when the user leaves Files. Big files go up in resumable
- * chunks; the storage's own limit is checked by the service.
+ * chunks; the storage's own limit is checked by the service. A dropped folder keeps its folders (created here first).
  */
 export default function DragNDropUploader({ children }: { children: React.ReactNode }) {
 	const { mutate: uploadFile } = useUploadFile();
+	const uploadTree = useTreeUpload();
 
 	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
 	const parentId = searchParams.folderId ?? "root";
@@ -23,7 +26,12 @@ export default function DragNDropUploader({ children }: { children: React.ReactN
 		noKeyboard: true,
 		noDragEventsBubbling: true,
 		onDropAccepted: files => {
-			files.forEach(file => uploadFile({ file, parentId }));
+			const plan = planBrowserFiles(files);
+			if (plan.folders.length === 0) return files.forEach(file => uploadFile({ file, parentId }));
+			const label = new Set(plan.folders.map(f => f[0])).size === 1 ? plan.folders[0][0] : "Dropped folders";
+			void uploadTree({ plan, parentId, label, fileOf: file => file }).catch(() => {
+				// toasted by useTreeUpload
+			});
 		},
 		onDropRejected: fileRejections => {
 			const first = fileRejections[0];

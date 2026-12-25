@@ -39,7 +39,8 @@ export function UploadZone({
 		onDrop,
 		noClick: true,
 		noKeyboard: true,
-		multiple: !isFolder,
+		// A dropped folder is many files.
+		multiple: true,
 	});
 
 	const truncateFilename = (filename: string, maxLength = 40) => {
