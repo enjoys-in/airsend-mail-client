@@ -9,6 +9,8 @@ import { useFileItemActions, isFolderFile, type FileItemActions } from "./use-fi
 import { FileContextMenu } from "./file-context-menu";
 import { FileActions } from "./file-actions";
 import { getModernFileIcon } from ".";
+import { SELECTED_ROW, SelectableIcon, selectionClick, useFileSelection } from "./selection";
+import type { FileMenuEntry } from "./file-menu-items";
 
 // One file or folder in the grid, list and details views. Each item owns its actions (one set of dialogs), its
 // right-click menu and drag and drop (drag onto a folder to move it there). Rows look like the mail list's: full width,
@@ -52,18 +54,30 @@ function FileItem({
 }: {
 	file: File;
 	refresh: () => void;
-	render: (a: FileItemActions, dnd: ReturnType<typeof useFileDnd>) => React.ReactElement;
+	render: (a: FileItemActions, dnd: ReturnType<typeof useFileDnd>, sel: ItemSelection) => React.ReactElement;
 }) {
-	const actions = useFileItemActions(file);
+	const base = useFileItemActions(file);
 	const dnd = useFileDnd(file);
+	const selection = useFileSelection();
+	const selected = !!selection?.isSelected(file.id);
+	const actions: FileItemActions = selection ? { ...base, selected, select: () => selection.toggle(file.id) } : base;
+	// While several items are selected, a selected item's menus act on all of them.
+	const bulk = selected && (selection?.count ?? 0) > 1 ? selection!.menu : undefined;
+	const sel: ItemSelection = { selected, bulk, onClick: selectionClick(selection, file) };
 	return (
 		<>
-			<FileContextMenu actions={actions} refresh={refresh}>
-				{render(actions, dnd)}
+			<FileContextMenu actions={actions} refresh={refresh} entries={bulk}>
+				{render(actions, dnd, sel)}
 			</FileContextMenu>
 			{actions.dialogs}
 		</>
 	);
+}
+
+interface ItemSelection {
+	selected: boolean;
+	bulk?: FileMenuEntry[];
+	onClick: (e: React.MouseEvent) => void;
 }
 
 const PinMark = ({ on }: { on: boolean }) =>
@@ -74,17 +88,21 @@ export function FileGridItem({ file, refresh, modified }: ItemProps) {
 		<FileItem
 			file={file}
 			refresh={refresh}
-			render={(a, dnd) => (
+			render={(a, dnd, sel) => (
 				<div
 					ref={dnd.ref}
 					onDoubleClick={a.open}
+					onClick={sel.onClick}
+					aria-selected={sel.selected}
 					className={cn(
-						"group relative flex cursor-default flex-col items-center gap-2 rounded-xl border border-border/60 bg-card/40 p-3 text-center transition-colors duration-150 hover:bg-accent/50",
+						"group relative flex cursor-default select-none flex-col items-center gap-2 rounded-xl border border-border/60 bg-card/40 p-3 text-center transition-colors duration-150 hover:bg-accent/50",
+						sel.selected && cn(SELECTED_ROW, "border-blue-500/40"),
 						dnd.active && DROP_RING
 					)}
 				>
+					<SelectableIcon file={file} icon={null} className="absolute left-2 top-2 size-4" />
 					<div className={cn("absolute right-1 top-1", HOVER_ACTIONS)}>
-						<FileActions actions={a} />
+						<FileActions actions={a} entries={sel.bulk} />
 					</div>
 					<div className="flex h-14 items-center [&_svg]:!size-10">{getModernFileIcon(file.mimeType, file.name)}</div>
 					<p className="flex w-full items-center justify-center gap-1 text-[13px] font-medium">
@@ -105,16 +123,19 @@ export function FileListItem({ file, refresh, modified }: ItemProps) {
 		<FileItem
 			file={file}
 			refresh={refresh}
-			render={(a, dnd) => (
+			render={(a, dnd, sel) => (
 				<div
 					ref={dnd.ref}
 					onDoubleClick={a.open}
+					onClick={sel.onClick}
+					aria-selected={sel.selected}
 					className={cn(
-						"group flex h-12 items-center gap-3 border-b border-border/40 px-4 transition-colors duration-150 hover:bg-accent/50 sm:h-10",
+						"group flex h-12 select-none items-center gap-3 border-b border-border/40 px-4 transition-colors duration-150 hover:bg-accent/50 sm:h-10",
+						sel.selected && SELECTED_ROW,
 						dnd.active && DROP_RING
 					)}
 				>
-					<span className="shrink-0">{getModernFileIcon(file.mimeType, file.name)}</span>
+					<SelectableIcon file={file} icon={getModernFileIcon(file.mimeType, file.name)} className="size-4" />
 					<span className="flex min-w-0 flex-1 flex-col">
 						<span className="flex min-w-0 items-center gap-1.5">
 							<span className="truncate text-[13px]">{file.name}</span>
@@ -129,7 +150,7 @@ export function FileListItem({ file, refresh, modified }: ItemProps) {
 					<span className="hidden w-20 shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:block">
 						{a.isFolder ? "—" : formatFileSize(Number(file.size))}
 					</span>
-					<FileActions actions={a} className={HOVER_ACTIONS} />
+					<FileActions actions={a} entries={sel.bulk} className={HOVER_ACTIONS} />
 				</div>
 			)}
 		/>
@@ -144,12 +165,16 @@ export function FileDetailsRow({ row, refresh }: { row: Row<File>; refresh: () =
 		<FileItem
 			file={row.original}
 			refresh={refresh}
-			render={(a, dnd) => (
+			render={(a, dnd, sel) => (
 				<TableRow
 					ref={dnd.ref}
 					onDoubleClick={a.open}
+					onClick={sel.onClick}
+					data-state={sel.selected ? "selected" : undefined}
+					aria-selected={sel.selected}
 					className={cn(
-						"group border-b border-border/40 text-[13px] transition-colors duration-150 hover:bg-accent/50 data-[state=selected]:bg-accent",
+						"group border-b border-border/40 text-[13px] transition-colors duration-150 hover:bg-accent/50",
+						sel.selected && SELECTED_ROW,
 						dnd.active && DROP_RING
 					)}
 				>
@@ -173,7 +198,7 @@ export function FileDetailsRow({ row, refresh }: { row: Row<File>; refresh: () =
 						</TableCell>
 					))}
 					<TableCell className="h-10 w-[50px] px-2 py-0">
-						<FileActions actions={a} className={HOVER_ACTIONS} />
+						<FileActions actions={a} entries={sel.bulk} className={HOVER_ACTIONS} />
 					</TableCell>
 				</TableRow>
 			)}

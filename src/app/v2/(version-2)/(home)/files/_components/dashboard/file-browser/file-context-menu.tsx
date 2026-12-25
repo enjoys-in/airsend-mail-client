@@ -31,17 +31,20 @@ function MenuEntries({ entries }: { entries: FileMenuEntry[] }) {
 export function FileContextMenu({
 	actions,
 	refresh,
+	entries,
 	children,
 }: {
 	actions: FileItemActions;
 	refresh: () => void;
+	/** Instead of the item's own menu (the selection's menu while several are selected). */
+	entries?: FileMenuEntry[];
 	children: ReactNode;
 }) {
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
 			<ContextMenuContent className={CONTENT}>
-				<MenuEntries entries={FILE_MENU(actions, refresh)} />
+				<MenuEntries entries={entries ?? FILE_MENU(actions, refresh)} />
 			</ContextMenuContent>
 		</ContextMenu>
 	);

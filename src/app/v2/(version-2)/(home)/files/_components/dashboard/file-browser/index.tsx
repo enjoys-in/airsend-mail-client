@@ -44,6 +44,7 @@ import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import { FileTags } from "./file-tags";
 import { useNewActions } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
+import { FileSelectionProvider, SelectableIcon, SelectionBar, useFileSelection } from "./selection";
 import { format } from "date-fns";
 
 // Utility function for date formatting
@@ -172,7 +173,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 				),
 				cell: ({ getValue, row }) => (
 					<div className="flex min-w-0 items-center gap-2.5">
-						<div className="flex-shrink-0">{getModernFileIcon(row.original.mimeType, row.original.name)}</div>
+						<SelectableIcon file={row.original} icon={getModernFileIcon(row.original.mimeType, row.original.name)} className="size-4" />
 						<span className="truncate">{getValue()}</span>
 					</div>
 				),
@@ -280,100 +281,112 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 	});
 
 	const rows = table.getRowModel().rows;
+	const ordered = useMemo(() => rows.map(r => r.original), [rows]);
 	const when = (f: File) => formatDate(f.modifiedTime);
 
 	return (
 		<DownloadProvider>
-			<div className="relative flex h-full w-full flex-col justify-start">
-				<FileToolbar
-					mode={mode}
-					onMode={setMode}
-					onRefresh={() => void refresh()}
-					refreshing={refreshing}
-					onSharedWithMe={() => navigate({ to: "/shared" })}
-				>
-					{offline && !error ? (
-						<span role="status" className="flex min-w-0 items-center gap-1.5 text-amber-600 dark:text-amber-400">
-							<CloudOff className="h-3.5 w-3.5 shrink-0" />
-							<span className="truncate">Offline: showing saved data</span>
-							<button type="button" className="shrink-0 font-medium text-foreground hover:underline" onClick={() => void refresh()}>
-								Try again
-							</button>
-						</span>
+			<FileSelectionProvider rows={ordered} folderId={searchParams.folderId ?? "root"}>
+				<div className="relative flex h-full w-full flex-col justify-start">
+					<ToolbarOrSelection>
+						<FileToolbar
+							mode={mode}
+							onMode={setMode}
+							onRefresh={() => void refresh()}
+							refreshing={refreshing}
+							onSharedWithMe={() => navigate({ to: "/shared" })}
+						>
+							{offline && !error ? (
+								<span role="status" className="flex min-w-0 items-center gap-1.5 text-amber-600 dark:text-amber-400">
+									<CloudOff className="h-3.5 w-3.5 shrink-0" />
+									<span className="truncate">Offline: showing saved data</span>
+									<button type="button" className="shrink-0 font-medium text-foreground hover:underline" onClick={() => void refresh()}>
+										Try again
+									</button>
+								</span>
+							) : (
+								!isLoading &&
+								!error && (
+									<span className="truncate">
+										{rows.length} {rows.length === 1 ? "item" : "items"}
+									</span>
+								)
+							)}
+						</FileToolbar>
+					</ToolbarOrSelection>
+					{error && isReconnectRequired(error) ? (
+						<ReconnectStorage clientInvalid={isGoogleClientInvalid(error)} />
+					) : error ? (
+						<ServiceUnavailable
+							onRetry={refetch}
+							{...(isServiceUnavailable(error) ? {} : { message: "We couldn't load this folder. Please try again." })}
+						/>
 					) : (
-						!isLoading &&
-						!error && (
-							<span className="truncate">
-								{rows.length} {rows.length === 1 ? "item" : "items"}
-							</span>
-						)
+						<DragNDropUploader>
+							<EmptyAreaContextMenu refresh={() => void refresh()}>
+								{/* h-0 is required to make the view scrollable */}
+								<div className="h-0 min-h-full w-full overflow-auto pb-5">
+									{isLoading && <FileListSkeleton />}
+									{!isLoading && rows.length === 0 && <EmptyFolder filtered={!!searchParams.type} />}
+									{mode === "grid" && rows.length > 0 && (
+										<div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2 p-3 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
+											{rows.map(r => (
+												<FileGridItem key={r.id} file={r.original} refresh={() => void refresh()} modified={when(r.original)} />
+											))}
+										</div>
+									)}
+									{mode === "list" && rows.length > 0 && (
+										<div className="flex flex-col">
+											{rows.map(r => (
+												<FileListItem key={r.id} file={r.original} refresh={() => void refresh()} modified={when(r.original)} />
+											))}
+										</div>
+									)}
+									{mode === "details" && rows.length > 0 && (
+										<Table>
+											<TableHeader className="sticky top-0 z-10 select-none bg-background">
+												{table.getHeaderGroups().map(headerGroup => (
+													<TableRow key={headerGroup.id} className="border-b border-border/40 select-none hover:bg-transparent">
+														{headerGroup.headers.map(header => (
+															<TableHead
+																key={header.id}
+																className={cn(
+																	"h-9 whitespace-nowrap px-2 select-none first:pl-4",
+																	header.id !== "name" && "hidden md:table-cell"
+																)}
+																style={{ width: FIXED_HEADERS.has(header.id) ? `${header.getSize()}px` : undefined }}
+															>
+																{header.isPlaceholder
+																	? null
+																	: flexRender(header.column.columnDef.header, header.getContext())}
+															</TableHead>
+														))}
+														<TableHead className="h-9 w-[50px] px-2" />
+													</TableRow>
+												))}
+											</TableHeader>
+											<TableBody className="select-none">
+												{rows.map(row => (
+													<FileDetailsRow key={row.id} row={row} refresh={() => void refresh()} />
+												))}
+											</TableBody>
+										</Table>
+									)}
+								</div>
+							</EmptyAreaContextMenu>
+						</DragNDropUploader>
 					)}
-				</FileToolbar>
-				{error && isReconnectRequired(error) ? (
-					<ReconnectStorage clientInvalid={isGoogleClientInvalid(error)} />
-				) : error ? (
-					<ServiceUnavailable
-						onRetry={refetch}
-						{...(isServiceUnavailable(error) ? {} : { message: "We couldn't load this folder. Please try again." })}
-					/>
-				) : (
-					<DragNDropUploader>
-						<EmptyAreaContextMenu refresh={() => void refresh()}>
-							{/* h-0 is required to make the view scrollable */}
-							<div className="h-0 min-h-full w-full overflow-auto pb-5">
-								{isLoading && <FileListSkeleton />}
-								{!isLoading && rows.length === 0 && <EmptyFolder filtered={!!searchParams.type} />}
-								{mode === "grid" && rows.length > 0 && (
-									<div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2 p-3 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
-										{rows.map(r => (
-											<FileGridItem key={r.id} file={r.original} refresh={() => void refresh()} modified={when(r.original)} />
-										))}
-									</div>
-								)}
-								{mode === "list" && rows.length > 0 && (
-									<div className="flex flex-col">
-										{rows.map(r => (
-											<FileListItem key={r.id} file={r.original} refresh={() => void refresh()} modified={when(r.original)} />
-										))}
-									</div>
-								)}
-								{mode === "details" && rows.length > 0 && (
-									<Table>
-										<TableHeader className="sticky top-0 z-10 select-none bg-background">
-											{table.getHeaderGroups().map(headerGroup => (
-												<TableRow key={headerGroup.id} className="border-b border-border/40 select-none hover:bg-transparent">
-													{headerGroup.headers.map(header => (
-														<TableHead
-															key={header.id}
-															className={cn(
-																"h-9 whitespace-nowrap px-2 select-none first:pl-4",
-																header.id !== "name" && "hidden md:table-cell"
-															)}
-															style={{ width: FIXED_HEADERS.has(header.id) ? `${header.getSize()}px` : undefined }}
-														>
-															{header.isPlaceholder
-																? null
-																: flexRender(header.column.columnDef.header, header.getContext())}
-														</TableHead>
-													))}
-													<TableHead className="h-9 w-[50px] px-2" />
-												</TableRow>
-											))}
-										</TableHeader>
-										<TableBody className="select-none">
-											{rows.map(row => (
-												<FileDetailsRow key={row.id} row={row} refresh={() => void refresh()} />
-											))}
-										</TableBody>
-									</Table>
-								)}
-							</div>
-						</EmptyAreaContextMenu>
-					</DragNDropUploader>
-				)}
-			</div>
+				</div>
+			</FileSelectionProvider>
 		</DownloadProvider>
 	);
+}
+
+/** The toolbar, or the selection bar while something is selected. */
+function ToolbarOrSelection({ children }: { children: React.ReactNode }) {
+	const selection = useFileSelection();
+	if (selection && selection.count > 0) return <SelectionBar />;
+	return <>{children}</>;
 }
 
 const FIXED_HEADERS = new Set(["tags", "size", "modifiedTime"]);

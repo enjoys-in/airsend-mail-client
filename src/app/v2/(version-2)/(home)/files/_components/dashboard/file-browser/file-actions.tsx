@@ -10,12 +10,21 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { FILE_MENU } from "./file-menu-items";
+import { FILE_MENU, type FileMenuEntry } from "./file-menu-items";
 import type { FileItemActions } from "./use-file-item-actions";
 import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "./menu-styles";
 
 /** The "⋮" button of a file: the same items as its right-click menu. The item renders `actions.dialogs`. */
-export function FileActions({ actions, className }: { actions: FileItemActions; className?: string }) {
+export function FileActions({
+	actions,
+	entries,
+	className,
+}: {
+	actions: FileItemActions;
+	/** Instead of the item's own menu (the selection's menu while several are selected). */
+	entries?: FileMenuEntry[];
+	className?: string;
+}) {
 	return (
 		<div className={cn("flex w-fit items-center justify-start", className)} onClick={e => e.stopPropagation()}>
 			<DropdownMenu>
@@ -30,7 +39,7 @@ export function FileActions({ actions, className }: { actions: FileItemActions; 
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className={MENU_CONTENT}>
-					{FILE_MENU(actions).map((entry, i) =>
+					{(entries ?? FILE_MENU(actions)).map((entry, i) =>
 						entry === "separator" ? (
 							<DropdownMenuSeparator key={i} className={MENU_SEPARATOR} />
 						) : (
