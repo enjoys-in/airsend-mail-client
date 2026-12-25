@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatBot, persistencePlugin } from "@enjoys/react-chatbot-plugin";
+import { ChatBot, persistencePlugin, type MarkdownOptions } from "@enjoys/react-chatbot-plugin";
 import { Component, useMemo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -22,6 +22,13 @@ import {
 const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/workspace/calls"];
 
 const ACTIONS = { "submit-support": submitFromChat };
+
+/** Since 3.2 the chat's Markdown keeps only https links clickable. Every answer links to this site, so allow just
+ *  this host, and plain http only when the site itself is served over http (a local dev server). */
+const MARKDOWN: MarkdownOptions =
+  typeof window === "undefined"
+    ? {}
+    : { allowedDomains: [window.location.hostname], allowHttp: window.location.protocol === "http:" };
 
 /** A failing help widget must never take the page down: it just disappears (and logs). */
 class SupportChatBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -74,7 +81,7 @@ function SupportChatWidget() {
       greetingResponse={SUPPORT_GREETING}
       fallbackMessage={supportFallback}
       botAvatar={botAvatar}
-      markdown
+      markdown={MARKDOWN}
       typingDelay={400}
       enableEmoji
       position="bottom-right"
