@@ -1,4 +1,5 @@
-import { AlertCircle, Check, Edit, Loader2, MoreVertical, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { AlertCircle, Check, Edit, Loader2, MoreVertical, Plus, RefreshCw, Settings2, Trash2, X } from "lucide-react";
+import { EditStorageDialog } from "./edit-storage-dialog";
 import { nicknameSchema, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useEffect, useRef, useState } from "react";
@@ -156,6 +157,7 @@ export function OrgStorageSection({
 	const [isSaving, setIsSaving] = useState(false);
 	const [successStates, setSuccessStates] = useState<Set<string>>(new Set());
 	const [removing, setRemoving] = useState<LimitedAccessAccount | null>(null);
+	const [editingAccount, setEditingAccount] = useState<LimitedAccessAccount | null>(null);
 
 	const handleEdit = (account: LimitedAccessAccount) => {
 		setEditing({ id: account.id, nickname: account.nickname || "" });
@@ -284,9 +286,33 @@ export function OrgStorageSection({
 									)}
 								</div>
 							)}
-							<p className="mt-0.5 truncate text-xs text-muted-foreground">
-								{providerLabel(account.providerId)} · Added{" "}
-								{account.createdAt ? new Date(account.createdAt).toLocaleDateString() : "N/A"}
+							<p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+								<span>{providerLabel(account.providerId)}</span>
+								{account.providerId === "telegram" && account.hints?.chatTitle && (
+									<>
+										<span aria-hidden>·</span>
+										<span className="truncate">{account.hints.chatTitle}</span>
+									</>
+								)}
+								{account.providerId === "telegram" && account.hints?.chatType && (
+									<Badge variant="secondary" className="h-4 px-1 text-[10px] font-normal">
+										{account.hints.chatType === "channel" ? "Channel" : "Group"}
+									</Badge>
+								)}
+								{account.providerId === "s3" && account.hints?.bucketName && (
+									<>
+										<span aria-hidden>·</span>
+										<span className="truncate">{account.hints.bucketName}</span>
+									</>
+								)}
+								{account.providerId === "google" && account.hints?.email && (
+									<>
+										<span aria-hidden>·</span>
+										<span className="truncate">{account.hints.email}</span>
+									</>
+								)}
+								<span aria-hidden>·</span>
+								<span>Added {account.createdAt ? new Date(account.createdAt).toLocaleDateString() : "N/A"}</span>
 							</p>
 						</div>
 						{canManage && account.needsReconnect && account.providerId === "google" && (
@@ -297,6 +323,7 @@ export function OrgStorageSection({
 								account={account}
 								settingDefault={isSettingDefault === account.id}
 								onRename={() => handleEdit(account)}
+								onEdit={() => setEditingAccount(account)}
 								onSetDefault={() => onSetDefault(account.id)}
 								onRemove={() => setRemoving(account)}
 							/>
@@ -304,6 +331,7 @@ export function OrgStorageSection({
 					</li>
 				))}
 			</ul>
+			<EditStorageDialog account={editingAccount} onClose={() => setEditingAccount(null)} />
 			<RemoveStorageDialog
 				account={removing}
 				onClose={() => setRemoving(null)}
@@ -321,12 +349,14 @@ function StorageRowMenu({
 	account,
 	settingDefault,
 	onRename,
+	onEdit,
 	onSetDefault,
 	onRemove,
 }: {
 	account: LimitedAccessAccount;
 	settingDefault: boolean;
 	onRename: () => void;
+	onEdit: () => void;
 	onSetDefault: () => void;
 	onRemove: () => void;
 }) {
@@ -352,6 +382,9 @@ function StorageRowMenu({
 				)}
 				<DropdownMenuItem className={cn(MENU_ITEM, "cursor-pointer")} onClick={onRename}>
 					<Edit /> Rename
+				</DropdownMenuItem>
+				<DropdownMenuItem className={cn(MENU_ITEM, "cursor-pointer")} onClick={onEdit}>
+					<Settings2 /> Edit storage
 				</DropdownMenuItem>
 				<DropdownMenuSeparator className={MENU_SEPARATOR} />
 				<DropdownMenuItem

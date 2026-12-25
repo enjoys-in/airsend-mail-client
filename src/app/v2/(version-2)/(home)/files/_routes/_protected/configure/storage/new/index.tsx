@@ -10,6 +10,7 @@ import {
 	useConnectGoogle,
 	useGoogleConnectReturn,
 	useGoogleDriveAvailable,
+	useStorageProviders,
 } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { S3_SERVICES } from "@/app/v2/(version-2)/(home)/files/_lib/s3-services";
@@ -23,6 +24,9 @@ const rowClass =
 
 function ChooseStorageKind() {
 	const googleAvailable = useGoogleDriveAvailable();
+	// Only when the server says so (an older server has no GET /api/providers: Telegram stays offered as before).
+	const { data: providers } = useStorageProviders();
+	const telegramUnavailable = providers?.find(p => p.id === "telegram")?.available === false;
 	const [googleError, setGoogleError] = useState<string | null>(null);
 	// Google sends the browser back here after the consent screen.
 	useGoogleConnectReturn(setGoogleError);
@@ -64,13 +68,19 @@ function ChooseStorageKind() {
 					<CardDescription>Keep files in a chat or channel through your own bot.</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<Link to="/configure/storage/new/telegram" className={rowClass}>
-						<span className="flex min-w-0 flex-1 flex-col">
-							<span className="text-sm font-medium">Connect a Telegram chat</span>
-							<span className="text-muted-foreground text-xs">Needs a bot token and the chat or channel ID</span>
-						</span>
-						<ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
-					</Link>
+					{telegramUnavailable ? (
+						<p className="rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+							Telegram storage isn&apos;t set up on this files server.
+						</p>
+					) : (
+						<Link to="/configure/storage/new/telegram" className={rowClass}>
+							<span className="flex min-w-0 flex-1 flex-col">
+								<span className="text-sm font-medium">Connect a Telegram group or channel</span>
+								<span className="text-muted-foreground text-xs">Needs a bot token and the group or channel</span>
+							</span>
+							<ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
+						</Link>
+					)}
 				</CardContent>
 			</Card>
 
