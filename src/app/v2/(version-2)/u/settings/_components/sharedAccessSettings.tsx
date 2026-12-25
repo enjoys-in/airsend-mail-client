@@ -14,6 +14,7 @@ import { API } from "@/lib/api/handler";
 import { useMailStore } from "@/store/mails";
 import { useCachedQuery } from "@/hooks/use-cached-query";
 import { cacheKey } from "@/lib/cache";
+import { mailboxTitle } from "@/lib/mail/mailbox-aliases";
 
 type ShareRole = "read" | "manage" | "send_as";
 type ScopeType = "mailbox" | "folders";
@@ -230,7 +231,7 @@ export default function SharedAccessSettings({ email }: { email: string }) {
                                                     checked={selectedFolders.includes(id)}
                                                     onCheckedChange={() => toggleFolder(id)}
                                                 />
-                                                <span className="truncate">{f.title || f.path}</span>
+                                                <span className="truncate">{mailboxTitle(f)}</span>
                                             </label>
                                         );
                                     })}

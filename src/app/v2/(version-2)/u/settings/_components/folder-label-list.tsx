@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { API } from "@/lib/api/handler"
 import { MailLablesType, type MailBoxListAPIResponse } from "@/lib/types/MailBoxListResponse.interface"
 import { useMailStore } from "@/store/mails"
+import { isAliasFolder, reservedMailboxMessage } from "@/lib/mail/mailbox-aliases"
 
 type Kind = "FOLDER" | "LABEL"
 const DEFAULT_COLOR = "#6366f1"
@@ -39,7 +40,7 @@ export function FolderLabelList({ kind }: { kind: Kind }) {
     API.fetchUserFolderLabels(kind === "FOLDER" ? MailLablesType.FOLDER : MailLablesType.LABEL)
       .then(({ data }) => {
         if (cancelled) return
-        const list = data?.success && Array.isArray(data.result) ? data.result.filter((f) => !f.is_system) : []
+        const list = data?.success && Array.isArray(data.result) ? data.result.filter((f) => !f.is_system && !isAliasFolder(f)) : []
         setItems(list)
       })
       .catch(() => !cancelled && setItems([]))
@@ -63,6 +64,9 @@ export function FolderLabelList({ kind }: { kind: Kind }) {
   const create = () => run(async () => {
     const title = newTitle.trim()
     if (!title) return
+    // "Trash", "Junk", "Sent Items" … are system mailboxes (the API answers 400 reserved_mailbox_name)
+    const reserved = reservedMailboxMessage(title)
+    if (reserved) throw { response: { data: { message: reserved } } }
     const { data } = await API.createFolder({ title, type: kind, color: newColor })
     if (!data?.success) throw { response: { data } }
     publish([...(items ?? []), data.result])
@@ -71,6 +75,8 @@ export function FolderLabelList({ kind }: { kind: Kind }) {
   }, `Could not create the ${noun}`)
 
   const update = (item: MailBoxListAPIResponse, changes: { title?: string; color?: string }) => run(async () => {
+    const reserved = changes.title ? reservedMailboxMessage(changes.title) : null
+    if (reserved) throw { response: { data: { message: reserved } } }
     const { data } = await API.updateFolder(item.id, changes)
     if (!data?.success) throw { response: { data } }
     publish((items ?? []).map((i) => (i.id === item.id ? { ...i, ...data.result } : i)))

@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import { useMailStore } from "@/store/mails"
 import type { RuleActionType, RuleField } from "@/lib/types/mail-rules"
+import { canonicalMailboxPath, canonicalSystemPath, SYSTEM_MAILBOX_LABELS } from "@/lib/mail/mailbox-aliases"
 
 /** The condition fields the mail server evaluates. */
 export const LIVE_FIELDS: RuleField[] = ["from", "to", "cc", "subject", "body", "header", "has_attachment", "size"]
@@ -24,10 +25,10 @@ export const LIVE_ACTIONS: RuleActionType[] = [
   "stop",
 ]
 
-/** Canonical server paths (trash is "deleted", junk is "spam") → display label. */
-export const SYSTEM_FOLDER_LABELS: Record<string, string> = { inbox: "Inbox", archive: "Archive", spam: "Spam", deleted: "Trash" }
-/** Mailboxes a rule never moves mail into; trash and spam have their own actions. */
-const NOT_TARGETS = new Set(["sent", "drafts", "outbox", "snoozed", "scheduled", "deleted", "spam", "trash", "junk"])
+/** Canonical server paths (trash is "deleted", junk is "spam") → display label (lib/mail/mailbox-aliases). */
+export const SYSTEM_FOLDER_LABELS: Record<string, string> = { ...SYSTEM_MAILBOX_LABELS }
+/** Mailboxes a rule never moves mail into (canonical paths); trash and spam have their own actions. */
+const NOT_TARGETS = new Set(["sent", "drafts", "outbox", "snoozed", "scheduled", "deleted", "spam"])
 
 export interface RuleTarget {
   path: string
@@ -46,7 +47,9 @@ export function useRuleTargets() {
   const folders = useMemo<RuleTarget[]>(() => {
     const seen = new Set<string>()
     const out: RuleTarget[] = []
-    const add = (path: string | undefined, label: string | undefined) => {
+    const add = (raw: string | undefined, label: string | undefined) => {
+      // "Junk" / "Trash" are the Spam / Trash mailboxes: one entry, by the system path
+      const path = canonicalMailboxPath(raw)
       const key = path?.toLowerCase()
       if (!path || !key || seen.has(key) || NOT_TARGETS.has(key)) return
       seen.add(key)
@@ -67,7 +70,8 @@ export function useRuleTargets() {
   return { folders, labels }
 }
 
-/** A folder path's display name ("deleted" → "Trash"). */
+/** A folder path's display name ("deleted" and "trash" → "Trash", "junk" → "Spam"). */
 export function folderDisplayName(path: string, folders: RuleTarget[]): string {
-  return SYSTEM_FOLDER_LABELS[path.toLowerCase()] ?? folders.find((f) => f.path === path)?.label ?? path
+  const system = canonicalSystemPath(path)
+  return (system && SYSTEM_FOLDER_LABELS[system]) ?? folders.find((f) => f.path === path)?.label ?? path
 }

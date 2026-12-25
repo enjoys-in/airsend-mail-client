@@ -14,6 +14,7 @@ import { runMailAction, senderAddress } from "@/lib/mail/mail-actions"
 import { useMailDialogStore, type MailDialog } from "@/lib/mail/mail-dialogs"
 import { blockedActionText, useBlockedAction } from "@/lib/mail/blocked-action"
 import { useMailStore } from "@/store/mails"
+import { canonicalMailboxPath } from "@/lib/mail/mailbox-aliases"
 import { getDecryptedFields } from "../u/mail/[folder]/[message_id]/_components/use-mail-actions"
 import { useMoveTargets } from "../u/mail/[folder]/_components/mail-menu-items"
 
@@ -46,7 +47,7 @@ export function MailActionDialogs() {
 
 function MoveDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "move" }>; onDone: () => void }) {
   const targets = useMoveTargets().filter(
-    (t) => ![dialog.currentFolder.toLowerCase(), "snoozed"].includes(t.path.toLowerCase()),
+    (t) => ![canonicalMailboxPath(dialog.currentFolder).toLowerCase(), "snoozed"].includes(canonicalMailboxPath(t.path).toLowerCase()),
   )
   const [busy, setBusy] = useState(false)
 

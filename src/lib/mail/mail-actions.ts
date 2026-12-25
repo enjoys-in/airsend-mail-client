@@ -22,6 +22,7 @@ import { useMailStore } from "@/store/mails";
 import { getDecryptedFields, openComposeFor } from "@/app/v2/(version-2)/u/mail/[folder]/[message_id]/_components/use-mail-actions";
 import { loadRawMail } from "./load-raw-mail";
 import { useMailDialogStore } from "./mail-dialogs";
+import { canonicalMailboxPath } from "./mailbox-aliases";
 
 export interface MailActionRequest {
   action: string;
@@ -366,7 +367,8 @@ export async function runMailAction(
       const data: MailEventData = {
         action: action as MailEventData["action"],
         message_id: ids,
-        ...(request.folder_path && { folder_path: request.folder_path }),
+        // A move to "trash" / "junk" is one to the Trash / Spam mailbox
+        ...(request.folder_path && { folder_path: canonicalMailboxPath(request.folder_path) }),
         ...(request.label && { label: request.label }),
         ...(request.until && { until: request.until }),
         ...(action === "unspam" && request.allow && { allow: request.allow }),

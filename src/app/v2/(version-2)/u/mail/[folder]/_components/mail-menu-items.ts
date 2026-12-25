@@ -38,6 +38,7 @@ import {
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import type { MailActionRequest } from "@/lib/mail/mail-actions";
 import { useMailStore } from "@/store/mails";
+import { canonicalMailboxPath, mailboxTitle } from "@/lib/mail/mailbox-aliases";
 
 export type MailMenuRequest = Omit<MailActionRequest, "message_id">;
 
@@ -114,11 +115,19 @@ export function buildMailMenu({
   labels: MailLabel[];
 }): MailMenuEntry[] {
   const tags = new Set(mail.tags ?? []);
-  const current = folder.toLowerCase();
-  // Snoozing needs a time, so the snoozed folder is not a move target.
-  const targets = (moveTargets.length ? moveTargets : DEFAULT_MOVE_TARGETS).filter(
-    (t) => t.path.toLowerCase() !== current && t.path.toLowerCase() !== "snoozed",
-  );
+  // "trash" / "junk" on screen are the Trash and Spam mailboxes
+  const current = canonicalMailboxPath(folder).toLowerCase();
+  // Snoozing needs a time, so the snoozed folder is not a move target. One entry per mailbox: an alias path
+  // ("trash") is the system one ("deleted").
+  const seen = new Set<string>();
+  const targets = (moveTargets.length ? moveTargets : DEFAULT_MOVE_TARGETS)
+    .map((t) => ({ ...t, path: canonicalMailboxPath(t.path) }))
+    .filter((t) => {
+      const path = t.path.toLowerCase();
+      if (path === current || path === "snoozed" || seen.has(path)) return false;
+      seen.add(path);
+      return true;
+    });
   const sep = (key: string): MailMenuEntry => ({ type: "separator", key });
 
   return [
@@ -230,7 +239,7 @@ export function useMoveTargets(): MoveTarget[] {
   const mailboxes = useMailStore((s) => s.all_mailbox);
   const folders = useMailStore((s) => s.all_folders);
   return useMemo(
-    () => [...(mailboxes ?? []), ...(folders ?? [])].map((f) => ({ path: f.path, title: f.title || f.path })),
+    () => [...(mailboxes ?? []), ...(folders ?? [])].map((f) => ({ path: f.path, title: mailboxTitle(f) })),
     [mailboxes, folders],
   );
 }
