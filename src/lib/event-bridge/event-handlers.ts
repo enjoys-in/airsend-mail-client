@@ -6,6 +6,7 @@
 
 import { airsendDB, db, mailKeyOf } from '@/db';
 import { markCurrentListStale, modifyFolderRows, shiftFolderCount, syncFolderLabels } from '@/db/mailbox-sync';
+import { syncEventCountsApply } from '@/lib/mail/mailbox-rows';
 import { BridgeEvent } from './constants';
 import type {
   MessageMovedPayload,
@@ -19,9 +20,14 @@ import type {
 
 // ─── Mailbox Count Helpers ───
 
-/** Socket events are about the signed-in account's own mail: its own folder rows change. */
-async function incrementMailboxCount(folderPath: string, field: 'unread_count' | 'total_count', delta: number = 1): Promise<void> {
-  await shiftFolderCount(folderPath, field, delta, airsendDB.getMailAccount());
+/**
+ * A socket event changes counts only when it is about the signed-in account's own mailbox (`mailbox`,
+ * set by the bridge): never the own rows from another mailbox's event (see syncEventCountsApply).
+ */
+async function incrementMailboxCount(mailbox: string | undefined, folderPath: string, field: 'unread_count' | 'total_count', delta: number = 1): Promise<void> {
+  const viewer = airsendDB.getMailAccount();
+  if (!syncEventCountsApply(mailbox, viewer)) return;
+  await shiftFolderCount(folderPath, field, delta, viewer);
 }
 
 // ─── Payload helpers ───
@@ -60,7 +66,7 @@ function targetFolderOf(p: AnyMessagePayload): string | undefined {
  * A mail not cached here can't be placed in the destination's cached list, so that list is marked
  * stale and fetched once the next time it is opened.
  */
-async function moveMails(p: AnyMessagePayload, toFolder: string | undefined): Promise<void> {
+async function moveMails(p: AnyMessagePayload, toFolder: string | undefined, mailbox: string | undefined): Promise<void> {
   const ids = [...new Set(messageIdsOf(p))];
   if (ids.length === 0) return;
 
@@ -108,8 +114,8 @@ async function moveMails(p: AnyMessagePayload, toFolder: string | undefined): Pr
   }
   if (deleteKeys.length > 0) await db.mails.bulkDelete(deleteKeys as any);
   for (const { path, total, unread } of deltas.values()) {
-    if (total) await incrementMailboxCount(path, 'total_count', total);
-    if (unread) await incrementMailboxCount(path, 'unread_count', unread);
+    if (total) await incrementMailboxCount(mailbox, path, 'total_count', total);
+    if (unread) await incrementMailboxCount(mailbox, path, 'unread_count', unread);
   }
   // Mail this browser never cached (e.g. a snoozed mail waking up into the inbox): both lists are fetched on
   // their next open, and the one on screen at once (ClientMailCard).
@@ -125,17 +131,17 @@ async function setOnMails(p: AnyMessagePayload, changes: Record<string, unknown>
 
 const handleMessageDeleted: EventHandler<AnyMessagePayload> = async (event) => {
   // Soft or hard delete: either way it leaves the list it was in; the trash list is fetched on next open.
-  await moveMails(event.payload, undefined);
+  await moveMails(event.payload, undefined, event.mailbox);
   await markCurrentListStale([TRASH_FOLDER]);
 };
 
 const handleMessageTrashed: EventHandler<AnyMessagePayload> = async (event) => {
-  await moveMails(event.payload, TRASH_FOLDER);
+  await moveMails(event.payload, TRASH_FOLDER, event.mailbox);
 };
 
 const handleMessageMoved: EventHandler<AnyMessagePayload> = async (event) => {
   const target = targetFolderOf(event.payload);
-  await moveMails(event.payload, target);
+  await moveMails(event.payload, target, event.mailbox);
   // The server picked the destination (e.g. unarchive): any list may now hold these mails
   if (!target) await markCurrentListStale();
 };
@@ -165,12 +171,12 @@ const handleMessageSent: EventHandler<AnyMessagePayload> = async (event) => {
 const handleMessageSpam: EventHandler<AnyMessagePayload> = async (event) => {
   // "block" also maps to message.spam but leaves the mail where it is.
   if (event.payload?.action === 'block') return;
-  await moveMails(event.payload, 'spam');
+  await moveMails(event.payload, 'spam', event.mailbox);
 };
 
 const handleMessageNotSpam: EventHandler<AnyMessagePayload> = async (event) => {
   if (event.payload?.action === 'unblock') return;
-  await moveMails(event.payload, targetFolderOf(event.payload) ?? 'inbox');
+  await moveMails(event.payload, targetFolderOf(event.payload) ?? 'inbox', event.mailbox);
 };
 
 // ─── Flag Handlers ───
@@ -181,7 +187,7 @@ const readState = (isRead: boolean): EventHandler<AnyMessagePayload> => async (e
     const existing = await airsendDB.getItemByKey('mails', id);
     await airsendDB.updateItem('mails', id, { is_read: isRead });
     if (existing && !!existing.is_read !== isRead) {
-      await incrementMailboxCount(existing.folder ?? sourceFolderOf(event.payload), 'unread_count', isRead ? -1 : 1);
+      await incrementMailboxCount(event.mailbox, existing.folder ?? sourceFolderOf(event.payload), 'unread_count', isRead ? -1 : 1);
     }
   }
 };
@@ -236,8 +242,9 @@ const handleDraftDeleted: EventHandler<DraftPayload> = async (event) => {
 // A folder was created, renamed or deleted (here, in another tab or by an IMAP client): the server
 // pushed a change of the folder list, so the list is fetched into IndexedDB (the sidebar reads it live).
 // Not awaited: the events of a replay share the one request that is running.
-const resyncFolderList: EventHandler<FolderCreatedPayload | FolderRenamedPayload> = async () => {
-  void syncFolderLabels(airsendDB.getMailAccount());
+const resyncFolderList: EventHandler<FolderCreatedPayload | FolderRenamedPayload> = async (event) => {
+  const viewer = airsendDB.getMailAccount();
+  if (syncEventCountsApply(event.mailbox, viewer)) void syncFolderLabels(viewer);
 };
 
 const handleFolderCreated = resyncFolderList;
@@ -249,7 +256,9 @@ const handleFolderEmptied: EventHandler<FolderEmptiedPayload> = async (event) =>
   // Delete all mails in that folder (mail records carry `folder`; case differs between sources)
   const folder = (payload.folderName ?? '').toLowerCase();
   await db.mails.filter((m) => (m.folder ?? '').toLowerCase() === folder && airsendDB.ownsMail(m)).delete();
-  await modifyFolderRows(payload.folderName, (mailbox) => { mailbox.total_count = 0; mailbox.unread_count = 0; mailbox.read_count = 0; }, airsendDB.getMailAccount());
+  const viewer = airsendDB.getMailAccount();
+  if (!syncEventCountsApply(event.mailbox, viewer)) return;
+  await modifyFolderRows(payload.folderName, (mailbox) => { mailbox.total_count = 0; mailbox.unread_count = 0; mailbox.read_count = 0; }, viewer);
 };
 
 // ─── Label Handlers ───

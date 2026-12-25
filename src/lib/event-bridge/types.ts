@@ -15,6 +15,10 @@ export interface SyncEvent<T = unknown> {
   source: EventSource;
   /** Redis stream id of the event (sync:stream:<email>): the replay cursor. */
   streamId?: string;
+  /** The stream's mailbox: sent on replayed events only (live ones go to that mailbox's room). */
+  userId?: string;
+  /** Set by the bridge: the mailbox the event is about (userId, else the mailbox this socket registered). */
+  mailbox?: string;
 }
 
 export type EventSource = 'web' | 'imap' | 'smtp' | 'system' | 'api';

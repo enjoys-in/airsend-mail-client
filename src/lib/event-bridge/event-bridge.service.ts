@@ -22,6 +22,7 @@ import { eventHandlerMap } from './event-handlers';
 import { optimisticQueue } from './optimistic';
 import { EventDeduplicator } from './deduplicator';
 import { eventBus } from '@/lib/event-bus';
+import { syncEventMailbox } from '@/lib/mail/mailbox-rows';
 import { CustomEventKey } from '@/hooks/use-custom-event';
 import type {
   SyncEvent,
@@ -282,6 +283,9 @@ class EventBridgeService implements IEventBridgeService {
     if (cursorId && isStreamIdAfter(cursorId, this.lastSeenId)) {
       this.lastSeenId = cursorId;
     }
+
+    // The mailbox it is about: handlers change counts only for the signed-in account's own mailbox
+    event.mailbox = syncEventMailbox(event, this.email);
 
     // Find and execute handler
     const handler = eventHandlerMap[event.type as BridgeEvent];

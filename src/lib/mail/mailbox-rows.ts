@@ -251,3 +251,39 @@ export function toSharedItems(mailboxes: readonly SharedMailboxRow[], folders: r
       }
     })
 }
+
+// ─── Which rows a count change may touch ───
+
+/** Rows a count change of `mailbox` writes for the signed-in `viewer`. */
+export type FolderRowsTarget = { kind: "own" } | { kind: "shared"; mailbox: string } | { kind: "none" }
+
+/**
+ * `mailbox` is the mailbox the change is about. The viewer's own mailbox: its own rows. Another
+ * mailbox: that shared mailbox's rows, never the own rows (even for a folder of the same path). No
+ * viewer or no mailbox: nothing.
+ */
+export function folderRowsTarget(mailbox: string | null | undefined, viewer: string | null | undefined): FolderRowsTarget {
+  const me = normEmail(viewer)
+  const box = normEmail(mailbox)
+  if (!me || !box) return { kind: "none" }
+  return box === me ? { kind: "own" } : { kind: "shared", mailbox: box }
+}
+
+/**
+ * The mailbox a socket sync event is about. The server's live events name none (they go to the room of
+ * the mailbox the socket registered for); replayed ones carry `userId`, the stream's mailbox. So: the
+ * event's own mailbox when it has one, else the one this socket registered.
+ */
+export function syncEventMailbox(event: { userId?: unknown } | null | undefined, registered: string | null | undefined): string {
+  const named = typeof event?.userId === "string" ? normEmail(event.userId) : ""
+  return named || normEmail(registered)
+}
+
+/**
+ * Counts a socket sync event may change: only the signed-in account's own rows. An event about another
+ * mailbox (a shared one, or an account this socket registered for before a switch) changes no counts;
+ * its counts come with @@SHARED_MAILBOX_UPDATED or the next sync.
+ */
+export function syncEventCountsApply(eventMailbox: string | null | undefined, viewer: string | null | undefined): boolean {
+  return folderRowsTarget(eventMailbox, viewer).kind === "own"
+}

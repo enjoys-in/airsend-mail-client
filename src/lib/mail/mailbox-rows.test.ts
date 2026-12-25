@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import {
   compareById,
   droppedIds,
+  folderRowsTarget,
   ownedMailboxRow,
   sharedRowsToDrop,
   sortById,
   splitMailboxRows,
+  syncEventCountsApply,
+  syncEventMailbox,
   toMailboxRows,
   toSharedItems,
   toSharedRows,
@@ -122,5 +125,37 @@ assert.deepEqual(sharedRowsToDrop(storedShared, rows, "me@x.com"), { mailboxes: 
 assert.deepEqual(sharedRowsToDrop({ mailboxes: [], folders: [] }, rows, "me@x.com"), { mailboxes: [], folders: [] });
 // everything unshared: every row goes
 assert.deepEqual(sharedRowsToDrop(storedShared, { mailboxes: [], folders: [] }, "me@x.com").mailboxes, ["team@x.com", "sales@x.com"]);
+
+// ─── A shared mailbox's events never change the account's own folder counts ───
+
+const viewer = "Me@X.com";
+// count writes of another mailbox go to that shared mailbox's rows, never the own rows of the same path
+assert.deepEqual(folderRowsTarget("me@x.com", viewer), { kind: "own" });
+assert.deepEqual(folderRowsTarget("Team@X.com", viewer), { kind: "shared", mailbox: "team@x.com" });
+assert.deepEqual(folderRowsTarget("", viewer), { kind: "none" });
+assert.deepEqual(folderRowsTarget("me@x.com", ""), { kind: "none" });
+
+// socket sync events: a replayed event names its stream's mailbox (userId); a live one goes to the room this socket
+// registered, so it is about that mailbox
+assert.equal(syncEventMailbox({ userId: "Team@X.com" }, "me@x.com"), "team@x.com");
+assert.equal(syncEventMailbox({}, "Me@X.com"), "me@x.com");
+assert.equal(syncEventMailbox({ userId: 42 }, "me@x.com"), "me@x.com");
+assert.equal(syncEventMailbox(null, null), "");
+
+// Simulate the handlers' count step (event-handlers.ts incrementMailboxCount) on own rows
+const ownInbox = { path: "INBOX", unread_count: 3 };
+const applyUnreadEvent = (event: { userId?: string }, registered: string, delta: number) => {
+  if (syncEventCountsApply(syncEventMailbox(event, registered), viewer)) ownInbox.unread_count += delta;
+};
+applyUnreadEvent({ userId: "team@x.com" }, "me@x.com", +1); // a shared mailbox's replayed event
+applyUnreadEvent({}, "team@x.com", +1); // a live event in a shared mailbox's room
+applyUnreadEvent({ userId: "old@x.com" }, "me@x.com", +1); // a replayed event of another account's stream
+assert.equal(ownInbox.unread_count, 3);
+// the account's own events still count
+applyUnreadEvent({}, "me@x.com", +1);
+applyUnreadEvent({ userId: "ME@x.com" }, "me@x.com", -2);
+assert.equal(ownInbox.unread_count, 2);
+// no account on screen: nothing changes
+assert.equal(syncEventCountsApply("me@x.com", ""), false);
 
 console.log("mailbox-rows: all cases passed");

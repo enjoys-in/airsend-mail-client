@@ -11,7 +11,7 @@
  */
 import { airsendDB, db } from "@/db";
 import { useMailStore } from "@/store/mails";
-import { droppedIds, normEmail, sortById, toMailboxRows, type MailboxRow } from "@/lib/mail/mailbox-rows";
+import { droppedIds, folderRowsTarget, normEmail, sortById, toMailboxRows, type MailboxRow } from "@/lib/mail/mailbox-rows";
 import type { MailBoxListAPIResponse } from "@/lib/types/MailBoxListResponse.interface";
 
 const LIST_MAX_AGE_MS = 30 * 60 * 1000;
@@ -90,12 +90,13 @@ export async function modifyFolderRows(path: string | null | undefined, change: 
     const viewer = normEmail(airsendDB.getMailAccount());
     const folder = (path ?? "").toLowerCase();
     if (!viewer || !folder) return;
-    const target = normEmail(mailbox === undefined ? useMailStore.getState().activeSharedMailbox : mailbox) || viewer;
-    if (target !== viewer) {
-        // A mailbox shared with the account: its folder rows (shared_mailbox_folders)
+    const target = folderRowsTarget(normEmail(mailbox === undefined ? useMailStore.getState().activeSharedMailbox : mailbox) || viewer, viewer);
+    if (target.kind === "none") return;
+    if (target.kind === "shared") {
+        // A mailbox shared with the account: its folder rows (shared_mailbox_folders), never the own ones
         await db.shared_mailbox_folders
             .where("[viewer+mailbox]")
-            .equals([viewer, target])
+            .equals([viewer, target.mailbox])
             .and((f) => (f.path ?? "").toLowerCase() === folder)
             .modify((f) => change(f))
             .catch(() => { });
