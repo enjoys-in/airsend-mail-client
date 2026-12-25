@@ -121,6 +121,7 @@ export type S3Edit = {
 	region?: string;
 	endpoint?: string | null;
 	bucketName?: string;
+	forcePathStyle?: boolean;
 };
 export type GoogleEdit = { nickname?: string | null };
 

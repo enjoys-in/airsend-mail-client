@@ -4,6 +4,7 @@ import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
@@ -132,6 +133,26 @@ export function S3AccountForm({ service = getS3Service("aws"), onSuccess, onCanc
 				<p className="text-muted-foreground text-xs">{service.endpointHint}</p>
 				<FieldError error={errors.endpoint?.message} />
 			</div>
+
+			<Controller
+				name="forcePathStyle"
+				control={control}
+				render={({ field }) => (
+					<div className="flex items-start gap-2">
+						<Checkbox
+							id="forcePathStyle"
+							checked={!!field.value}
+							// Unchecked is left out of the request (the server's default).
+							onCheckedChange={checked => field.onChange(checked === true ? true : undefined)}
+							disabled={isLoading}
+							className="mt-0.5"
+						/>
+						<Label htmlFor="forcePathStyle" className="text-sm font-normal leading-snug">
+							Use path-style URLs (needed for MinIO and some S3-compatible servers)
+						</Label>
+					</div>
+				)}
+			/>
 
 			<div className="space-y-2">
 				<Label htmlFor="nickname">Account Nickname (Optional)</Label>

@@ -19,6 +19,7 @@ export const accountHintsSchema = z.object({
 	region: z.string().nullish(),
 	endpoint: z.string().nullish(),
 	accessKeyIdHint: z.string().nullish(),
+	forcePathStyle: z.boolean().nullish(),
 	email: z.string().nullish(),
 });
 
@@ -47,6 +48,8 @@ export const createS3AccountSchema = z.object({
 	region: z.string().min(1, "Region is required"),
 	bucketName: z.string().min(1, "Bucket name is required"),
 	endpoint: z.url().optional(),
+	// Path-style URLs (bucket in the path), which MinIO and some S3-compatible servers need. Sent only when turned on.
+	forcePathStyle: z.boolean().optional(),
 	nickname: nicknameSchema,
 });
 

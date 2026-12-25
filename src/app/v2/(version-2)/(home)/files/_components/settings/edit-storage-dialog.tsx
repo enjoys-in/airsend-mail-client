@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
 	FilesDialog,
 	FilesDialogBody,
@@ -72,6 +73,7 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 	const [secretAccessKey, setSecretAccessKey] = useState("");
 	const [region, setRegion] = useState(hints.region ?? "");
 	const [endpoint, setEndpoint] = useState(hints.endpoint ?? "");
+	const [forcePathStyle, setForcePathStyle] = useState(!!hints.forcePathStyle);
 
 	const isTelegram = account.providerId === "telegram";
 	const isS3 = account.providerId === "s3";
@@ -123,6 +125,7 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 			if (region.trim() && region.trim() !== (hints.region ?? "")) out.region = region.trim();
 			// An emptied endpoint removes it.
 			if (endpoint.trim() !== (hints.endpoint ?? "")) out.endpoint = endpoint.trim();
+			if (forcePathStyle !== !!hints.forcePathStyle) out.forcePathStyle = forcePathStyle;
 		}
 		return out;
 	};
@@ -272,6 +275,18 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 								/>
 								<FieldError error={errors.endpoint} />
 							</div>
+						</div>
+						<div className="flex items-start gap-2">
+							<Checkbox
+								id="edit-forcePathStyle"
+								checked={forcePathStyle}
+								onCheckedChange={checked => setForcePathStyle(checked === true)}
+								disabled={busy}
+								className="mt-0.5"
+							/>
+							<Label htmlFor="edit-forcePathStyle" className="text-sm font-normal leading-snug">
+								Use path-style URLs (needed for MinIO and some S3-compatible servers)
+							</Label>
 						</div>
 						<div className="space-y-1">
 							<Label>Bucket</Label>
