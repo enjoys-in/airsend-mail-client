@@ -3,7 +3,8 @@
  * It is a view of its own, not a mail folder: never read it through get-mails.
  *
  *   GET   /api/v1/scheduled-mails                      → { items }, soonest first
- *   POST  /api/v1/scheduled-mails/:message_id/cancel   → { draft: { message_id, uid } } (back to Drafts, attachments not kept)
+ *   POST  /api/v1/scheduled-mails/:message_id/cancel   → { draft: { message_id, uid, attachments, inline_attachments } }
+ *         (back to Drafts with its uploads; an older API answers without the two lists and keeps no attachments)
  *   PATCH /api/v1/scheduled-mails/:message_id          { is_scheduled: ISO | null } → { item } (null: send now)
  */
 import { isAxiosError } from "axios";
@@ -79,12 +80,63 @@ function refusal(e: unknown, fallback: string): ScheduledMailError {
   return new ScheduledMailError(e instanceof Error ? e.message : fallback, 0);
 }
 
-/** Stops a scheduled mail; it goes back to Drafts. Returns the draft's ids. */
-export async function cancelScheduledMail(messageId: string): Promise<{ message_id: string; uid: string }> {
+/** An upload the draft kept (attachment_links id), as the composer re-attaches it. */
+export interface KeptAttachment {
+  file_id: string;
+  filename: string;
+  contentType: string;
+  size: number;
+}
+
+/** An upload the draft's HTML shows as <img src="cid:…">. */
+export interface KeptInlineImage extends KeptAttachment {
+  cid: string;
+}
+
+export interface CancelledDraft {
+  message_id: string;
+  uid: string;
+  /** false on an older API: the draft lost its attachments and inline images. */
+  kept: boolean;
+  attachments: KeptAttachment[];
+  inline_attachments: KeptInlineImage[];
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CID_RE = /^[A-Za-z0-9][A-Za-z0-9._+@-]{0,127}$/;
+
+function keptList<T extends KeptAttachment>(raw: unknown, withCid: boolean): T[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((a) => a && UUID_RE.test(String(a.file_id)) && (!withCid || CID_RE.test(String(a.cid))))
+    .map((a) => ({
+      file_id: String(a.file_id),
+      filename: String(a.filename || "attachment"),
+      contentType: String(a.contentType || "application/octet-stream"),
+      size: Number(a.size) || 0,
+      ...(withCid ? { cid: String(a.cid) } : {}),
+    })) as T[];
+}
+
+/** Whether this API keeps a cancelled mail's attachments: null until a cancel told. */
+let keepsAttachments: boolean | null = null;
+export const scheduledCancelKeepsAttachments = () => keepsAttachments;
+
+/** Stops a scheduled mail; it goes back to Drafts with its attachments and inline images (an older API drops them). */
+export async function cancelScheduledMail(messageId: string): Promise<CancelledDraft> {
   try {
     const { data } = await instance.post(`/api/v1/scheduled-mails/${encodeURIComponent(messageId)}/cancel`);
     if (!data?.success || !data?.result?.draft) throw new ScheduledMailError(data?.message || "It is already being sent and cannot be cancelled.", 200);
-    return data.result.draft;
+    const draft = data.result.draft;
+    const kept = Array.isArray(draft.attachments) && Array.isArray(draft.inline_attachments);
+    keepsAttachments = kept;
+    return {
+      message_id: String(draft.message_id),
+      uid: String(draft.uid ?? ""),
+      kept,
+      attachments: keptList<KeptAttachment>(draft.attachments, false),
+      inline_attachments: keptList<KeptInlineImage>(draft.inline_attachments, true),
+    };
   } catch (e) {
     throw e instanceof ScheduledMailError ? e : refusal(e, "Could not cancel the scheduled mail");
   }

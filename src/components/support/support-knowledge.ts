@@ -150,7 +150,7 @@ export const TOPICS: Record<TopicId, Topic> = {
     title: "⏰ Scheduled send & undo send",
     lines: [
       "• **Schedule**: in the composer's send menu choose **Schedule send…**: a preset (this afternoon, tomorrow morning, Monday morning…) or any time from 1 minute to 365 days ahead",
-      `• **Change it**: ${link("Scheduled", "/v2/u/scheduled")}: Send now, Reschedule, or Cancel and edit (it goes back to Drafts; add the attachments again)`,
+      `• **Change it**: ${link("Scheduled", "/v2/u/scheduled")}: Send now, Reschedule, or Cancel and edit (it goes back to Drafts with its attachments and images)`,
       "• **Undo send**: you have **5 seconds** after Send: press **Undo** in the message that appears",
     ],
   },

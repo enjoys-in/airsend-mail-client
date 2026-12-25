@@ -21,7 +21,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
-import { cancelScheduledMail, refreshScheduledMails, rescheduleMail, type ScheduledMail } from "@/lib/api/scheduled-mails";
+import {
+  cancelScheduledMail,
+  refreshScheduledMails,
+  rescheduleMail,
+  scheduledCancelKeepsAttachments,
+  type KeptInlineImage,
+  type ScheduledMail,
+} from "@/lib/api/scheduled-mails";
+import { attachmentPreviewUrl } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/use-attachments";
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { ScheduleSendDialog } from "@/app/v2/(version-2)/u/compose/_components/ScheduleSendDialog";
@@ -42,10 +50,31 @@ const when = (iso: string) => {
 
 const display = (raw: string) => raw.replace(/\s*<[^>]+>\s*$/, "").replace(/^"|"$/g, "").trim() || raw;
 
+/**
+ * The draft's images as the composer shows them: each <img src="cid:…"> of a kept inline image points at its upload
+ * again (the in-app preview address, with its file id), so sending the draft sends it inline as before.
+ */
+function showInlineImages(html: string, inline: KeptInlineImage[]): string {
+  if (!inline.length || typeof DOMParser === "undefined") return html;
+  const byCid = new Map(inline.map((i) => [i.cid.toLowerCase(), i]));
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  let changed = false;
+  doc.querySelectorAll("img[src]").forEach((img) => {
+    const src = img.getAttribute("src") ?? "";
+    if (!/^cid:/i.test(src)) return;
+    const hit = byCid.get(src.slice(4).replace(/^<|>$/g, "").toLowerCase());
+    if (!hit) return;
+    img.setAttribute("src", attachmentPreviewUrl(hit.file_id));
+    img.setAttribute("data-file-id", hit.file_id.toLowerCase());
+    changed = true;
+  });
+  return changed ? doc.body.innerHTML : html;
+}
+
 /** Body of the draft a cancelled mail went back to, as HTML for the composer. */
-async function draftBody(messageId: string): Promise<string> {
+async function draftBody(messageId: string, inline: KeptInlineImage[] = []): Promise<string> {
   const parsed = await PostalMime.parse(await loadRawMail(messageId));
-  if (parsed.html) return parsed.html;
+  if (parsed.html) return showInlineImages(parsed.html, inline);
   const text = (parsed.text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return text ? `<p>${text.split(/\r?\n/).join("<br>")}</p>` : "";
 }
@@ -109,7 +138,7 @@ export function ScheduledMailsView() {
       await drop(m.message_id);
       let body: string | null = null;
       try {
-        body = await draftBody(draft.message_id);
+        body = await draftBody(draft.message_id, draft.inline_attachments);
       } catch {
         body = null;
       }
@@ -126,8 +155,11 @@ export function ScheduledMailsView() {
         body,
         from: m.from ? [m.from] : undefined,
         draftMessageId: draft.message_id,
+        attachments: draft.attachments,
       });
-      toast.warning("Cancelled and reopened as a draft. Attachments were not kept: add them again before sending.", { duration: 8000 });
+      // An older API keeps no attachments: say so, they must be added again
+      if (draft.kept) toast.success("Cancelled and reopened as a draft.");
+      else toast.warning("Cancelled and reopened as a draft. Attachments were not kept: add them again before sending.", { duration: 8000 });
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -246,8 +278,14 @@ export function ScheduledMailsView() {
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base">Cancel this scheduled mail?</AlertDialogTitle>
             <AlertDialogDescription>
-              It won&apos;t be sent. It goes back to Drafts and opens in the composer.{" "}
-              <strong>Attachments are not kept</strong>: add them again before you send it.
+              It won&apos;t be sent. It goes back to Drafts and opens in the composer
+              {scheduledCancelKeepsAttachments() === false ? (
+                <>
+                  . <strong>Attachments are not kept</strong>: add them again before you send it.
+                </>
+              ) : (
+                ", with its attachments and images."
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

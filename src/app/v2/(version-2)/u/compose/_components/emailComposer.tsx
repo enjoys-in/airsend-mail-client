@@ -21,6 +21,7 @@ import { useSettingsStore } from "@/store/settings";
 import { useMailStore } from "@/store/mails";
 import { pickFrom, useFromOptions, type FromOption } from "@/lib/mail/from-options";
 import { cn } from "@/lib/utils";
+import { storedAttachment } from "./mail-editor/use-attachments";
 
 interface EmailChip {
   id: string;
@@ -41,6 +42,8 @@ export interface ComposeInitialData {
   from?: string[];
   /** Server id of the draft being edited (e.g. a cancelled scheduled mail): auto-save updates it. */
   draftMessageId?: string;
+  /** Uploads the server already holds for this draft (a cancelled scheduled mail): listed as attached. */
+  attachments?: { file_id: string; filename: string; contentType: string; size: number }[];
 }
 
 export interface EmailComposerProps {
@@ -176,7 +179,7 @@ export function EmailComposer({
 
   const [showCc, setShowCc] = useState((initialData?.cc?.length ?? 0) > 0);
   const [showBcc, setShowBcc] = useState((initialData?.bcc?.length ?? 0) > 0);
-  const [attachments, setAttachments] = useState<any[]>([]);
+  const [attachments, setAttachments] = useState<any[]>(() => (initialData?.attachments ?? []).map(storedAttachment));
 
   const toSuggestions = useContactSuggestions(selectedAccount.email, toInput, toChips);
   const ccSuggestions = useContactSuggestions(selectedAccount.email, ccInput, ccChips, showCc);

@@ -35,6 +35,16 @@ export const attachmentPreviewUrl = (fileId: string) => {
   return `${__config.APP.BASE_URL}/api/v1/attachment/preview/${fileId}${mailbox ? `?mailbox=${encodeURIComponent(mailbox)}` : ""}`;
 };
 
+/**
+ * An upload the server already holds (a cancelled scheduled mail's attachment, kept on its draft), listed as an
+ * uploaded attachment. Its bytes stay on the server: the File is an empty stand-in carrying the name, type and size.
+ */
+export function storedAttachment(a: { file_id: string; filename: string; contentType: string; size: number }): AttachmentWithProgress {
+  const file = new File([], a.filename, { type: a.contentType });
+  Object.defineProperty(file, "size", { value: Math.max(0, Number(a.size) || 0) });
+  return { file, progress: 100, uploaded: true, id: a.file_id, serverName: a.filename };
+}
+
 /** Pull `{ id, filename }` out of the upload response (`file_id`; older servers sent `id`), whichever envelope it is in. */
 function parseUploadResponse(text: string, fileName: string): { id: string; filename: string } | null {
   let body: any;
