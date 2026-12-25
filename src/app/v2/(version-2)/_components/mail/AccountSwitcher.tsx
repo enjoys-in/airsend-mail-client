@@ -47,9 +47,15 @@ export function AccountSwitcherV2() {
   const accountEmail = mounted ? (currAccount?.email ?? "") : ""
   const initials = mounted && accountName ? formatNameInParts(accountName) : ""
   const org = mounted ? resolveOrg(currAccount?.hasOrgs) : null
-  const orgLogoUrl = resolveAssetUrl(org?.logo)
+  // A logo whose file is gone (404) falls back to the user's avatar, then to the initials, instead of an empty tile.
+  const [failedLogo, setFailedLogo] = React.useState<string | null>(null)
+  const resolvedLogo = resolveAssetUrl(org?.logo)
+  const orgLogoUrl = resolvedLogo && resolvedLogo !== failedLogo ? resolvedLogo : undefined
   const userAvatarUrl = mounted ? resolveAssetUrl(currAccount?.avatar_url) : undefined
   const triggerImageUrl = orgLogoUrl || userAvatarUrl
+  const onLogoStatus = (status: string) => {
+    if (status === "error" && resolvedLogo) setFailedLogo(resolvedLogo)
+  }
 
   const handleAccountSwitch = (account: typeof accounts[number]) => {
     dispatch(setCurrAccount({
@@ -75,9 +81,11 @@ export function AccountSwitcherV2() {
             <Avatar className="h-8 w-8 rounded-lg border border-border shrink-0">
               {triggerImageUrl ? (
                 <AvatarImage
+                  key={triggerImageUrl}
                   src={triggerImageUrl}
                   alt={org?.name || accountName}
                   className={orgLogoUrl ? "object-contain p-0.5" : "object-cover"}
+                  onLoadingStatusChange={orgLogoUrl ? onLogoStatus : undefined}
                 />
               ) : null}
               <AvatarFallback className="rounded-lg text-xs font-medium bg-primary/10 text-primary">
@@ -106,7 +114,7 @@ export function AccountSwitcherV2() {
               <div className="flex items-center gap-2.5 px-2 py-2">
                 <Avatar className="h-7 w-7 rounded-md border border-border shrink-0">
                   {orgLogoUrl ? (
-                    <AvatarImage src={orgLogoUrl} alt={org.name} className="object-contain p-0.5" />
+                    <AvatarImage src={orgLogoUrl} alt={org.name} className="object-contain p-0.5" onLoadingStatusChange={onLogoStatus} />
                   ) : null}
                   <AvatarFallback className="rounded-md text-[10px] font-medium bg-primary/10 text-primary">
                     <Building2 className="h-3.5 w-3.5" />

@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { MoreHorizontal, Pencil, Settings, Shield, Users, UserPlus, Building2, Plus, ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 
@@ -60,11 +61,7 @@ export function OrganizationsTable({ data }: OrganizationsTableProps) {
                         <div className="flex items-start justify-between gap-3 p-5 pb-4">
                             <div className="flex min-w-0 items-center gap-3">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-muted">
-                                    {org.logo_url ? (
-                                        <img src={org.logo_url} alt={org.name} className="h-full w-full object-contain p-0.5" />
-                                    ) : (
-                                        <span className="text-sm font-medium text-muted-foreground">{org.name.charAt(0).toUpperCase()}</span>
-                                    )}
+                                    <OrgLogo url={org.logo_url} name={org.name} />
                                 </div>
                                 <div className="min-w-0">
                                     <Link href={`/h-panel/org/${org.id}/edit`} className="block truncate text-sm font-medium hover:underline">
@@ -157,4 +154,14 @@ export function OrganizationsTable({ data }: OrganizationsTableProps) {
             })}
         </div>
     )
+}
+
+/** The organization's logo, or its initial when there is none or the file can't be loaded (e.g. a 404). */
+function OrgLogo({ url, name }: { url?: string | null; name: string }) {
+    const [failed, setFailed] = React.useState(false)
+    React.useEffect(() => setFailed(false), [url])
+    if (!url || failed) {
+        return <span className="text-sm font-medium text-muted-foreground">{name.charAt(0).toUpperCase()}</span>
+    }
+    return <img src={url} alt={name} className="h-full w-full object-contain p-0.5" onError={() => setFailed(true)} />
 }
