@@ -1,13 +1,14 @@
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dialog";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+	FilesDialog,
+	FilesDialogBody,
+	FilesDialogContent,
+	FilesDialogFooter,
+	FilesDialogHeader,
+} from "./files-dialog";
+import { DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface DeleteFileDialogProps {
@@ -43,24 +44,24 @@ export function DeleteFileDialog({ isOpen, onClose, onDelete, fileName, fileType
 	};
 
 	return (
-		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent onKeyDown={handleKeyDown}>
-				<DialogHeader>
-					<DialogTitle>Delete {fileType === "folder" ? "Folder" : "File"}</DialogTitle>
-					<DialogDescription>
+		<FilesDialog open={isOpen} onOpenChange={onClose}>
+			<FilesDialogContent size="md" onKeyDown={handleKeyDown}>
+				<FilesDialogHeader icon={<Trash2 className="text-destructive" />} title={`Delete ${fileType === "folder" ? "Folder" : "File"}`} />
+				<FilesDialogBody>
+					<DialogDescription className="text-sm">
 						Are you sure you want to delete &quot;{fileName}&quot;? This action cannot be undone.
 						{fileType === "folder" && " All files and subfolders inside this folder will also be deleted."}
 					</DialogDescription>
-				</DialogHeader>
-				<DialogFooter>
+				</FilesDialogBody>
+				<FilesDialogFooter>
 					<Button variant="outline" onClick={onClose} disabled={isDeleting}>
 						Cancel
 					</Button>
 					<Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
 						{isDeleting ? "Deleting..." : "Delete"}
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</FilesDialogFooter>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }

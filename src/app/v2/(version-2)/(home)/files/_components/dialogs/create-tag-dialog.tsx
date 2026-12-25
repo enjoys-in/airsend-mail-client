@@ -1,19 +1,19 @@
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/v2/(version-2)/(home)/files/_components/ui/select";
+	FilesDialog,
+	FilesDialogBody,
+	FilesDialogContent,
+	FilesDialogFooter,
+	FilesDialogHeader,
+} from "./files-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEffect, useState, type ReactNode } from "react";
 import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/ui/field-error";
 import { createTagSchema } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Label } from "@/app/v2/(version-2)/(home)/files/_components/ui/label";
-import { Input } from "@/app/v2/(version-2)/(home)/files/_components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import type { Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { Tag as TagIcon } from "lucide-react";
 
 function renderTagSelectItems(tags: Tag[], level = 0): ReactNode[] {
 	return tags.flatMap(tag => [
@@ -112,13 +112,10 @@ export function CreateTagDialog({ isOpen, onClose, onCreate, tags, initialParent
 	const isValid = Object.keys(errors).length === 0 && name.trim().length > 0;
 
 	return (
-		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle>Create New Tag</DialogTitle>
-					<DialogDescription>Create a new tag to organize your files.</DialogDescription>
-				</DialogHeader>
-				<div className="grid gap-4 py-4">
+		<FilesDialog open={isOpen} onOpenChange={onClose}>
+			<FilesDialogContent size="md">
+				<FilesDialogHeader icon={<TagIcon />} title="Create New Tag" description="Create a new tag to organize your files." />
+				<FilesDialogBody className="grid gap-4">
 					<div className="grid grid-cols-4 items-center gap-4">
 						<Label htmlFor="new-tag-name" className="text-right">
 							Name
@@ -128,21 +125,21 @@ export function CreateTagDialog({ isOpen, onClose, onCreate, tags, initialParent
 								id="new-tag-name"
 								value={name}
 								onChange={e => setName(e.target.value)}
-								className={errors.name ? "border-red-500" : ""}
+								className={errors.name ? "border-destructive" : ""}
 								placeholder="Enter tag name (letters and spaces only)"
 							/>
 						</div>
 					</div>
-					<div className="text-xs text-red-500">{errors.name && <FieldError error={errors.name} />}</div>
+					<div className="-mt-2 text-xs text-destructive empty:hidden">{errors.name && <FieldError error={errors.name} />}</div>
 					<div className="grid grid-cols-4 items-center gap-4">
 						<Label htmlFor="new-tag-color" className="text-right">
 							Color
 						</Label>
 						<div className="col-span-3">
-							<Input id="new-tag-color" type="color" value={color} onChange={e => setColor(e.target.value)} />
+							<Input id="new-tag-color" type="color" value={color} onChange={e => setColor(e.target.value)} className="h-10 w-16 cursor-pointer p-1" />
 						</div>
 					</div>
-					<div className="text-xs text-red-500">{errors.color && <FieldError error={errors.color} />}</div>
+					<div className="-mt-2 text-xs text-destructive empty:hidden">{errors.color && <FieldError error={errors.color} />}</div>
 					<div className="grid grid-cols-4 items-center gap-4">
 						<Label htmlFor="new-tag-parent" className="text-right">
 							Parent Tag
@@ -160,16 +157,16 @@ export function CreateTagDialog({ isOpen, onClose, onCreate, tags, initialParent
 							</SelectContent>
 						</Select>
 					</div>
-				</div>
-				<DialogFooter>
+				</FilesDialogBody>
+				<FilesDialogFooter>
 					<Button variant="outline" onClick={onClose}>
 						Cancel
 					</Button>
 					<Button onClick={handleSubmit} disabled={!isValid}>
 						Create
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</FilesDialogFooter>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }

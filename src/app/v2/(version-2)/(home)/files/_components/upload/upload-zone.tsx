@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type ChangeEvent } from "react";
-import { Progress } from "@/app/v2/(version-2)/(home)/files/_components/ui/progress";
+import { Progress } from "@/components/ui/progress";
 import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { Label } from "@/app/v2/(version-2)/(home)/files/_components/ui/label";
+import { Label } from "@/components/ui/label";
 import { Folder, Upload } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 
@@ -78,27 +78,27 @@ export function UploadZone({
 			{!isUploading && (
 				<div
 					{...getRootProps()}
-					className={`cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
+					className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
 						isDragActive
 							? "border-primary bg-primary/5"
-							: "border-neutral-300 hover:border-neutral-400 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:border-neutral-600 dark:hover:bg-neutral-900"
+							: "border-border hover:border-muted-foreground/40 hover:bg-muted/50"
 					}`}
 					onClick={() => fileInputRef.current?.click()}
 				>
 					<input {...getInputProps()} />
 
 					{isFolder ? (
-						<Folder className="mx-auto mb-4 h-12 w-12 text-neutral-400" />
+						<Folder className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
 					) : (
-						<Upload className="mx-auto mb-4 h-12 w-12 text-neutral-400" />
+						<Upload className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
 					)}
 
-					<p className="mb-2 text-sm text-neutral-600 dark:text-neutral-200">
+					<p className="mb-1 text-sm font-medium text-foreground">
 						{isDragActive
 							? `Drop ${isFolder ? "folder" : "files"} here`
 							: `Click here or drag and drop ${isFolder ? "a folder" : "files"}`}
 					</p>
-					<p className="text-xs text-neutral-500 dark:text-neutral-200">
+					<p className="text-xs text-muted-foreground">
 						{isFolder ? "Upload an entire folder at once" : "Supports multiple files"}
 					</p>
 				</div>
@@ -108,8 +108,8 @@ export function UploadZone({
 			{isUploading && (
 				<div className="space-y-4">
 					<Label>Uploading...</Label>
-					<Progress value={uploadProgress} className="w-full" />
-					<p className="text-center text-sm">{uploadProgress}% complete</p>
+					<Progress value={uploadProgress} className="h-2 w-full" />
+					<p className="text-center text-sm text-muted-foreground">{uploadProgress}% complete</p>
 				</div>
 			)}
 
@@ -123,23 +123,23 @@ export function UploadZone({
 							return (
 								<div
 									key={index}
-									className="flex items-center gap-2 rounded bg-neutral-50 p-2 text-sm dark:bg-neutral-800"
+									className="flex items-center gap-2 rounded-lg bg-muted/50 px-2.5 py-2 text-sm"
 								>
-									<Upload className="h-4 w-4 shrink-0 text-black dark:text-neutral-200" />
+									<Upload className="h-4 w-4 shrink-0 text-muted-foreground" />
 									<span
-										className="min-w-0 flex-1 font-mono text-black dark:text-neutral-200"
+										className="min-w-0 flex-1 truncate text-foreground"
 										title={fileWithPath.webkitRelativePath || file.name}
 									>
 										{truncateFilename(fileWithPath.webkitRelativePath || file.name)}
 									</span>
-									<span className="ml-2 shrink-0 text-xs text-black dark:text-neutral-200">
+									<span className="ml-2 shrink-0 text-xs text-muted-foreground">
 										{formatFileSize(file.size)}
 									</span>
 								</div>
 							);
 						})}
 						{selectedFiles.length > 10 && (
-							<p className="text-center text-xs text-black dark:text-neutral-200">
+							<p className="text-center text-xs text-muted-foreground">
 								... and {selectedFiles.length - 10} more files
 							</p>
 						)}

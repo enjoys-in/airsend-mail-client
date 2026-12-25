@@ -1,17 +1,11 @@
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dialog";
+import { FilesDialog, FilesDialogBody, FilesDialogContent, FilesDialogFooter, FilesDialogHeader } from "./files-dialog";
 import { UploadZone } from "@/app/v2/(version-2)/(home)/files/_components/upload/upload-zone";
 import { useEffect, useState, type FormEvent } from "react";
 import { useUploadFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
 import type { UploadFileDialogProps } from "@/app/v2/(version-2)/(home)/files/_lib/types";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Loader } from "@/app/v2/(version-2)/(home)/files/_components/loader";
+import { Upload } from "lucide-react";
 import { toast } from "sonner";
 
 export function UploadFileDialog({ open, onOpenChange, parentId }: UploadFileDialogProps) {
@@ -87,19 +81,18 @@ export function UploadFileDialog({ open, onOpenChange, parentId }: UploadFileDia
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-[425px]" onKeyDown={handleKeyDown}>
-				<DialogHeader>
-					<DialogTitle className="text-xl font-semibold">Upload Files</DialogTitle>
-					<DialogDescription>Click or drag and drop files below to upload.</DialogDescription>
-				</DialogHeader>
-				<form onSubmit={handleUploadFile}>
-					<UploadZone
-						onFilesSelected={files => setSelectedFiles(files as FileList)}
-						isUploading={isUploading}
-						uploadProgress={uploadProgress}
-					/>
-					<DialogFooter>
+		<FilesDialog open={open} onOpenChange={onOpenChange}>
+			<FilesDialogContent size="md" onKeyDown={handleKeyDown}>
+				<FilesDialogHeader icon={<Upload />} title="Upload Files" description="Click or drag and drop files below to upload." />
+				<form className="flex min-h-0 flex-1 flex-col" onSubmit={handleUploadFile}>
+					<FilesDialogBody className="py-0">
+						<UploadZone
+							onFilesSelected={files => setSelectedFiles(files as FileList)}
+							isUploading={isUploading}
+							uploadProgress={uploadProgress}
+						/>
+					</FilesDialogBody>
+					<FilesDialogFooter className={isUploading ? "hidden" : undefined}>
 						{!isUploading && (
 							<>
 								<Button
@@ -126,9 +119,9 @@ export function UploadFileDialog({ open, onOpenChange, parentId }: UploadFileDia
 								</Button>
 							</>
 						)}
-					</DialogFooter>
+					</FilesDialogFooter>
 				</form>
-			</DialogContent>
-		</Dialog>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }

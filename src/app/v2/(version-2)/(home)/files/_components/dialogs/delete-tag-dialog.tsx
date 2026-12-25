@@ -1,12 +1,13 @@
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dialog";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+	FilesDialog,
+	FilesDialogBody,
+	FilesDialogContent,
+	FilesDialogFooter,
+	FilesDialogHeader,
+} from "./files-dialog";
+import { DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 import type { Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 
 interface DeleteTagDialogProps {
@@ -27,24 +28,24 @@ export function DeleteTagDialog({ isOpen, onClose, onDelete, tag }: DeleteTagDia
 	};
 
 	return (
-		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle>Delete Tag</DialogTitle>
-					<DialogDescription>
+		<FilesDialog open={isOpen} onOpenChange={onClose}>
+			<FilesDialogContent size="md">
+				<FilesDialogHeader icon={<Trash2 className="text-destructive" />} title="Delete Tag" />
+				<FilesDialogBody>
+					<DialogDescription className="text-sm">
 						Are you sure you want to delete the tag {tag.name} ? Be aware that this will delete all of its children as
 						well. This action cannot be undone.
 					</DialogDescription>
-				</DialogHeader>
-				<DialogFooter>
+				</FilesDialogBody>
+				<FilesDialogFooter>
 					<Button variant="outline" onClick={onClose}>
 						Cancel
 					</Button>
 					<Button variant="destructive" onClick={handleSubmit}>
 						Delete
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</FilesDialogFooter>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }

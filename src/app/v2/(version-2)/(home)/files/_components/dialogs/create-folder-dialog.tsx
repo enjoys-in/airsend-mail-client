@@ -1,17 +1,17 @@
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dialog";
+	FilesDialog,
+	FilesDialogBody,
+	FilesDialogContent,
+	FilesDialogFooter,
+	FilesDialogHeader,
+} from "./files-dialog";
 import { useCreateFolder } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
 import type { CreateFolderDialogProps } from "@/app/v2/(version-2)/(home)/files/_lib/types";
 import { useState, type FormEvent } from "react";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Label } from "@/app/v2/(version-2)/(home)/files/_components/ui/label";
-import { Input } from "@/app/v2/(version-2)/(home)/files/_components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { FolderPlus } from "lucide-react";
 import { toast } from "sonner";
 
 export function CreateFolderDialog({ open, onOpenChange, parentId }: CreateFolderDialogProps) {
@@ -52,16 +52,19 @@ export function CreateFolderDialog({ open, onOpenChange, parentId }: CreateFolde
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle>Create New Folder</DialogTitle>
-					<DialogDescription>
-						Enter a name for the new folder.
-						{parentId && " It will be created in the current folder."}
-					</DialogDescription>
-				</DialogHeader>
-				<div className="space-y-2">
+		<FilesDialog open={open} onOpenChange={onOpenChange}>
+			<FilesDialogContent size="md">
+				<FilesDialogHeader
+					icon={<FolderPlus />}
+					title="Create New Folder"
+					description={
+						<>
+							Enter a name for the new folder.
+							{parentId && " It will be created in the current folder."}
+						</>
+					}
+				/>
+				<FilesDialogBody className="space-y-2">
 					<Label htmlFor="folderName">Folder Name</Label>
 					<Input
 						id="folderName"
@@ -73,16 +76,16 @@ export function CreateFolderDialog({ open, onOpenChange, parentId }: CreateFolde
 						autoFocus
 						className="w-full"
 					/>
-				</div>
-				<DialogFooter>
+				</FilesDialogBody>
+				<FilesDialogFooter>
 					<Button variant="outline" onClick={handleClose} disabled={isPending} className="cursor-pointer">
 						Cancel
 					</Button>
 					<Button onClick={handleCreateFolder} disabled={isPending || !folderName.trim()} className="cursor-pointer">
 						{isPending ? "Creating..." : "Create Folder"}
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</FilesDialogFooter>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }

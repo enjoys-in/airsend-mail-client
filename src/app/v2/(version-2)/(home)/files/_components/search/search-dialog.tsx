@@ -1,9 +1,9 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/dialog";
+import { FilesDialog, FilesDialogContent, FilesDialogHeader } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/files-dialog";
 import { FileText, Filter, Folder, Loader2, Search, Tag } from "lucide-react";
-import { Card, CardContent } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Input } from "@/app/v2/(version-2)/(home)/files/_components/ui/input";
-import { Badge } from "@/app/v2/(version-2)/(home)/files/_components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import { formatFileSize, type File as DriveFile } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
@@ -154,27 +154,19 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent className="flex h-[90vh] max-h-[90vh] flex-col p-0 sm:max-w-[850px] lg:max-w-4xl">
-				<DialogHeader className="border-b p-6">
-					<div className="flex items-center justify-between">
-						<div>
-							<DialogTitle className="flex items-center gap-2">
-								<Search className="h-5 w-5 text-blue-500" />
-								Search Files
-							</DialogTitle>
-							<DialogDescription className="mt-1">
-								Search through your real drive files, folders, and tags
-							</DialogDescription>
-						</div>
-					</div>
-				</DialogHeader>
+		<FilesDialog open={open} onOpenChange={handleOpenChange}>
+			<FilesDialogContent size="4xl" className="h-[90svh]">
+				<FilesDialogHeader
+					icon={<Search />}
+					title="Search Files"
+					description="Search through your real drive files, folders, and tags"
+				/>
 
 				{/* Search Controls */}
-				<div className="flex-shrink-0 space-y-2 p-4">
+				<div className="flex-shrink-0 space-y-2 px-5 py-4">
 					<div className="flex gap-2">
 						<div className="relative flex-1">
-							<Search className="text-muted-foreground absolute top-3 left-3 h-4 w-4" />
+							<Search className="text-muted-foreground absolute left-3 top-3 h-4 w-4" />
 							<Input
 								placeholder="Search files, folders, MIME types, or tags..."
 								value={query}
@@ -212,7 +204,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 				</div>
 
 				{/* Results */}
-				<div className="flex min-h-0 flex-1 flex-col overflow-hidden px-6">
+				<div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
 					{isFetching ? (
 						<div className="flex flex-1 items-center justify-center py-12 text-center text-muted-foreground gap-2">
 							<Loader2 className="h-5 w-5 animate-spin" />
@@ -221,7 +213,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 					) : searchResults.length > 0 ? (
 						<div className="flex h-full flex-col">
 							<div className="flex flex-shrink-0 items-center justify-between border-b py-3">
-								<h3 className="text-lg font-semibold">
+								<h3 className="text-sm font-semibold">
 									Found {searchResults.length} result{searchResults.length !== 1 ? "s" : ""}
 								</h3>
 								{selectedFile && (
@@ -310,7 +302,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
 				{/* Tag actions using real organization tags */}
 				{searchResults.length > 0 && availableTags && availableTags.length > 0 && (
-					<div className="flex-shrink-0 border-t p-6">
+					<div className="flex-shrink-0 border-t border-border/60 px-5 py-3">
 						<div className="mb-2 flex items-center gap-2">
 							<Tag className="text-primary h-4 w-4" />
 							<span className="text-sm font-medium">Add tag to selected file:</span>
@@ -330,7 +322,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 						</div>
 					</div>
 				)}
-			</DialogContent>
-		</Dialog>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }

@@ -1,16 +1,16 @@
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dialog";
+	FilesDialog,
+	FilesDialogBody,
+	FilesDialogContent,
+	FilesDialogFooter,
+	FilesDialogHeader,
+} from "./files-dialog";
 import { getFileExtension } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Label } from "@/app/v2/(version-2)/(home)/files/_components/ui/label";
-import { Input } from "@/app/v2/(version-2)/(home)/files/_components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
+import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 interface RenameFileDialogProps {
@@ -92,16 +92,19 @@ export function RenameFileDialog({ isOpen, onClose, onRename, currentName, fileT
 	};
 
 	return (
-		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle>Rename {fileType === "folder" ? "Folder" : "File"}</DialogTitle>
-					<DialogDescription>
-						Enter a new name for &quot;{currentName}&quot;.
-						{fileType === "file" && " The file extension will be preserved."}
-					</DialogDescription>
-				</DialogHeader>
-				<div className="space-y-2">
+		<FilesDialog open={isOpen} onOpenChange={onClose}>
+			<FilesDialogContent size="md">
+				<FilesDialogHeader
+					icon={<Pencil />}
+					title={`Rename ${fileType === "folder" ? "Folder" : "File"}`}
+					description={
+						<>
+							Enter a new name for &quot;{currentName}&quot;.
+							{fileType === "file" && " The file extension will be preserved."}
+						</>
+					}
+				/>
+				<FilesDialogBody className="space-y-2">
 					<Label htmlFor="name">Name</Label>
 					<Input
 						id="name"
@@ -116,16 +119,16 @@ export function RenameFileDialog({ isOpen, onClose, onRename, currentName, fileT
 					{fileType === "file" && (
 						<p className="text-muted-foreground text-sm">Extension: .{getFileExtension(currentName) || "none"}</p>
 					)}
-				</div>
-				<DialogFooter>
+				</FilesDialogBody>
+				<FilesDialogFooter>
 					<Button variant="outline" onClick={onClose} disabled={isRenaming}>
 						Cancel
 					</Button>
 					<Button onClick={handleRename} disabled={isRenaming || !newName.trim()}>
 						{isRenaming ? "Renaming..." : "Rename"}
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</FilesDialogFooter>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }

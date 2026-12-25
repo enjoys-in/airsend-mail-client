@@ -1,5 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Sheet, SheetContent } from "@/app/v2/(version-2)/(home)/files/_components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export function FilePreview() {
 	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
@@ -16,9 +16,10 @@ export function FilePreview() {
 	return (
 		<Sheet open={!!searchParams.id} onOpenChange={open => !open && handleClose()}>
 			<SheetContent>
-				<div className="p-4">
-					<p>File preview is being revamped. Please check back later.</p>
-				</div>
+				<SheetHeader>
+					<SheetTitle>Preview</SheetTitle>
+					<SheetDescription>File preview is being revamped. Please check back later.</SheetDescription>
+				</SheetHeader>
 			</SheetContent>
 		</Sheet>
 	);
