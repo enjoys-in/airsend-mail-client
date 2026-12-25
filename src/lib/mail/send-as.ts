@@ -1,4 +1,5 @@
 // Which shared mailbox a send goes to, from its From address. No React here: lib/api/handler uses it.
+// The shared mailboxes come from IndexedDB, mirrored into the store by MailboxListsSync's live query.
 
 import { useMailStore, type SharedMailboxItem } from "@/store/mails";
 

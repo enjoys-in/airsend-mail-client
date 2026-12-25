@@ -84,15 +84,23 @@ type CountFields = { total_count: number; unread_count: number; read_count: numb
  * Change the stored counts of folder `path` of `mailbox`: the signed-in account's own folders, or
  * (when `mailbox` is a shared mailbox) that mailbox's folder rows. Without `mailbox`: the mailbox on
  * screen (the shared mailbox open in the sidebar, else the account's own). Only rows of the signed-in
- * account change; the sidebar reads them through a live query, so the store follows on its own.
+ * account change; the sidebar reads them through live queries, so the store follows on its own.
  */
 export async function modifyFolderRows(path: string | null | undefined, change: (row: CountFields) => void, mailbox?: string | null): Promise<void> {
     const viewer = normEmail(airsendDB.getMailAccount());
     const folder = (path ?? "").toLowerCase();
     if (!viewer || !folder) return;
     const target = normEmail(mailbox === undefined ? useMailStore.getState().activeSharedMailbox : mailbox) || viewer;
-    // A shared mailbox's folder rows are not stored: its counts arrive with its list
-    if (target !== viewer) return;
+    if (target !== viewer) {
+        // A mailbox shared with the account: its folder rows (shared_mailbox_folders)
+        await db.shared_mailbox_folders
+            .where("[viewer+mailbox]")
+            .equals([viewer, target])
+            .and((f) => (f.path ?? "").toLowerCase() === folder)
+            .modify((f) => change(f))
+            .catch(() => { });
+        return;
+    }
     await db.mailboxes
         .where("account")
         .equals(viewer)
@@ -173,7 +181,8 @@ export async function forgetMailboxLists(mailbox: string): Promise<void> {
 //   - at sign-in / when an account is added (markMailboxSyncDue, then the first sync of that account),
 //   - for an account this browser has never synced (no stored list to show),
 //   - when the user presses Sync (syncMailboxLists),
-//   - when the server pushes a change of the list (folder.created / folder.renamed / folder.deleted).
+//   - when the server pushes a change of the list (folder.created / folder.renamed / folder.deleted;
+//     @@SHARED_MAILBOX_UPDATED for the shared mailboxes).
 
 const syncDueKey = (email: string) => `airsend:mailbox-sync-due:${email}`;
 const syncedKey = (email: string) => `mailboxes::synced::${email}`;
@@ -241,13 +250,18 @@ export function syncFolderLabels(email: string | null | undefined): Promise<Mail
     return job;
 }
 
-/** Sync / Sync all, sign-in: the account's folder list from the API into IndexedDB. */
+/**
+ * Sync / Sync all, sign-in: the account's folder list and the mailboxes shared with it (with their
+ * folders and counts) from the API into IndexedDB. A guest has no folders of its own, only shared ones.
+ */
 export async function syncMailboxLists(email: string | null | undefined, opts: { guest?: boolean } = {}): Promise<boolean> {
     const me = normEmail(email);
     if (!me) return false;
-    const own = opts.guest ? true : (await syncFolderLabels(me)) !== null;
-    if (own) await markMailboxesSynced(me);
-    return own;
+    const { syncSharedMailboxes } = await import("./shared-mailboxes");
+    const [own, shared] = await Promise.all([opts.guest ? Promise.resolve(true) : syncFolderLabels(me).then((r) => r !== null), syncSharedMailboxes(me)]);
+    const ok = own && shared !== null;
+    if (ok) await markMailboxesSynced(me);
+    return ok;
 }
 
 /** At start and on an account switch: fetch only when the account must be (see needsMailboxSync). */

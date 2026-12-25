@@ -5,8 +5,7 @@ import { ChevronDown, ChevronRight, Inbox, Mail, Send, FileText, Trash2, Archive
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { setActiveMailbox, getActiveMailbox } from "@/lib/api/mailbox-context"
-import { fetchSharedMailboxes, sharedMailboxesKey } from "@/lib/mail/shared-mailboxes-cache"
-import { useCachedQuery } from "@/hooks/use-cached-query"
+import { useSharedMailboxLists } from "@/hooks/use-shared-mailbox-lists"
 import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
 import Badge from "@/components/common/badges"
@@ -33,7 +32,6 @@ export function SharedMailboxesSection() {
     const currAccount = useAppSelector((s) => s.accounts.currAccount)
     const pathname = usePathname()
     const sharedMailboxes = useMailStore((s) => s.sharedMailboxes)
-    const setSharedMailboxes = useMailStore((s) => s.setSharedMailboxes)
     const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox)
     const setActiveSharedMailbox = useMailStore((s) => s.setActiveSharedMailbox)
     const selectedMailbox = useMailStore((s) => s.selected_mailbox)
@@ -42,21 +40,24 @@ export function SharedMailboxesSection() {
     const [sectionOpen, setSectionOpen] = useState(true)
     const [expandedBoxes, setExpandedBoxes] = useState<Record<string, boolean>>({})
 
-    // The stored list renders at once; the API is asked once per load, on focus and on the socket event
+    // From IndexedDB through a live query (db/shared-mailboxes.ts): no request here. The list is
+    // fetched at sign-in, on Sync and on @@SHARED_MAILBOX_UPDATED, and shows here as soon as it is written.
     const accountEmail = currAccount?.email ?? null
-    const { data: list, isStale } = useCachedQuery(accountEmail ? sharedMailboxesKey(accountEmail) : null, fetchSharedMailboxes, {
-        staleTime: 30_000,
-    })
+    const shared = useSharedMailboxLists(accountEmail)
+    // The selection below follows which mailboxes are shared and how, not their counts
+    const listKey = shared ? shared.list.map((m) => `${m.owner_email}:${m.role}`).join("|") : null
+    const listRef = useRef(shared?.list)
+    useEffect(() => { listRef.current = shared?.list })
     // Read by the effect below without re-running it on every navigation
     const pathnameRef = useRef(pathname)
     useEffect(() => { pathnameRef.current = pathname }, [pathname])
 
     useEffect(() => {
-        if (!list || !accountEmail) return
-        // A stored copy is shown at once, but only the API's answer may take a selection away.
-        // Data of a mailbox no longer listed is dropped by the fetcher (shared-mailboxes-cache.ts).
-        const confirmed = !isStale
-        setSharedMailboxes(list)
+        const list = listRef.current
+        if (listKey === null || !list || !accountEmail) return
+        // Only a list a sync wrote may take a selection away (not the empty list of an account never synced here).
+        // Data of a mailbox no longer listed is dropped by the sync (db/shared-mailboxes.ts).
+        const confirmed = !!shared?.synced
 
         // Restore cookie-selected shared mailbox or auto-open first shared mailbox for guests
         const cookieMailbox = getActiveMailbox()
@@ -82,7 +83,7 @@ export function SharedMailboxesSection() {
             setActiveMailbox(null)
             setActiveSharedMailbox(null, null)
         }
-    }, [list, isStale, accountEmail, currAccount?.account_origin, setSharedMailboxes, setActiveSharedMailbox, setSelectedMailbox, router])
+    }, [listKey, shared?.synced, accountEmail, currAccount?.account_origin, setActiveSharedMailbox, setSelectedMailbox, router])
 
     if (!sharedMailboxes || sharedMailboxes.length === 0) return null
 

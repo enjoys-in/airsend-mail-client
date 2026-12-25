@@ -8,7 +8,7 @@ import { syncUserSettings } from "@/lib/api/sync-user-settings";
 import { useMailStore } from "@/store/mails";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
 import { broadcastLogout, wipeDeviceDataWithin } from "@/lib/auth-sync";
-import { refreshSharedMailboxes } from "@/lib/mail/shared-mailboxes-cache";
+import { syncSharedMailboxes } from "@/db/shared-mailboxes";
 import { onAccessTokenChange } from "@/lib/api/access-token";
 import { eventBridge } from "@/lib/event-bridge";
 import { forgetMailbox, forgetMails } from "@/lib/mail/load-raw-mail";
@@ -125,12 +125,12 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 try {
                     const account = ownMailboxesRef.current[0];
                     if (!account) return;
-                    // Through the API cache: the sidebar and the stored copy update with it
-                    const list = await refreshSharedMailboxes(account);
+                    // The server pushed a share change: the list is fetched into IndexedDB, where the
+                    // sidebar, compose and send-as read it live
+                    const list = await syncSharedMailboxes(account);
                     if (!list) return;
                     const store = useMailStore.getState();
-                    store.setSharedMailboxes(list);
-                    // Mail of a shared mailbox no longer listed is dropped by the fetcher (shared-mailboxes-cache.ts)
+                    // Mail of a shared mailbox no longer listed is dropped by the sync (db/shared-mailboxes.ts)
                     if (store.activeSharedMailbox) {
                         const stillActive = list.find(
                             (m: any) => m.owner_email.toLowerCase() === store.activeSharedMailbox!.toLowerCase(),

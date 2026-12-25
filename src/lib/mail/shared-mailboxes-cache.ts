@@ -1,30 +1,19 @@
-import { instance } from "@/lib/api/api.instance"
-import { axiosFetcher, cacheKey, configureNamespace, keyPrefix, peek, removeCached, revalidate, type Fetcher } from "@/lib/cache"
-import { WithEtag } from "@/lib/cache/query-cache"
+import { cacheKey, configureNamespace, getCached, keyPrefix, removeCached } from "@/lib/cache"
 import { forgetMailboxLists } from "@/db/mailbox-sync"
 import { forgetMailbox } from "@/lib/mail/load-raw-mail"
 import type { SharedMailboxItem } from "@/store/mails"
 
 /**
- * The shared mailboxes listed for the signed-in account (GET /api/v1/shared-mailboxes), through
- * the API cache: the sidebar renders the stored list at once, and the API is asked once per page
- * load (deduplicated), on focus, and on `@@SHARED_MAILBOX_UPDATED`. Never per request or per route.
- *
- * When an answer no longer lists a mailbox the previous one did, access to it was removed: its
- * mails, bodies, keys and cached reads are dropped from this browser (a security event, unlike a
- * sign-out, which keeps the account's own data).
+ * Cleanup for shared mailboxes. The list itself lives in IndexedDB (db/shared-mailboxes.ts): a sync
+ * that no longer lists a mailbox drops its rows, and its mails, bodies, keys and cached reads go from
+ * this browser with forgetRevokedMailbox (a security event, unlike a sign-out, which keeps the
+ * account's own data).
  */
-export const SHARED_MAILBOXES_NS = "mail:shared-mailboxes"
-configureNamespace(SHARED_MAILBOXES_NS, { version: 1, maxEntries: 50 })
 
-export const sharedMailboxesKey = (accountEmail: string) => cacheKey(accountEmail, SHARED_MAILBOXES_NS)
-
-const fetchList = axiosFetcher<SharedMailboxItem[]>(instance, "/api/v1/shared-mailboxes", {
-  select: (body) => {
-    if (!body?.success) throw new Error(body?.message || "Could not load shared mailboxes")
-    return Array.isArray(body.result) ? (body.result as SharedMailboxItem[]) : []
-  },
-})
+/** Where the list was kept before it moved to IndexedDB (the API cache); dropped after the first sync. */
+const LEGACY_SHARED_MAILBOXES_NS = "mail:shared-mailboxes"
+// As it was configured, so its stored copy still reads
+configureNamespace(LEGACY_SHARED_MAILBOXES_NS, { version: 1, maxEntries: 50 })
 
 /** Mailboxes in `before` and not in `after` (lower-cased), never one of `own`. */
 export function revokedMailboxes(before: SharedMailboxItem[] | undefined, after: SharedMailboxItem[], own: string[] = []): string[] {
@@ -38,19 +27,13 @@ export async function forgetRevokedMailbox(mailbox: string): Promise<void> {
   await Promise.allSettled([forgetMailbox(mailbox), forgetMailboxLists(mailbox), removeCached(keyPrefix(mailbox))])
 }
 
-export const fetchSharedMailboxes: Fetcher<SharedMailboxItem[]> = async (ctx) => {
-  const before = peek<SharedMailboxItem[]>(ctx.key).data
-  const outcome = await fetchList(ctx)
-  // A 304 (not modified) changes nothing
-  const after = outcome instanceof WithEtag ? (outcome.data as SharedMailboxItem[]) : Array.isArray(outcome) ? outcome : null
-  if (after) {
-    const account = ctx.key.slice(0, ctx.key.indexOf("::"))
-    for (const mailbox of revokedMailboxes(before, after, [account])) void forgetRevokedMailbox(mailbox)
-  }
-  return outcome
+/** The copy of the account's list the API cache kept before the list moved to IndexedDB, if any. */
+export async function legacySharedMailboxes(accountEmail: string): Promise<SharedMailboxItem[] | undefined> {
+  const list = await getCached<SharedMailboxItem[]>(cacheKey(accountEmail, LEGACY_SHARED_MAILBOXES_NS)).catch(() => undefined)
+  return Array.isArray(list) ? list : undefined
 }
 
-/** Ask the API now (socket event): the sidebar and every other subscriber get the new list. */
-export function refreshSharedMailboxes(accountEmail: string): Promise<SharedMailboxItem[] | undefined> {
-  return revalidate(sharedMailboxesKey(accountEmail), fetchSharedMailboxes)
+/** Drop that copy (after the first sync into IndexedDB). */
+export async function dropLegacySharedMailboxesCache(accountEmail: string): Promise<void> {
+  await removeCached(cacheKey(accountEmail, LEGACY_SHARED_MAILBOXES_NS)).catch(() => undefined)
 }

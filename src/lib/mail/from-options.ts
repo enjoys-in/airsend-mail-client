@@ -11,11 +11,14 @@ import { useMemo } from "react";
 
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { useAppSelector } from "@/store/hooks";
-import { useMailStore } from "@/store/mails";
+import { useSharedMailboxLists } from "@/hooks/use-shared-mailbox-lists";
+import type { SharedMailboxItem } from "@/store/mails";
 import { useSettingsStore } from "@/store/settings";
 import { addressOf, canSendAs } from "./send-as";
 
 export { sendAsMailbox } from "./send-as";
+
+const NO_SHARED: SharedMailboxItem[] = [];
 
 export interface FromOption {
   email: string;
@@ -33,7 +36,8 @@ export function useFromOptions(accounts?: Array<{ email: string; name: string }>
   const signedIn = useAppSelector((s) => s.accounts.accounts);
   const currAccount = useAppSelector((s) => s.accounts.currAccount);
   const aliases = useSettingsStore((s) => s.settings?.aliases);
-  const sharedMailboxes = useMailStore((s) => s.sharedMailboxes);
+  // Read live from IndexedDB (shared_mailboxes), like the sidebar
+  const sharedMailboxes = useSharedMailboxLists(currAccount?.email)?.list ?? NO_SHARED;
   const list = accounts ?? signedIn;
   return useMemo(() => {
     const seen = new Set<string>();

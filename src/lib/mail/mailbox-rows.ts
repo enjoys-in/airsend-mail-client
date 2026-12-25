@@ -1,6 +1,6 @@
 /**
  * The rows the mail sidebar is drawn from, as stored in IndexedDB (db/index.ts), and the pure rules
- * for them: their order and the 2.9 upgrade of the folder table.
+ * for them: their order, the 2.9 upgrade of the folder table, and what a shared-mailbox sync keeps.
  *
  * No Dexie and no React here, so the rules run under the unit tests (mailbox-rows.test.ts).
  *
@@ -11,6 +11,7 @@
  */
 // Relative: the unit tests run this file without the "@/" alias
 import { MailLablesType, type MailBoxListAPIResponse } from "../types/MailBoxListResponse.interface"
+import type { SharedMailboxFolder, SharedMailboxItem, SharedMailboxRole } from "@/store/mails"
 
 export const normEmail = (email: string | null | undefined): string => (email ?? "").trim().toLowerCase()
 
@@ -84,4 +85,169 @@ export function splitMailboxRows(rows: readonly MailBoxListAPIResponse[]): {
 export function withLocalRows<T extends WithId>(next: readonly T[], current: readonly T[] | null | undefined): T[] {
   const local = (current ?? []).filter((r) => r?.id === null || r?.id === undefined)
   return local.length > 0 ? [...next, ...local] : [...next]
+}
+
+// ─── Shared mailboxes: tables `shared_mailboxes` and `shared_mailbox_folders` ───
+
+/** A mailbox shared with a signed-in account. Key [viewer+email]. Metadata only, never a token. */
+export interface SharedMailboxRow {
+  /** The signed-in account it is shared with (lowercase). */
+  viewer: string
+  /** The shared mailbox's address (lowercase). */
+  email: string
+  /** The share's id on the server. */
+  share_id: string
+  /** Display name. */
+  name: string
+  /** Account type of the mailbox ("shared", "user", ...). */
+  type: string
+  domain_name: string
+  /** What the viewer may do: read, manage or send_as. */
+  role: SharedMailboxRole
+  /** The whole mailbox, or only `folder_ids`. */
+  scope_type: "mailbox" | "folders"
+  folder_ids: number[] | null
+  /** Who shared it, when the API says (it does not yet). */
+  shared_by: string | null
+  /** Place in the API's answer (shares oldest first): the sidebar's stable order. */
+  position: number
+  /** When this row was written by a sync (ms). */
+  synced_at: number
+}
+
+/** A folder of a shared mailbox, the main folder row's shape plus its place. Key [viewer+mailbox+id]. */
+export interface SharedMailboxFolderRow extends SharedMailboxFolder {
+  viewer: string
+  /** The shared mailbox's address (lowercase). */
+  mailbox: string
+  read_count: number
+}
+
+export type SharedFolderKey = [viewer: string, mailbox: string, id: number]
+
+const ROLES: readonly SharedMailboxRole[] = ["read", "manage", "send_as"]
+const roleOf = (role: unknown): SharedMailboxRole => (ROLES.includes(role as SharedMailboxRole) ? (role as SharedMailboxRole) : "read")
+const str = (v: unknown): string => (typeof v === "string" ? v : v === null || v === undefined ? "" : String(v))
+const num = (v: unknown): number => {
+  const n = Number(v)
+  return Number.isFinite(n) ? n : 0
+}
+
+/** One shared mailbox as the API lists it (GET /api/v1/shared-mailboxes). Unknown fields are not kept. */
+export type SharedMailboxApiItem = Partial<Omit<SharedMailboxItem, "folders">> & {
+  folders?: Partial<SharedMailboxFolder>[] | null
+  shared_by?: string | null
+  created_by?: string | null
+}
+
+/** The API's list → the rows stored for `viewer`. The first entry of a mailbox listed twice wins. */
+export function toSharedRows(
+  viewer: string,
+  list: readonly SharedMailboxApiItem[],
+  now: number,
+): { mailboxes: SharedMailboxRow[]; folders: SharedMailboxFolderRow[] } {
+  const me = normEmail(viewer)
+  const mailboxes: SharedMailboxRow[] = []
+  const folders: SharedMailboxFolderRow[] = []
+  const seen = new Set<string>()
+  for (const item of list ?? []) {
+    const email = normEmail(item?.owner_email)
+    if (!email || seen.has(email)) continue
+    seen.add(email)
+    mailboxes.push({
+      viewer: me,
+      email,
+      share_id: str(item.id),
+      name: str(item.name),
+      type: str(item.type),
+      domain_name: str(item.domain_name),
+      role: roleOf(item.role),
+      scope_type: item.scope_type === "folders" ? "folders" : "mailbox",
+      folder_ids: Array.isArray(item.folder_ids) ? item.folder_ids.map(Number).filter(Number.isFinite) : null,
+      shared_by: normEmail(item.shared_by ?? item.created_by) || null,
+      position: mailboxes.length,
+      synced_at: now,
+    })
+    for (const f of item.folders ?? []) {
+      const id = Number(f?.id)
+      if (!Number.isFinite(id)) continue
+      const total = num(f.total_count)
+      const unread = num(f.unread_count)
+      folders.push({
+        viewer: me,
+        mailbox: email,
+        id,
+        email: normEmail(f.email) || email,
+        path: str(f.path),
+        title: str(f.title) || str(f.path),
+        type: str(f.type),
+        color: f.color ?? null,
+        special_use: f.special_use ?? null,
+        is_system: Boolean(f.is_system),
+        total_count: total,
+        unread_count: unread,
+        read_count: Math.max(0, total - unread),
+      })
+    }
+  }
+  return { mailboxes, folders }
+}
+
+/**
+ * What a sync removes for `viewer`: the mailboxes no longer shared with it (with all their folder
+ * rows), and the folders a still-shared mailbox no longer lists (deleted, or out of the share's scope).
+ */
+export function sharedRowsToDrop(
+  stored: { mailboxes: readonly Pick<SharedMailboxRow, "email">[]; folders: readonly Pick<SharedMailboxFolderRow, "mailbox" | "id">[] },
+  next: { mailboxes: readonly Pick<SharedMailboxRow, "email">[]; folders: readonly Pick<SharedMailboxFolderRow, "mailbox" | "id">[] },
+  viewer: string,
+): { mailboxes: string[]; folders: SharedFolderKey[] } {
+  const me = normEmail(viewer)
+  const still = new Set(next.mailboxes.map((m) => normEmail(m.email)))
+  const nextFolders = new Set(next.folders.map((f) => `${normEmail(f.mailbox)}#${f.id}`))
+  const mailboxes = [...new Set(stored.mailboxes.map((m) => normEmail(m.email)))].filter((m) => !still.has(m))
+  const folders = stored.folders
+    .filter((f) => !nextFolders.has(`${normEmail(f.mailbox)}#${f.id}`))
+    .map((f): SharedFolderKey => [me, normEmail(f.mailbox), f.id])
+  return { mailboxes, folders }
+}
+
+/** Stored rows → the list the sidebar, compose and send-as read: mailboxes in their stored order, folders by id. */
+export function toSharedItems(mailboxes: readonly SharedMailboxRow[], folders: readonly SharedMailboxFolderRow[]): SharedMailboxItem[] {
+  const byMailbox = new Map<string, SharedMailboxFolderRow[]>()
+  for (const f of folders) {
+    const list = byMailbox.get(f.mailbox) ?? []
+    list.push(f)
+    byMailbox.set(f.mailbox, list)
+  }
+  return [...mailboxes]
+    .sort((a, b) => a.position - b.position)
+    .map((m) => {
+      const own = sortById(byMailbox.get(m.email) ?? []).map(
+        (f): SharedMailboxFolder => ({
+          id: f.id,
+          email: f.email,
+          path: f.path,
+          title: f.title,
+          type: f.type,
+          color: f.color,
+          special_use: f.special_use,
+          is_system: f.is_system,
+          unread_count: f.unread_count,
+          total_count: f.total_count,
+        }),
+      )
+      return {
+        id: m.share_id,
+        owner_email: m.email,
+        name: m.name,
+        type: m.type,
+        domain_name: m.domain_name,
+        role: m.role,
+        scope_type: m.scope_type,
+        folder_ids: m.folder_ids,
+        folders: own,
+        unread_count: own.reduce((sum, f) => sum + (f.unread_count || 0), 0),
+      }
+    })
 }

@@ -12,7 +12,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import Dexie, { type EntityTable, Table } from "dexie";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { UserMailAccountSettings } from "@/lib/types/account-settings.interface";
-import { LEGACY_MAILBOXES_OWNER_KEY, ownedMailboxRow, type MailboxRow } from "@/lib/mail/mailbox-rows";
+import {
+  LEGACY_MAILBOXES_OWNER_KEY,
+  ownedMailboxRow,
+  type MailboxRow,
+  type SharedFolderKey,
+  type SharedMailboxFolderRow,
+  type SharedMailboxRow,
+} from "@/lib/mail/mailbox-rows";
 import dot from "dot-object";
 import { Prettify } from '@/lib/types';
 
@@ -53,6 +60,13 @@ type Tables = {
   settings: EntityTable<UserMailAccountSettings, "email">;
   files: EntityTable<StoredFiles, "email">;
   sync_meta: EntityTable<SyncMeta, "key">;
+};
+/** Mailboxes shared with each signed-in account, and their folders (db/shared-mailboxes.ts). */
+type SharedTables = {
+  /** Key [viewer+email]. */
+  shared_mailboxes: Table<SharedMailboxRow, [viewer: string, email: string]>;
+  /** Key [viewer+mailbox+id]. */
+  shared_mailbox_folders: Table<SharedMailboxFolderRow, SharedFolderKey>;
 };
 
 type TableValue<T> = T extends Table<infer U, any> ? U : never;
@@ -235,7 +249,7 @@ const tables: TableSchema = {
   sync_meta: "key",
 };
 
-const db = new Dexie("airsend") as Dexie & Tables & { contacts: EntityTable<ContactRecord, "id"> };
+const db = new Dexie("airsend") as Dexie & Tables & SharedTables & { contacts: EntityTable<ContactRecord, "id"> };
 db.version(2.3)
   .stores({ ...tables, mails: "message_id,receipient,folder_path,uid,[message_id+folder],[message_id+folder+receipient],[folder+receipient]" })
   .upgrade((tx) => {
@@ -264,6 +278,13 @@ db.version(2.9)
     });
     await tx.table("sync_meta").delete(LEGACY_MAILBOXES_OWNER_KEY);
   });
+// Mailboxes shared with each signed-in account (viewer), and each one's folders with their counts, keyed
+// like the account's own folders. New tables: the other tables and their rows stay as they are, and the
+// lists are filled by the account's next sync.
+db.version(3).stores({
+  shared_mailboxes: "[viewer+email],viewer",
+  shared_mailbox_folders: "[viewer+mailbox+id],viewer,[viewer+mailbox]",
+});
 
 /** Primary key of a mail record: records with no receipient (optimistic drafts) are stored under "". */
 export const mailKeyOf = (m: { receipient?: string | null; message_id?: string }) =>

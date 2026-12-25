@@ -7,6 +7,9 @@
  * a socket event writes) shows at once, with no request. Switching accounts shows that account's
  * stored list at once.
  *
+ * The mailboxes shared with the account (shared_mailboxes / shared_mailbox_folders) are read the same
+ * way, for compose's From list and send-as (store.sharedMailboxes).
+ *
  * The API is asked only when the account's lists are due (sign-in, an added account, an account
  * never synced on this browser: see db/mailbox-sync.ts), on Sync, and on the server's folder events.
  * Never on mount, focus, a timer, or a shared-mailbox switch.
@@ -18,6 +21,7 @@ import { syncMailboxListsIfDue } from "@/db/mailbox-sync"
 import { normEmail, splitMailboxRows, withLocalRows } from "@/lib/mail/mailbox-rows"
 import { useAppSelector } from "@/store/hooks"
 import { useMailStore } from "@/store/mails"
+import { useSharedMailboxLists } from "@/hooks/use-shared-mailbox-lists"
 
 export default function MailboxListsSync() {
   const account = normEmail(useAppSelector((s) => s.accounts.currAccount?.email))
@@ -41,6 +45,11 @@ export default function MailboxListsSync() {
     store.setAllFolders(sameAccount ? withLocalRows(folders, store.all_folders) : folders)
     store.setAllLabels(sameAccount ? withLocalRows(labels, store.all_labels) : labels)
   }, [own, account])
+
+  const shared = useSharedMailboxLists(account)
+  useEffect(() => {
+    if (shared) useMailStore.getState().setSharedMailboxes(shared.list)
+  }, [shared])
 
   // Sign-in, an added account, or one this browser never synced: fetch its lists once
   useEffect(() => {

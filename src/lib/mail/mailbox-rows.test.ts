@@ -1,5 +1,17 @@
 import assert from "node:assert/strict";
-import { compareById, droppedIds, ownedMailboxRow, sortById, splitMailboxRows, toMailboxRows, withLocalRows } from "./mailbox-rows";
+import {
+  compareById,
+  droppedIds,
+  ownedMailboxRow,
+  sharedRowsToDrop,
+  sortById,
+  splitMailboxRows,
+  toMailboxRows,
+  toSharedItems,
+  toSharedRows,
+  withLocalRows,
+  type SharedMailboxApiItem,
+} from "./mailbox-rows";
 import type { MailBoxListAPIResponse } from "@/lib/types/MailBoxListResponse.interface";
 
 // ─── Order: by server id, never by title ───
@@ -61,5 +73,54 @@ assert.deepEqual(
   ["a", "b", "new"],
 );
 assert.deepEqual(withLocalRows([{ id: 1 }], null), [{ id: 1 }]);
+
+// ─── Shared mailboxes ───
+
+const folder = (id: number, title: string, unread = 0, total = 0) => ({ id, title, path: title.toLowerCase(), unread_count: unread, total_count: total });
+const answer: SharedMailboxApiItem[] = [
+  {
+    id: "share-b", owner_email: "Team@X.com", name: "Team", role: "send_as", scope_type: "mailbox", folder_ids: null,
+    // the API lists folders system first, then by title: stored and shown by id
+    folders: [folder(30, "Spam"), folder(10, "Inbox", 2, 5), folder(12, "Drafts", 0, 1)],
+    token: "secret",
+  } as SharedMailboxApiItem & { token: string },
+  { id: "share-a", owner_email: "sales@x.com", name: "Sales", role: "read", scope_type: "folders", folder_ids: [20], folders: [folder(20, "Inbox", 1, 1)] },
+  // listed twice: the first entry wins
+  { id: "share-c", owner_email: "team@x.com", name: "Dup", role: "read", folders: [] },
+];
+const rows = toSharedRows("Me@X.com", answer, 1000);
+// one row per mailbox, keyed [viewer+email] (lowercase), in the API's order
+assert.deepEqual(rows.mailboxes.map((m) => [m.viewer, m.email, m.position, m.role]), [["me@x.com", "team@x.com", 0, "send_as"], ["me@x.com", "sales@x.com", 1, "read"]]);
+assert.equal(rows.mailboxes[0].synced_at, 1000);
+assert.equal(rows.mailboxes[0].shared_by, null);
+assert.deepEqual(rows.mailboxes[1].folder_ids, [20]);
+// folder rows keyed [viewer+mailbox+id], with read_count like the account's own folders
+assert.deepEqual(rows.folders.map((f) => [f.viewer, f.mailbox, f.id, f.read_count]), [
+  ["me@x.com", "team@x.com", 30, 0], ["me@x.com", "team@x.com", 10, 3], ["me@x.com", "team@x.com", 12, 1], ["me@x.com", "sales@x.com", 20, 0],
+]);
+// only the known metadata is stored, never another field of the answer (a token)
+assert.ok(!("token" in rows.mailboxes[0]));
+assert.ok(!JSON.stringify(rows).includes("secret"));
+// an unknown role is stored as the least one
+assert.equal(toSharedRows("me@x.com", [{ owner_email: "a@x.com", role: "owner" as never }], 0).mailboxes[0].role, "read");
+
+// The lists the sidebar reads: mailboxes in their stored order, folders by id, unread summed
+const items = toSharedItems([...rows.mailboxes].reverse(), rows.folders);
+assert.deepEqual(items.map((m) => m.owner_email), ["team@x.com", "sales@x.com"]);
+assert.deepEqual(items[0].folders.map((f) => f.title), ["Inbox", "Drafts", "Spam"]);
+assert.equal(items[0].unread_count, 2);
+assert.equal(items[0].id, "share-b");
+
+// Unshare cleanup: a mailbox no longer listed goes with all its folders; a folder no longer listed goes
+const storedShared = { mailboxes: rows.mailboxes, folders: rows.folders };
+const after = toSharedRows("me@x.com", [{ ...answer[0], folders: [folder(10, "Inbox"), folder(12, "Drafts")] }], 2000);
+const drop = sharedRowsToDrop(storedShared, after, "Me@X.com");
+assert.deepEqual(drop.mailboxes, ["sales@x.com"]);
+assert.deepEqual(drop.folders, [["me@x.com", "team@x.com", 30], ["me@x.com", "sales@x.com", 20]]);
+// nothing changed: nothing is dropped; nothing stored (first sync): nothing is dropped
+assert.deepEqual(sharedRowsToDrop(storedShared, rows, "me@x.com"), { mailboxes: [], folders: [] });
+assert.deepEqual(sharedRowsToDrop({ mailboxes: [], folders: [] }, rows, "me@x.com"), { mailboxes: [], folders: [] });
+// everything unshared: every row goes
+assert.deepEqual(sharedRowsToDrop(storedShared, { mailboxes: [], folders: [] }, "me@x.com").mailboxes, ["team@x.com", "sales@x.com"]);
 
 console.log("mailbox-rows: all cases passed");
