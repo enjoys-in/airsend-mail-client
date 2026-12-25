@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { HardDrive, Users } from "lucide-react";
+import { HardDrive, Menu, Users } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import SidebarPinnedFiles from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/sidebar-folders";
 import StorageFooter from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/sidebar-footer";
 import UserAccount from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/user-account";
@@ -66,7 +68,7 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 
 /**
  * Desktop: the sidebar lives in the AirSend sidebar's panel (a portal keeps the app's router and query context); without
- * that panel it sits on the left of the page.
+ * that panel it sits on the left of the page. Phones get the sheet from the header instead (MobileFilesSidebar).
  */
 export function AppSidebar() {
 	const hostSlot = useFilesSidebarSlot();
@@ -78,5 +80,26 @@ export function AppSidebar() {
 		<aside className="hidden w-64 shrink-0 border-r border-border/40 md:flex">
 			<FilesSidebarContent />
 		</aside>
+	);
+}
+
+/** Phones: the hamburger in the Files header opens the sidebar from the left, like the mail sidebar sheet. */
+export function MobileFilesSidebar() {
+	const [open, setOpen] = useState(false);
+	return (
+		<Sheet open={open} onOpenChange={setOpen}>
+			<SheetTrigger asChild>
+				<Button variant="ghost" size="icon" className="size-8 shrink-0 md:hidden">
+					<Menu className="size-4" />
+					<span className="sr-only">Open the Files menu</span>
+				</Button>
+			</SheetTrigger>
+			<SheetContent side="left" className="flex w-[300px] flex-col p-0">
+				<SheetHeader className="sr-only">
+					<SheetTitle>Files</SheetTitle>
+				</SheetHeader>
+				<FilesSidebarContent onNavigate={() => setOpen(false)} />
+			</SheetContent>
+		</Sheet>
 	);
 }
