@@ -23,6 +23,8 @@ export type Failure =
       message?: string;
       received?: number;
       retryAfterMs?: number;
+      /** The answer was our service's JSON error (an older service answers an unknown route in plain text). */
+      json?: boolean;
     };
 
 export type RetryAction =
@@ -55,7 +57,9 @@ export function decide(f: Failure, attempt: number): RetryAction {
   if (f.type === "network") return { action: "wait", delayMs: backoffMs(attempt), counts: true, reason: "network" };
   const { status, code, step } = f;
 
-  if (step === "create" && (status === 404 || status === 405 || status === 501 || code === "resumable_unsupported")) {
+  // An older service: its router's plain-text 404 / 405 for /api/uploads. A JSON 404 is the new service speaking
+  // ("Parent folder not found"): shown as it is.
+  if (step === "create" && (((status === 404 || status === 405) && !f.json) || status === 501 || code === "resumable_unsupported")) {
     return { action: "legacy" };
   }
   if (status === 409 && (code === "offset_mismatch" || code === "incomplete")) {

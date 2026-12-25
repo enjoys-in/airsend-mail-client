@@ -233,7 +233,7 @@ async function main() {
 
   // ── an older service: /api/uploads is a 404 → the single-request upload ──
   {
-    const s = server(() => res(404, { message: "Not Found" }));
+    const s = server(() => ({ status: 404, header: () => null, text: "404 Not Found" }));
     let legacyCalls = 0;
     const out = await runUpload(
       input(100),
@@ -258,6 +258,15 @@ async function main() {
     });
     assert.equal((await runUpload(input(100), deps(t.transport, { forceLegacy: true }), {}, sig())).mode, "legacy");
     assert.equal(t.log.length, 0);
+  }
+
+  // ── a JSON 404 is the new service ("Parent folder not found"): shown, not a fallback ──
+  {
+    const s = server(() => res(404, { success: false, message: "Parent folder not found" }));
+    await assert.rejects(
+      runUpload(input(100), deps(s.transport), {}, sig()),
+      (e: unknown) => e instanceof UploadFailure && e.kind === "fatal" && e.message === "Parent folder not found",
+    );
   }
 
   // ── a repeat create that answers "complete" (the earlier try finished) ──

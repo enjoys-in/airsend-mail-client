@@ -40,6 +40,13 @@ assert.deepEqual(decide(http(404, { step: "gdrive" }), 0), { action: "restart" }
 // an older service: /api/uploads unknown or unsupported → the single-request upload
 assert.deepEqual(decide(http(404, { step: "create" }), 0), { action: "legacy" });
 assert.deepEqual(decide(http(405, { step: "create" }), 0), { action: "legacy" });
+// ...but a JSON 404 / 405 is the new service: "Parent folder not found" is shown
+assert.deepEqual(decide(http(404, { step: "create", json: true, message: "Parent folder not found" }), 0), {
+  action: "fatal",
+  message: "Parent folder not found",
+  code: undefined,
+});
+assert.equal(decide(http(405, { step: "create", json: true, code: "wrong_mode" }), 0).action, "fatal");
 assert.deepEqual(decide(http(501, { step: "create", code: "resumable_unsupported" }), 0), { action: "legacy" });
 
 // S3 refused a part (expired signature): fresh URLs and stored parts

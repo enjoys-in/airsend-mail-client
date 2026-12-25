@@ -209,6 +209,7 @@ export async function runUpload(
       code: typeof body?.code === "string" ? body.code : undefined,
       message: typeof body?.message === "string" ? body.message : typeof body?.error === "string" ? body.error : undefined,
       received: num(body?.received),
+      json: !!body && typeof body === "object",
       retryAfterMs:
         parseRetryAfter(res.header("Retry-After"), now()) ??
         (num(body?.retryAfter) !== undefined ? Math.round((body.retryAfter as number) * 1000) : undefined),
