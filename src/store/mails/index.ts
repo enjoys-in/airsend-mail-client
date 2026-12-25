@@ -34,6 +34,9 @@ export interface SharedMailboxItem {
     role: SharedMailboxRole;
     scope_type: "mailbox" | "folders";
     folder_ids: number[] | null;
+    /** Who shared it (address and display name), when the API says. */
+    shared_by?: string | null;
+    shared_by_name?: string | null;
     folders: SharedMailboxFolder[];
     unread_count: number;
 }

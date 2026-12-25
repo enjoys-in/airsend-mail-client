@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Users, MailPlus, Trash2, Loader2, Shield, FolderCheck } from "lucide-react";
+import { Users, MailPlus, Trash2, Loader2, Shield, FolderCheck, Inbox } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,12 +17,16 @@ import { cacheKey } from "@/lib/cache";
 import { mailboxTitle } from "@/lib/mail/mailbox-aliases";
 
 type ShareRole = "read" | "manage" | "send_as";
+
+const ROLE_LABEL: Record<ShareRole, string> = { read: "Read only", manage: "Read & Manage", send_as: "Send As" };
 type ScopeType = "mailbox" | "folders";
 
 export default function SharedAccessSettings({ email }: { email: string }) {
     const { toast } = useToast();
     const allMailboxes = useMailStore((s) => s.all_mailbox);
     const allFolders = useMailStore((s) => s.all_folders);
+    // Mailboxes others shared with this account (synced to IndexedDB, as the sidebar shows them)
+    const sharedWithMe = useMailStore((s) => s.sharedMailboxes);
 
     const availableFolders = React.useMemo(
         () => [...(allMailboxes || []), ...(allFolders || [])].filter((f: any) => f?.id),
@@ -331,6 +335,32 @@ export default function SharedAccessSettings({ email }: { email: string }) {
                     )}
                 </CardContent>
             </Card>
+
+            {sharedWithMe && sharedWithMe.length > 0 && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <Inbox className="size-4 text-primary" />
+                            Shared with you
+                        </CardTitle>
+                        <CardDescription>Mailboxes other people gave you access to. They appear under Shared Mailboxes in the mail sidebar.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                        {sharedWithMe.map((box) => (
+                            <div key={box.owner_email} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                                <div className="min-w-0">
+                                    <div className="truncate text-sm font-medium">{box.name || box.owner_email}</div>
+                                    <div className="truncate text-xs text-muted-foreground">
+                                        {box.owner_email}
+                                        {box.shared_by && <> · Shared by {box.shared_by_name || box.shared_by}</>}
+                                    </div>
+                                </div>
+                                <Badge variant="outline" className="shrink-0 text-[10px]">{ROLE_LABEL[box.role] ?? box.role}</Badge>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+            )}
         </div>
     );
 }

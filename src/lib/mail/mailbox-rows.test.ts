@@ -96,6 +96,10 @@ const rows = toSharedRows("Me@X.com", answer, 1000);
 assert.deepEqual(rows.mailboxes.map((m) => [m.viewer, m.email, m.position, m.role]), [["me@x.com", "team@x.com", 0, "send_as"], ["me@x.com", "sales@x.com", 1, "read"]]);
 assert.equal(rows.mailboxes[0].synced_at, 1000);
 assert.equal(rows.mailboxes[0].shared_by, null);
+assert.equal(rows.mailboxes[0].shared_by_name, null);
+// who shared it, as the API lists it (shared_by / shared_by_name)
+const sharedBy = toSharedRows("me@x.com", [{ owner_email: "team@x.com", shared_by: "Boss@X.com", shared_by_name: " The Boss " }], 0).mailboxes[0];
+assert.deepEqual([sharedBy.shared_by, sharedBy.shared_by_name], ["boss@x.com", "The Boss"]);
 assert.deepEqual(rows.mailboxes[1].folder_ids, [20]);
 // folder rows keyed [viewer+mailbox+id], with read_count like the account's own folders
 assert.deepEqual(rows.folders.map((f) => [f.viewer, f.mailbox, f.id, f.read_count]), [
@@ -113,6 +117,8 @@ assert.deepEqual(items.map((m) => m.owner_email), ["team@x.com", "sales@x.com"])
 assert.deepEqual(items[0].folders.map((f) => f.title), ["Inbox", "Drafts", "Spam"]);
 assert.equal(items[0].unread_count, 2);
 assert.equal(items[0].id, "share-b");
+assert.deepEqual([items[0].shared_by, items[0].shared_by_name], [null, null]);
+assert.equal(toSharedItems([sharedBy], [])[0].shared_by_name, "The Boss");
 
 // Unshare cleanup: a mailbox no longer listed goes with all its folders; a folder no longer listed goes
 const storedShared = { mailboxes: rows.mailboxes, folders: rows.folders };

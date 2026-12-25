@@ -136,7 +136,7 @@ export function SharedMailboxesSection() {
                                 >
                                     {isOpen ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
                                     <Mail size={13} className="shrink-0 text-primary/80" />
-                                    <div className="min-w-0 flex-1">
+                                    <div className="min-w-0 flex-1" title={box.shared_by ? `Shared by ${box.shared_by_name || box.shared_by}` : undefined}>
                                         <div className="text-[12.5px] truncate">{box.name || box.owner_email}</div>
                                     </div>
                                     {box.unread_count > 0 && (
@@ -152,6 +152,11 @@ export function SharedMailboxesSection() {
                                                 {ROLE_BADGE[box.role]}
                                             </span>
                                         </div>
+                                        {box.shared_by && (
+                                            <div className="truncate px-2 pb-0.5 text-[10px] text-muted-foreground/70" title={box.shared_by}>
+                                                Shared by {box.shared_by_name || box.shared_by}
+                                            </div>
+                                        )}
                                         {box.folders.map((folder) => {
                                             const folderLower = folder.path.toLowerCase()
                                             const isFolderSelected =

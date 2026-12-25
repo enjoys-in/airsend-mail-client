@@ -112,8 +112,10 @@ export interface SharedMailboxRow {
   /** The whole mailbox, or only `folder_ids`. */
   scope_type: "mailbox" | "folders"
   folder_ids: number[] | null
-  /** Who shared it, when the API says (it does not yet). */
+  /** Who shared it: the address that granted the share (the owner, an admin or the inviter), when the API says. */
   shared_by: string | null
+  /** That address's display name, when it has one. */
+  shared_by_name?: string | null
   /** Place in the API's answer (shares oldest first): the sidebar's stable order. */
   position: number
   /** When this row was written by a sync (ms). */
@@ -142,6 +144,7 @@ const num = (v: unknown): number => {
 export type SharedMailboxApiItem = Partial<Omit<SharedMailboxItem, "folders">> & {
   folders?: Partial<SharedMailboxFolder>[] | null
   shared_by?: string | null
+  shared_by_name?: string | null
   created_by?: string | null
 }
 
@@ -170,6 +173,7 @@ export function toSharedRows(
       scope_type: item.scope_type === "folders" ? "folders" : "mailbox",
       folder_ids: Array.isArray(item.folder_ids) ? item.folder_ids.map(Number).filter(Number.isFinite) : null,
       shared_by: normEmail(item.shared_by ?? item.created_by) || null,
+      shared_by_name: str(item.shared_by_name).trim() || null,
       position: mailboxes.length,
       synced_at: now,
     })
@@ -254,6 +258,8 @@ export function toSharedItems(mailboxes: readonly SharedMailboxRow[], folders: r
         role: m.role,
         scope_type: m.scope_type,
         folder_ids: m.folder_ids,
+        shared_by: m.shared_by ?? null,
+        shared_by_name: m.shared_by_name ?? null,
         folders: own,
         unread_count: own.reduce((sum, f) => sum + (f.unread_count || 0), 0),
       }
