@@ -1,4 +1,4 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import {
   FileText,
   FolderKanban,
@@ -23,9 +23,9 @@ import {
   CommandList,
   CommandPanel,
   CommandSeparator,
-} from "@tasks/_components/ui/command";
-import useGlobalSearch from "@tasks/_hooks/queries/search/use-global-search";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
+} from "../ui/command";
+import useGlobalSearch from "../../_hooks/queries/search/use-global-search";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
 
 type SearchResultItem = {
   id: string;

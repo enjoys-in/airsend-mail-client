@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import saveSyncRules from "@tasks/_fetchers/integration-sync/save-sync-rules";
-import type { SyncParams, SyncRules } from "@tasks/_fetchers/integration-sync/types";
+import saveSyncRules from "../../../_fetchers/integration-sync/save-sync-rules";
+import type { SyncParams, SyncRules } from "../../../_fetchers/integration-sync/types";
 
 export function useSaveSyncRules(param: SyncParams) {
   const client = useQueryClient();

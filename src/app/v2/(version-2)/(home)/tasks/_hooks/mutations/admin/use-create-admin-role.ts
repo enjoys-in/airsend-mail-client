@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { createAdminRole } from "@tasks/_fetchers/admin/create-admin-role";
-import { toast } from "@tasks/_lib/toast";
+import { createAdminRole } from "../../../_fetchers/admin/create-admin-role";
+import { toast } from "../../../_lib/toast";
 import { refreshAfterRoleChange } from "./refresh-after-role-change";
 
 function useCreateAdminRole() {

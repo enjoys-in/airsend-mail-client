@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SettingsSectionHeader } from "@tasks/_components/settings/settings-section-header";
-import { cn } from "@tasks/_lib/cn";
+import { SettingsSectionHeader } from "./settings-section-header";
+import { cn } from "../../_lib/cn";
 
 type SettingsSectionProps = {
   title?: ReactNode;

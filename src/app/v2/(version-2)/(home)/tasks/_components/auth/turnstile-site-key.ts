@@ -1,4 +1,4 @@
-import { runtimeConfig } from "@tasks/_packages/libs/api-url";
+import { runtimeConfig } from "../../_packages/libs/api-url";
 
 const publicEnv: { turnstileSiteKey: string | undefined } = {
   turnstileSiteKey: runtimeConfig("TASKS_TURNSTILE_SITE_KEY"),

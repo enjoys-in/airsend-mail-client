@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import TaskAssigneePopover from "@tasks/_components/task/task-assignee-popover";
-import { AssigneeAvatar } from "@tasks/_components/task/properties/assignee-avatar";
-import type Task from "@tasks/_types/task";
+import TaskAssigneePopover from "../task/task-assignee-popover";
+import { AssigneeAvatar } from "../task/properties/assignee-avatar";
+import type Task from "../../_types/task";
 import { stopCardEvents } from "./stop-card-events";
 
 type AssigneeButtonProps = {

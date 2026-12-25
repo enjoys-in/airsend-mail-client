@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { takePendingPurchase } from "@tasks/_lib/analytics/pending-purchase";
-import { subscriptionRevenueUsd } from "@tasks/_lib/analytics/subscription-revenue";
-import { track } from "@tasks/_lib/analytics/track";
+import { takePendingPurchase } from "../_lib/analytics/pending-purchase";
+import { subscriptionRevenueUsd } from "../_lib/analytics/subscription-revenue";
+import { track } from "../_lib/analytics/track";
 
 export function useTrackSubscription(
   checkout: string | undefined,

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getCalendarFeeds } from "@tasks/_fetchers/calendar-feed";
+import { getCalendarFeeds } from "../../../_fetchers/calendar-feed";
 
 export function calendarFeedsQueryKey(projectId: string) {
   return ["calendar-feeds", projectId];

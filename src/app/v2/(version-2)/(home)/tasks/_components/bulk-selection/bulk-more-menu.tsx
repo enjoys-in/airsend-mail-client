@@ -6,7 +6,7 @@ import {
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
-} from "@tasks/_components/ui/menu";
+} from "../ui/menu";
 import { barButtonClass } from "./bar-button-class";
 
 type BulkMoreMenuProps = {

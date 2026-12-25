@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateGiteaIntegration, {
   type UpdateGiteaIntegrationRequest,
-} from "@tasks/_fetchers/gitea-integration/update-gitea-integration";
+} from "../../../_fetchers/gitea-integration/update-gitea-integration";
 
 export function useUpdateGiteaIntegration() {
   const queryClient = useQueryClient();

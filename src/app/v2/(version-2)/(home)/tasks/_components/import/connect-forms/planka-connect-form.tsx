@@ -1,11 +1,11 @@
 import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ConnectFieldRow } from "@tasks/_components/import/connect-forms/connect-field-row";
-import type { ConnectFormProps } from "@tasks/_components/import/connect-forms/connect-form-props";
-import { fieldDescribedBy } from "@tasks/_components/import/connect-forms/field-ids";
-import { SecretInput } from "@tasks/_components/import/connect-forms/secret-input";
-import { Input } from "@tasks/_components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@tasks/_components/ui/toggle-group";
+import { ConnectFieldRow } from "./connect-field-row";
+import type { ConnectFormProps } from "./connect-form-props";
+import { fieldDescribedBy } from "./field-ids";
+import { SecretInput } from "./secret-input";
+import { Input } from "../../ui/input";
+import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
 
 const URL_ID = "import-planka-url";
 const SIGN_IN_ID = "import-planka-sign-in";

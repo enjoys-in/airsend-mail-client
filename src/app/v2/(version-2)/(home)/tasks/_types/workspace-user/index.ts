@@ -1,4 +1,4 @@
-import type { authClient } from "@tasks/_lib/auth-client";
+import type { authClient } from "../../_lib/auth-client";
 
 export type WorkspaceUser = NonNullable<
   Awaited<ReturnType<typeof authClient.organization.listMembers>>["data"]

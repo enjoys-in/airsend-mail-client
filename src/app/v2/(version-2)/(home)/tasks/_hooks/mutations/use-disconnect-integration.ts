@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { IntegrationId } from "@tasks/_components/project/integrations/integration-definitions";
-import deleteDiscordIntegration from "@tasks/_fetchers/discord-integration/delete-discord-integration";
-import deleteGenericWebhookIntegration from "@tasks/_fetchers/generic-webhook-integration/delete-generic-webhook-integration";
-import deleteGiteaIntegration from "@tasks/_fetchers/gitea-integration/delete-gitea-integration";
-import deleteGithubIntegration from "@tasks/_fetchers/github-integration/delete-github-integration";
-import deleteGitlabIntegration from "@tasks/_fetchers/gitlab-integration/delete-gitlab-integration";
-import deleteMattermostIntegration from "@tasks/_fetchers/mattermost-integration/delete-mattermost-integration";
-import deleteSlackIntegration from "@tasks/_fetchers/slack-integration/delete-slack-integration";
-import deleteTelegramIntegration from "@tasks/_fetchers/telegram-integration/delete-telegram-integration";
+import type { IntegrationId } from "../../_components/project/integrations/integration-definitions";
+import deleteDiscordIntegration from "../../_fetchers/discord-integration/delete-discord-integration";
+import deleteGenericWebhookIntegration from "../../_fetchers/generic-webhook-integration/delete-generic-webhook-integration";
+import deleteGiteaIntegration from "../../_fetchers/gitea-integration/delete-gitea-integration";
+import deleteGithubIntegration from "../../_fetchers/github-integration/delete-github-integration";
+import deleteGitlabIntegration from "../../_fetchers/gitlab-integration/delete-gitlab-integration";
+import deleteMattermostIntegration from "../../_fetchers/mattermost-integration/delete-mattermost-integration";
+import deleteSlackIntegration from "../../_fetchers/slack-integration/delete-slack-integration";
+import deleteTelegramIntegration from "../../_fetchers/telegram-integration/delete-telegram-integration";
 
 const disconnect = {
   github: deleteGithubIntegration,

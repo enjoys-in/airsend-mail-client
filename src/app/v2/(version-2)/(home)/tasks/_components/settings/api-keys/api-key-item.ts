@@ -1,4 +1,4 @@
-import type useGetApiKeys from "@tasks/_hooks/queries/use-get-api-keys";
+import type useGetApiKeys from "../../../_hooks/queries/use-get-api-keys";
 
 export type ApiKeyItem = NonNullable<
   ReturnType<typeof useGetApiKeys>["data"]

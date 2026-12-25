@@ -5,7 +5,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@tasks/_components/ui/sidebar";
+} from "../../ui/sidebar";
 
 type SettingsSidebarHeaderProps = {
   onLeave: (() => void) | undefined;

@@ -1,6 +1,6 @@
 import type { Active, Over } from "@dnd-kit/core";
 import { useMemo, useRef, useState } from "react";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../../../_types/project";
 import type { DragHover } from "./drag-hover";
 import { getHoveredOtherColumnId } from "./get-hovered-other-column-id";
 import { getPreviewDropPlacement } from "./get-preview-drop-placement";

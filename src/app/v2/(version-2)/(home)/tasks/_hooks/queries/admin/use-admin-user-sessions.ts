@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAdminUserSessions } from "@tasks/_fetchers/admin/get-admin-user-sessions";
+import { getAdminUserSessions } from "../../../_fetchers/admin/get-admin-user-sessions";
 
 export function adminUserSessionsQueryKey(userId: string) {
   return ["admin", "user-sessions", userId] as const;

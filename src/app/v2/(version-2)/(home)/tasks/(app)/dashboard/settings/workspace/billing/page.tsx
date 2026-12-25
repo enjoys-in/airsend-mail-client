@@ -1,7 +1,7 @@
 "use client";
 
-import { useValidatedSearch, useNavigate } from "@tasks/_lib/navigation";
-import { BillingSettingsPage } from "@tasks/_components/billing/billing-settings-page";
+import { useValidatedSearch, useNavigate } from "../../../../../_lib/navigation";
+import { BillingSettingsPage } from "../../../../../_components/billing/billing-settings-page";
 
 const validateSearch = (search: Record<string, unknown>) => ({
   checkout: typeof search.checkout === "string" ? search.checkout : undefined,

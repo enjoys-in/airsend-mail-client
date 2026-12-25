@@ -1,8 +1,8 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../_lib/navigation";
 import { ChevronDown } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import Search from "@tasks/_components/search";
+import Search from "./search";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,25 +12,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "@tasks/_components/ui/menu";
+} from "./ui/menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@tasks/_components/ui/sidebar";
-import { Spinner } from "@tasks/_components/ui/spinner";
-import { UserAvatar } from "@tasks/_components/user-avatar";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import useGetWorkspaces from "@tasks/_hooks/queries/workspace/use-get-workspaces";
-import { useIsMobile } from "@tasks/_hooks/use-mobile";
-import { useTasksSidebarSlot } from "@tasks/_lib/sidebar-slot";
-import { Kbd } from "@tasks/_components/ui/kbd";
-import { getModifierKeyText } from "@tasks/_lib/shortcuts/platform";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { authClient } from "@tasks/_lib/auth-client";
-import { hasInstanceAdminRole } from "@tasks/_lib/instance-admin";
-import type { Workspace } from "@tasks/_types/workspace";
+} from "./ui/sidebar";
+import { Spinner } from "./ui/spinner";
+import { UserAvatar } from "./user-avatar";
+import useGetConfig from "../_hooks/queries/config/use-get-config";
+import useActiveWorkspace from "../_hooks/queries/workspace/use-active-workspace";
+import useGetWorkspaces from "../_hooks/queries/workspace/use-get-workspaces";
+import { useIsMobile } from "../_hooks/use-mobile";
+import { useTasksSidebarSlot } from "../_lib/sidebar-slot";
+import { Kbd } from "./ui/kbd";
+import { getModifierKeyText } from "../_lib/shortcuts/platform";
+import { useShortcut } from "../_lib/shortcuts/use-shortcut";
+import { authClient } from "../_lib/auth-client";
+import { hasInstanceAdminRole } from "../_lib/instance-admin";
+import type { Workspace } from "../_types/workspace";
 import CreateWorkspaceModal from "./shared/modals/create-workspace-modal";
 
 export function WorkspaceSwitcher() {

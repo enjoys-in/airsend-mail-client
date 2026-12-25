@@ -1,12 +1,12 @@
 "use client";
 
-import { type RouteGuardContext, RouteGuard } from "@tasks/_components/common/route-guard";
-import { redirect } from "@tasks/_lib/navigation";
-import { getPendingInvitations } from "@tasks/_fetchers/invitation/get-pending-invitations";
-import getWorkspaces from "@tasks/_fetchers/workspace/get-workspaces";
-import { authClient } from "@tasks/_lib/auth-client";
-import { handleUnauthorized, isUnauthorizedError } from "@tasks/_lib/http-error";
-import type Workspace from "@tasks/_types/workspace";
+import { type RouteGuardContext, RouteGuard } from "../../_components/common/route-guard";
+import { redirect } from "../../_lib/navigation";
+import { getPendingInvitations } from "../../_fetchers/invitation/get-pending-invitations";
+import getWorkspaces from "../../_fetchers/workspace/get-workspaces";
+import { authClient } from "../../_lib/auth-client";
+import { handleUnauthorized, isUnauthorizedError } from "../../_lib/http-error";
+import type Workspace from "../../_types/workspace";
 
 // Opens the active workspace (or the first one), the pending invitations, or onboarding.
 async function openDashboard(context: RouteGuardContext) {

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import markNotificationAsRead from "@tasks/_fetchers/notification/mark-notification-as-read";
+import markNotificationAsRead from "../../../_fetchers/notification/mark-notification-as-read";
 
 function useMarkNotificationAsRead() {
   const queryClient = useQueryClient();

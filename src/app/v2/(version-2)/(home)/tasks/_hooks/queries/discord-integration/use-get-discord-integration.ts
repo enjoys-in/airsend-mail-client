@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getDiscordIntegration from "@tasks/_fetchers/discord-integration/get-discord-integration";
+import getDiscordIntegration from "../../../_fetchers/discord-integration/get-discord-integration";
 
 function useGetDiscordIntegration(
   projectId: string,

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import type { SortConfig } from "@tasks/_lib/sort-tasks";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { Button } from "../../ui/button";
+import type { SortConfig } from "../../../_lib/sort-tasks";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 import { CardFieldToggles } from "./card-field-toggles";
 import { CustomFieldToggles } from "./custom-field-toggles";
 import { DisplaySection } from "./display-section";

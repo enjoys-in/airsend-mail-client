@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArchiveIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { archiveAdminWorkspace } from "@tasks/_fetchers/admin/archive-admin-workspace";
-import { toast } from "@tasks/_lib/toast";
+import { archiveAdminWorkspace } from "../../../_fetchers/admin/archive-admin-workspace";
+import { toast } from "../../../_lib/toast";
 import { refreshAfterWorkspaceLifecycle } from "./refresh-after-workspace-lifecycle";
 
 function useArchiveAdminWorkspace() {

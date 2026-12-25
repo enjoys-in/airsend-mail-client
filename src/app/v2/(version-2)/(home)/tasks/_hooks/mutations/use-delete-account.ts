@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../_lib/auth-client";
 
 export const SESSION_TOO_OLD = "SESSION_TOO_OLD";
 

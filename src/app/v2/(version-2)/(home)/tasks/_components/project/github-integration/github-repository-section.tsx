@@ -1,16 +1,16 @@
 import { MessageSquareIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CommentLinkRow } from "@tasks/_components/project/code-hosting/comment-link-row";
-import { RepositoryLink } from "@tasks/_components/project/code-hosting/repository-link";
-import { GithubAppStatus } from "@tasks/_components/project/github-integration/github-app-status";
-import { GithubReconnectAction } from "@tasks/_components/project/github-integration/github-reconnect-action";
-import { IntegrationCheckLine } from "@tasks/_components/project/integrations/panel/integration-check-line";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import type { GitHubAppInfo } from "@tasks/_fetchers/github-integration/get-app-info";
-import type { GithubIntegration } from "@tasks/_fetchers/github-integration/get-github-integration";
-import type { VerifyGithubInstallationResponse } from "@tasks/_fetchers/github-integration/verify-github-installation";
-import { useUpdateGithubIntegration } from "@tasks/_hooks/mutations/github-integration/use-update-github-integration";
-import { toast } from "@tasks/_lib/toast";
+import { CommentLinkRow } from "../code-hosting/comment-link-row";
+import { RepositoryLink } from "../code-hosting/repository-link";
+import { GithubAppStatus } from "./github-app-status";
+import { GithubReconnectAction } from "./github-reconnect-action";
+import { IntegrationCheckLine } from "../integrations/panel/integration-check-line";
+import { IntegrationPanelSection } from "../integrations/panel/integration-panel-section";
+import type { GitHubAppInfo } from "../../../_fetchers/github-integration/get-app-info";
+import type { GithubIntegration } from "../../../_fetchers/github-integration/get-github-integration";
+import type { VerifyGithubInstallationResponse } from "../../../_fetchers/github-integration/verify-github-installation";
+import { useUpdateGithubIntegration } from "../../../_hooks/mutations/github-integration/use-update-github-integration";
+import { toast } from "../../../_lib/toast";
 
 type GithubRepositorySectionProps = {
   projectId: string;

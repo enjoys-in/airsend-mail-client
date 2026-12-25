@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { IntegrationCheckLine } from "@tasks/_components/project/integrations/panel/integration-check-line";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Button } from "@tasks/_components/ui/button";
+import { IntegrationCheckLine } from "../integrations/panel/integration-check-line";
+import { IntegrationPanelSection } from "../integrations/panel/integration-panel-section";
+import { Button } from "../../ui/button";
 
 type CodeHostingLoadErrorProps = {
   error: unknown;

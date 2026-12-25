@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import {
   fieldDescriptionId,
   fieldErrorId,
-} from "@tasks/_components/import/connect-forms/field-ids";
+} from "./field-ids";
 
 type ConnectFieldRowProps = {
   id: string;

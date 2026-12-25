@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@tasks/_components/ui/checkbox";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
+import { Checkbox } from "../../../ui/checkbox";
+import useGetProjects from "../../../../_hooks/queries/project/use-get-projects";
 
 type WorkspaceRuleProjectListProps = {
   workspaceId: string;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
 
 export function useCanShareProject() {
   const { hasPermission } = useWorkspacePermission();

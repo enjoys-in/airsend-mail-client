@@ -1,10 +1,10 @@
-import { toFieldKind } from "@tasks/_components/project/custom-fields/field-kinds";
+import { toFieldKind } from "../field-kinds";
 import type {
   CustomFieldDefinition,
   CustomFieldType,
   FieldKind,
-} from "@tasks/_components/project/custom-fields/types";
-import { moveItem } from "@tasks/_components/project/sortable/apply-order";
+} from "../types";
+import { moveItem } from "../../sortable/apply-order";
 
 export type FieldFormState = {
   kind: FieldKind;

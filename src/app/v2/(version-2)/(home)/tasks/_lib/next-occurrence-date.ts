@@ -1,6 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import { addDays, addMonths, addWeeks, addYears } from "date-fns";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+import type { TaskRecurrence } from "../_types/task/recurrence";
 
 // Mirrors apps/api/src/task/recurrence/next-occurrence-date.ts so the date
 // picker previews the dates the API will actually use.

@@ -1,23 +1,23 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../_lib/navigation";
 import { LogOut, Settings, LogOutIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { useAuth } from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { Button } from "@tasks/_components/ui/button";
+import { useShortcut } from "../_lib/shortcuts/use-shortcut";
+import { useAuth } from "./providers/auth-provider/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Button } from "./ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@tasks/_components/ui/menu";
-import { Separator } from "@tasks/_components/ui/separator";
-import useSignOut from "@tasks/_hooks/mutations/use-sign-out";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { toast } from "@tasks/_lib/toast";
-import useProjectStore from "@tasks/_store/project";
+} from "./ui/menu";
+import { Separator } from "./ui/separator";
+import useSignOut from "../_hooks/mutations/use-sign-out";
+import useGetConfig from "../_hooks/queries/config/use-get-config";
+import { getInitials } from "../_lib/get-initials";
+import { toast } from "../_lib/toast";
+import useProjectStore from "../_store/project";
 
 export function UserAvatar() {
   const { t } = useTranslation();

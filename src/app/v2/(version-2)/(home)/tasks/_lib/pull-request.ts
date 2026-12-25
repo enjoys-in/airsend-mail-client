@@ -1,5 +1,5 @@
-import { getExternalWebUrl } from "@tasks/_lib/external-url";
-import type { ExternalLink } from "@tasks/_types/external-link";
+import { getExternalWebUrl } from "./external-url";
+import type { ExternalLink } from "../_types/external-link";
 
 export type PullRequest = ExternalLink & { href: string };
 

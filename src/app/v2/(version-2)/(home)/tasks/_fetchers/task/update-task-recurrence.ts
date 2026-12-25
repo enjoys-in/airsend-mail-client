@@ -1,6 +1,6 @@
-import { client } from "@tasks/_packages/libs";
-import { HttpError } from "@tasks/_lib/http-error";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+import { client } from "../../_packages/libs";
+import { HttpError } from "../../_lib/http-error";
+import type { TaskRecurrence } from "../../_types/task/recurrence";
 
 async function updateTaskRecurrence(
   taskId: string,

@@ -2,7 +2,7 @@ import {
   BILLING_PLANS,
   type BillingIntervalKey,
   type BillingPlanKey,
-} from "@tasks/_constants/billing";
+} from "../../_constants/billing";
 
 export function subscriptionRevenueUsd(
   plan: BillingPlanKey,

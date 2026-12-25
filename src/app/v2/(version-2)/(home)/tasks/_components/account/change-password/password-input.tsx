@@ -2,7 +2,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import type { ControllerRenderProps, FieldValues, Path } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Input, type InputProps } from "@tasks/_components/ui/input";
+import { Input, type InputProps } from "../../ui/input";
 
 type PasswordInputProps<T extends FieldValues> = {
   field: ControllerRenderProps<T, Path<T>>;

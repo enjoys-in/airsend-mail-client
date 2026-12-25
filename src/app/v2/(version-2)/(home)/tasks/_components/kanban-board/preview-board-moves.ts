@@ -1,4 +1,4 @@
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../../_types/project";
 import { moveBoardTask } from "./move-task";
 import type { BoardMove } from "./use-board-move-queue";
 

@@ -1,13 +1,13 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@tasks/_components/ui/preview-card";
-import { cn } from "@tasks/_lib/cn";
-import type Task from "@tasks/_types/task";
+} from "../ui/preview-card";
+import { cn } from "../../_lib/cn";
+import type Task from "../../_types/task";
 import { stopCardEvents } from "./stop-card-events";
 import { SubtaskProgressGlyph } from "./subtask-progress-glyph";
 import { SubtasksHoverList } from "./subtasks-hover-list";

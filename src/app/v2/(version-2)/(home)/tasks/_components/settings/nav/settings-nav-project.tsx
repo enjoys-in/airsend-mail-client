@@ -1,15 +1,15 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { SettingsNavProject as SettingsNavProjectModel } from "@tasks/_components/settings/nav/types";
+import type { SettingsNavProject as SettingsNavProjectModel } from "./types";
 import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@tasks/_components/ui/sidebar";
-import { cn } from "@tasks/_lib/cn";
+} from "../../ui/sidebar";
+import { cn } from "../../../_lib/cn";
 
 type SettingsNavProjectProps = {
   project: SettingsNavProjectModel;

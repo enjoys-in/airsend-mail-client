@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { PreferenceSwitchRow } from "@tasks/_components/settings/preferences/preference-switch-row";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { PreferenceSwitchRow } from "./preferences/preference-switch-row";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 
 export function AdvancedSettingsSwitch() {
   const { t } = useTranslation();

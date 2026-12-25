@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import updateLabel from "@tasks/_fetchers/label/update-label";
+import updateLabel from "../../../_fetchers/label/update-label";
 
 function useUpdateLabel() {
   const queryClient = useQueryClient();

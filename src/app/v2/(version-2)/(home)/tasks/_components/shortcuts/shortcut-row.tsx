@@ -1,4 +1,4 @@
-import type { ShortcutId } from "@tasks/_lib/shortcuts/catalog";
+import type { ShortcutId } from "../../_lib/shortcuts/catalog";
 import { ShortcutKeys } from "./shortcut-keys";
 
 type ShortcutRowProps = {

@@ -4,9 +4,9 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { authClient } from "@tasks/_lib/auth-client";
-import { descriptionSaveQueue } from "@tasks/_lib/description-save-queue";
-import type { User } from "@tasks/_types/user";
+import { authClient } from "../../../_lib/auth-client";
+import { descriptionSaveQueue } from "../../../_lib/description-save-queue";
+import type { User } from "../../../_types/user";
 import { BootFrame } from "../../common/boot-frame";
 
 const { useSession } = authClient;

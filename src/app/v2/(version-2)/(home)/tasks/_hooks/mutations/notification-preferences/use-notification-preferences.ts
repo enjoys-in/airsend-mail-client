@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BellOffIcon, BellIcon } from "lucide-react";
 import i18n from "i18next";
-import deleteNotificationWorkspaceRule from "@tasks/_fetchers/notification-preferences/delete-notification-workspace-rule";
+import deleteNotificationWorkspaceRule from "../../../_fetchers/notification-preferences/delete-notification-workspace-rule";
 import updateNotificationPreferences, {
   type UpdateNotificationPreferencesRequest,
-} from "@tasks/_fetchers/notification-preferences/update-notification-preferences";
+} from "../../../_fetchers/notification-preferences/update-notification-preferences";
 import upsertNotificationWorkspaceRule, {
   type UpsertNotificationWorkspaceRuleRequest,
-} from "@tasks/_fetchers/notification-preferences/upsert-notification-workspace-rule";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../_fetchers/notification-preferences/upsert-notification-workspace-rule";
+import { toast } from "../../../_lib/toast";
 
 export function useUpdateNotificationPreferences({
   silent = false,

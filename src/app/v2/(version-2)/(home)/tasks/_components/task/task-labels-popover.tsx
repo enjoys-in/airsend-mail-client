@@ -2,22 +2,22 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus, TagIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { OptionMenu } from "@tasks/_components/common/option-menu/option-menu";
+import { OptionMenu } from "../common/option-menu/option-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import useAttachLabelToTask from "@tasks/_hooks/mutations/label/use-attach-label-to-task";
-import useCreateLabel from "@tasks/_hooks/mutations/label/use-create-label";
-import useDetachLabelFromTask from "@tasks/_hooks/mutations/label/use-detach-label-from-task";
-import useGetLabelsByTask from "@tasks/_hooks/queries/label/use-get-labels-by-task";
-import useGetLabelsByWorkspace from "@tasks/_hooks/queries/label/use-get-labels-by-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { getTaskLabelOptions } from "@tasks/_lib/get-task-label-options";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
+} from "../ui/popover";
+import useAttachLabelToTask from "../../_hooks/mutations/label/use-attach-label-to-task";
+import useCreateLabel from "../../_hooks/mutations/label/use-create-label";
+import useDetachLabelFromTask from "../../_hooks/mutations/label/use-detach-label-from-task";
+import useGetLabelsByTask from "../../_hooks/queries/label/use-get-labels-by-task";
+import useGetLabelsByWorkspace from "../../_hooks/queries/label/use-get-labels-by-workspace";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { getTaskLabelOptions } from "../../_lib/get-task-label-options";
+import { resolveLabelColor } from "../../_lib/label-color";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
 
 const labelColors = [
   { value: "gray", key: "stone", color: "var(--color-stone-500)" },

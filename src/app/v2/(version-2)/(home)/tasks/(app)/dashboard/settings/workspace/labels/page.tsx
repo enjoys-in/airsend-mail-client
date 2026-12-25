@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { LabelsSettings } from "@tasks/_components/settings/labels/labels-settings";
+import PageTitle from "../../../../../_components/page-title";
+import { LabelsSettings } from "../../../../../_components/settings/labels/labels-settings";
 
 
 export default function RouteComponent() {

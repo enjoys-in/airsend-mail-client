@@ -1,9 +1,9 @@
-import { BillingPortalRow } from "@tasks/_components/billing/billing-portal-row";
-import { FoundingFreeRow } from "@tasks/_components/billing/founding-free-row";
-import { SubscriptionPlanRow } from "@tasks/_components/billing/subscription-plan-row";
-import { TrialStatusRow } from "@tasks/_components/billing/trial-status-row";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import type { GetBillingResponse } from "@tasks/_fetchers/billing/get-billing";
+import { BillingPortalRow } from "./billing-portal-row";
+import { FoundingFreeRow } from "./founding-free-row";
+import { SubscriptionPlanRow } from "./subscription-plan-row";
+import { TrialStatusRow } from "./trial-status-row";
+import { SettingsCard } from "../settings/settings-card";
+import type { GetBillingResponse } from "../../_fetchers/billing/get-billing";
 
 type CurrentPlanCardProps = {
   billing: GetBillingResponse;

@@ -1,4 +1,4 @@
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 import { ClassicPriorityIcon } from "./classic-priority-icon";
 import { PriorityMarks } from "./priority-marks";
 

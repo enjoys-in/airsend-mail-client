@@ -1,14 +1,14 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { AssignedTaskRow } from "@tasks/_components/my-work/assigned-task-row";
-import type { DueBucket } from "@tasks/_components/my-work/due-bucket";
+import { AssignedTaskRow } from "../my-work/assigned-task-row";
+import type { DueBucket } from "../my-work/due-bucket";
 import {
   groupAssignedTasksByDueDate,
   groupAssignedTasksByProject,
-} from "@tasks/_components/my-work/group-assigned-tasks";
-import type { AssignedTask } from "@tasks/_fetchers/task/get-assigned-tasks";
-import { useLocalDay } from "@tasks/_hooks/use-local-day";
-import { cn } from "@tasks/_lib/cn";
+} from "../my-work/group-assigned-tasks";
+import type { AssignedTask } from "../../_fetchers/task/get-assigned-tasks";
+import { useLocalDay } from "../../_hooks/use-local-day";
+import { cn } from "../../_lib/cn";
 import type { MyTasksGroupBy } from "./my-tasks-group-by";
 
 type MyTasksListProps = {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { NotificationPreferences } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
-import type { UpdateNotificationPreferencesRequest } from "@tasks/_fetchers/notification-preferences/update-notification-preferences";
-import { useUpdateNotificationPreferences } from "@tasks/_hooks/mutations/notification-preferences/use-notification-preferences";
+import type { NotificationPreferences } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
+import type { UpdateNotificationPreferencesRequest } from "../../../../_fetchers/notification-preferences/update-notification-preferences";
+import { useUpdateNotificationPreferences } from "../../../../_hooks/mutations/notification-preferences/use-notification-preferences";
 import {
   type EventPreferences,
   type EventSwitchKey,

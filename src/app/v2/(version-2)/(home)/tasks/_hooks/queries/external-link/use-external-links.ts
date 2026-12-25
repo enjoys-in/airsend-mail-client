@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getExternalLinks from "@tasks/_fetchers/external-link/get-external-links";
+import getExternalLinks from "../../../_fetchers/external-link/get-external-links";
 
 function useExternalLinks(taskId: string) {
   return useQuery({

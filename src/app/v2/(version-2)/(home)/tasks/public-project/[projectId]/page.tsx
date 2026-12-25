@@ -1,22 +1,22 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../_lib/navigation";
 import { Layout, List } from "lucide-react";
 import { createElement, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { CopyUrlButton } from "@tasks/_components/public-project/copy-url-button";
-import { ErrorView } from "@tasks/_components/public-project/error-view";
-import { PublicKanbanView } from "@tasks/_components/public-project/kanban-view";
-import { PublicListView } from "@tasks/_components/public-project/list-view";
-import { LoadingSkeleton } from "@tasks/_components/public-project/loading-skeleton";
-import { PublicProjectDescription } from "@tasks/_components/public-project/project-description";
-import { PublicTaskDetailModal } from "@tasks/_components/public-project/task-detail-modal";
-import { ThemeToggle } from "@tasks/_components/public-project/theme-toggle";
-import { Button } from "@tasks/_components/ui/button";
-import icons from "@tasks/_constants/project-icons";
-import useGetPublicProject from "@tasks/_hooks/queries/project/use-get-public-project";
-import type Task from "@tasks/_types/task";
+import PageTitle from "../../_components/page-title";
+import { CopyUrlButton } from "../../_components/public-project/copy-url-button";
+import { ErrorView } from "../../_components/public-project/error-view";
+import { PublicKanbanView } from "../../_components/public-project/kanban-view";
+import { PublicListView } from "../../_components/public-project/list-view";
+import { LoadingSkeleton } from "../../_components/public-project/loading-skeleton";
+import { PublicProjectDescription } from "../../_components/public-project/project-description";
+import { PublicTaskDetailModal } from "../../_components/public-project/task-detail-modal";
+import { ThemeToggle } from "../../_components/public-project/theme-toggle";
+import { Button } from "../../_components/ui/button";
+import icons from "../../_constants/project-icons";
+import useGetPublicProject from "../../_hooks/queries/project/use-get-public-project";
+import type Task from "../../_types/task";
 
 
 type ViewMode = "kanban" | "list";

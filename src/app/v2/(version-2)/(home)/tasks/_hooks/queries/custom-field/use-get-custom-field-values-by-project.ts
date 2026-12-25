@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getCustomFieldValuesByProject from "@tasks/_fetchers/custom-field/get-custom-field-values-by-project";
+import getCustomFieldValuesByProject from "../../../_fetchers/custom-field/get-custom-field-values-by-project";
 
 export type CustomFieldValue = {
   id: string;

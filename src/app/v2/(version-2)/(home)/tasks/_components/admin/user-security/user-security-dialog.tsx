@@ -5,9 +5,9 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import type { AdminUser } from "@tasks/_fetchers/admin/types";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
+} from "../../ui/dialog";
+import type { AdminUser } from "../../../_fetchers/admin/types";
+import useAdminAccess from "../../../_hooks/queries/admin/use-admin-access";
 import { UserApiKeysSection } from "./user-api-keys-section";
 import { UserSessionsSection } from "./user-sessions-section";
 

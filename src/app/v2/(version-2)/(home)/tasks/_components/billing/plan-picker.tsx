@@ -4,9 +4,9 @@ import {
   BILLING_PLANS,
   type BillingIntervalKey,
   type BillingPlanKey,
-} from "@tasks/_constants/billing";
-import { useCreateCheckout } from "@tasks/_hooks/mutations/billing/use-billing-actions";
-import { cn } from "@tasks/_lib/cn";
+} from "../../_constants/billing";
+import { useCreateCheckout } from "../../_hooks/mutations/billing/use-billing-actions";
+import { cn } from "../../_lib/cn";
 import { BillingIntervalToggle } from "./billing-interval-toggle";
 import { PlanCard } from "./plan-card";
 

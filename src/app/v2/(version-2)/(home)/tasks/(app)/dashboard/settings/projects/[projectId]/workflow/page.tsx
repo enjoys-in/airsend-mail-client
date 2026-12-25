@@ -1,13 +1,13 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { AutomationsSection } from "@tasks/_components/project/automations/automations-section";
-import { ColumnList } from "@tasks/_components/project/columns/column-list";
-import { AutosaveNote } from "@tasks/_components/settings/autosave-note";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
+import PageTitle from "../../../../../../_components/page-title";
+import { AutomationsSection } from "../../../../../../_components/project/automations/automations-section";
+import { ColumnList } from "../../../../../../_components/project/columns/column-list";
+import { AutosaveNote } from "../../../../../../_components/settings/autosave-note";
+import { SettingsPage } from "../../../../../../_components/settings/settings-page";
+import { SettingsSection } from "../../../../../../_components/settings/settings-section";
 
 
 export default function RouteComponent() {

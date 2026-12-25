@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getUserSessions } from "@tasks/_fetchers/user/get-user-sessions";
+import { getUserSessions } from "../../../_fetchers/user/get-user-sessions";
 
 export const USER_SESSIONS_QUERY_KEY = ["user", "sessions"] as const;
 

@@ -1,17 +1,17 @@
 import { ShieldPlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
-import { DirectoryHeading } from "@tasks/_components/admin/directory/directory-heading";
-import { DirectorySkeletonRows } from "@tasks/_components/admin/directory/directory-skeleton-rows";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import type { AdminRole } from "@tasks/_fetchers/admin/role-types";
-import useDeleteAdminRole from "@tasks/_hooks/mutations/admin/use-delete-admin-role";
-import useAdminRoles from "@tasks/_hooks/queries/admin/use-admin-roles";
+import { DirectoryErrorRow } from "../directory/directory-error-row";
+import { DirectoryHeading } from "../directory/directory-heading";
+import { DirectorySkeletonRows } from "../directory/directory-skeleton-rows";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsPage } from "../../settings/settings-page";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import type { AdminRole } from "../../../_fetchers/admin/role-types";
+import useDeleteAdminRole from "../../../_hooks/mutations/admin/use-delete-admin-role";
+import useAdminRoles from "../../../_hooks/queries/admin/use-admin-roles";
 import { RoleDialog } from "./role-dialog";
 import { RoleRow } from "./role-row";
 

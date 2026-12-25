@@ -1,9 +1,9 @@
-import { CodeHostingLoadError } from "@tasks/_components/project/code-hosting/code-hosting-load-error";
-import { CodeHostingPanelSkeleton } from "@tasks/_components/project/code-hosting/code-hosting-panel-skeleton";
-import { GithubConnectedPanel } from "@tasks/_components/project/github-integration/github-connected-panel";
-import { GithubSetupPanel } from "@tasks/_components/project/github-integration/github-setup-panel";
-import { useGithubAppInfo } from "@tasks/_components/project/github-integration/use-github-app-info";
-import useGetGithubIntegration from "@tasks/_hooks/queries/github-integration/use-get-github-integration";
+import { CodeHostingLoadError } from "../code-hosting/code-hosting-load-error";
+import { CodeHostingPanelSkeleton } from "../code-hosting/code-hosting-panel-skeleton";
+import { GithubConnectedPanel } from "./github-connected-panel";
+import { GithubSetupPanel } from "./github-setup-panel";
+import { useGithubAppInfo } from "./use-github-app-info";
+import useGetGithubIntegration from "../../../_hooks/queries/github-integration/use-get-github-integration";
 
 type GitHubIntegrationSettingsProps = {
   projectId: string;

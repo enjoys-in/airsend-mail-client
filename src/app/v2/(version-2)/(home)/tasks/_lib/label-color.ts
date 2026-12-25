@@ -1,4 +1,4 @@
-import labelColors from "@tasks/_constants/label-colors";
+import labelColors from "../_constants/label-colors";
 
 const FALLBACK_LABEL_COLOR = "var(--color-neutral-400)";
 const HEX_COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;

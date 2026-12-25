@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { withTasksBasePath } from "@tasks/_lib/base-path";
+import { withTasksBasePath } from "../../_lib/base-path";
 
 // Tasks has no sign-in screen: it runs inside the AirSend shell, and the session is established
 // by `ensureSession` in the signed-in layout. Every legacy `/auth/*` URL (old bookmarks, the

@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { ADMIN_WORKSPACES_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-workspaces";
-import { authClient } from "@tasks/_lib/auth-client";
+import { ADMIN_WORKSPACES_QUERY_KEY } from "../../queries/admin/use-admin-workspaces";
+import { authClient } from "../../../_lib/auth-client";
 
 /**
  * After an archive, restore, or delete: refresh the admin directory and the

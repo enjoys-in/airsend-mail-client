@@ -2,7 +2,7 @@
 
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 function Progress({
   className,

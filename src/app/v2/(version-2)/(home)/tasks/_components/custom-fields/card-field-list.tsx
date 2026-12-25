@@ -4,8 +4,8 @@ import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@tasks/_components/ui/preview-card";
-import { cn } from "@tasks/_lib/cn";
+} from "../ui/preview-card";
+import { cn } from "../../_lib/cn";
 import { CardFieldChip, cardChipClass } from "./card-field-chip";
 import { CardFieldOverflowRow } from "./card-field-overflow-row";
 import type { CardField } from "./card-fields";

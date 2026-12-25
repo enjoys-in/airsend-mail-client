@@ -8,11 +8,11 @@ import {
   LoaderCircleIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { buttonVariants } from "@tasks/_components/ui/button";
-import { ToastShakeRoot } from "@tasks/_components/ui/toast-shake-root";
-import { cn } from "@tasks/_lib/cn";
-import type { ToastIcon } from "@tasks/_lib/toast";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { buttonVariants } from "./button";
+import { ToastShakeRoot } from "./toast-shake-root";
+import { cn } from "../../_lib/cn";
+import type { ToastIcon } from "../../_lib/toast";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const toastManager = Toast.createToastManager();
 const anchoredToastManager = Toast.createToastManager();

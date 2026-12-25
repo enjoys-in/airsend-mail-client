@@ -3,8 +3,8 @@ import {
   API_KEY_EXPIRATIONS,
   type ApiKeyExpiration,
   isApiKeyExpiration,
-} from "@tasks/_components/settings/api-keys/api-key-expirations";
-import { ToggleGroup, ToggleGroupItem } from "@tasks/_components/ui/toggle-group";
+} from "./api-key-expirations";
+import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
 
 type ApiKeyExpiryToggleProps = {
   value: ApiKeyExpiration;

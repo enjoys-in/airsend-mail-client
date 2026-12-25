@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { getInstanceStatus } from "@tasks/_fetchers/instance/get-instance-status";
+import { getInstanceStatus } from "../../../_fetchers/instance/get-instance-status";
 
 export function instanceStatusQueryOptions() {
   return queryOptions({

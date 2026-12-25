@@ -1,4 +1,4 @@
-import { Badge } from "@tasks/_components/ui/badge";
+import { Badge } from "../../ui/badge";
 import { useInstanceRoleLabel } from "./use-instance-role-label";
 
 type UserRoleBadgeProps = {

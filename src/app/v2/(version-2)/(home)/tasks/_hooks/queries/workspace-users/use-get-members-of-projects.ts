@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
-import getProjectMembers from "@tasks/_fetchers/workspace-user/get-project-members";
-import { intersectById } from "@tasks/_lib/intersect-by-id";
+import getProjectMembers from "../../../_fetchers/workspace-user/get-project-members";
+import { intersectById } from "../../../_lib/intersect-by-id";
 
 function useGetMembersOfProjects({
   workspaceId,

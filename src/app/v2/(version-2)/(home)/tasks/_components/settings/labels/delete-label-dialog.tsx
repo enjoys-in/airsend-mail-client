@@ -1,9 +1,9 @@
 import { Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import type { WorkspaceLabel } from "@tasks/_components/settings/labels/workspace-label";
-import useDeleteLabel from "@tasks/_hooks/mutations/label/use-delete-label";
-import { toast } from "@tasks/_lib/toast";
+import { ConfirmDialog } from "../confirm-dialog";
+import type { WorkspaceLabel } from "./workspace-label";
+import useDeleteLabel from "../../../_hooks/mutations/label/use-delete-label";
+import { toast } from "../../../_lib/toast";
 
 type DeleteLabelDialogProps = {
   open: boolean;

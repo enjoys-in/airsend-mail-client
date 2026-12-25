@@ -1,18 +1,18 @@
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
+import { SettingsRow } from "../settings-row";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 import {
   isWeekStartDay,
   useUserPreferencesStore,
   WEEK_START_DAYS,
   type WeekStartDay,
-} from "@tasks/_store/user-preferences";
+} from "../../../_store/user-preferences";
 
 export function WeekStartRow() {
   const { t } = useTranslation();

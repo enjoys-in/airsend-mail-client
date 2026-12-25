@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import {
   isJsonFile,
   parseTasksImport,
-} from "@tasks/_components/project/tasks-import-export/tasks-import-file";
-import { Button } from "@tasks/_components/ui/button";
+} from "./tasks-import-file";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -16,9 +16,9 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import useImportTasks from "@tasks/_hooks/mutations/task/use-import-tasks";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/dialog";
+import useImportTasks from "../../../_hooks/mutations/task/use-import-tasks";
+import { toast } from "../../../_lib/toast";
 
 const EXAMPLE_FORMAT = `{
   "tasks": [

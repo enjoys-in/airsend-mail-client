@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getProjects from "@tasks/_fetchers/project/get-projects";
+import getProjects from "../../../_fetchers/project/get-projects";
 
 function useGetProjects(
   {

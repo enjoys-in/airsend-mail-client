@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import deleteNotification from "@tasks/_fetchers/notification/delete-notification";
+import deleteNotification from "../../../_fetchers/notification/delete-notification";
 
 function useDeleteNotification() {
   const queryClient = useQueryClient();

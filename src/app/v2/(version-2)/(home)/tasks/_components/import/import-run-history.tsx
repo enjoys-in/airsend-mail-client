@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ImportRunHistoryRow } from "@tasks/_components/import/import-run-history-row";
-import { SettingsSectionHeader } from "@tasks/_components/settings/settings-section-header";
-import { Button } from "@tasks/_components/ui/button";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import useImportRuns from "@tasks/_hooks/queries/import/use-import-runs";
+import { ImportRunHistoryRow } from "./import-run-history-row";
+import { SettingsSectionHeader } from "../settings/settings-section-header";
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
+import useImportRuns from "../../_hooks/queries/import/use-import-runs";
 
 type ImportRunHistoryProps = {
   workspaceId: string;

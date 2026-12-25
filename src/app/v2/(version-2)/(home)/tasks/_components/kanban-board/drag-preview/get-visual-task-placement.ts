@@ -1,4 +1,4 @@
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../../../_types/project";
 import { findTaskColumn } from "./find-task-column";
 
 export function getVisualTaskPlacement(

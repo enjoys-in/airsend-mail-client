@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { IntegrationCheckLine } from "@tasks/_components/project/integrations/panel/integration-check-line";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Button } from "@tasks/_components/ui/button";
+import { IntegrationCheckLine } from "../panel/integration-check-line";
+import { IntegrationPanel } from "../panel/integration-panel";
+import { IntegrationPanelSection } from "../panel/integration-panel-section";
+import { Button } from "../../../ui/button";
 
 type TelegramLoadErrorProps = {
   retrying: boolean;

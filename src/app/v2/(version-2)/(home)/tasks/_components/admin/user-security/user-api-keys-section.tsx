@@ -1,16 +1,16 @@
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import type { AdminApiKey } from "@tasks/_fetchers/admin/get-admin-user-api-keys";
-import type { AdminUser } from "@tasks/_fetchers/admin/types";
-import useRevokeAdminUserApiKey from "@tasks/_hooks/mutations/admin/use-revoke-admin-user-api-key";
-import useAdminUserApiKeys from "@tasks/_hooks/queries/admin/use-admin-user-api-keys";
-import { toast } from "@tasks/_lib/toast";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsRowsSkeleton } from "../../settings/settings-rows-skeleton";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import type { AdminApiKey } from "../../../_fetchers/admin/get-admin-user-api-keys";
+import type { AdminUser } from "../../../_fetchers/admin/types";
+import useRevokeAdminUserApiKey from "../../../_hooks/mutations/admin/use-revoke-admin-user-api-key";
+import useAdminUserApiKeys from "../../../_hooks/queries/admin/use-admin-user-api-keys";
+import { toast } from "../../../_lib/toast";
 import { AdminApiKeyRow } from "./admin-api-key-row";
 
 export function UserApiKeysSection({ user }: { user: AdminUser }) {

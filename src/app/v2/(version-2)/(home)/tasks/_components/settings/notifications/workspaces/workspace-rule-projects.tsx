@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { ToggleGroup, ToggleGroupItem } from "@tasks/_components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "../../../ui/toggle-group";
 import { WorkspaceRuleProjectList } from "./workspace-rule-project-list";
 import type { WorkspaceRuleState } from "./workspace-rule-state";
 

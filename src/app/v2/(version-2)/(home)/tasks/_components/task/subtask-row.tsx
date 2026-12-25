@@ -1,11 +1,11 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import TaskCardContextMenuContent from "@tasks/_components/kanban-board/task-card-context-menu/task-card-context-menu-content";
-import { ContextMenu, ContextMenuTrigger } from "@tasks/_components/ui/context-menu";
-import { cn } from "@tasks/_lib/cn";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { EASE_OUT } from "@tasks/_lib/motion";
-import type Task from "@tasks/_types/task";
+import TaskCardContextMenuContent from "../kanban-board/task-card-context-menu/task-card-context-menu-content";
+import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
+import { cn } from "../../_lib/cn";
+import { getColumnIcon } from "../../_lib/column";
+import { EASE_OUT } from "../../_lib/motion";
+import type Task from "../../_types/task";
 import { ReferenceAssigneeButton } from "./sections/reference-assignee-button";
 import { ReferenceStatusButton } from "./sections/reference-status-button";
 import { TaskReferenceRow } from "./sections/task-reference-row";

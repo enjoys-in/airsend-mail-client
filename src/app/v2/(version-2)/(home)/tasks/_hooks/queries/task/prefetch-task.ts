@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import getTask from "@tasks/_fetchers/task/get-task";
+import getTask from "../../../_fetchers/task/get-task";
 
 const PREFETCH_FRESH_MS = 15_000;
 

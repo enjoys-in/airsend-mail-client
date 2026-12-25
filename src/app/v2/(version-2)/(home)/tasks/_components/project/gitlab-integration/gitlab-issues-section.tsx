@@ -1,9 +1,9 @@
 import { ImportIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ImportIssuesSection } from "@tasks/_components/project/code-hosting/import-issues-section";
-import useImportGitlabIssues from "@tasks/_hooks/mutations/gitlab-integration/use-import-gitlab-issues";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
+import { ImportIssuesSection } from "../code-hosting/import-issues-section";
+import useImportGitlabIssues from "../../../_hooks/mutations/gitlab-integration/use-import-gitlab-issues";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { toast } from "../../../_lib/toast";
 
 type GitlabIssuesSectionProps = {
   projectId: string;

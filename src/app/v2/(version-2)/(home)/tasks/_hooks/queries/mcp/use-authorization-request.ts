@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getMcpAuthorizationRequest } from "@tasks/_fetchers/mcp/get-authorization-request";
+import { getMcpAuthorizationRequest } from "../../../_fetchers/mcp/get-authorization-request";
 
 export function useMcpAuthorizationRequest(requestId: string) {
   return useQuery({

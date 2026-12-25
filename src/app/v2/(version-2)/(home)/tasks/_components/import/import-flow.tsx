@@ -1,12 +1,12 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import {
   getImportSource,
   type ImportSourceId,
-} from "@tasks/_components/import/import-source-definitions";
-import { ImportOverview } from "@tasks/_components/import/import-overview";
-import { ImportRunView } from "@tasks/_components/import/import-run-view";
-import { ImportSourceFlow } from "@tasks/_components/import/import-source-flow";
-import { useFocusHeadingOnChange } from "@tasks/_components/import/use-focus-heading-on-change";
+} from "./import-source-definitions";
+import { ImportOverview } from "./import-overview";
+import { ImportRunView } from "./import-run-view";
+import { ImportSourceFlow } from "./import-source-flow";
+import { useFocusHeadingOnChange } from "./use-focus-heading-on-change";
 
 type ImportFlowProps = {
   source?: ImportSourceId;

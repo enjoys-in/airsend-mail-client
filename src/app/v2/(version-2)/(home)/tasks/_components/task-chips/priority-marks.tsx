@@ -1,4 +1,4 @@
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 const MARKS = [3, 7, 11];
 

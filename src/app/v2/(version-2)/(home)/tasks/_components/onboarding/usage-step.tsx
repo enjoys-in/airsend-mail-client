@@ -1,12 +1,12 @@
 import { User, Users } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import {
   WORKSPACE_USAGE_OPTIONS,
   type WorkspaceUsage,
-} from "@tasks/_constants/onboarding";
-import { cn } from "@tasks/_lib/cn";
+} from "../../_constants/onboarding";
+import { cn } from "../../_lib/cn";
 import { OptionCard } from "./option-card";
 
 const usageIcons = { team: Users, solo: User };

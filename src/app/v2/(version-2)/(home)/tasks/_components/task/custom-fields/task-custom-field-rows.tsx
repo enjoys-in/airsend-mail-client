@@ -1,8 +1,8 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CustomFieldRow } from "@tasks/_components/custom-fields/custom-field-row";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+import { CustomFieldRow } from "../../custom-fields/custom-field-row";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
 import { useTaskCustomFields } from "./use-task-custom-fields";
 
 type TaskCustomFieldRowsProps = {

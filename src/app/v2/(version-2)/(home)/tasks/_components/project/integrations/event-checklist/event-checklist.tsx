@@ -1,8 +1,8 @@
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@tasks/_components/ui/checkbox";
-import { Label } from "@tasks/_components/ui/label";
-import { cn } from "@tasks/_lib/cn";
+import { Checkbox } from "../../../ui/checkbox";
+import { Label } from "../../../ui/label";
+import { cn } from "../../../../_lib/cn";
 import type { EventChecklistItem } from "./event-checklist-item";
 
 type EventChecklistProps<K extends string> = {

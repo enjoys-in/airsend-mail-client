@@ -3,14 +3,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { createWorkspaceFormSchema } from "@tasks/_components/settings/workspace-general/create-workspace-form-schema";
+import { createWorkspaceFormSchema } from "./create-workspace-form-schema";
 import {
   type NormalizedWorkspaceValues,
   normalizeWorkspaceValues,
   type WorkspaceFormValues,
-} from "@tasks/_components/settings/workspace-general/workspace-form-values";
-import useUpdateWorkspace from "@tasks/_hooks/mutations/workspace/use-update-workspace";
-import { toast } from "@tasks/_lib/toast";
+} from "./workspace-form-values";
+import useUpdateWorkspace from "../../../_hooks/mutations/workspace/use-update-workspace";
+import { toast } from "../../../_lib/toast";
 
 type UseWorkspaceAutosaveOptions = {
   workspaceId: string | undefined;

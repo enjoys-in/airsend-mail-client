@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminSystemStatus } from "@tasks/_fetchers/admin/get-admin-system-status";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminSystemStatus } from "../../../_fetchers/admin/get-admin-system-status";
 
 export const ADMIN_SYSTEM_STATUS_QUERY_KEY = ["admin", "system"] as const;
 

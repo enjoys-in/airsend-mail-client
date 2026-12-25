@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getActivitesByTaskId from "@tasks/_fetchers/activity/get-activites-by-task-id";
+import getActivitesByTaskId from "../../../_fetchers/activity/get-activites-by-task-id";
 
 function useGetActivitiesByTaskId(
   taskId: string | undefined,

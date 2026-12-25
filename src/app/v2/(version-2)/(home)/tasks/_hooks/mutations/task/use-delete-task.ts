@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { invalidateMyWork } from "@tasks/_lib/invalidate-my-work";
-import deleteTask from "@tasks/_fetchers/task/delete-task";
-import useProjectStore from "@tasks/_store/project";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { invalidateMyWork } from "../../../_lib/invalidate-my-work";
+import deleteTask from "../../../_fetchers/task/delete-task";
+import useProjectStore from "../../../_store/project";
+import type { ProjectWithTasks } from "../../../_types/project";
 import { removeTaskFromProject } from "./remove-task-from-project";
 import { removeTasksFromRelations } from "./remove-task-from-relations";
 

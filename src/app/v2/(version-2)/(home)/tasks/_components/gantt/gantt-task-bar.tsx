@@ -1,10 +1,10 @@
 import { addDays, differenceInCalendarDays, startOfDay } from "date-fns";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useUpdateTask } from "@tasks/_hooks/mutations/task/use-update-task";
-import { cn } from "@tasks/_lib/cn";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
+import { useUpdateTask } from "../../_hooks/mutations/task/use-update-task";
+import { cn } from "../../_lib/cn";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
 
 const CLICK_MOVE_THRESHOLD_PX = 4;
 const MOBILE_MOVE_THRESHOLD_PX = 14;

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import createColumn from "@tasks/_fetchers/column/create-column";
-import { forgetCollapsedColumn } from "@tasks/_lib/collapsed-sections";
+import createColumn from "../../../_fetchers/column/create-column";
+import { forgetCollapsedColumn } from "../../../_lib/collapsed-sections";
 
 export function useCreateColumn() {
   const queryClient = useQueryClient();

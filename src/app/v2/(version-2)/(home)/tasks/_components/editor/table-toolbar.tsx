@@ -8,8 +8,8 @@ import {
   Grid2x2X,
   Rows3,
 } from "lucide-react";
-import { Button } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../ui/button";
+import { cn } from "../../_lib/cn";
 
 export function TableToolbar({
   editor,

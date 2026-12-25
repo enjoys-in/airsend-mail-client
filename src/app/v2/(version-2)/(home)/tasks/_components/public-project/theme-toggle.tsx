@@ -1,9 +1,9 @@
 import { Moon, Sun } from "lucide-react";
 import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { getClickCoordinates } from "@tasks/_lib/get-click-coordinates";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { Button } from "../ui/button";
+import { getClickCoordinates } from "../../_lib/get-click-coordinates";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 
 export function ThemeToggle() {
   const { t } = useTranslation();

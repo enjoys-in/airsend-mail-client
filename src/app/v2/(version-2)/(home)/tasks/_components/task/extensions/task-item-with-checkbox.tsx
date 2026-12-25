@@ -1,4 +1,4 @@
-import { KaneoTaskItem } from "@tasks/_packages/editor";
+import { KaneoTaskItem } from "../../../_packages/editor";
 import type { NodeViewProps } from "@tiptap/react";
 import {
   NodeViewContent,
@@ -6,7 +6,7 @@ import {
   ReactNodeViewRenderer,
 } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@tasks/_components/ui/checkbox";
+import { Checkbox } from "../../ui/checkbox";
 
 function TaskItemNodeView({ editor, node, updateAttributes }: NodeViewProps) {
   const { t } = useTranslation();

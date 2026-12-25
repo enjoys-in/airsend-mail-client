@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
+import { SettingsRow } from "./settings-row";
 import {
   FormControl,
   FormItem,
   FormLabel,
   FormMessage,
-} from "@tasks/_components/ui/form";
+} from "../ui/form";
 
 type SettingsFormRowProps = {
   label: ReactNode;

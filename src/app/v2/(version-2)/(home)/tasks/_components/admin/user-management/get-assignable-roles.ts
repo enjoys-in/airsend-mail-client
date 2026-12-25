@@ -1,5 +1,5 @@
-import type { InstancePermission } from "@tasks/_packages/permissions";
-import type { AdminRole } from "@tasks/_fetchers/admin/role-types";
+import type { InstancePermission } from "../../../_packages/permissions";
+import type { AdminRole } from "../../../_fetchers/admin/role-types";
 
 /**
  * Roles the viewer may give someone, mirroring the API: admin only from an

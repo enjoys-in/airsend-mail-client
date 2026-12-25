@@ -1,15 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { AutomationRuleRow } from "@tasks/_components/project/automations/automation-rule-row";
-import type { RepositoryConnection } from "@tasks/_components/project/automations/use-repository-connections";
+import { AutomationRuleRow } from "./automation-rule-row";
+import type { RepositoryConnection } from "./use-repository-connections";
 import {
   WORKFLOW_EVENTS,
   type WorkflowEvent,
-} from "@tasks/_components/project/automations/workflow-events";
-import type { ProjectColumn } from "@tasks/_components/project/columns/types";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { cn } from "@tasks/_lib/cn";
+} from "./workflow-events";
+import type { ProjectColumn } from "../columns/types";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsRow } from "../../settings/settings-row";
+import { StatusBadge } from "../../settings/status-badge";
+import { cn } from "../../../_lib/cn";
 
 type AutomationCardProps = {
   connection: RepositoryConnection;

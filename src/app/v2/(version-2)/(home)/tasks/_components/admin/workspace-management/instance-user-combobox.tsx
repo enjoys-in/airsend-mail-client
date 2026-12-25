@@ -8,12 +8,12 @@ import {
   ComboboxList,
   ComboboxPopup,
   ComboboxStatus,
-} from "@tasks/_components/ui/combobox";
+} from "../../ui/combobox";
 import useAdminUsers, {
   ADMIN_USERS_SEARCH_MAX_LENGTH,
   type AdminUser,
-} from "@tasks/_hooks/queries/admin/use-admin-users";
-import { useDebouncedValue } from "@tasks/_hooks/use-debounced-value";
+} from "../../../_hooks/queries/admin/use-admin-users";
+import { useDebouncedValue } from "../../../_hooks/use-debounced-value";
 
 type Props = {
   id: string;

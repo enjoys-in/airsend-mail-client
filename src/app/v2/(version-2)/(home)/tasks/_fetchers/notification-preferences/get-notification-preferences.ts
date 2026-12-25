@@ -1,6 +1,6 @@
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
+import { getApiUrl } from "../get-api-url";
 
-import { HttpError } from "@tasks/_lib/http-error";
+import { HttpError } from "../../_lib/http-error";
 export type NotificationPreferenceWorkspaceRule = {
   id: string;
   workspaceId: string;

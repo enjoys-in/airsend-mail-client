@@ -1,7 +1,7 @@
-import type { InstancePermission } from "@tasks/_packages/permissions";
+import type { InstancePermission } from "../../../_packages/permissions";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminAccess } from "@tasks/_fetchers/admin/get-admin-access";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminAccess } from "../../../_fetchers/admin/get-admin-access";
 
 export const ADMIN_ACCESS_QUERY_KEY = ["admin", "access"] as const;
 

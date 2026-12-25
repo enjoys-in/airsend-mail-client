@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
-import type { GitlabTokenType } from "@tasks/_components/project/gitlab-integration/gitlab-access";
+import type { GitlabTokenType } from "./gitlab-access";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 
 type GitlabTokenTypeSelectProps = {
   id?: string;

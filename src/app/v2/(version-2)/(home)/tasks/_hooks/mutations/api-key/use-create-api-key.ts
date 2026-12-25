@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../../_lib/auth-client";
 import type {
   CreateApiKeyClientRequest,
   CreateApiKeyResponse,
-} from "@tasks/_types/api-key";
+} from "../../../_types/api-key";
 
 function useCreateApiKey() {
   const queryClient = useQueryClient();

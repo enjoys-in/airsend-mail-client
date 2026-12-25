@@ -1,6 +1,6 @@
 "use client";
 
-import { useNavigate, useParams, useValidatedSearch } from "@tasks/_lib/navigation";
+import { useNavigate, useParams, useValidatedSearch } from "../../../../../../../_lib/navigation";
 import { addDays, format, isSameMonth, isToday, isWeekend } from "date-fns";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import {
@@ -12,28 +12,28 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import ProjectLayout from "@tasks/_components/common/project-layout";
-import { GanttTaskBar } from "@tasks/_components/gantt/gantt-task-bar";
+import ProjectLayout from "../../../../../../../_components/common/project-layout";
+import { GanttTaskBar } from "../../../../../../../_components/gantt/gantt-task-bar";
 import {
   buildGanttTimeline,
   GANTT_WINDOW_DAYS,
   parseTaskDate,
-} from "@tasks/_components/gantt/timeline";
-import PageTitle from "@tasks/_components/page-title";
-import { DisplaySection } from "@tasks/_components/project/display/display-section";
-import { WeekStartControl } from "@tasks/_components/project/display/week-start-control";
-import { ActiveFiltersBar } from "@tasks/_components/project/task-filters/active-filters-bar";
-import { ProjectToolbar } from "@tasks/_components/project/toolbar/project-toolbar";
-import { TaskCount } from "@tasks/_components/project/toolbar/task-count";
-import { useProjectTaskView } from "@tasks/_components/project/toolbar/use-project-task-view";
-import { LayoutSwitch } from "@tasks/_components/project/views/layout-switch";
-import TaskDetailsSheet from "@tasks/_components/task/task-details-sheet";
-import { Button } from "@tasks/_components/ui/button";
-import { useGetTasks } from "@tasks/_hooks/queries/task/use-get-tasks";
-import { useIsMobile } from "@tasks/_hooks/use-mobile";
-import { cn } from "@tasks/_lib/cn";
-import { getStatusLabel } from "@tasks/_lib/i18n/domain";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+} from "../../../../../../../_components/gantt/timeline";
+import PageTitle from "../../../../../../../_components/page-title";
+import { DisplaySection } from "../../../../../../../_components/project/display/display-section";
+import { WeekStartControl } from "../../../../../../../_components/project/display/week-start-control";
+import { ActiveFiltersBar } from "../../../../../../../_components/project/task-filters/active-filters-bar";
+import { ProjectToolbar } from "../../../../../../../_components/project/toolbar/project-toolbar";
+import { TaskCount } from "../../../../../../../_components/project/toolbar/task-count";
+import { useProjectTaskView } from "../../../../../../../_components/project/toolbar/use-project-task-view";
+import { LayoutSwitch } from "../../../../../../../_components/project/views/layout-switch";
+import TaskDetailsSheet from "../../../../../../../_components/task/task-details-sheet";
+import { Button } from "../../../../../../../_components/ui/button";
+import { useGetTasks } from "../../../../../../../_hooks/queries/task/use-get-tasks";
+import { useIsMobile } from "../../../../../../../_hooks/use-mobile";
+import { cn } from "../../../../../../../_lib/cn";
+import { getStatusLabel } from "../../../../../../../_lib/i18n/domain";
+import { useUserPreferencesStore } from "../../../../../../../_store/user-preferences";
 
 type GanttSearchParams = {
   taskId?: string;

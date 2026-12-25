@@ -8,31 +8,31 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GithubIcon } from "@tasks/_components/icons/github-icon";
-import { GitlabIcon } from "@tasks/_components/icons/gitlab-icon";
-import { SectionAddButton } from "@tasks/_components/task/sections/section-add-button";
-import { SectionHeader } from "@tasks/_components/task/sections/section-header";
-import { sectionRowClass } from "@tasks/_components/task/sections/section-row-class";
-import { Button } from "@tasks/_components/ui/button";
+import { GithubIcon } from "../icons/github-icon";
+import { GitlabIcon } from "../icons/gitlab-icon";
+import { SectionAddButton } from "../task/sections/section-add-button";
+import { SectionHeader } from "../task/sections/section-header";
+import { sectionRowClass } from "../task/sections/section-row-class";
+import { Button } from "../ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@tasks/_components/ui/collapsible";
+} from "../ui/collapsible";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
-import useCreateExternalLink from "@tasks/_hooks/mutations/external-link/use-create-external-link";
-import useDeleteExternalLink from "@tasks/_hooks/mutations/external-link/use-delete-external-link";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { cn } from "@tasks/_lib/cn";
-import type { ExternalLink } from "@tasks/_types/external-link";
+} from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import useCreateExternalLink from "../../_hooks/mutations/external-link/use-create-external-link";
+import useDeleteExternalLink from "../../_hooks/mutations/external-link/use-delete-external-link";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { cn } from "../../_lib/cn";
+import type { ExternalLink } from "../../_types/external-link";
 import { linkHost } from "./link-host";
 
 interface ExternalLinksAccordionProps {

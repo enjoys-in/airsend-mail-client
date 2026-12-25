@@ -1,8 +1,8 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { SetupField } from "@tasks/_components/project/code-hosting/setup-field";
-import { IntegrationStep } from "@tasks/_components/project/integrations/panel/integration-step";
-import { Input } from "@tasks/_components/ui/input";
+import { SetupField } from "../code-hosting/setup-field";
+import { IntegrationStep } from "../integrations/panel/integration-step";
+import { Input } from "../../ui/input";
 
 type GiteaSignInStepProps = {
   baseUrl: string;

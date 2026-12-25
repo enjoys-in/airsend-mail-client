@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { Button } from "@tasks/_components/ui/button";
-import { useDisconnectIntegration } from "@tasks/_hooks/mutations/use-disconnect-integration";
-import { toast } from "@tasks/_lib/toast";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { Button } from "../../ui/button";
+import { useDisconnectIntegration } from "../../../_hooks/mutations/use-disconnect-integration";
+import { toast } from "../../../_lib/toast";
 import type { IntegrationId } from "./integration-definitions";
 
 export function DisabledIntegrationDisconnect({

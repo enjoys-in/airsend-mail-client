@@ -1,5 +1,5 @@
-import type { CustomFieldType } from "@tasks/_components/project/custom-fields/types";
-import type { CustomFieldValue } from "@tasks/_hooks/queries/custom-field/use-get-custom-field-values-by-project";
+import type { CustomFieldType } from "../project/custom-fields/types";
+import type { CustomFieldValue } from "../../_hooks/queries/custom-field/use-get-custom-field-values-by-project";
 import { isCustomFieldValueEmpty } from "./missing-required-fields";
 
 export type CardField = {

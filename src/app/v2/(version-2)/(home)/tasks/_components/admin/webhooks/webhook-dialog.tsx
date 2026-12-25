@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AUDIT_LOG_CATEGORIES } from "@tasks/_components/admin/audit-log/audit-log-categories";
-import { Button } from "@tasks/_components/ui/button";
-import { Checkbox } from "@tasks/_components/ui/checkbox";
+import { AUDIT_LOG_CATEGORIES } from "../audit-log/audit-log-categories";
+import { Button } from "../../ui/button";
+import { Checkbox } from "../../ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -11,17 +11,17 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Field, FieldLabel } from "@tasks/_components/ui/field";
-import { Input } from "@tasks/_components/ui/input";
-import { Switch } from "@tasks/_components/ui/switch";
-import { createAdminWebhook } from "@tasks/_fetchers/admin/create-admin-webhook";
-import { updateAdminWebhook } from "@tasks/_fetchers/admin/update-admin-webhook";
+} from "../../ui/dialog";
+import { Field, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
+import { Switch } from "../../ui/switch";
+import { createAdminWebhook } from "../../../_fetchers/admin/create-admin-webhook";
+import { updateAdminWebhook } from "../../../_fetchers/admin/update-admin-webhook";
 import type {
   AdminWebhook,
   AdminWebhookValues,
-} from "@tasks/_fetchers/admin/webhook-types";
-import useAdminWebhookMutation from "@tasks/_hooks/mutations/admin/use-admin-webhook-mutation";
+} from "../../../_fetchers/admin/webhook-types";
+import useAdminWebhookMutation from "../../../_hooks/mutations/admin/use-admin-webhook-mutation";
 
 type Props = {
   webhook: AdminWebhook | null;

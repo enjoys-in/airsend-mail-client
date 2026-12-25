@@ -1,5 +1,5 @@
 import { Minus } from "lucide-react";
-import { PriorityGlyph } from "@tasks/_components/task-chips/priority-glyph";
+import { PriorityGlyph } from "../_components/task-chips/priority-glyph";
 
 export function getPriorityIcon(priority: string) {
   if (!priority || priority === "no-priority") {

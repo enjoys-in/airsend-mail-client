@@ -1,5 +1,5 @@
-import type { ProjectColumn } from "@tasks/_components/project/columns/types";
-import { getColumnIcon } from "@tasks/_lib/column";
+import type { ProjectColumn } from "../columns/types";
+import { getColumnIcon } from "../../../_lib/column";
 
 export function ColumnOptionLabel({ column }: { column: ProjectColumn }) {
   return (

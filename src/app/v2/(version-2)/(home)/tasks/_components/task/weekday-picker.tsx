@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { ToggleGroup, ToggleGroupItem } from "@tasks/_components/ui/toggle-group";
-import { formatWeekday } from "@tasks/_lib/format-recurrence";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
+import { formatWeekday } from "../../_lib/format-recurrence";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 
 export default function WeekdayPicker({
   value,

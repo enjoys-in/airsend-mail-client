@@ -1,8 +1,8 @@
 import CalendarSubtasks from "./calendar-subtasks";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
-import { formatDateShort } from "@tasks/_lib/format";
+import { cn } from "../../_lib/cn";
+import { formatDateShort } from "../../_lib/format";
 import type { PackableTask, WeekSegment } from "./month-grid-model";
 
 export type CalendarTask = PackableTask & {

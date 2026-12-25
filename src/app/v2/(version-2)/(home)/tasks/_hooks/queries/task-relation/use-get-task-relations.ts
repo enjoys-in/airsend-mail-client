@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getTaskRelations from "@tasks/_fetchers/task-relation/get-task-relations";
+import getTaskRelations from "../../../_fetchers/task-relation/get-task-relations";
 
 function useGetTaskRelations(taskId: string) {
   return useQuery({

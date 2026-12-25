@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/react";
 import { Check, Link2, Unlink } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import { normalizeLinkHref } from "./normalize-link-href";
 
 type BubbleLinkEditorProps = {

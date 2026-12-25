@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getGiteaIntegration from "@tasks/_fetchers/gitea-integration/get-gitea-integration";
+import getGiteaIntegration from "../../../_fetchers/gitea-integration/get-gitea-integration";
 
 function useGetGiteaIntegration(
   projectId: string,

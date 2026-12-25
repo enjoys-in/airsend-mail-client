@@ -2,8 +2,8 @@
 
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 
-import { cn } from "@tasks/_lib/cn";
-import { resolveAvatarSrc } from "@tasks/_lib/resolve-avatar-src";
+import { cn } from "../../_lib/cn";
+import { resolveAvatarSrc } from "../../_lib/resolve-avatar-src";
 
 function Avatar({ className, ...props }: AvatarPrimitive.Root.Props) {
   return (

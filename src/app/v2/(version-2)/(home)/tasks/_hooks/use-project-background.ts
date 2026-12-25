@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { getApiUrl } from "../_fetchers/get-api-url";
+import { useUserPreferencesStore } from "../_store/user-preferences";
 
 export type UseProjectBackground = {
   backgroundVersion?: string | null;

@@ -5,14 +5,14 @@ import {
   NumberFieldGroup,
   NumberFieldIncrement,
   NumberFieldInput,
-} from "@tasks/_components/ui/number-field";
+} from "../../../ui/number-field";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../../ui/select";
 import { getLeadTimeMax, type LeadTime, type LeadTimeUnit } from "./lead-time";
 
 const UNIT_LABEL_KEYS: Record<LeadTimeUnit, string> = {

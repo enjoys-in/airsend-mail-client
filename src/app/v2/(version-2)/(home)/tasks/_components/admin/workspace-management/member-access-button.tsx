@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { ProjectAccessValue } from "@tasks/_components/team/project-access/project-access-value";
-import { Button } from "@tasks/_components/ui/button";
+import type { ProjectAccessValue } from "../../team/project-access/project-access-value";
+import { Button } from "../../ui/button";
 
 type MemberAccessButtonProps = {
   name: string;

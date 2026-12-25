@@ -1,20 +1,20 @@
 import { CalendarIcon, LockIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { CalendarFeed } from "@tasks/_components/project/calendar-feeds/calendar-feed";
-import { CalendarFeedRow } from "@tasks/_components/project/calendar-feeds/calendar-feed-row";
-import { NewCalendarFeedDialog } from "@tasks/_components/project/calendar-feeds/new-calendar-feed-dialog";
-import { RevokeCalendarFeedDialog } from "@tasks/_components/project/calendar-feeds/revoke-calendar-feed-dialog";
-import { useCalendarFeeds } from "@tasks/_components/project/calendar-feeds/use-calendar-feeds";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { SettingsNote } from "@tasks/_components/settings/settings-note";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import useGetLabelsByWorkspace from "@tasks/_hooks/queries/label/use-get-labels-by-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+import type { CalendarFeed } from "./calendar-feed";
+import { CalendarFeedRow } from "./calendar-feed-row";
+import { NewCalendarFeedDialog } from "./new-calendar-feed-dialog";
+import { RevokeCalendarFeedDialog } from "./revoke-calendar-feed-dialog";
+import { useCalendarFeeds } from "./use-calendar-feeds";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsEmpty } from "../../settings/settings-empty";
+import { SettingsNote } from "../../settings/settings-note";
+import { SettingsPage } from "../../settings/settings-page";
+import { SettingsRowsSkeleton } from "../../settings/settings-rows-skeleton";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import useGetLabelsByWorkspace from "../../../_hooks/queries/label/use-get-labels-by-workspace";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
 
 export function CalendarFeedSettings({ projectId }: { projectId: string }) {
   const { t } = useTranslation();

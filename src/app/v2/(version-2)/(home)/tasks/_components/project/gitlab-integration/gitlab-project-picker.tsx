@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { filterByName } from "@tasks/_components/project/code-hosting/picker/filter-by-name";
-import { RepositoryPickerDialog } from "@tasks/_components/project/code-hosting/picker/repository-picker-dialog";
-import { RepositoryPickerSearch } from "@tasks/_components/project/code-hosting/picker/repository-picker-search";
-import type { GitlabTokenType } from "@tasks/_components/project/gitlab-integration/gitlab-access";
-import { GitlabProjectResults } from "@tasks/_components/project/gitlab-integration/gitlab-project-results";
+import { filterByName } from "../code-hosting/picker/filter-by-name";
+import { RepositoryPickerDialog } from "../code-hosting/picker/repository-picker-dialog";
+import { RepositoryPickerSearch } from "../code-hosting/picker/repository-picker-search";
+import type { GitlabTokenType } from "./gitlab-access";
+import { GitlabProjectResults } from "./gitlab-project-results";
 import listGitlabProjects, {
   type ListGitlabProjectsResponse,
-} from "@tasks/_fetchers/gitlab-integration/list-gitlab-projects";
-import { tokenFingerprint } from "@tasks/_lib/token-fingerprint";
+} from "../../../_fetchers/gitlab-integration/list-gitlab-projects";
+import { tokenFingerprint } from "../../../_lib/token-fingerprint";
 
 type GitlabProject = ListGitlabProjectsResponse["projects"][number];
 

@@ -1,6 +1,6 @@
-import { getColumnIcon } from "@tasks/_lib/column";
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
+import { getColumnIcon } from "../../_lib/column";
+import type { ProjectWithTasks } from "../../_types/project";
+import type Task from "../../_types/task";
 import { PublicTaskRow } from "./task-row";
 
 type PublicListViewProps = {

@@ -9,7 +9,7 @@ import {
 import type {
   CustomFieldType,
   FieldKind,
-} from "@tasks/_components/project/custom-fields/types";
+} from "./types";
 
 export const FIELD_KIND_ICONS: Record<FieldKind, LucideIcon> = {
   text: Type,

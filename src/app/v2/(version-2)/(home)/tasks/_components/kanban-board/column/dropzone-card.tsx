@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { memo, type Ref } from "react";
-import type Task from "@tasks/_types/task";
+import type Task from "../../../_types/task";
 import TaskCard from "../task-card";
 
 const CARD_ENTER = { type: "spring", duration: 0.3, bounce: 0 } as const;

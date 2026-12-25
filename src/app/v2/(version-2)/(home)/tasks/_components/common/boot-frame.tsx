@@ -1,4 +1,4 @@
-import { stripTasksBasePath } from "@tasks/_lib/base-path";
+import { stripTasksBasePath } from "../../_lib/base-path";
 import { hasShellEntered } from "./shell-entered";
 import { ShellFrame } from "./shell-frame";
 

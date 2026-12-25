@@ -1,9 +1,9 @@
 "use client";
 
-import { useValidatedSearch } from "@tasks/_lib/navigation";
+import { useValidatedSearch } from "../../../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import UserManagementPanel from "@tasks/_components/admin/user-management/user-management-panel";
-import PageTitle from "@tasks/_components/page-title";
+import UserManagementPanel from "../../../../../_components/admin/user-management/user-management-panel";
+import PageTitle from "../../../../../_components/page-title";
 
 const validateSearch = (search: Record<string, unknown>): { role?: string } =>
   typeof search.role === "string" && search.role !== ""

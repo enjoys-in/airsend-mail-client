@@ -1,4 +1,4 @@
-import { client } from "@tasks/_packages/libs";
+import { client } from "../../_packages/libs";
 import type { InferRequestType, InferResponseType } from "hono";
 
 type SyncRoute =

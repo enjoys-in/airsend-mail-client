@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { withTasksBasePath } from "@tasks/_lib/base-path";
+import { withTasksBasePath } from "../../../../../../_lib/base-path";
 
 // A project opens on its board.
 export default async function ProjectIndexPage({

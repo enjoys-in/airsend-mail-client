@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
+import { SettingsRow } from "../../settings/settings-row";
 
 type SystemStatusRowProps = {
   icon: ReactNode;

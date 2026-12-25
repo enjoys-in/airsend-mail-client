@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import {
   getImportRunOutcome,
   getImportRunProgress,
-} from "@tasks/_components/import/get-import-run-progress";
-import { Badge } from "@tasks/_components/ui/badge";
-import type { ImportRun } from "@tasks/_fetchers/import/get-import-run";
+} from "./get-import-run-progress";
+import { Badge } from "../ui/badge";
+import type { ImportRun } from "../../_fetchers/import/get-import-run";
 
 type ImportRunStatusBadgeProps = {
   run: Pick<ImportRun, "status" | "projects">;

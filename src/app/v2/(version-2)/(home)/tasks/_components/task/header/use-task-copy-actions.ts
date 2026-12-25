@@ -7,16 +7,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import useGetGiteaIntegration from "@tasks/_hooks/queries/gitea-integration/use-get-gitea-integration";
-import useGetGithubIntegration from "@tasks/_hooks/queries/github-integration/use-get-github-integration";
-import useGetGitlabIntegration from "@tasks/_hooks/queries/gitlab-integration/use-get-gitlab-integration";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { generateLink } from "@tasks/_lib/generate-link";
-import { getTaskPath } from "@tasks/_lib/task-link";
-import { toast } from "@tasks/_lib/toast";
+import useGetGiteaIntegration from "../../../_hooks/queries/gitea-integration/use-get-gitea-integration";
+import useGetGithubIntegration from "../../../_hooks/queries/github-integration/use-get-github-integration";
+import useGetGitlabIntegration from "../../../_hooks/queries/gitlab-integration/use-get-gitlab-integration";
+import useGetProject from "../../../_hooks/queries/project/use-get-project";
+import useGetProjects from "../../../_hooks/queries/project/use-get-projects";
+import useGetTask from "../../../_hooks/queries/task/use-get-task";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { generateLink } from "../../../_lib/generate-link";
+import { getTaskPath } from "../../../_lib/task-link";
+import { toast } from "../../../_lib/toast";
 import { generateBranchName } from "./branch-name";
 
 type TaskCopyActionsOptions = {

@@ -1,11 +1,11 @@
 import { KeyRoundIcon, Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { ApiKeyItem } from "@tasks/_components/settings/api-keys/api-key-item";
-import { getApiKeyExpiry } from "@tasks/_components/settings/api-keys/get-api-key-expiry";
-import { RowActionsMenu } from "@tasks/_components/settings/row-actions-menu";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { formatDateMedium } from "@tasks/_lib/format";
+import type { ApiKeyItem } from "./api-key-item";
+import { getApiKeyExpiry } from "./get-api-key-expiry";
+import { RowActionsMenu } from "../row-actions-menu";
+import { SettingsRow } from "../settings-row";
+import { StatusBadge } from "../status-badge";
+import { formatDateMedium } from "../../../_lib/format";
 
 type ApiKeyRowProps = {
   apiKey: ApiKeyItem;

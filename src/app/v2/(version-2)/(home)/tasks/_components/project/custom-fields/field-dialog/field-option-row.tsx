@@ -1,10 +1,10 @@
 import { Eye, EyeOff, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { InlineNameInput } from "@tasks/_components/project/inline-name-input";
-import { DragHandle } from "@tasks/_components/project/sortable/drag-handle";
-import { useSortableRow } from "@tasks/_components/project/sortable/use-sortable-row";
-import { Button } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
+import { InlineNameInput } from "../../inline-name-input";
+import { DragHandle } from "../../sortable/drag-handle";
+import { useSortableRow } from "../../sortable/use-sortable-row";
+import { Button } from "../../../ui/button";
+import { cn } from "../../../../_lib/cn";
 
 type FieldOptionRowProps = {
   option: string;

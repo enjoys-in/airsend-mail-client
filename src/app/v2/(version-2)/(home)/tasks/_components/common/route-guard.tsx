@@ -8,16 +8,16 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useAuth } from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { useTasksSession } from "@tasks/_components/providers/tasks-session";
-import type { Session } from "@tasks/_lib/ensure-session";
+import { useAuth } from "../providers/auth-provider/hooks/use-auth";
+import { useTasksSession } from "../providers/tasks-session";
+import type { Session } from "../../_lib/ensure-session";
 import {
   isRouteRedirect,
   type TasksLocation,
   useLocation,
   useNavigate,
-} from "@tasks/_lib/navigation";
-import type { User } from "@tasks/_types/user";
+} from "../../_lib/navigation";
+import type { User } from "../../_types/user";
 import { RouteError, RoutePending } from "./route-states";
 
 export type RouteGuardContext = {

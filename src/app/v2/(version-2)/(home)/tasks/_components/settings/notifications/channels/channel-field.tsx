@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Label } from "@tasks/_components/ui/label";
-import { cn } from "@tasks/_lib/cn";
+import { Label } from "../../../ui/label";
+import { cn } from "../../../../_lib/cn";
 
 type ChannelFieldProps = {
   id: string;

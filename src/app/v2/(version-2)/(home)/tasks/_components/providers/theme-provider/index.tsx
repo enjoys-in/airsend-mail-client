@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const { theme } = useUserPreferencesStore();

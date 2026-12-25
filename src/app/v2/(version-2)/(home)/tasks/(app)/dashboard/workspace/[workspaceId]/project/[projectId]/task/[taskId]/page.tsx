@@ -1,25 +1,25 @@
 "use client";
 
-import { TaskShortcuts } from "@tasks/_components/task/task-shortcuts";
-import { useNavigate, useParams } from "@tasks/_lib/navigation";
+import { TaskShortcuts } from "../../../../../../../../_components/task/task-shortcuts";
+import { useNavigate, useParams } from "../../../../../../../../_lib/navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import TaskLayout from "@tasks/_components/common/task-layout";
-import PageTitle from "@tasks/_components/page-title";
-import TaskDeleteDialog from "@tasks/_components/task/task-delete-dialog";
-import TaskDetailsContent from "@tasks/_components/task/task-details-content";
-import { TaskHeaderActions } from "@tasks/_components/task/header/task-header-actions";
-import { PropertiesRail } from "@tasks/_components/task/properties/properties-rail";
-import { PropertyChips } from "@tasks/_components/task/properties/property-chips";
+import TaskLayout from "../../../../../../../../_components/common/task-layout";
+import PageTitle from "../../../../../../../../_components/page-title";
+import TaskDeleteDialog from "../../../../../../../../_components/task/task-delete-dialog";
+import TaskDetailsContent from "../../../../../../../../_components/task/task-details-content";
+import { TaskHeaderActions } from "../../../../../../../../_components/task/header/task-header-actions";
+import { PropertiesRail } from "../../../../../../../../_components/task/properties/properties-rail";
+import { PropertyChips } from "../../../../../../../../_components/task/properties/property-chips";
 import {
   TaskDetailsSkeleton,
   TaskPropertiesRailSkeleton,
-} from "@tasks/_components/task/task-page-skeleton";
-import { AlertDialogCreateHandle } from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
-import useGetActivitiesByTaskId from "@tasks/_hooks/queries/activity/use-get-activities-by-task-id";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
+} from "../../../../../../../../_components/task/task-page-skeleton";
+import { AlertDialogCreateHandle } from "../../../../../../../../_components/ui/alert-dialog";
+import { Button } from "../../../../../../../../_components/ui/button";
+import useGetActivitiesByTaskId from "../../../../../../../../_hooks/queries/activity/use-get-activities-by-task-id";
+import useGetProject from "../../../../../../../../_hooks/queries/project/use-get-project";
+import useGetTask from "../../../../../../../../_hooks/queries/task/use-get-task";
 
 
 export default function RouteComponent() {
@@ -41,7 +41,7 @@ export default function RouteComponent() {
   useEffect(() => {
     let mounted = true;
 
-    void import("@tasks/_lib/shiki-highlighter")
+    void import("../../../../../../../../_lib/shiki-highlighter")
       .then(({ getSharedShikiHighlighter }) => getSharedShikiHighlighter())
       .then(() => {
         if (!mounted) return;

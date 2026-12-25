@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { IMPORT_SOURCES } from "@tasks/_components/import/import-source-definitions";
-import { ImportSourceRow } from "@tasks/_components/import/import-source-row";
-import { SettingsSectionHeader } from "@tasks/_components/settings/settings-section-header";
+import { IMPORT_SOURCES } from "./import-source-definitions";
+import { ImportSourceRow } from "./import-source-row";
+import { SettingsSectionHeader } from "../settings/settings-section-header";
 
 export function ImportSourcePicker() {
   const { t } = useTranslation();

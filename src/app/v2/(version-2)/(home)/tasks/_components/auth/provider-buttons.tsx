@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../ui/button";
+import { cn } from "../../_lib/cn";
 import type { AuthProvider } from "./auth-methods";
 import { ProviderIcon } from "./provider-icon";
 

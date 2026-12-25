@@ -1,4 +1,4 @@
-import type { BoardFilters } from "@tasks/_hooks/use-task-filters";
+import type { BoardFilters } from "../../_hooks/use-task-filters";
 
 export function countActiveFilters(filters: BoardFilters) {
   const listCount = (

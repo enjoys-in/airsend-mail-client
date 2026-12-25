@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
+} from "../../ui/popover";
 import { FilterRootPanel } from "./filter-root-panel";
 import type { FilterSubject } from "./filter-subject";
 

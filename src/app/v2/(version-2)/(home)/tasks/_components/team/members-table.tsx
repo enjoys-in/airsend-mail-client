@@ -1,4 +1,4 @@
-import { DEFAULT_ROLE_NAMES } from "@tasks/_packages/permissions";
+import { DEFAULT_ROLE_NAMES } from "../../_packages/permissions";
 import {
   CopyIcon,
   EllipsisIcon,
@@ -12,22 +12,22 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import useCancelInvitation from "@tasks/_hooks/mutations/workspace-user/use-cancel-invitation";
-import useDeleteWorkspaceUser from "@tasks/_hooks/mutations/workspace-user/use-delete-workspace-user";
-import useUpdateWorkspaceUserRole from "@tasks/_hooks/mutations/workspace-user/use-update-workspace-user-role";
-import useWorkspaceRoles from "@tasks/_hooks/queries/workspace/use-workspace-roles";
-import useGetMyProjectAccess from "@tasks/_hooks/queries/workspace-users/use-get-my-project-access";
-import useGetWorkspaceProjectAccess from "@tasks/_hooks/queries/workspace-users/use-get-workspace-project-access";
-import { useCopyInvitationLink } from "@tasks/_hooks/use-copy-invitation-link";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { cn } from "@tasks/_lib/cn";
-import { formatDateMedium } from "@tasks/_lib/format";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { toast } from "@tasks/_lib/toast";
+import useCancelInvitation from "../../_hooks/mutations/workspace-user/use-cancel-invitation";
+import useDeleteWorkspaceUser from "../../_hooks/mutations/workspace-user/use-delete-workspace-user";
+import useUpdateWorkspaceUserRole from "../../_hooks/mutations/workspace-user/use-update-workspace-user-role";
+import useWorkspaceRoles from "../../_hooks/queries/workspace/use-workspace-roles";
+import useGetMyProjectAccess from "../../_hooks/queries/workspace-users/use-get-my-project-access";
+import useGetWorkspaceProjectAccess from "../../_hooks/queries/workspace-users/use-get-workspace-project-access";
+import { useCopyInvitationLink } from "../../_hooks/use-copy-invitation-link";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { cn } from "../../_lib/cn";
+import { formatDateMedium } from "../../_lib/format";
+import { getInitials } from "../../_lib/get-initials";
+import { toast } from "../../_lib/toast";
 import type {
   WorkspaceUser,
   WorkspaceUserInvitation,
-} from "@tasks/_types/workspace-user";
+} from "../../_types/workspace-user";
 import { useAuth } from "../providers/auth-provider/hooks/use-auth";
 import {
   AlertDialog,

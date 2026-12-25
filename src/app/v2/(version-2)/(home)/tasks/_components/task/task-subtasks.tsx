@@ -1,4 +1,4 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import { AnimatePresence } from "motion/react";
 import { Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,21 +11,21 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
-import CircularProgress from "@tasks/_components/ui/circular-progress";
-import { Input } from "@tasks/_components/ui/input";
-import useCreateTask from "@tasks/_hooks/mutations/task/use-create-task";
-import { useDeleteTask } from "@tasks/_hooks/mutations/task/use-delete-task";
-import useCreateTaskRelation from "@tasks/_hooks/mutations/task-relation/use-create-task-relation";
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import useGetTaskRelations from "@tasks/_hooks/queries/task-relation/use-get-task-relations";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
-import queryClient from "@tasks/_query-client";
-import type Task from "@tasks/_types/task";
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
+import CircularProgress from "../ui/circular-progress";
+import { Input } from "../ui/input";
+import useCreateTask from "../../_hooks/mutations/task/use-create-task";
+import { useDeleteTask } from "../../_hooks/mutations/task/use-delete-task";
+import useCreateTaskRelation from "../../_hooks/mutations/task-relation/use-create-task-relation";
+import { useGetColumns } from "../../_hooks/queries/column/use-get-columns";
+import useGetTaskRelations from "../../_hooks/queries/task-relation/use-get-task-relations";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
+import queryClient from "../../_query-client";
+import type Task from "../../_types/task";
 import { SectionAddButton } from "./sections/section-add-button";
 import { SectionHeader } from "./sections/section-header";
 import { useProjectSlugs } from "./sections/use-project-slugs";

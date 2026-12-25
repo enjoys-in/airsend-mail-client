@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { useOpenBillingPortal } from "@tasks/_hooks/mutations/billing/use-billing-actions";
+import { Button } from "../ui/button";
+import { useOpenBillingPortal } from "../../_hooks/mutations/billing/use-billing-actions";
 
 type BillingPortalRowProps = {
   workspaceId: string | undefined;

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import {
   useCallback,
   useDeferredValue,
@@ -6,8 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { AlertDialogCreateHandle } from "@tasks/_components/ui/alert-dialog";
-import { Sheet, SheetContent } from "@tasks/_components/ui/sheet";
+import { AlertDialogCreateHandle } from "../ui/alert-dialog";
+import { Sheet, SheetContent } from "../ui/sheet";
 import { TaskSheetHeader } from "./header/task-sheet-header";
 import { PropertiesRail } from "./properties/properties-rail";
 import { PropertyChips } from "./properties/property-chips";

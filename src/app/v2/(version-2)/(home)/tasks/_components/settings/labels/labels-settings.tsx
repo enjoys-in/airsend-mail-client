@@ -1,18 +1,18 @@
 import { PlusIcon, TagIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DeleteLabelDialog } from "@tasks/_components/settings/labels/delete-label-dialog";
-import { LabelDialog } from "@tasks/_components/settings/labels/label-dialog";
-import { LabelRow } from "@tasks/_components/settings/labels/label-row";
-import type { WorkspaceLabel } from "@tasks/_components/settings/labels/workspace-label";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import useGetLabelsByWorkspace from "@tasks/_hooks/queries/label/use-get-labels-by-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+import { DeleteLabelDialog } from "./delete-label-dialog";
+import { LabelDialog } from "./label-dialog";
+import { LabelRow } from "./label-row";
+import type { WorkspaceLabel } from "./workspace-label";
+import { SettingsCard } from "../settings-card";
+import { SettingsEmpty } from "../settings-empty";
+import { SettingsPage } from "../settings-page";
+import { SettingsRowsSkeleton } from "../settings-rows-skeleton";
+import { SettingsSection } from "../settings-section";
+import { Button } from "../../ui/button";
+import useGetLabelsByWorkspace from "../../../_hooks/queries/label/use-get-labels-by-workspace";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
 
 export function LabelsSettings() {
   const { t } = useTranslation();

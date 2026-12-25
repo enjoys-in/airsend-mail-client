@@ -1,4 +1,4 @@
-import { getWorkspaceRoleLabel } from "@tasks/_components/admin/workspace-management/get-workspace-role-label";
+import { getWorkspaceRoleLabel } from "../workspace-management/get-workspace-role-label";
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 

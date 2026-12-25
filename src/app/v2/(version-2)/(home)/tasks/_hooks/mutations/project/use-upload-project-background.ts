@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageUpIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { uploadProjectBackground } from "@tasks/_fetchers/project/background";
-import { toast } from "@tasks/_lib/toast";
+import { uploadProjectBackground } from "../../../_fetchers/project/background";
+import { toast } from "../../../_lib/toast";
 
 type UploadProjectBackgroundVariables = {
   projectId: string;

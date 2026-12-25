@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import updateMemberProjectAccess from "@tasks/_fetchers/workspace-user/update-member-project-access";
+import updateMemberProjectAccess from "../../../_fetchers/workspace-user/update-member-project-access";
 
 function useUpdateMemberProjectAccess() {
   const queryClient = useQueryClient();

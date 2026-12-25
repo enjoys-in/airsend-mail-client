@@ -1,8 +1,8 @@
 import { differenceInCalendarDays } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { useLocalDay } from "@tasks/_hooks/use-local-day";
-import { cn } from "@tasks/_lib/cn";
-import { formatDate, formatDateShort } from "@tasks/_lib/format";
+import { useLocalDay } from "../../_hooks/use-local-day";
+import { cn } from "../../_lib/cn";
+import { formatDate, formatDateShort } from "../../_lib/format";
 
 type DueDateTextProps = {
   dueDate: string | null;

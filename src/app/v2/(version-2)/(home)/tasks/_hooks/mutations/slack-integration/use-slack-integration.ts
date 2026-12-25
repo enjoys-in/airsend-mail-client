@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createSlackIntegration, {
   type CreateSlackIntegrationRequest,
-} from "@tasks/_fetchers/slack-integration/create-slack-integration";
-import deleteSlackIntegration from "@tasks/_fetchers/slack-integration/delete-slack-integration";
+} from "../../../_fetchers/slack-integration/create-slack-integration";
+import deleteSlackIntegration from "../../../_fetchers/slack-integration/delete-slack-integration";
 import updateSlackIntegration, {
   type UpdateSlackIntegrationRequest,
-} from "@tasks/_fetchers/slack-integration/update-slack-integration";
+} from "../../../_fetchers/slack-integration/update-slack-integration";
 
 export function useCreateSlackIntegration() {
   const queryClient = useQueryClient();

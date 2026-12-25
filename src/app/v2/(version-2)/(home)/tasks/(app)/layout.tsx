@@ -1,16 +1,16 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
-import CommandPalette from "@tasks/_components/command-palette";
-import { useHoldPending } from "@tasks/_components/common/route-guard";
-import { RouteError, RoutePending } from "@tasks/_components/common/route-states";
-import { TasksSessionContext } from "@tasks/_components/providers/tasks-session";
-import SearchCommandMenu from "@tasks/_components/search-command-menu";
-import { GlobalShortcuts } from "@tasks/_components/shortcuts/global-shortcuts";
-import { useTrackSignup } from "@tasks/_hooks/use-track-signup";
-import { useUserWebSocket } from "@tasks/_hooks/use-user-websocket";
-import { authClient } from "@tasks/_lib/auth-client";
-import { ensureSession, type Session } from "@tasks/_lib/ensure-session";
+import CommandPalette from "../_components/command-palette";
+import { useHoldPending } from "../_components/common/route-guard";
+import { RouteError, RoutePending } from "../_components/common/route-states";
+import { TasksSessionContext } from "../_components/providers/tasks-session";
+import SearchCommandMenu from "../_components/search-command-menu";
+import { GlobalShortcuts } from "../_components/shortcuts/global-shortcuts";
+import { useTrackSignup } from "../_hooks/use-track-signup";
+import { useUserWebSocket } from "../_hooks/use-user-websocket";
+import { authClient } from "../_lib/auth-client";
+import { ensureSession, type Session } from "../_lib/ensure-session";
 
 function SignedIn({ session, children }: { session: Session; children: ReactNode }) {
   useUserWebSocket();

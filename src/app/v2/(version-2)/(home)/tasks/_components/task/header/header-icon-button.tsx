@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
-import { Button } from "@tasks/_components/ui/button";
-import { ShortcutTooltipLabel } from "@tasks/_components/shortcuts/shortcut-tooltip-label";
+import { Button } from "../../ui/button";
+import { ShortcutTooltipLabel } from "../../shortcuts/shortcut-tooltip-label";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import { cn } from "@tasks/_lib/cn";
-import type { ShortcutId } from "@tasks/_lib/shortcuts/catalog";
+} from "../../ui/tooltip";
+import { cn } from "../../../_lib/cn";
+import type { ShortcutId } from "../../../_lib/shortcuts/catalog";
 
 type HeaderIconButtonProps = {
   label: string;

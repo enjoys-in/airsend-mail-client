@@ -20,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Link, useNavigate, useParams } from "@tasks/_lib/navigation";
+import { Link, useNavigate, useParams } from "../../../../../_lib/navigation";
 import { Import, LayoutGrid, Plus } from "lucide-react";
 import {
   type CSSProperties,
@@ -30,12 +30,12 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { TrialExpiredCallout } from "@tasks/_components/billing/trial-expired-callout";
-import WorkspaceLayout from "@tasks/_components/common/workspace-layout";
-import PageTitle from "@tasks/_components/page-title";
-import CreateProjectModal from "@tasks/_components/shared/modals/create-project-modal";
-import { Badge } from "@tasks/_components/ui/badge";
-import { Button } from "@tasks/_components/ui/button";
+import { TrialExpiredCallout } from "../../../../../_components/billing/trial-expired-callout";
+import WorkspaceLayout from "../../../../../_components/common/workspace-layout";
+import PageTitle from "../../../../../_components/page-title";
+import CreateProjectModal from "../../../../../_components/shared/modals/create-project-modal";
+import { Badge } from "../../../../../_components/ui/badge";
+import { Button } from "../../../../../_components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -43,9 +43,9 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
-import { Progress } from "@tasks/_components/ui/progress";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
+} from "../../../../../_components/ui/empty";
+import { Progress } from "../../../../../_components/ui/progress";
+import { Skeleton } from "../../../../../_components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -53,17 +53,17 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@tasks/_components/ui/table";
-import icons from "@tasks/_constants/project-icons";
-import useReorderProjects from "@tasks/_hooks/mutations/project/use-reorder-projects";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import { useCanImport } from "@tasks/_hooks/use-can-import";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { formatDateMedium } from "@tasks/_lib/format";
-import { EASE_OUT_CSS } from "@tasks/_lib/motion";
-import { toast } from "@tasks/_lib/toast";
-import { cn } from "@tasks/_lib/utils";
+} from "../../../../../_components/ui/table";
+import icons from "../../../../../_constants/project-icons";
+import useReorderProjects from "../../../../../_hooks/mutations/project/use-reorder-projects";
+import useGetProjects from "../../../../../_hooks/queries/project/use-get-projects";
+import { useCanImport } from "../../../../../_hooks/use-can-import";
+import { useShortcut } from "../../../../../_lib/shortcuts/use-shortcut";
+import { useWorkspacePermission } from "../../../../../_hooks/use-workspace-permission";
+import { formatDateMedium } from "../../../../../_lib/format";
+import { EASE_OUT_CSS } from "../../../../../_lib/motion";
+import { toast } from "../../../../../_lib/toast";
+import { cn } from "../../../../../_lib/utils";
 
 
 function SortableProjectRow({

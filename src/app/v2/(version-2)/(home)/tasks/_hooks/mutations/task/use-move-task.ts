@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FolderInputIcon } from "lucide-react";
-import { invalidateMyWork } from "@tasks/_lib/invalidate-my-work";
-import { invalidateTaskRelations } from "@tasks/_lib/invalidate-task-relations";
+import { invalidateMyWork } from "../../../_lib/invalidate-my-work";
+import { invalidateTaskRelations } from "../../../_lib/invalidate-task-relations";
 import { useTranslation } from "react-i18next";
-import moveTask from "@tasks/_fetchers/task/move-task";
-import { toast } from "@tasks/_lib/toast";
+import moveTask from "../../../_fetchers/task/move-task";
+import { toast } from "../../../_lib/toast";
 
 export function useMoveTask() {
   const { t } = useTranslation();

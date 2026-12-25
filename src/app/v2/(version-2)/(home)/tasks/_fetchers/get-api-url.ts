@@ -1,4 +1,4 @@
-import { DEFAULT_TASKS_API_URL, getTasksApiUrl } from "@tasks/_packages/libs/api-url";
+import { DEFAULT_TASKS_API_URL, getTasksApiUrl } from "../_packages/libs/api-url";
 
 export function getApiUrl(path: string) {
   const trimmedBase = (

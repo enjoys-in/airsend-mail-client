@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ADMIN_WEBHOOKS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-webhooks";
-import { toast } from "@tasks/_lib/toast";
+import { ADMIN_WEBHOOKS_QUERY_KEY } from "../../queries/admin/use-admin-webhooks";
+import { toast } from "../../../_lib/toast";
 export default function useAdminWebhookMutation<T, R>(
   mutationFn: (input: T) => Promise<R>,
 ) {

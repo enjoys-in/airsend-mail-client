@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import getProjects from "@tasks/_fetchers/project/get-projects";
+import getProjects from "../_fetchers/project/get-projects";
 import { collectCachedProjects } from "./collect-cached-projects";
 import { evictProjectCache } from "./evict-project-cache";
 import { findRemovedProjectIds } from "./find-removed-project-ids";

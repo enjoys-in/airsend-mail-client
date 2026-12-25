@@ -1,4 +1,4 @@
-import { Dialog, DialogPopup } from "@tasks/_components/ui/dialog";
+import { Dialog, DialogPopup } from "../../../ui/dialog";
 import type { ChannelAvailabilityMap } from "../notification-channels";
 import { WorkspaceRuleForm } from "./workspace-rule-form";
 import type { WorkspaceRule } from "./workspace-rule-state";

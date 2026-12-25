@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { uploadTaskImage } from "@tasks/_lib/upload-task-image";
-import CommentEditor from "@tasks/_components/activity/comment-editor";
+import type { uploadTaskImage } from "../../_lib/upload-task-image";
+import CommentEditor from "../activity/comment-editor";
 
 type TaskDescriptionEditorProps = {
   value: string;

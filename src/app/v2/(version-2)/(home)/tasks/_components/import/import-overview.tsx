@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { ImportRunHistory } from "@tasks/_components/import/import-run-history";
-import { ImportSourcePicker } from "@tasks/_components/import/import-source-picker";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
+import { ImportRunHistory } from "./import-run-history";
+import { ImportSourcePicker } from "./import-source-picker";
+import { SettingsPage } from "../settings/settings-page";
 
 type ImportOverviewProps = {
   workspaceId: string;

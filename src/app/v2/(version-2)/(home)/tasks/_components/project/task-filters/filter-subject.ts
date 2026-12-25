@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { useTaskFiltersWithLabelsSupport } from "@tasks/_hooks/use-task-filters-with-labels-support";
+import type { useTaskFiltersWithLabelsSupport } from "../../../_hooks/use-task-filters-with-labels-support";
 
 export type TaskFilterControls = Pick<
   ReturnType<typeof useTaskFiltersWithLabelsSupport>,

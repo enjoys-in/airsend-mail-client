@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { Kbd } from "@tasks/_components/ui/kbd";
+import type { CustomFieldDefinition } from "../project/custom-fields/types";
+import { Kbd } from "../ui/kbd";
 
 type TextFieldEditorProps = {
   field: CustomFieldDefinition;

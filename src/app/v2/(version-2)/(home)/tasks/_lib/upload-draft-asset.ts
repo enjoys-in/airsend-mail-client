@@ -1,7 +1,7 @@
-import { i18n } from "@tasks/_lib/i18n";
-import { client } from "@tasks/_packages/libs";
-import { HttpError } from "@tasks/_lib/http-error";
-import { getImageAltText, isSupportedImageFile } from "@tasks/_lib/upload-task-image";
+import { i18n } from "./i18n";
+import { client } from "../_packages/libs";
+import { HttpError } from "./http-error";
+import { getImageAltText, isSupportedImageFile } from "./upload-task-image";
 
 export async function uploadDraftAsset(projectId: string, file: File) {
   const json = {

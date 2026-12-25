@@ -10,19 +10,19 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { Dialog, DialogClose, DialogPopup } from "@tasks/_components/ui/dialog";
-import { usePublicTaskDescription } from "@tasks/_hooks/queries/task/use-public-task-description";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Dialog, DialogClose, DialogPopup } from "../ui/dialog";
+import { usePublicTaskDescription } from "../../_hooks/queries/task/use-public-task-description";
 import {
   dueDateStatusColors,
   getDueDateStatus,
   isTaskCompleted,
-} from "@tasks/_lib/due-date-status";
-import { formatDateMedium, formatDateShort } from "@tasks/_lib/format";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import type { ExternalLink } from "@tasks/_types/external-link";
-import type Task from "@tasks/_types/task";
+} from "../../_lib/due-date-status";
+import { formatDateMedium, formatDateShort } from "../../_lib/format";
+import { getInitials } from "../../_lib/get-initials";
+import { getPriorityIcon } from "../../_lib/priority";
+import type { ExternalLink } from "../../_types/external-link";
+import type Task from "../../_types/task";
 import { MarkdownRenderer } from "./markdown-renderer";
 import { PublicTaskLabels } from "./public-task-labels";
 

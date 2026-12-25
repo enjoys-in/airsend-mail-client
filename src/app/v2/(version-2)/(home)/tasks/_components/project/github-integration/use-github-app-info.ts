@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import getGitHubAppInfo from "@tasks/_fetchers/github-integration/get-app-info";
-import { authClient } from "@tasks/_lib/auth-client";
+import getGitHubAppInfo from "../../../_fetchers/github-integration/get-app-info";
+import { authClient } from "../../../_lib/auth-client";
 
 export function useGithubAppInfo(enabled = true) {
   const { data: session } = authClient.useSession();

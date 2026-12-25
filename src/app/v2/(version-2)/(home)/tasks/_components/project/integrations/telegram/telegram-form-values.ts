@@ -2,8 +2,8 @@ import { z } from "zod/v4";
 import {
   type ChatEvents,
   toChatEvents,
-} from "@tasks/_components/project/integrations/chat-webhook/chat-events";
-import type { TelegramIntegration } from "@tasks/_fetchers/telegram-integration/get-telegram-integration";
+} from "../chat-webhook/chat-events";
+import type { TelegramIntegration } from "../../../../_fetchers/telegram-integration/get-telegram-integration";
 
 export type TelegramFormValues = {
   botToken: string;

@@ -6,7 +6,7 @@ import {
   type LucideIcon,
   Minus,
 } from "lucide-react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 // The chevron icons Kaneo used before the 2.47 mark glyphs, kept for people
 // who prefer them.

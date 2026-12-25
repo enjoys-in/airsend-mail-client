@@ -1,15 +1,15 @@
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
 import {
   richTextCommands,
   type SlashCommand,
   type SlashRange,
-} from "@tasks/_components/editor/slash-commands";
-import { BubbleLinkEditor } from "@tasks/_components/editor/bubble-link-editor";
-import { selectionStartAnchor } from "@tasks/_components/editor/selection-start-anchor";
-import { TableToolbar } from "@tasks/_components/editor/table-toolbar";
-import { createEditorExtensions } from "@tasks/_components/editor/extensions";
-import { insertUploadedAsset as insertEditorAsset } from "@tasks/_components/editor/insert-uploaded-asset";
-import { useEditorHighlighter } from "@tasks/_components/editor/use-editor-highlighter";
+} from "../editor/slash-commands";
+import { BubbleLinkEditor } from "../editor/bubble-link-editor";
+import { selectionStartAnchor } from "../editor/selection-start-anchor";
+import { TableToolbar } from "../editor/table-toolbar";
+import { createEditorExtensions } from "../editor/extensions";
+import { insertUploadedAsset as insertEditorAsset } from "../editor/insert-uploaded-asset";
+import { useEditorHighlighter } from "../editor/use-editor-highlighter";
 import type { Editor } from "@tiptap/core";
 import { EditorState, TextSelection } from "@tiptap/pm/state";
 import { EditorContent, useEditor } from "@tiptap/react";
@@ -46,10 +46,10 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { AuthContext } from "@tasks/_components/providers/auth-provider";
-import { Button } from "@tasks/_components/ui/button";
-import { Dialog, DialogPopup } from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
+import { AuthContext } from "../providers/auth-provider";
+import { Button } from "../ui/button";
+import { Dialog, DialogPopup } from "../ui/dialog";
+import { Input } from "../ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,22 +57,22 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@tasks/_components/ui/menu";
-import { useUpdateTaskDescription } from "@tasks/_hooks/mutations/task/use-update-task-description";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { cn } from "@tasks/_lib/cn";
-import { descriptionSaveQueue } from "@tasks/_lib/description-save-queue";
+} from "../ui/menu";
+import { useUpdateTaskDescription } from "../../_hooks/mutations/task/use-update-task-description";
+import useGetTask from "../../_hooks/queries/task/use-get-task";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { cn } from "../../_lib/cn";
+import { descriptionSaveQueue } from "../../_lib/description-save-queue";
 import {
   extractIssueKeyFromUrl,
   extractTaskIdFromUrl,
   isYouTubeUrl,
   normalizeUrl,
-} from "@tasks/_lib/editor-url-utils";
-import { isInCodeBlockLanguagePicker } from "@tasks/_lib/is-in-codeblock-language-picker";
-import { pasteMarkdown } from "@tasks/_lib/paste-markdown";
-import { toast } from "@tasks/_lib/toast";
-import { uploadTaskImage } from "@tasks/_lib/upload-task-image";
+} from "../../_lib/editor-url-utils";
+import { isInCodeBlockLanguagePicker } from "../../_lib/is-in-codeblock-language-picker";
+import { pasteMarkdown } from "../../_lib/paste-markdown";
+import { toast } from "../../_lib/toast";
+import { uploadTaskImage } from "../../_lib/upload-task-image";
 import { ResizableImage } from "./extensions/resizable-image";
 import { SHIKI_CODEBLOCK_REFRESH_META } from "./extensions/shiki-code-block";
 

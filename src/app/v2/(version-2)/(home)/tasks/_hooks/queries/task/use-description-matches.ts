@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { getDescriptionMatches } from "@tasks/_fetchers/task/get-description-matches";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { getDescriptionMatches } from "../../../_fetchers/task/get-description-matches";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 export function useDescriptionMatches(
   projectId: string,

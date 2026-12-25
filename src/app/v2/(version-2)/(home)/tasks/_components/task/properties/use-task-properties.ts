@@ -1,11 +1,11 @@
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import useGetLabelsByTask from "@tasks/_hooks/queries/label/use-get-labels-by-task";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import { getDueDateStatus, isTaskCompleted } from "@tasks/_lib/due-date-status";
-import { getStatusDisplayLabel } from "@tasks/_lib/i18n/domain";
+import { useGetColumns } from "../../../_hooks/queries/column/use-get-columns";
+import useGetLabelsByTask from "../../../_hooks/queries/label/use-get-labels-by-task";
+import useGetProject from "../../../_hooks/queries/project/use-get-project";
+import useGetProjects from "../../../_hooks/queries/project/use-get-projects";
+import useGetTask from "../../../_hooks/queries/task/use-get-task";
+import { useGetActiveWorkspaceUsers } from "../../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import { getDueDateStatus, isTaskCompleted } from "../../../_lib/due-date-status";
+import { getStatusDisplayLabel } from "../../../_lib/i18n/domain";
 
 export function useTaskProperties(
   taskId: string,

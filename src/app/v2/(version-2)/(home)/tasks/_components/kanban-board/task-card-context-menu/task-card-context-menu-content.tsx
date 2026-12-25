@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 import {
   ContextMenuCheckboxItem,
   ContextMenuContent,
@@ -19,28 +19,28 @@ import {
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
-} from "@tasks/_components/ui/context-menu";
-import { useDuplicateTask } from "@tasks/_hooks/mutations/task/use-duplicate-task";
-import { useUpdateTask } from "@tasks/_hooks/mutations/task/use-update-task";
-import { useUpdateTaskAssignee } from "@tasks/_hooks/mutations/task/use-update-task-assignee";
-import { useUpdateTaskDescription } from "@tasks/_hooks/mutations/task/use-update-task-description";
-import { useUpdateTaskStatus } from "@tasks/_hooks/mutations/task/use-update-task-status";
-import { useUpdateTaskPriority } from "@tasks/_hooks/mutations/task/use-update-task-status-priority";
-import { useUpdateTaskTitle } from "@tasks/_hooks/mutations/task/use-update-task-title";
-import type getProjects from "@tasks/_fetchers/project/get-projects";
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import useGetProjectMembers from "@tasks/_hooks/queries/workspace-users/use-get-project-members";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { generateLink } from "@tasks/_lib/generate-link";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { getPriorityLabel } from "@tasks/_lib/i18n/domain";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import { getTaskPath } from "@tasks/_lib/task-link";
-import { toast } from "@tasks/_lib/toast";
-import useProjectStore from "@tasks/_store/project";
-import type Task from "@tasks/_types/task";
-import { PriorityGlyph } from "@tasks/_components/task-chips/priority-glyph";
+} from "../../ui/context-menu";
+import { useDuplicateTask } from "../../../_hooks/mutations/task/use-duplicate-task";
+import { useUpdateTask } from "../../../_hooks/mutations/task/use-update-task";
+import { useUpdateTaskAssignee } from "../../../_hooks/mutations/task/use-update-task-assignee";
+import { useUpdateTaskDescription } from "../../../_hooks/mutations/task/use-update-task-description";
+import { useUpdateTaskStatus } from "../../../_hooks/mutations/task/use-update-task-status";
+import { useUpdateTaskPriority } from "../../../_hooks/mutations/task/use-update-task-status-priority";
+import { useUpdateTaskTitle } from "../../../_hooks/mutations/task/use-update-task-title";
+import type getProjects from "../../../_fetchers/project/get-projects";
+import { useGetColumns } from "../../../_hooks/queries/column/use-get-columns";
+import useGetProjectMembers from "../../../_hooks/queries/workspace-users/use-get-project-members";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { getColumnIcon } from "../../../_lib/column";
+import { generateLink } from "../../../_lib/generate-link";
+import { getInitials } from "../../../_lib/get-initials";
+import { getPriorityLabel } from "../../../_lib/i18n/domain";
+import { getPriorityIcon } from "../../../_lib/priority";
+import { getTaskPath } from "../../../_lib/task-link";
+import { toast } from "../../../_lib/toast";
+import useProjectStore from "../../../_store/project";
+import type Task from "../../../_types/task";
+import { PriorityGlyph } from "../../task-chips/priority-glyph";
 import { DueDateSubmenu } from "./due-date-submenu";
 
 type TaskCardContext = {

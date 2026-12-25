@@ -1,16 +1,16 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { CircleAlert, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   getImportRunOutcome,
   getImportRunProgress,
-} from "@tasks/_components/import/get-import-run-progress";
-import { ImportRunCard } from "@tasks/_components/import/import-run-card";
-import { getImportSource } from "@tasks/_components/import/import-source-definitions";
-import { ImportStepLayout } from "@tasks/_components/import/import-step-layout";
-import { IMPORT_UNIT_COPY } from "@tasks/_components/import/import-unit-copy";
-import { useImportRunFinished } from "@tasks/_components/import/use-import-run-finished";
-import { Button } from "@tasks/_components/ui/button";
+} from "./get-import-run-progress";
+import { ImportRunCard } from "./import-run-card";
+import { getImportSource } from "./import-source-definitions";
+import { ImportStepLayout } from "./import-step-layout";
+import { IMPORT_UNIT_COPY } from "./import-unit-copy";
+import { useImportRunFinished } from "./use-import-run-finished";
+import { Button } from "../ui/button";
 import {
   Empty,
   EmptyContent,
@@ -18,9 +18,9 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
-import { Spinner } from "@tasks/_components/ui/spinner";
-import useImportRun from "@tasks/_hooks/queries/import/use-import-run";
+} from "../ui/empty";
+import { Spinner } from "../ui/spinner";
+import useImportRun from "../../_hooks/queries/import/use-import-run";
 
 type ImportRunViewProps = {
   workspaceId: string;

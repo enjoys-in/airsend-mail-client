@@ -8,7 +8,7 @@ export function useEditorHighlighter() {
   useEffect(() => {
     let disposed = false;
     void Promise.all([
-      import("@tasks/_lib/shiki-highlighter").then(({ getSharedShikiHighlighter }) =>
+      import("../../_lib/shiki-highlighter").then(({ getSharedShikiHighlighter }) =>
         getSharedShikiHighlighter(),
       ),
       import("shiki"),

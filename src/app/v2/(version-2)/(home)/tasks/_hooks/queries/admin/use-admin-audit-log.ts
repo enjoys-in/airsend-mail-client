@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminAuditLog } from "@tasks/_fetchers/admin/get-admin-audit-log";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminAuditLog } from "../../../_fetchers/admin/get-admin-audit-log";
 
 export {
   ADMIN_AUDIT_LOG_PAGE_SIZE,
   type AdminAuditLogEntry,
-} from "@tasks/_fetchers/admin/audit-log-types";
+} from "../../../_fetchers/admin/audit-log-types";
 
 export const ADMIN_AUDIT_LOG_QUERY_KEY = ["admin", "audit-log"] as const;
 

@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 type SettingsCardProps = ComponentProps<"div"> & {
   tone?: "default" | "danger";

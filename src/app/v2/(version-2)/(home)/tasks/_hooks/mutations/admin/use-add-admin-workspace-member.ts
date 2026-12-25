@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserPlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { addAdminWorkspaceMember } from "@tasks/_fetchers/admin/add-admin-workspace-member";
-import { toast } from "@tasks/_lib/toast";
+import { addAdminWorkspaceMember } from "../../../_fetchers/admin/add-admin-workspace-member";
+import { toast } from "../../../_lib/toast";
 import { syncAdminWorkspaceMembers } from "./sync-admin-workspace-members";
 
 function useAddAdminWorkspaceMember() {

@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { AdminWorkspaceMember } from "@tasks/_fetchers/admin/workspace-types";
-import { adminWorkspaceMembersQueryKey } from "@tasks/_hooks/queries/admin/use-admin-workspace-members";
-import { ADMIN_WORKSPACES_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-workspaces";
+import type { AdminWorkspaceMember } from "../../../_fetchers/admin/workspace-types";
+import { adminWorkspaceMembersQueryKey } from "../../queries/admin/use-admin-workspace-members";
+import { ADMIN_WORKSPACES_QUERY_KEY } from "../../queries/admin/use-admin-workspaces";
 
 export function syncAdminWorkspaceMembers(
   queryClient: QueryClient,

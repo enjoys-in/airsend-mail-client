@@ -1,10 +1,10 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { CopyValueButton } from "@tasks/_components/project/code-hosting/copy-value-button";
-import { WebhookFieldRow } from "@tasks/_components/project/code-hosting/webhook-field-row";
-import { WebhookSecretField } from "@tasks/_components/project/code-hosting/webhook-secret-field";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Input } from "@tasks/_components/ui/input";
+import { CopyValueButton } from "./copy-value-button";
+import { WebhookFieldRow } from "./webhook-field-row";
+import { WebhookSecretField } from "./webhook-secret-field";
+import { IntegrationPanelSection } from "../integrations/panel/integration-panel-section";
+import { Input } from "../../ui/input";
 
 type WebhookSectionProps = {
   url: string;

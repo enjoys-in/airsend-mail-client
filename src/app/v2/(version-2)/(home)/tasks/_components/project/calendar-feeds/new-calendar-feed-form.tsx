@@ -2,24 +2,24 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LockIcon, CalendarPlusIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarFeedLabelPicker } from "@tasks/_components/project/calendar-feeds/calendar-feed-label-picker";
+import { CalendarFeedLabelPicker } from "./calendar-feed-label-picker";
 import {
   type CalendarLabelOption,
   getCalendarLabelOptions,
-} from "@tasks/_components/project/calendar-feeds/get-calendar-label-options";
-import { calendarFeedsQueryKey } from "@tasks/_components/project/calendar-feeds/use-calendar-feeds";
-import { Button } from "@tasks/_components/ui/button";
+} from "./get-calendar-label-options";
+import { calendarFeedsQueryKey } from "./use-calendar-feeds";
+import { Button } from "../../ui/button";
 import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogPanel,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Label } from "@tasks/_components/ui/label";
-import { createCalendarFeed } from "@tasks/_fetchers/calendar-feed";
-import useGetLabelsByWorkspace from "@tasks/_hooks/queries/label/use-get-labels-by-workspace";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/dialog";
+import { Label } from "../../ui/label";
+import { createCalendarFeed } from "../../../_fetchers/calendar-feed";
+import useGetLabelsByWorkspace from "../../../_hooks/queries/label/use-get-labels-by-workspace";
+import { toast } from "../../../_lib/toast";
 
 const MAX_FEED_LABELS = 100;
 

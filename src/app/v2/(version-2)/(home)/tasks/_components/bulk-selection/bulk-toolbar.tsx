@@ -1,5 +1,5 @@
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import { useTaskActionShortcuts } from "@tasks/_components/project/task-view-keys/use-task-action-shortcuts";
+import useBulkSelectionStore from "../../_store/bulk-selection";
+import { useTaskActionShortcuts } from "../project/task-view-keys/use-task-action-shortcuts";
 import { BulkBar } from "./bulk-bar";
 
 function BulkToolbar() {

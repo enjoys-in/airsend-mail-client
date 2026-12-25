@@ -1,13 +1,13 @@
 import { EllipsisIcon, type LucideIcon } from "lucide-react";
 import { Fragment } from "react";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import {
   Menu,
   MenuItem,
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
-} from "@tasks/_components/ui/menu";
+} from "../ui/menu";
 
 export type RowAction = {
   id: string;

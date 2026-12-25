@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Input } from "@tasks/_components/ui/input";
-import type { NotificationPreferences } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
-import { useUpdateNotificationPreferences } from "@tasks/_hooks/mutations/notification-preferences/use-notification-preferences";
+import { Input } from "../../../ui/input";
+import type { NotificationPreferences } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
+import { useUpdateNotificationPreferences } from "../../../../_hooks/mutations/notification-preferences/use-notification-preferences";
 import { ChannelField } from "./channel-field";
 import { ChannelPanelFooter } from "./channel-panel-footer";
 import { ChannelSendingRow } from "./channel-sending-row";

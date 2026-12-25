@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tasks/_lib/navigation";
+import { Link, useNavigate } from "../../../_lib/navigation";
 import { SquarePlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,8 +8,8 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbSeparator,
-} from "@tasks/_components/ui/breadcrumb";
-import { Button } from "@tasks/_components/ui/button";
+} from "../../ui/breadcrumb";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogContent,
@@ -17,21 +17,21 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
+} from "../../ui/dialog";
+import { Input } from "../../ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import icons from "@tasks/_constants/project-icons";
-import useCreateProject from "@tasks/_hooks/mutations/project/use-create-project";
-import { prefetchBoard } from "@tasks/_hooks/queries/task/prefetch-board";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useCanImport } from "@tasks/_hooks/use-can-import";
-import { cn } from "@tasks/_lib/cn";
-import generateProjectSlug from "@tasks/_lib/generate-project-id";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/popover";
+import icons from "../../../_constants/project-icons";
+import useCreateProject from "../../../_hooks/mutations/project/use-create-project";
+import { prefetchBoard } from "../../../_hooks/queries/task/prefetch-board";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { useCanImport } from "../../../_hooks/use-can-import";
+import { cn } from "../../../_lib/cn";
+import generateProjectSlug from "../../../_lib/generate-project-id";
+import { toast } from "../../../_lib/toast";
 
 type CreateProjectModalProps = {
   open: boolean;

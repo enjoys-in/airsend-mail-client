@@ -1,4 +1,4 @@
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../_lib/auth-client";
 
 export type DeleteWorkspaceUserRequest = {
   workspaceId: string;

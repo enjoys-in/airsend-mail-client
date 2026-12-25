@@ -1,10 +1,10 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ImportTasksDialog } from "@tasks/_components/project/tasks-import-export/import-tasks-dialog";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { ImportTasksDialog } from "./import-tasks-dialog";
+import { SettingsRow } from "../../settings/settings-row";
+import { Button } from "../../ui/button";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 type ImportTasksRowProps = {
   project: ProjectWithTasks;

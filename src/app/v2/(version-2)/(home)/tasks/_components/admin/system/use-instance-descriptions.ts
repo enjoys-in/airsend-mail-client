@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { AdminSystemStatus } from "@tasks/_fetchers/admin/system-types";
+import type { AdminSystemStatus } from "../../../_fetchers/admin/system-types";
 
 const REDIS_MODES = {
   standalone: "settings:adminSystem.instance.redisModes.standalone",

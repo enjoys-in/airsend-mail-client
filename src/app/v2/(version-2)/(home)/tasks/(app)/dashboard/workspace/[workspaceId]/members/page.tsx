@@ -1,16 +1,16 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../../../_lib/navigation";
 import { UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import WorkspaceLayout from "@tasks/_components/common/workspace-layout";
-import PageTitle from "@tasks/_components/page-title";
-import InviteTeamMemberModal from "@tasks/_components/team/invite-team-member-modal";
-import MembersTable from "@tasks/_components/team/members-table";
-import { Button } from "@tasks/_components/ui/button";
-import useGetFullWorkspace from "@tasks/_hooks/queries/workspace/use-get-full-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+import WorkspaceLayout from "../../../../../_components/common/workspace-layout";
+import PageTitle from "../../../../../_components/page-title";
+import InviteTeamMemberModal from "../../../../../_components/team/invite-team-member-modal";
+import MembersTable from "../../../../../_components/team/members-table";
+import { Button } from "../../../../../_components/ui/button";
+import useGetFullWorkspace from "../../../../../_hooks/queries/workspace/use-get-full-workspace";
+import { useWorkspacePermission } from "../../../../../_hooks/use-workspace-permission";
 
 
 export default function RouteComponent() {

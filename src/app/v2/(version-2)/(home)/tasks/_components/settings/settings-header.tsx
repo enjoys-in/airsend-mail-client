@@ -1,21 +1,21 @@
-import { HostedHeader } from "@tasks/_components/common/hosted-header";
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
+import { HostedHeader } from "../common/hosted-header";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
 import { useTranslation } from "react-i18next";
-import type { SettingsBreadcrumb } from "@tasks/_components/settings/nav/get-settings-breadcrumb";
+import type { SettingsBreadcrumb } from "./nav/get-settings-breadcrumb";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@tasks/_components/ui/breadcrumb";
-import { SidebarTrigger } from "@tasks/_components/ui/sidebar";
+} from "../ui/breadcrumb";
+import { SidebarTrigger } from "../ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
+} from "../ui/tooltip";
 
 type SettingsHeaderProps = {
   breadcrumb: SettingsBreadcrumb | null;

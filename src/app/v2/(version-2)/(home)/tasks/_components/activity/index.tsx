@@ -1,10 +1,10 @@
 import { Calendar, CircleAlert, History, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import useGetWorkspaceUsers from "@tasks/_hooks/queries/workspace-users/use-get-workspace-users";
-import { formatDateMedium, formatRelativeTime } from "@tasks/_lib/format";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { getPriorityLabel, getStatusLabel } from "@tasks/_lib/i18n/domain";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import useGetWorkspaceUsers from "../../_hooks/queries/workspace-users/use-get-workspace-users";
+import { formatDateMedium, formatRelativeTime } from "../../_lib/format";
+import { getInitials } from "../../_lib/get-initials";
+import { getPriorityLabel, getStatusLabel } from "../../_lib/i18n/domain";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
   HoverCard,

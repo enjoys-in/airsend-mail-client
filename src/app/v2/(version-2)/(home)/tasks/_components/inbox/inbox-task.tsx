@@ -1,21 +1,21 @@
-import { Link, useNavigate } from "@tasks/_lib/navigation";
+import { Link, useNavigate } from "../../_lib/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import Activity from "@tasks/_components/activity";
-import CommentInput from "@tasks/_components/activity/comment-input";
-import { DueDateText } from "@tasks/_components/my-work/due-date-text";
-import { Button } from "@tasks/_components/ui/button";
-import { HttpError } from "@tasks/_lib/http-error";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import { Timeline } from "@tasks/_components/ui/timeline";
-import useGetActivitiesByTaskId from "@tasks/_hooks/queries/activity/use-get-activities-by-task-id";
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { getPriorityLabel, getStatusDisplayLabel } from "@tasks/_lib/i18n/domain";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+import Activity from "../activity";
+import CommentInput from "../activity/comment-input";
+import { DueDateText } from "../my-work/due-date-text";
+import { Button } from "../ui/button";
+import { HttpError } from "../../_lib/http-error";
+import { Skeleton } from "../ui/skeleton";
+import { Timeline } from "../ui/timeline";
+import useGetActivitiesByTaskId from "../../_hooks/queries/activity/use-get-activities-by-task-id";
+import { useGetColumns } from "../../_hooks/queries/column/use-get-columns";
+import useGetTask from "../../_hooks/queries/task/use-get-task";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { getColumnIcon } from "../../_lib/column";
+import { getPriorityLabel, getStatusDisplayLabel } from "../../_lib/i18n/domain";
+import { getPriorityIcon } from "../../_lib/priority";
+import { useShortcut } from "../../_lib/shortcuts/use-shortcut";
 
 type InboxTaskProps = {
   taskId: string;

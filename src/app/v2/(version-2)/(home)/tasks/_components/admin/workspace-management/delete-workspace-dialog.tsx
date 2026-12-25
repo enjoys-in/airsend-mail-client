@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { Field, FieldLabel } from "@tasks/_components/ui/field";
-import { Input } from "@tasks/_components/ui/input";
-import useDeleteAdminWorkspace from "@tasks/_hooks/mutations/admin/use-delete-admin-workspace";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { Field, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
+import useDeleteAdminWorkspace from "../../../_hooks/mutations/admin/use-delete-admin-workspace";
 import { matchesWorkspaceName } from "./matches-workspace-name";
 import type { PendingWorkspaceAction } from "./pending-workspace-action";
 

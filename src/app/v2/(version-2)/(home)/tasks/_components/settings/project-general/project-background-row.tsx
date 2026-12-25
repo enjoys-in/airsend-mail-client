@@ -1,13 +1,13 @@
 import { Trash2 } from "lucide-react";
 import { type ChangeEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
-import useRemoveProjectBackground from "@tasks/_hooks/mutations/project/use-remove-project-background";
-import useUploadProjectBackground from "@tasks/_hooks/mutations/project/use-upload-project-background";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { SettingsRow } from "../settings-row";
+import { Button } from "../../ui/button";
+import { getApiUrl } from "../../../_fetchers/get-api-url";
+import useRemoveProjectBackground from "../../../_hooks/mutations/project/use-remove-project-background";
+import useUploadProjectBackground from "../../../_hooks/mutations/project/use-upload-project-background";
+import useGetConfig from "../../../_hooks/queries/config/use-get-config";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 const ACCEPTED_BACKGROUND_TYPES =
   "image/apng,image/avif,image/gif,image/heic,image/heif,image/jpeg,image/jpg,image/png,image/webp";

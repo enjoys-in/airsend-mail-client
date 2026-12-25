@@ -2,28 +2,28 @@ import { UserPlusIcon, UsersRoundIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
-import { DirectoryHeading } from "@tasks/_components/admin/directory/directory-heading";
-import { DirectoryPagination } from "@tasks/_components/admin/directory/directory-pagination";
-import { DirectorySearchInput } from "@tasks/_components/admin/directory/directory-search-input";
-import { DirectorySkeletonRows } from "@tasks/_components/admin/directory/directory-skeleton-rows";
-import { getPageCount } from "@tasks/_components/admin/directory/get-page-count";
-import { useDirectoryPaging } from "@tasks/_components/admin/directory/use-directory-paging";
-import { UserSecurityDialog } from "@tasks/_components/admin/user-security/user-security-dialog";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
+import { DirectoryErrorRow } from "../directory/directory-error-row";
+import { DirectoryHeading } from "../directory/directory-heading";
+import { DirectoryPagination } from "../directory/directory-pagination";
+import { DirectorySearchInput } from "../directory/directory-search-input";
+import { DirectorySkeletonRows } from "../directory/directory-skeleton-rows";
+import { getPageCount } from "../directory/get-page-count";
+import { useDirectoryPaging } from "../directory/use-directory-paging";
+import { UserSecurityDialog } from "../user-security/user-security-dialog";
+import useAuth from "../../providers/auth-provider/hooks/use-auth";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsEmpty } from "../../settings/settings-empty";
+import { SettingsPage } from "../../settings/settings-page";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
 import useAdminUsers, {
   ADMIN_USERS_PAGE_SIZE,
   ADMIN_USERS_SEARCH_MAX_LENGTH,
   type AdminUser,
-} from "@tasks/_hooks/queries/admin/use-admin-users";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
-import useAdminRoles from "@tasks/_hooks/queries/admin/use-admin-roles";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
+} from "../../../_hooks/queries/admin/use-admin-users";
+import useAdminAccess from "../../../_hooks/queries/admin/use-admin-access";
+import useAdminRoles from "../../../_hooks/queries/admin/use-admin-roles";
+import useGetConfig from "../../../_hooks/queries/config/use-get-config";
 import { canManageUser } from "./can-manage-user";
 import { AIRSEND_CREATE_ACCOUNT_HREF } from "./airsend-accounts";
 import { EditUserDialog } from "./edit-user-dialog";

@@ -1,5 +1,5 @@
 import { addDays, isSameDay, startOfDay } from "date-fns";
-import type { AssignedTask } from "@tasks/_fetchers/task/get-assigned-tasks";
+import type { AssignedTask } from "../../_fetchers/task/get-assigned-tasks";
 
 export type WeekDay = {
   date: Date;

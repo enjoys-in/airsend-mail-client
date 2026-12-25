@@ -1,18 +1,18 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { stopCardEvents } from "@tasks/_components/task-chips/stop-card-events";
+import { stopCardEvents } from "../../task-chips/stop-card-events";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@tasks/_components/ui/preview-card";
-import { cn } from "@tasks/_lib/cn";
+} from "../../ui/preview-card";
+import { cn } from "../../../_lib/cn";
 import {
   getPullRequestStatus,
   getPullRequests,
   getPullRequestsStatus,
-} from "@tasks/_lib/pull-request";
-import type { ExternalLink } from "@tasks/_types/external-link";
+} from "../../../_lib/pull-request";
+import type { ExternalLink } from "../../../_types/external-link";
 import { PullRequestRow } from "./pull-request-row";
 import { PullRequestStatusIcon } from "./pull-request-status-icon";
 

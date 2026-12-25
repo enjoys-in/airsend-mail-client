@@ -1,4 +1,4 @@
-import type { DueDateStatus } from "@tasks/_lib/due-date-status";
+import type { DueDateStatus } from "../../../_lib/due-date-status";
 
 export const dueDateTextClass: Record<DueDateStatus, string> = {
   overdue: "text-destructive-foreground",

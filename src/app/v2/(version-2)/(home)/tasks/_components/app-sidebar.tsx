@@ -1,25 +1,25 @@
-import { useLocation } from "@tasks/_lib/navigation";
+import { useLocation } from "../_lib/navigation";
 import type * as React from "react";
 import { useEffect } from "react";
 
 import {
   HostedSidebar,
   useHostedSidebarSlot,
-} from "@tasks/_components/common/hosted-sidebar";
-import { NavMain } from "@tasks/_components/nav-main";
-import { NavProjects } from "@tasks/_components/nav-projects";
-import { NavSecondary } from "@tasks/_components/nav-secondary";
-import { ThemeToggleDropdown } from "@tasks/_components/theme-toggle-dropdown";
-import { TrialCard } from "@tasks/_components/trial-card";
+} from "./common/hosted-sidebar";
+import { NavMain } from "./nav-main";
+import { NavProjects } from "./nav-projects";
+import { NavSecondary } from "./nav-secondary";
+import { ThemeToggleDropdown } from "./theme-toggle-dropdown";
+import { TrialCard } from "./trial-card";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   useSidebar,
-} from "@tasks/_components/ui/sidebar";
-import { VersionDisplay } from "@tasks/_components/version-display";
-import { WorkspaceSwitcher } from "@tasks/_components/workspace-switcher";
+} from "./ui/sidebar";
+import { VersionDisplay } from "./version-display";
+import { WorkspaceSwitcher } from "./workspace-switcher";
 
 function SidebarSections() {
   return (

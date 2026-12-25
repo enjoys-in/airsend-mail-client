@@ -1,7 +1,7 @@
-import { INSTANCE_ROLE_NAME_PATTERN } from "@tasks/_packages/permissions";
+import { INSTANCE_ROLE_NAME_PATTERN } from "../../../_packages/permissions";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -10,12 +10,12 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Field, FieldLabel } from "@tasks/_components/ui/field";
-import { Input } from "@tasks/_components/ui/input";
-import type { AdminRole, AdminRoleValues } from "@tasks/_fetchers/admin/role-types";
-import useCreateAdminRole from "@tasks/_hooks/mutations/admin/use-create-admin-role";
-import useUpdateAdminRole from "@tasks/_hooks/mutations/admin/use-update-admin-role";
+} from "../../ui/dialog";
+import { Field, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
+import type { AdminRole, AdminRoleValues } from "../../../_fetchers/admin/role-types";
+import useCreateAdminRole from "../../../_hooks/mutations/admin/use-create-admin-role";
+import useUpdateAdminRole from "../../../_hooks/mutations/admin/use-update-admin-role";
 import { RolePermissionFields } from "./role-permission-fields";
 
 type RoleDialogProps = {

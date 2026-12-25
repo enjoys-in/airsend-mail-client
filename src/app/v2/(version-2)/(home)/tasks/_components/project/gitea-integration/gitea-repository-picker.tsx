@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { filterByName } from "@tasks/_components/project/code-hosting/picker/filter-by-name";
-import { RepositoryPickerDialog } from "@tasks/_components/project/code-hosting/picker/repository-picker-dialog";
-import { RepositoryPickerSearch } from "@tasks/_components/project/code-hosting/picker/repository-picker-search";
-import { GiteaRepositoryResults } from "@tasks/_components/project/gitea-integration/gitea-repository-results";
+import { filterByName } from "../code-hosting/picker/filter-by-name";
+import { RepositoryPickerDialog } from "../code-hosting/picker/repository-picker-dialog";
+import { RepositoryPickerSearch } from "../code-hosting/picker/repository-picker-search";
+import { GiteaRepositoryResults } from "./gitea-repository-results";
 import listGiteaRepositories, {
   type ListGiteaRepositoriesResponse,
-} from "@tasks/_fetchers/gitea-integration/list-gitea-repositories";
-import { authClient } from "@tasks/_lib/auth-client";
+} from "../../../_fetchers/gitea-integration/list-gitea-repositories";
+import { authClient } from "../../../_lib/auth-client";
 
 type GiteaRepository = ListGiteaRepositoriesResponse["repositories"][number];
 

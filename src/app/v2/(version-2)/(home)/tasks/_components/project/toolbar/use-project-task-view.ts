@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
-import { useFilterSubjects } from "@tasks/_components/project/task-filters/use-filter-subjects";
-import { useTaskFilterOptions } from "@tasks/_components/project/task-filters/use-task-filter-options";
-import { useDescriptionMatches } from "@tasks/_hooks/queries/task/use-description-matches";
-import type { BoardFilters } from "@tasks/_hooks/use-task-filters";
-import { useTaskFiltersWithLabelsSupport } from "@tasks/_hooks/use-task-filters-with-labels-support";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { useFilterSubjects } from "../task-filters/use-filter-subjects";
+import { useTaskFilterOptions } from "../task-filters/use-task-filter-options";
+import { useDescriptionMatches } from "../../../_hooks/queries/task/use-description-matches";
+import type { BoardFilters } from "../../../_hooks/use-task-filters";
+import { useTaskFiltersWithLabelsSupport } from "../../../_hooks/use-task-filters-with-labels-support";
+import type { ProjectWithTasks } from "../../../_types/project";
 import { scopeTasks } from "./scope-tasks";
 
 const NO_IGNORED_FILTERS: ReadonlyArray<keyof BoardFilters> = [];

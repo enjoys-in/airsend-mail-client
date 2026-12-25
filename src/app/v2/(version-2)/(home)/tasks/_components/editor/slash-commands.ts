@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/core";
-import type { ShortcutId } from "@tasks/_lib/shortcuts/catalog";
+import type { ShortcutId } from "../../_lib/shortcuts/catalog";
 
 export type SlashRange = { from: number; to: number };
 export type SlashCommand = {

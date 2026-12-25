@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { ConnectFieldRow } from "@tasks/_components/import/connect-forms/connect-field-row";
-import type { ConnectFormProps } from "@tasks/_components/import/connect-forms/connect-form-props";
-import { fieldDescribedBy } from "@tasks/_components/import/connect-forms/field-ids";
-import { SecretInput } from "@tasks/_components/import/connect-forms/secret-input";
-import { Input } from "@tasks/_components/ui/input";
+import { ConnectFieldRow } from "./connect-field-row";
+import type { ConnectFormProps } from "./connect-form-props";
+import { fieldDescribedBy } from "./field-ids";
+import { SecretInput } from "./secret-input";
+import { Input } from "../../ui/input";
 
 const URL_ID = "import-plane-url";
 const TOKEN_ID = "import-plane-token";

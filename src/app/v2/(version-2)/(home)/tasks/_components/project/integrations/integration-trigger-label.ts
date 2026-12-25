@@ -1,4 +1,4 @@
-import type { IntegrationState } from "@tasks/_components/project/integrations/get-integration-status";
+import type { IntegrationState } from "./get-integration-status";
 
 export function integrationTriggerLabel(
   state: IntegrationState,

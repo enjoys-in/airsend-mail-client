@@ -1,7 +1,7 @@
-import { UnassignedAvatar } from "@tasks/_components/common/unassigned-avatar";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { cn } from "@tasks/_lib/cn";
-import { getInitials } from "@tasks/_lib/get-initials";
+import { UnassignedAvatar } from "../../common/unassigned-avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { cn } from "../../../_lib/cn";
+import { getInitials } from "../../../_lib/get-initials";
 
 type AssigneeAvatarProps = {
   name: string | null | undefined;

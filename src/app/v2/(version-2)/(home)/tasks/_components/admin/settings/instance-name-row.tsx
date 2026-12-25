@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
+import { SettingsRow } from "../../settings/settings-row";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
 
 type InstanceNameRowProps = {
   value: string | null;

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isAccessVerified } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { ChangeTokenForm } from "@tasks/_components/project/code-hosting/change-token-form";
-import { useGiteaVerification } from "@tasks/_components/project/gitea-integration/use-gitea-verification";
-import { useSaveGiteaIntegration } from "@tasks/_components/project/gitea-integration/use-save-gitea-integration";
-import type { GiteaIntegration } from "@tasks/_fetchers/gitea-integration/get-gitea-integration";
+import { isAccessVerified } from "../code-hosting/access-verification-tone";
+import { ChangeTokenForm } from "../code-hosting/change-token-form";
+import { useGiteaVerification } from "./use-gitea-verification";
+import { useSaveGiteaIntegration } from "./use-save-gitea-integration";
+import type { GiteaIntegration } from "../../../_fetchers/gitea-integration/get-gitea-integration";
 
 type GiteaChangeTokenProps = {
   projectId: string;

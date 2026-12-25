@@ -1,13 +1,13 @@
-import { useLocation } from "@tasks/_lib/navigation";
+import { useLocation } from "../../_lib/navigation";
 import type { CSSProperties, ReactNode } from "react";
-import { getSettingsBreadcrumb } from "@tasks/_components/settings/nav/get-settings-breadcrumb";
-import { SettingsSidebar } from "@tasks/_components/settings/nav/settings-sidebar";
-import { useLeaveSettings } from "@tasks/_components/settings/nav/use-leave-settings";
-import { useLeaveSettingsOnEscape } from "@tasks/_components/settings/nav/use-leave-settings-on-escape";
-import { useSettingsNav } from "@tasks/_components/settings/nav/use-settings-nav";
-import { SettingsHeader } from "@tasks/_components/settings/settings-header";
-import { SidebarInset, SidebarProvider } from "@tasks/_components/ui/sidebar";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { getSettingsBreadcrumb } from "./nav/get-settings-breadcrumb";
+import { SettingsSidebar } from "./nav/settings-sidebar";
+import { useLeaveSettings } from "./nav/use-leave-settings";
+import { useLeaveSettingsOnEscape } from "./nav/use-leave-settings-on-escape";
+import { useSettingsNav } from "./nav/use-settings-nav";
+import { SettingsHeader } from "./settings-header";
+import { SidebarInset, SidebarProvider } from "../ui/sidebar";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 
 type SettingsShellProps = {
   children: ReactNode;

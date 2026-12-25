@@ -1,7 +1,7 @@
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogDescription,
@@ -10,9 +10,9 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { copyToClipboard } from "@tasks/_lib/copy-to-clipboard";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/dialog";
+import { copyToClipboard } from "../../../_lib/copy-to-clipboard";
+import { toast } from "../../../_lib/toast";
 
 type ApiKeyCreatedDialogProps = {
   apiKey: string;

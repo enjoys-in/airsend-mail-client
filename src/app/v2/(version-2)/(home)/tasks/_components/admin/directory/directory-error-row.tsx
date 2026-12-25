@@ -1,6 +1,6 @@
 import { CircleAlertIcon, RefreshCwIcon } from "lucide-react";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
+import { SettingsRow } from "../../settings/settings-row";
+import { Button } from "../../ui/button";
 
 type DirectoryErrorRowProps = {
   message: string;

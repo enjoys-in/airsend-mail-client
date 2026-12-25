@@ -1,5 +1,5 @@
-import { client } from "@tasks/_packages/libs";
-import { HttpError } from "@tasks/_lib/http-error";
+import { client } from "../../_packages/libs";
+import { HttpError } from "../../_lib/http-error";
 
 export async function archiveAdminWorkspace(workspaceId: string) {
   const response = await client.admin.workspaces[":workspaceId"].archive.$post({

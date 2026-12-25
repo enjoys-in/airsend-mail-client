@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import deleteWorkflowRule from "@tasks/_fetchers/workflow-rule/delete-workflow-rule";
+import deleteWorkflowRule from "../../../_fetchers/workflow-rule/delete-workflow-rule";
 
 export function useDeleteWorkflowRule() {
   const queryClient = useQueryClient();

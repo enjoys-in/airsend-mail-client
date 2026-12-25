@@ -1,16 +1,16 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ColumnOptionLabel } from "@tasks/_components/project/automations/column-option-label";
-import type { WorkflowEvent } from "@tasks/_components/project/automations/workflow-events";
-import type { ProjectColumn } from "@tasks/_components/project/columns/types";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
+import { ColumnOptionLabel } from "./column-option-label";
+import type { WorkflowEvent } from "./workflow-events";
+import type { ProjectColumn } from "../columns/types";
+import { SettingsRow } from "../../settings/settings-row";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 
 const NO_RULE = "__none__";
 

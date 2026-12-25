@@ -1,8 +1,8 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../_lib/navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { authClient } from "@tasks/_lib/auth-client";
-import { toast } from "@tasks/_lib/toast";
+import { authClient } from "../_lib/auth-client";
+import { toast } from "../_lib/toast";
 
 export function useOpenWorkspaceBilling(workspaceId: string | undefined) {
   const { t } = useTranslation();

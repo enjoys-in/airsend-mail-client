@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import type { AdminUser } from "@tasks/_hooks/queries/admin/use-admin-users";
+import useGetConfig from "../../../_hooks/queries/config/use-get-config";
+import type { AdminUser } from "../../../_hooks/queries/admin/use-admin-users";
 import {
   formatDateMedium,
   formatDateTime,
   formatRelativeTime,
-} from "@tasks/_lib/format";
+} from "../../../_lib/format";
 import { getSignInMethodLabel } from "./get-sign-in-method-label";
 
 type UserAccountFactsProps = {

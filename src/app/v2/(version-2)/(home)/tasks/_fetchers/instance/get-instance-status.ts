@@ -1,5 +1,5 @@
-import { getTasksApiUrl, resolveApiBaseUrl } from "@tasks/_packages/libs/api-url";
-import { HttpError } from "@tasks/_lib/http-error";
+import { getTasksApiUrl, resolveApiBaseUrl } from "../../_packages/libs/api-url";
+import { HttpError } from "../../_lib/http-error";
 
 export type InstanceStatus = {
   hasUsers: boolean;

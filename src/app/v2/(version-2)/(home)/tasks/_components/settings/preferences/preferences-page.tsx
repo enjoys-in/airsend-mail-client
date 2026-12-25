@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { ThemePicker } from "@tasks/_components/account/theme-picker";
-import PageTitle from "@tasks/_components/page-title";
-import { AdvancedSettingsSwitch } from "@tasks/_components/settings/advanced-settings-switch";
-import { AutosaveNote } from "@tasks/_components/settings/autosave-note";
-import { GeneralPreferencesSection } from "@tasks/_components/settings/preferences/general-preferences-section";
-import { TaskDetailsSection } from "@tasks/_components/settings/preferences/task-details-section";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { ThemePicker } from "../../account/theme-picker";
+import PageTitle from "../../page-title";
+import { AdvancedSettingsSwitch } from "../advanced-settings-switch";
+import { AutosaveNote } from "../autosave-note";
+import { GeneralPreferencesSection } from "./general-preferences-section";
+import { TaskDetailsSection } from "./task-details-section";
+import { SettingsCard } from "../settings-card";
+import { SettingsPage } from "../settings-page";
+import { SettingsSection } from "../settings-section";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function PreferencesPage() {
   const { t } = useTranslation();

@@ -1,4 +1,4 @@
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+import type { TaskRecurrence } from "../_types/task/recurrence";
 
 // Turning repeat on starts weekly. Without weekdays the rule repeats on the due
 // date's weekday, so it follows the due date until the user picks days.

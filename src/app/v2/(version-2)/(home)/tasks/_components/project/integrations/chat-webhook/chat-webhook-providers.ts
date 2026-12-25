@@ -2,20 +2,20 @@ import {
   useCreateDiscordIntegration,
   useDeleteDiscordIntegration,
   useUpdateDiscordIntegration,
-} from "@tasks/_hooks/mutations/discord-integration/use-discord-integration";
+} from "../../../../_hooks/mutations/discord-integration/use-discord-integration";
 import {
   useCreateMattermostIntegration,
   useDeleteMattermostIntegration,
   useUpdateMattermostIntegration,
-} from "@tasks/_hooks/mutations/mattermost-integration/use-mattermost-integration";
+} from "../../../../_hooks/mutations/mattermost-integration/use-mattermost-integration";
 import {
   useCreateSlackIntegration,
   useDeleteSlackIntegration,
   useUpdateSlackIntegration,
-} from "@tasks/_hooks/mutations/slack-integration/use-slack-integration";
-import useGetDiscordIntegration from "@tasks/_hooks/queries/discord-integration/use-get-discord-integration";
-import useGetMattermostIntegration from "@tasks/_hooks/queries/mattermost-integration/use-get-mattermost-integration";
-import useGetSlackIntegration from "@tasks/_hooks/queries/slack-integration/use-get-slack-integration";
+} from "../../../../_hooks/mutations/slack-integration/use-slack-integration";
+import useGetDiscordIntegration from "../../../../_hooks/queries/discord-integration/use-get-discord-integration";
+import useGetMattermostIntegration from "../../../../_hooks/queries/mattermost-integration/use-get-mattermost-integration";
+import useGetSlackIntegration from "../../../../_hooks/queries/slack-integration/use-get-slack-integration";
 import type { ChatWebhookProvider } from "./chat-webhook-provider";
 
 export const slackChatProvider: ChatWebhookProvider = {

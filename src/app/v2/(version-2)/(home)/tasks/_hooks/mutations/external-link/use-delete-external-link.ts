@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import deleteExternalLink from "@tasks/_fetchers/external-link/delete-external-link";
-import { toast } from "@tasks/_lib/toast";
+import deleteExternalLink from "../../../_fetchers/external-link/delete-external-link";
+import { toast } from "../../../_lib/toast";
 
 export default function useDeleteExternalLink() {
   const queryClient = useQueryClient();

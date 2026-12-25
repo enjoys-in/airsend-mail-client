@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
+import { Skeleton } from "../../../ui/skeleton";
 
 const ROWS = ["first", "second", "third", "fourth"];
 

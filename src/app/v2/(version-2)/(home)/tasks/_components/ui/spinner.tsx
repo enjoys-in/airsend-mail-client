@@ -1,6 +1,6 @@
 import { Loader2Icon } from "lucide-react";
 import type React from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 export function Spinner({
   className,

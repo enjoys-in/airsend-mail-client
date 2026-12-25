@@ -1,27 +1,27 @@
-import { applyBoardReorder } from "@tasks/_components/kanban-board/apply-reorder";
+import { applyBoardReorder } from "../_components/kanban-board/apply-reorder";
 import {
   getBoardCacheVersion,
   markBoardCacheChanged,
-} from "@tasks/_lib/board-cache-version";
-import { windowId } from "@tasks/_packages/libs";
+} from "../_lib/board-cache-version";
+import { windowId } from "../_packages/libs";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../_lib/navigation";
 import { useEffect } from "react";
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
-import { authClient } from "@tasks/_lib/auth-client";
-import { evictProjectCache } from "@tasks/_lib/evict-project-cache";
-import getTask from "@tasks/_fetchers/task/get-task";
-import getLabelsByTask from "@tasks/_fetchers/label/get-labels-by-task";
-import getExternalLinks from "@tasks/_fetchers/external-link/get-external-links";
-import type { ResumePreview } from "@tasks/_fetchers/integration-sync/types";
-import { patchBoardTask } from "@tasks/_lib/patch-board-task";
-import { isPerTaskRelationQuery } from "@tasks/_lib/relation-query-keys";
-import { invalidateTaskRelations } from "@tasks/_lib/invalidate-task-relations";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { getApiUrl } from "../_fetchers/get-api-url";
+import { authClient } from "../_lib/auth-client";
+import { evictProjectCache } from "../_lib/evict-project-cache";
+import getTask from "../_fetchers/task/get-task";
+import getLabelsByTask from "../_fetchers/label/get-labels-by-task";
+import getExternalLinks from "../_fetchers/external-link/get-external-links";
+import type { ResumePreview } from "../_fetchers/integration-sync/types";
+import { patchBoardTask } from "../_lib/patch-board-task";
+import { isPerTaskRelationQuery } from "../_lib/relation-query-keys";
+import { invalidateTaskRelations } from "../_lib/invalidate-task-relations";
+import type { ProjectWithTasks } from "../_types/project";
 import {
   hasSyncTaskSample,
   patchSyncTaskTitles,
-} from "@tasks/_lib/patch-sync-task-titles";
+} from "../_lib/patch-sync-task-titles";
 
 export function getWsUrl(projectId: string) {
   const base = getApiUrl("ws");

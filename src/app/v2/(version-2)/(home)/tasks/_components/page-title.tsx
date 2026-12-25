@@ -1,4 +1,4 @@
-import { useInstanceNameStore } from "@tasks/_store/instance-name";
+import { useInstanceNameStore } from "../_store/instance-name";
 
 export default function PageTitle({ title }: { title?: string }) {
   const instanceName = useInstanceNameStore((state) => state.instanceName);

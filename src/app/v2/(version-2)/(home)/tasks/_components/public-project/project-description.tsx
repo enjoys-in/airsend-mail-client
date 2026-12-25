@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { getPublicProjectDescription } from "@tasks/_fetchers/task/get-description-pages";
+import { getPublicProjectDescription } from "../../_fetchers/task/get-description-pages";
 
 export function PublicProjectDescription({
   project,

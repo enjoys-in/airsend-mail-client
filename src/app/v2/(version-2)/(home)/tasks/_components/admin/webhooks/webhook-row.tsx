@@ -6,10 +6,10 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { AUDIT_LOG_CATEGORIES } from "@tasks/_components/admin/audit-log/audit-log-categories";
-import { RowActionsMenu } from "@tasks/_components/settings/row-actions-menu";
-import { Badge } from "@tasks/_components/ui/badge";
-import type { AdminWebhook } from "@tasks/_fetchers/admin/webhook-types";
+import { AUDIT_LOG_CATEGORIES } from "../audit-log/audit-log-categories";
+import { RowActionsMenu } from "../../settings/row-actions-menu";
+import { Badge } from "../../ui/badge";
+import type { AdminWebhook } from "../../../_fetchers/admin/webhook-types";
 
 type Props = {
   webhook: AdminWebhook;

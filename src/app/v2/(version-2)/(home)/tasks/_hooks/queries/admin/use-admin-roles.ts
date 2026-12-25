@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminRoles } from "@tasks/_fetchers/admin/get-admin-roles";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminRoles } from "../../../_fetchers/admin/get-admin-roles";
 
-export type { AdminRole } from "@tasks/_fetchers/admin/role-types";
+export type { AdminRole } from "../../../_fetchers/admin/role-types";
 
 export const ADMIN_ROLES_QUERY_KEY = ["admin", "roles"] as const;
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAdminWorkspaceRoles } from "@tasks/_fetchers/admin/get-admin-workspace-roles";
+import { getAdminWorkspaceRoles } from "../../../_fetchers/admin/get-admin-workspace-roles";
 
 function useAdminWorkspaceRoles(workspaceId: string, enabled = true) {
   return useQuery({

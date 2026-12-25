@@ -1,6 +1,6 @@
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
+import { getApiUrl } from "../get-api-url";
 
-import { HttpError } from "@tasks/_lib/http-error";
+import { HttpError } from "../../_lib/http-error";
 
 async function deleteTelegramIntegration(projectId: string) {
   const response = await fetch(

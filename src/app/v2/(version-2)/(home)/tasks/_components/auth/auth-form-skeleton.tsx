@@ -1,4 +1,4 @@
-import { Skeleton } from "@tasks/_components/ui/skeleton";
+import { Skeleton } from "../ui/skeleton";
 
 export function AuthFormSkeleton() {
   return (

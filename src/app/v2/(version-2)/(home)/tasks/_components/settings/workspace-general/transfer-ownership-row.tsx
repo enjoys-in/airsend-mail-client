@@ -1,18 +1,18 @@
 import { CrownIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
+import { ConfirmDialog } from "../confirm-dialog";
+import { SettingsRow } from "../settings-row";
+import { Button } from "../../ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
-import useTransferWorkspaceOwnership from "@tasks/_hooks/mutations/workspace/use-transfer-workspace-ownership";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/select";
+import useTransferWorkspaceOwnership from "../../../_hooks/mutations/workspace/use-transfer-workspace-ownership";
+import { toast } from "../../../_lib/toast";
 
 type OwnershipCandidate = {
   id: string;

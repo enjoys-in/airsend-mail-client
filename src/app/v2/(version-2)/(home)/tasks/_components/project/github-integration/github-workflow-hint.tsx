@@ -1,4 +1,4 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { ArrowRightIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

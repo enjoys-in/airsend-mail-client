@@ -1,8 +1,8 @@
 "use client";
 
-import { RouteGuard, type RouteGuardContext } from "@tasks/_components/common/route-guard";
-import { PreferencesPage } from "@tasks/_components/settings/preferences/preferences-page";
-import { prefetchManagedProfileFields } from "@tasks/_hooks/queries/user/prefetch-managed-profile-fields";
+import { RouteGuard, type RouteGuardContext } from "../../../../../_components/common/route-guard";
+import { PreferencesPage } from "../../../../../_components/settings/preferences/preferences-page";
+import { prefetchManagedProfileFields } from "../../../../../_hooks/queries/user/prefetch-managed-profile-fields";
 
 function loadProfileFields(context: RouteGuardContext) {
   return prefetchManagedProfileFields(context.queryClient, context.session?.user.id);

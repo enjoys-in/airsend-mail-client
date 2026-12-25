@@ -1,5 +1,5 @@
-import { client } from "@tasks/_packages/libs";
-import { HttpError } from "@tasks/_lib/http-error";
+import { client } from "../../_packages/libs";
+import { HttpError } from "../../_lib/http-error";
 import type { AdminWorkspaceMemberTarget } from "./workspace-types";
 
 export async function transferAdminWorkspaceOwnership({

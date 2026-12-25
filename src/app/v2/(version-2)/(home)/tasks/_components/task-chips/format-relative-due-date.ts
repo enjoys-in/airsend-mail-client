@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
-import { formatDateMedium, formatDateShort } from "@tasks/_lib/format";
-import type { RelativeDueDate } from "@tasks/_lib/relative-due-date";
+import { formatDateMedium, formatDateShort } from "../../_lib/format";
+import type { RelativeDueDate } from "../../_lib/relative-due-date";
 
 export function formatRelativeDueDate(
   relative: RelativeDueDate,

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { submitMcpAuthorizationDecision } from "@tasks/_fetchers/mcp/submit-authorization-decision";
-import { toast } from "@tasks/_lib/toast";
+import { submitMcpAuthorizationDecision } from "../../../_fetchers/mcp/submit-authorization-decision";
+import { toast } from "../../../_lib/toast";
 
 export function useMcpAuthorizationDecision() {
   return useMutation({

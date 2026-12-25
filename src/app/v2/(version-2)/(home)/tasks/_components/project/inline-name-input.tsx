@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 type InlineNameInputProps = {
   name: string;

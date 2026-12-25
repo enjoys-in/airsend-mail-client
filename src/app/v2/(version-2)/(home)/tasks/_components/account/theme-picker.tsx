@@ -1,8 +1,8 @@
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ThemePreviewWindow } from "@tasks/_components/account/theme-preview-window";
-import { RadioGroup } from "@tasks/_components/ui/radio-group";
+import { ThemePreviewWindow } from "./theme-preview-window";
+import { RadioGroup } from "../ui/radio-group";
 type Theme = "light" | "dark" | "system";
 
 const THEMES: { value: Theme; labelKey: string }[] = [

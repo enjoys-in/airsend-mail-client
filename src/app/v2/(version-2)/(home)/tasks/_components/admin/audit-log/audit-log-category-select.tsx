@@ -5,7 +5,7 @@ import {
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 import { AUDIT_LOG_CATEGORIES } from "./audit-log-categories";
 
 type AuditLogCategorySelectProps = {

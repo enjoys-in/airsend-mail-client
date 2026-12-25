@@ -1,15 +1,15 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckoutSuccessCallout } from "@tasks/_components/billing/checkout-success-callout";
-import { CurrentPlanCard } from "@tasks/_components/billing/current-plan-card";
-import { PlanPicker } from "@tasks/_components/billing/plan-picker";
-import PageTitle from "@tasks/_components/page-title";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Spinner } from "@tasks/_components/ui/spinner";
-import { useGetBilling } from "@tasks/_hooks/queries/billing/use-get-billing";
-import { useTrackSubscription } from "@tasks/_hooks/use-track-subscription";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+import { CheckoutSuccessCallout } from "./checkout-success-callout";
+import { CurrentPlanCard } from "./current-plan-card";
+import { PlanPicker } from "./plan-picker";
+import PageTitle from "../page-title";
+import { SettingsPage } from "../settings/settings-page";
+import { SettingsSection } from "../settings/settings-section";
+import { Spinner } from "../ui/spinner";
+import { useGetBilling } from "../../_hooks/queries/billing/use-get-billing";
+import { useTrackSubscription } from "../../_hooks/use-track-subscription";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
 
 type BillingSettingsPageProps = {
   checkout: string | undefined;

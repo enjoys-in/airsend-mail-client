@@ -1,13 +1,13 @@
 import { Import } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
+import { SettingsPage } from "../settings/settings-page";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
+} from "../ui/empty";
 
 export function ImportNotAllowed() {
   const { t } = useTranslation();

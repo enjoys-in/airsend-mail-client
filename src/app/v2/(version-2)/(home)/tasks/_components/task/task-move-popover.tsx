@@ -1,19 +1,19 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
-import { OptionMenu } from "@tasks/_components/common/option-menu/option-menu";
+import { OptionMenu } from "../common/option-menu/option-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import icons from "@tasks/_constants/project-icons";
-import getColumns from "@tasks/_fetchers/column/get-columns";
-import { useMoveTask } from "@tasks/_hooks/mutations/task/use-move-task";
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import queryClient from "@tasks/_query-client";
-import type Task from "@tasks/_types/task";
+} from "../ui/popover";
+import icons from "../../_constants/project-icons";
+import getColumns from "../../_fetchers/column/get-columns";
+import { useMoveTask } from "../../_hooks/mutations/task/use-move-task";
+import { useGetColumns } from "../../_hooks/queries/column/use-get-columns";
+import useGetProjects from "../../_hooks/queries/project/use-get-projects";
+import queryClient from "../../_query-client";
+import type Task from "../../_types/task";
 import { statusMenuOptions } from "./menus/status-menu-options";
 
 type TaskMovePopoverProps = {

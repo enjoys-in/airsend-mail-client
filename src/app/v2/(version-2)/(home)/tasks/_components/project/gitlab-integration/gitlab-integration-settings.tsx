@@ -1,8 +1,8 @@
-import { CodeHostingLoadError } from "@tasks/_components/project/code-hosting/code-hosting-load-error";
-import { CodeHostingPanelSkeleton } from "@tasks/_components/project/code-hosting/code-hosting-panel-skeleton";
-import { GitlabConnectedPanel } from "@tasks/_components/project/gitlab-integration/gitlab-connected-panel";
-import { GitlabSetupPanel } from "@tasks/_components/project/gitlab-integration/gitlab-setup-panel";
-import useGetGitlabIntegration from "@tasks/_hooks/queries/gitlab-integration/use-get-gitlab-integration";
+import { CodeHostingLoadError } from "../code-hosting/code-hosting-load-error";
+import { CodeHostingPanelSkeleton } from "../code-hosting/code-hosting-panel-skeleton";
+import { GitlabConnectedPanel } from "./gitlab-connected-panel";
+import { GitlabSetupPanel } from "./gitlab-setup-panel";
+import useGetGitlabIntegration from "../../../_hooks/queries/gitlab-integration/use-get-gitlab-integration";
 
 type GitlabIntegrationSettingsProps = {
   projectId: string;

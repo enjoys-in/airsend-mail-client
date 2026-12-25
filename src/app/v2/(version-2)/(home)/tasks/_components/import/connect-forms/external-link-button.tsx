@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, type ButtonProps } from "@tasks/_components/ui/button";
+import { Button, type ButtonProps } from "../../ui/button";
 
 type ExternalLinkButtonProps = {
   href: string | null;

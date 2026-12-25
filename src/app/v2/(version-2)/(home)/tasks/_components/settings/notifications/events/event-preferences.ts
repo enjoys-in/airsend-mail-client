@@ -1,4 +1,4 @@
-import type { NotificationPreferences } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
+import type { NotificationPreferences } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
 import { type LeadTime, leadTimeFromMinutes } from "./lead-time";
 
 export type EventSwitchKey =

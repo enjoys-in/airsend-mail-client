@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../ui/button";
+import { cn } from "../../_lib/cn";
 
 export type MyTasksGroupBy = "dueDate" | "project";
 

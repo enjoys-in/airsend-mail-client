@@ -1,5 +1,5 @@
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import { cn } from "@tasks/_lib/cn";
+import { Skeleton } from "../ui/skeleton";
+import { cn } from "../../_lib/cn";
 
 type TaskDetailsSkeletonProps = {
   className?: string;

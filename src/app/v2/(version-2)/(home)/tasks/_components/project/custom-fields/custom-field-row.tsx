@@ -1,17 +1,17 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { describeCustomField } from "@tasks/_components/project/custom-fields/describe-custom-field";
+import { describeCustomField } from "./describe-custom-field";
 import {
   FIELD_KIND_ICONS,
   toFieldKind,
-} from "@tasks/_components/project/custom-fields/field-kinds";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { DragHandle } from "@tasks/_components/project/sortable/drag-handle";
-import { useSortableRow } from "@tasks/_components/project/sortable/use-sortable-row";
-import { RowActionsMenu } from "@tasks/_components/settings/row-actions-menu";
-import { SettingsIconTile } from "@tasks/_components/settings/settings-icon-tile";
-import { Badge } from "@tasks/_components/ui/badge";
-import { cn } from "@tasks/_lib/cn";
+} from "./field-kinds";
+import type { CustomFieldDefinition } from "./types";
+import { DragHandle } from "../sortable/drag-handle";
+import { useSortableRow } from "../sortable/use-sortable-row";
+import { RowActionsMenu } from "../../settings/row-actions-menu";
+import { SettingsIconTile } from "../../settings/settings-icon-tile";
+import { Badge } from "../../ui/badge";
+import { cn } from "../../../_lib/cn";
 
 type CustomFieldRowProps = {
   field: CustomFieldDefinition;

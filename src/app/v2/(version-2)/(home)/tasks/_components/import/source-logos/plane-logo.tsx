@@ -1,5 +1,5 @@
-import type { SourceLogoProps } from "@tasks/_components/import/source-logos/source-logo-size";
-import { cn } from "@tasks/_lib/cn";
+import type { SourceLogoProps } from "./source-logo-size";
+import { cn } from "../../../_lib/cn";
 
 export function PlaneLogo({ size }: SourceLogoProps) {
   return (

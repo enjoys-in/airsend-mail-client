@@ -1,9 +1,9 @@
 import { BellIcon, SquareTerminalIcon, WebhookIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import type { NotificationPreferences } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
+import { SettingsCard } from "../../settings-card";
+import { SettingsSection } from "../../settings-section";
+import type { NotificationPreferences } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
 import { getChannelAvailability } from "../get-channel-availability";
 import { getUrlHost } from "../get-url-host";
 import type { ExternalChannelId } from "../notification-channels";

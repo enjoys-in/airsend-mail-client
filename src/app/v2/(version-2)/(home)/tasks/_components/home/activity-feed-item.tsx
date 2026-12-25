@@ -1,9 +1,9 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import type { WorkspaceActivity } from "@tasks/_fetchers/activity/get-workspace-activities";
-import { formatDateTime, formatRelativeTime } from "@tasks/_lib/format";
-import { getInitials } from "@tasks/_lib/get-initials";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import type { WorkspaceActivity } from "../../_fetchers/activity/get-workspace-activities";
+import { formatDateTime, formatRelativeTime } from "../../_lib/format";
+import { getInitials } from "../../_lib/get-initials";
 import { describeActivity } from "./describe-activity";
 
 type ActivityFeedItemProps = {

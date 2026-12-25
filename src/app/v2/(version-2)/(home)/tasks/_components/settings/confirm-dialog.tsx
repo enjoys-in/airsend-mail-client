@@ -7,8 +7,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
 
 type ConfirmDialogProps = {
   open: boolean;

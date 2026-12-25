@@ -4,8 +4,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useCallback } from "react";
-import type getProjects from "@tasks/_fetchers/project/get-projects";
-import reorderProjects from "@tasks/_fetchers/project/reorder-projects";
+import type getProjects from "../../../_fetchers/project/get-projects";
+import reorderProjects from "../../../_fetchers/project/reorder-projects";
 
 type ProjectList = NonNullable<Awaited<ReturnType<typeof getProjects>>>;
 

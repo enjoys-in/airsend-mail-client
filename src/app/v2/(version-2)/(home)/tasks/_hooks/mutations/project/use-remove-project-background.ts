@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageMinusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { removeProjectBackground } from "@tasks/_fetchers/project/background";
-import { toast } from "@tasks/_lib/toast";
+import { removeProjectBackground } from "../../../_fetchers/project/background";
+import { toast } from "../../../_lib/toast";
 
 function useRemoveProjectBackground() {
   const { t } = useTranslation();

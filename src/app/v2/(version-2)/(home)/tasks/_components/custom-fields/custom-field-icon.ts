@@ -7,7 +7,7 @@ import {
   SquareChevronDown,
   Type,
 } from "lucide-react";
-import type { CustomFieldType } from "@tasks/_components/project/custom-fields/types";
+import type { CustomFieldType } from "../project/custom-fields/types";
 
 const ICONS: Record<CustomFieldType, LucideIcon> = {
   text: Type,

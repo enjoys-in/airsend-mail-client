@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type getTasks from "@tasks/_fetchers/task/get-tasks";
+import type getTasks from "../../../_fetchers/task/get-tasks";
 
 type Board = Awaited<ReturnType<typeof getTasks>>;
 

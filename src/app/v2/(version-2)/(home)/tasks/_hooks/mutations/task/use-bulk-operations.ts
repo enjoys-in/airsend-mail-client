@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { invalidateMyWork } from "@tasks/_lib/invalidate-my-work";
-import bulkOperation from "@tasks/_fetchers/task/bulk-operation";
-import deleteTask from "@tasks/_fetchers/task/delete-task";
+import { invalidateMyWork } from "../../../_lib/invalidate-my-work";
+import bulkOperation from "../../../_fetchers/task/bulk-operation";
+import deleteTask from "../../../_fetchers/task/delete-task";
 import { removeTasksFromRelations } from "./remove-task-from-relations";
 
 export function useBulkOperations() {

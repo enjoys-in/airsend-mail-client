@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createGithubIntegration, {
   type CreateGithubIntegrationRequest,
-} from "@tasks/_fetchers/github-integration/create-github-integration";
-import deleteGithubIntegration from "@tasks/_fetchers/github-integration/delete-github-integration";
+} from "../../../_fetchers/github-integration/create-github-integration";
+import deleteGithubIntegration from "../../../_fetchers/github-integration/delete-github-integration";
 import verifyGithubInstallation, {
   type VerifyGithubInstallationRequest,
-} from "@tasks/_fetchers/github-integration/verify-github-installation";
+} from "../../../_fetchers/github-integration/verify-github-installation";
 
 export function useCreateGithubIntegration() {
   const queryClient = useQueryClient();

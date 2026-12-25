@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import type { GenericWebhookIntegration } from "@tasks/_fetchers/generic-webhook-integration/get-generic-webhook-integration";
+import type { GenericWebhookIntegration } from "../../../../_fetchers/generic-webhook-integration/get-generic-webhook-integration";
 import {
   type GenericWebhookEvents,
   toGenericWebhookEvents,

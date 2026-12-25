@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { SelectButton } from "@tasks/_components/ui/select";
-import icons from "@tasks/_constants/project-icons";
-import { cn } from "@tasks/_lib/cn";
+} from "../../ui/popover";
+import { SelectButton } from "../../ui/select";
+import icons from "../../../_constants/project-icons";
+import { cn } from "../../../_lib/cn";
 
 type ProjectIconPickerProps = {
   value: string;

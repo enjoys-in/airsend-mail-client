@@ -1,20 +1,20 @@
 import { ListFilter } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { ShortcutTooltipLabel } from "@tasks/_components/shortcuts/shortcut-tooltip-label";
+} from "../../ui/popover";
+import { ShortcutTooltipLabel } from "../../shortcuts/shortcut-tooltip-label";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import { cn } from "@tasks/_lib/cn";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+} from "../../ui/tooltip";
+import { cn } from "../../../_lib/cn";
+import { useShortcut } from "../../../_lib/shortcuts/use-shortcut";
 import { FilterRootPanel } from "./filter-root-panel";
 import type { FilterSubject } from "./filter-subject";
 

@@ -1,17 +1,17 @@
 "use client";
 
-import { useNavigate, useValidatedSearch } from "@tasks/_lib/navigation";
+import { useNavigate, useValidatedSearch } from "../_lib/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
-import { authMessageClassName } from "@tasks/_components/auth/auth-form-styles";
-import { AuthPage } from "@tasks/_components/auth/auth-page";
-import { normalizeDeviceCode } from "@tasks/_components/auth/device-code";
-import PageTitle from "@tasks/_components/page-title";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
-import { authClient } from "@tasks/_lib/auth-client";
+import { authMessageClassName } from "../_components/auth/auth-form-styles";
+import { AuthPage } from "../_components/auth/auth-page";
+import { normalizeDeviceCode } from "../_components/auth/device-code";
+import PageTitle from "../_components/page-title";
+import { Button } from "../_components/ui/button";
+import { Input } from "../_components/ui/input";
+import { Label } from "../_components/ui/label";
+import { authClient } from "../_lib/auth-client";
 
 const MIN_CODE_LENGTH = 4;
 

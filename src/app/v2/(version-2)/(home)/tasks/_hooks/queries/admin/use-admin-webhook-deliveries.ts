@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminWebhookDeliveries } from "@tasks/_fetchers/admin/get-admin-webhook-deliveries";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminWebhookDeliveries } from "../../../_fetchers/admin/get-admin-webhook-deliveries";
 import { ADMIN_WEBHOOKS_QUERY_KEY } from "./use-admin-webhooks";
 export default function useAdminWebhookDeliveries(
   webhookId: string,

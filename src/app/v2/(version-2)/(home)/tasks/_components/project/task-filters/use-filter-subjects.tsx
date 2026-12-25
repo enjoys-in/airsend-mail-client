@@ -1,24 +1,24 @@
-import { parseDateCondition } from "@tasks/_lib/task-filters/date-condition";
+import { parseDateCondition } from "../../../_lib/task-filters/date-condition";
 import { formatDateCondition } from "./format-date-condition";
 import { CalendarDays, CircleDot, Tag, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { getPriorityLabel } from "@tasks/_lib/i18n/domain";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import { countValues } from "@tasks/_lib/task-filters/count-values";
-import { DUE_DATE_OPTIONS } from "@tasks/_lib/task-filters/due-date-options";
-import { customFieldSubjectId } from "@tasks/_lib/task-filters/filter-subject-id";
+import { getColumnIcon } from "../../../_lib/column";
+import { getPriorityLabel } from "../../../_lib/i18n/domain";
+import { getPriorityIcon } from "../../../_lib/priority";
+import { countValues } from "../../../_lib/task-filters/count-values";
+import { DUE_DATE_OPTIONS } from "../../../_lib/task-filters/due-date-options";
+import { customFieldSubjectId } from "../../../_lib/task-filters/filter-subject-id";
 import {
   groupLabels,
   isLabelGroupSelected,
   labelGroupKey,
   toggleLabelGroup,
-} from "@tasks/_lib/task-filters/label-groups";
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
-import { customFieldIcon } from "@tasks/_components/custom-fields/custom-field-icon";
-import { formatCustomFieldValue } from "@tasks/_components/custom-fields/format-custom-field-value";
-import { PriorityGlyph } from "@tasks/_components/task-chips/priority-glyph";
+} from "../../../_lib/task-filters/label-groups";
+import type { ProjectWithTasks } from "../../../_types/project";
+import type Task from "../../../_types/task";
+import { customFieldIcon } from "../../custom-fields/custom-field-icon";
+import { formatCustomFieldValue } from "../../custom-fields/format-custom-field-value";
+import { PriorityGlyph } from "../../task-chips/priority-glyph";
 import type { FilterSubject, TaskFilterControls } from "./filter-subject";
 import { LabelFilterDot } from "./label-filter-dot";
 import { MemberFilterAvatar } from "./member-filter-avatar";

@@ -1,14 +1,14 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
-import type { SortConfig, SortField } from "@tasks/_lib/sort-tasks";
+} from "../../ui/select";
+import type { SortConfig, SortField } from "../../../_lib/sort-tasks";
 import { nextSortForField, SORT_FIELDS } from "./sort-fields";
 
 type SortOrderControlProps = {

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { useProviderName } from "@tasks/_components/auth/use-provider-name";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
+import { useProviderName } from "../auth/use-provider-name";
+import useGetConfig from "../../_hooks/queries/config/use-get-config";
 
 export function ManagedProfileNote() {
   const { t } = useTranslation();

@@ -1,7 +1,7 @@
 import type { Control } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { EventChecklist } from "@tasks/_components/project/integrations/event-checklist/event-checklist";
-import { FormField } from "@tasks/_components/ui/form";
+import { EventChecklist } from "../event-checklist/event-checklist";
+import { FormField } from "../../../ui/form";
 import { GENERIC_WEBHOOK_EVENT_ITEMS } from "./generic-webhook-events";
 import type { GenericWebhookFormValues } from "./generic-webhook-form-values";
 import { ReminderLeadTimeRow } from "./reminder-lead-time-row";

@@ -1,11 +1,11 @@
 import { CheckIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { FormControl, useFormField } from "@tasks/_components/ui/form";
+import { FormControl, useFormField } from "../../../ui/form";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@tasks/_components/ui/input-group";
+} from "../../../ui/input-group";
 
 type SavedValueInputProps = Omit<
   ComponentProps<typeof InputGroupInput>,

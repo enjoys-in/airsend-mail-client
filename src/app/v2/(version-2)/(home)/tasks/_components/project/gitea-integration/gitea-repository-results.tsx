@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { RepositoryPickerMessage } from "@tasks/_components/project/code-hosting/picker/repository-picker-message";
-import { RepositoryPickerRow } from "@tasks/_components/project/code-hosting/picker/repository-picker-row";
-import { RepositoryPickerSkeleton } from "@tasks/_components/project/code-hosting/picker/repository-picker-skeleton";
-import { Button } from "@tasks/_components/ui/button";
-import type { ListGiteaRepositoriesResponse } from "@tasks/_fetchers/gitea-integration/list-gitea-repositories";
+import { RepositoryPickerMessage } from "../code-hosting/picker/repository-picker-message";
+import { RepositoryPickerRow } from "../code-hosting/picker/repository-picker-row";
+import { RepositoryPickerSkeleton } from "../code-hosting/picker/repository-picker-skeleton";
+import { Button } from "../../ui/button";
+import type { ListGiteaRepositoriesResponse } from "../../../_fetchers/gitea-integration/list-gitea-repositories";
 
 type GiteaRepository = ListGiteaRepositoriesResponse["repositories"][number];
 

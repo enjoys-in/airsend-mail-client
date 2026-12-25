@@ -1,4 +1,4 @@
-import type { SettingsNav } from "@tasks/_components/settings/nav/types";
+import type { SettingsNav } from "./types";
 
 export type SettingsBreadcrumb = {
   section: string;

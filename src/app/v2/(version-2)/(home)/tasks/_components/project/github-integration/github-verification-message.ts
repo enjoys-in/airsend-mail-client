@@ -1,4 +1,4 @@
-import type { GithubVerificationOutcome } from "@tasks/_components/project/github-integration/describe-github-verification";
+import type { GithubVerificationOutcome } from "./describe-github-verification";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 

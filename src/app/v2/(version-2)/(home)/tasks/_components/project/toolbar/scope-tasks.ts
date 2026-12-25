@@ -1,5 +1,5 @@
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
+import type { ProjectWithTasks } from "../../../_types/project";
+import type Task from "../../../_types/task";
 
 export function scopeTasks(
   project: ProjectWithTasks | null | undefined,

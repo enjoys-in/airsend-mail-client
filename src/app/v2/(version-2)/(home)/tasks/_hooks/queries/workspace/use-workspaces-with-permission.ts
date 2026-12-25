@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../../_lib/auth-client";
 
 // `useWorkspacePermission` can only answer for the active workspace — it pins
 // `organizationId` to it. This asks the same server endpoint about a set of

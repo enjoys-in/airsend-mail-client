@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { OptionMenu } from "@tasks/_components/common/option-menu/option-menu";
+import { OptionMenu } from "../common/option-menu/option-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { useUpdateTaskStatus } from "@tasks/_hooks/mutations/task/use-update-task-status";
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
+} from "../ui/popover";
+import { useUpdateTaskStatus } from "../../_hooks/mutations/task/use-update-task-status";
+import { useGetColumns } from "../../_hooks/queries/column/use-get-columns";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
 import { statusMenuOptions } from "./menus/status-menu-options";
 
 type TaskStatusPopoverProps = {

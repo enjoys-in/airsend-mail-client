@@ -1,8 +1,8 @@
 import { BellOffIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import useGetNotificationPreferences from "@tasks/_hooks/queries/notification-preferences/use-get-notification-preferences";
+import { SettingsCard } from "../settings-card";
+import { SettingsEmpty } from "../settings-empty";
+import useGetNotificationPreferences from "../../../_hooks/queries/notification-preferences/use-get-notification-preferences";
 import { ChannelsSection } from "./channels/channels-section";
 import { NotifyMeSection } from "./events/notify-me-section";
 import { NotificationSettingsSkeleton } from "./notification-settings-skeleton";

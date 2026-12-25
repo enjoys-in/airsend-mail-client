@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -8,8 +8,8 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
+} from "../../ui/dialog";
+import { Input } from "../../ui/input";
 
 export function WebhookSecretDialog({
   secret,

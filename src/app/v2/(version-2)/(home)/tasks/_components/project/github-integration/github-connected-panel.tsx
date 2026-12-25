@@ -1,18 +1,18 @@
 import { UnplugIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { DisconnectIntegrationButton } from "@tasks/_components/project/code-hosting/disconnect-integration-button";
-import { GithubIssuesSection } from "@tasks/_components/project/github-integration/github-issues-section";
-import { GithubRepositorySection } from "@tasks/_components/project/github-integration/github-repository-section";
-import { GithubWorkflowHint } from "@tasks/_components/project/github-integration/github-workflow-hint";
-import { useConnectGithubRepository } from "@tasks/_components/project/github-integration/use-connect-github-repository";
-import { useGithubVerification } from "@tasks/_components/project/github-integration/use-github-verification";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelFooter } from "@tasks/_components/project/integrations/panel/integration-panel-footer";
-import { SyncRulesSection } from "@tasks/_components/project/sync-rules/sync-rules-section";
-import type { GitHubAppInfo } from "@tasks/_fetchers/github-integration/get-app-info";
-import type { GithubIntegration } from "@tasks/_fetchers/github-integration/get-github-integration";
-import { useDeleteGithubIntegration } from "@tasks/_hooks/mutations/github-integration/use-create-github-integration";
-import { toast } from "@tasks/_lib/toast";
+import { DisconnectIntegrationButton } from "../code-hosting/disconnect-integration-button";
+import { GithubIssuesSection } from "./github-issues-section";
+import { GithubRepositorySection } from "./github-repository-section";
+import { GithubWorkflowHint } from "./github-workflow-hint";
+import { useConnectGithubRepository } from "./use-connect-github-repository";
+import { useGithubVerification } from "./use-github-verification";
+import { IntegrationPanel } from "../integrations/panel/integration-panel";
+import { IntegrationPanelFooter } from "../integrations/panel/integration-panel-footer";
+import { SyncRulesSection } from "../sync-rules/sync-rules-section";
+import type { GitHubAppInfo } from "../../../_fetchers/github-integration/get-app-info";
+import type { GithubIntegration } from "../../../_fetchers/github-integration/get-github-integration";
+import { useDeleteGithubIntegration } from "../../../_hooks/mutations/github-integration/use-create-github-integration";
+import { toast } from "../../../_lib/toast";
 
 type GithubConnectedPanelProps = {
   projectId: string;

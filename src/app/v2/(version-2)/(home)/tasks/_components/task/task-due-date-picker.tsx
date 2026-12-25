@@ -2,12 +2,12 @@ import { TZDate } from "@date-fns/tz";
 import { Repeat } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { DatePickerMenu } from "@tasks/_components/common/date-picker/date-picker-menu";
-import { Button } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
-import { defaultRecurrence } from "@tasks/_lib/default-recurrence";
-import { upcomingOccurrences } from "@tasks/_lib/next-occurrence-date";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+import { DatePickerMenu } from "../common/date-picker/date-picker-menu";
+import { Button } from "../ui/button";
+import { cn } from "../../_lib/cn";
+import { defaultRecurrence } from "../../_lib/default-recurrence";
+import { upcomingOccurrences } from "../../_lib/next-occurrence-date";
+import type { TaskRecurrence } from "../../_types/task/recurrence";
 import TaskRecurrenceSettings from "./task-recurrence-settings";
 
 type TaskDueDatePickerProps = {

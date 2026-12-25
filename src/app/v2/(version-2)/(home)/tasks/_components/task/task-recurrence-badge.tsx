@@ -1,8 +1,8 @@
 import { Repeat } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@tasks/_components/ui/tooltip";
-import { formatRecurrence } from "@tasks/_lib/format-recurrence";
-import type Task from "@tasks/_types/task";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { formatRecurrence } from "../../_lib/format-recurrence";
+import type Task from "../../_types/task";
 
 export function TaskRecurrenceBadge({
   task,

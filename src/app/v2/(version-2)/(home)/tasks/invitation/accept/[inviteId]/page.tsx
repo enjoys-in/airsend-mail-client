@@ -1,21 +1,21 @@
 "use client";
 
-import { Link, useNavigate, useParams } from "@tasks/_lib/navigation";
+import { Link, useNavigate, useParams } from "../../../_lib/navigation";
 import { TriangleAlert, UserCheckIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AuthDetails } from "@tasks/_components/auth/auth-details";
-import { AuthFormSkeleton } from "@tasks/_components/auth/auth-form-skeleton";
-import { authLinkClassName } from "@tasks/_components/auth/auth-link-class";
-import { AuthPage } from "@tasks/_components/auth/auth-page";
-import { useSettledSession } from "@tasks/_components/auth/use-settled-session";
-import PageTitle from "@tasks/_components/page-title";
-import { Alert, AlertDescription, AlertTitle } from "@tasks/_components/ui/alert";
-import { Button } from "@tasks/_components/ui/button";
-import { useGetInvitationDetails } from "@tasks/_hooks/queries/invitation/use-get-invitation-details";
-import { authClient } from "@tasks/_lib/auth-client";
-import { formatDateMedium } from "@tasks/_lib/format";
-import { toast } from "@tasks/_lib/toast";
+import { AuthDetails } from "../../../_components/auth/auth-details";
+import { AuthFormSkeleton } from "../../../_components/auth/auth-form-skeleton";
+import { authLinkClassName } from "../../../_components/auth/auth-link-class";
+import { AuthPage } from "../../../_components/auth/auth-page";
+import { useSettledSession } from "../../../_components/auth/use-settled-session";
+import PageTitle from "../../../_components/page-title";
+import { Alert, AlertDescription, AlertTitle } from "../../../_components/ui/alert";
+import { Button } from "../../../_components/ui/button";
+import { useGetInvitationDetails } from "../../../_hooks/queries/invitation/use-get-invitation-details";
+import { authClient } from "../../../_lib/auth-client";
+import { formatDateMedium } from "../../../_lib/format";
+import { toast } from "../../../_lib/toast";
 
 
 export default function AcceptInvitation() {

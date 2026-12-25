@@ -1,6 +1,6 @@
 import createImageUpload, {
   finalizeImageUpload,
-} from "@tasks/_fetchers/task/create-image-upload";
+} from "../_fetchers/task/create-image-upload";
 
 const allowedImageMimeTypes = new Set([
   "image/apng",

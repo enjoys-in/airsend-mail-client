@@ -4,7 +4,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
+} from "../../ui/popover";
 import { FilterSubjectPanel } from "./filter-subject-panel";
 import type { FilterSubject } from "./filter-subject";
 import { formatChipValue } from "./format-chip-value";

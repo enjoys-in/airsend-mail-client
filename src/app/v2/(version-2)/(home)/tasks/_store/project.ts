@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../_types/project";
 
 const useProjectStore = create<{
   project: ProjectWithTasks | undefined;

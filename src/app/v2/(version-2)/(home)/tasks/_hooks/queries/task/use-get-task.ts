@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getTask from "@tasks/_fetchers/task/get-task";
+import getTask from "../../../_fetchers/task/get-task";
 
 function useGetTask(taskId: string, refreshWhileVisible = false) {
   return useQuery({

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getProjectMembers from "@tasks/_fetchers/workspace-user/get-project-members";
+import getProjectMembers from "../../../_fetchers/workspace-user/get-project-members";
 
 function useGetProjectMembers({
   workspaceId,

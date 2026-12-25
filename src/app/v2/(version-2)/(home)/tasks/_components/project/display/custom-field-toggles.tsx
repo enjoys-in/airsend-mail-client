@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { CustomFieldTypeIcon } from "@tasks/_components/custom-fields/custom-field-type-icon";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { Toggle } from "@tasks/_components/ui/toggle";
-import useGetCustomFieldsByProject from "@tasks/_hooks/queries/custom-field/use-get-custom-fields-by-project";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { CustomFieldTypeIcon } from "../../custom-fields/custom-field-type-icon";
+import type { CustomFieldDefinition } from "../custom-fields/types";
+import { Toggle } from "../../ui/toggle";
+import useGetCustomFieldsByProject from "../../../_hooks/queries/custom-field/use-get-custom-fields-by-project";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function CustomFieldToggles({ projectId }: { projectId: string }) {
   const { t } = useTranslation();

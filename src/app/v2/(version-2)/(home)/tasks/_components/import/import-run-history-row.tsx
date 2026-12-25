@@ -1,12 +1,12 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ImportRunStatusBadge } from "@tasks/_components/import/import-run-status-badge";
-import { getImportSource } from "@tasks/_components/import/import-source-definitions";
-import { ImportSourceLogoTile } from "@tasks/_components/import/import-source-logo-tile";
-import { IMPORT_UNIT_COPY } from "@tasks/_components/import/import-unit-copy";
-import type { ImportRun } from "@tasks/_fetchers/import/get-import-run";
-import { formatRelativeTime } from "@tasks/_lib/format";
+import { ImportRunStatusBadge } from "./import-run-status-badge";
+import { getImportSource } from "./import-source-definitions";
+import { ImportSourceLogoTile } from "./import-source-logo-tile";
+import { IMPORT_UNIT_COPY } from "./import-unit-copy";
+import type { ImportRun } from "../../_fetchers/import/get-import-run";
+import { formatRelativeTime } from "../../_lib/format";
 
 type ImportRunHistoryRowProps = {
   run: ImportRun;

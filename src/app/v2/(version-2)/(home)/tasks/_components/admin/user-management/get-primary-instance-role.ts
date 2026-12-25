@@ -1,4 +1,4 @@
-import { parseInstanceRoles } from "@tasks/_packages/permissions";
+import { parseInstanceRoles } from "../../../_packages/permissions";
 
 /**
  * The one role the directory shows and edits: admin when present, else the

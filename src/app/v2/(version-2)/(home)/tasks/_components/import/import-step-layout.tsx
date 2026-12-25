@@ -1,12 +1,12 @@
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import type { ImportSourceDefinition } from "@tasks/_components/import/import-source-definitions";
-import { ImportSourceLogoTile } from "@tasks/_components/import/import-source-logo-tile";
+import type { ImportSourceDefinition } from "./import-source-definitions";
+import { ImportSourceLogoTile } from "./import-source-logo-tile";
 import {
   type ImportStepNumber,
   ImportSteps,
-} from "@tasks/_components/import/import-steps";
-import { Button } from "@tasks/_components/ui/button";
+} from "./import-steps";
+import { Button } from "../ui/button";
 
 type ImportStepLayoutProps = {
   source: ImportSourceDefinition;

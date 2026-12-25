@@ -1,4 +1,4 @@
-import type { ImportRun } from "@tasks/_fetchers/import/get-import-run";
+import type { ImportRun } from "../../_fetchers/import/get-import-run";
 
 export type ImportRunProgress = {
   total: number;

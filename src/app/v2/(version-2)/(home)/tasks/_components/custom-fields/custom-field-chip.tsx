@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { cn } from "@tasks/_lib/cn";
+import type { CustomFieldDefinition } from "../project/custom-fields/types";
+import { cn } from "../../_lib/cn";
 import { CheckboxMark } from "./checkbox-mark";
 import { CustomFieldPopover } from "./custom-field-popover";
 import { CustomFieldTypeIcon } from "./custom-field-type-icon";

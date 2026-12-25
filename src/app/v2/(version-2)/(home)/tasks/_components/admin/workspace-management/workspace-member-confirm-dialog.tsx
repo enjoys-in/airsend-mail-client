@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
 import type { PendingMemberAction } from "./pending-member-action";
 
 type Props = {

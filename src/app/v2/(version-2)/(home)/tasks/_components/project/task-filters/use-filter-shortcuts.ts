@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+import { useShortcut } from "../../../_lib/shortcuts/use-shortcut";
 import type { FilterSubject } from "./filter-subject";
 import { trackFilterOrder } from "./track-filter-order";
 

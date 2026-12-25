@@ -4,9 +4,9 @@ import {
   useVirtualizer,
 } from "@tanstack/react-virtual";
 import { useEffect } from "react";
-import { focusTaskElement } from "@tasks/_components/project/task-view-keys/focus-task-element";
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { focusTaskElement } from "../../project/task-view-keys/focus-task-element";
+import useBulkSelectionStore from "../../../_store/bulk-selection";
+import type { ProjectWithTasks } from "../../../_types/project";
 import TaskCard from "../task-card";
 
 const CARD_ESTIMATE = 92;

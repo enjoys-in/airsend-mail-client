@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { getPriorityLabel } from "@tasks/_lib/i18n/domain";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import type { OptionMenuItem } from "@tasks/_components/common/option-menu/option-menu-item";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { getColumnIcon } from "../../_lib/column";
+import { getInitials } from "../../_lib/get-initials";
+import { getPriorityLabel } from "../../_lib/i18n/domain";
+import { resolveLabelColor } from "../../_lib/label-color";
+import { getPriorityIcon } from "../../_lib/priority";
+import type { OptionMenuItem } from "../common/option-menu/option-menu-item";
 import type { BulkActions } from "./use-bulk-actions";
 
 const PRIORITIES = ["urgent", "high", "medium", "low", "no-priority"];

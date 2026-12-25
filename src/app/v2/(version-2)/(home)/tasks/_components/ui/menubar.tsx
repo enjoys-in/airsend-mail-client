@@ -18,8 +18,8 @@ import {
   MenuSubPopup,
   MenuSubTrigger,
   MenuTrigger,
-} from "@tasks/_components/ui/menu";
-import { cn } from "@tasks/_lib/cn";
+} from "./menu";
+import { cn } from "../../_lib/cn";
 
 function Menubar({ className, ...props }: MenubarPrimitive.Props) {
   return (

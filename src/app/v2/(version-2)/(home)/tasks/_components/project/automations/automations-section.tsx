@@ -1,19 +1,19 @@
 import { useTranslation } from "react-i18next";
-import { AutomationCard } from "@tasks/_components/project/automations/automation-card";
-import { AutomationsEmpty } from "@tasks/_components/project/automations/automations-empty";
-import { AutomationsSkeleton } from "@tasks/_components/project/automations/automations-skeleton";
-import { ConnectMoreNote } from "@tasks/_components/project/automations/connect-more-note";
-import { useRepositoryConnections } from "@tasks/_components/project/automations/use-repository-connections";
-import { planRuleChange } from "@tasks/_components/project/automations/plan-rule-change";
-import type { RepositoryProviderId } from "@tasks/_components/project/automations/repository-providers";
-import type { WorkflowEvent } from "@tasks/_components/project/automations/workflow-events";
-import { errorMessage } from "@tasks/_components/project/error-message";
-import { useDeleteWorkflowRule } from "@tasks/_hooks/mutations/workflow-rule/use-delete-workflow-rule";
-import { useUpsertWorkflowRule } from "@tasks/_hooks/mutations/workflow-rule/use-upsert-workflow-rule";
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import { useGetWorkflowRules } from "@tasks/_hooks/queries/workflow-rule/use-get-workflow-rules";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
+import { AutomationCard } from "./automation-card";
+import { AutomationsEmpty } from "./automations-empty";
+import { AutomationsSkeleton } from "./automations-skeleton";
+import { ConnectMoreNote } from "./connect-more-note";
+import { useRepositoryConnections } from "./use-repository-connections";
+import { planRuleChange } from "./plan-rule-change";
+import type { RepositoryProviderId } from "./repository-providers";
+import type { WorkflowEvent } from "./workflow-events";
+import { errorMessage } from "../error-message";
+import { useDeleteWorkflowRule } from "../../../_hooks/mutations/workflow-rule/use-delete-workflow-rule";
+import { useUpsertWorkflowRule } from "../../../_hooks/mutations/workflow-rule/use-upsert-workflow-rule";
+import { useGetColumns } from "../../../_hooks/queries/column/use-get-columns";
+import { useGetWorkflowRules } from "../../../_hooks/queries/workflow-rule/use-get-workflow-rules";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { toast } from "../../../_lib/toast";
 
 type AutomationsSectionProps = {
   projectId: string;

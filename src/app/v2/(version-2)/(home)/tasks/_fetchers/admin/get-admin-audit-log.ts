@@ -1,5 +1,5 @@
-import { client } from "@tasks/_packages/libs";
-import { HttpError } from "@tasks/_lib/http-error";
+import { client } from "../../_packages/libs";
+import { HttpError } from "../../_lib/http-error";
 import { ADMIN_AUDIT_LOG_PAGE_SIZE } from "./audit-log-types";
 
 export async function getAdminAuditLog(category: string, page: number) {

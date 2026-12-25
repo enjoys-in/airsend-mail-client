@@ -3,17 +3,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { createProjectFormSchema } from "@tasks/_components/settings/project-general/create-project-form-schema";
+import { createProjectFormSchema } from "./create-project-form-schema";
 import {
   getProjectFieldChanges,
   hasProjectFieldChanges,
   type NormalizedProjectValues,
   normalizeProjectValues,
   type ProjectFormValues,
-} from "@tasks/_components/settings/project-general/project-form-values";
-import useUpdateProject from "@tasks/_hooks/mutations/project/use-update-project";
-import { toast } from "@tasks/_lib/toast";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+} from "./project-form-values";
+import useUpdateProject from "../../../_hooks/mutations/project/use-update-project";
+import { toast } from "../../../_lib/toast";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 type UseProjectAutosaveOptions = {
   project: ProjectWithTasks | undefined;

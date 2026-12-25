@@ -1,4 +1,4 @@
-import type { WorkspaceUsage } from "@tasks/_constants/onboarding";
+import type { WorkspaceUsage } from "../../_constants/onboarding";
 
 export type OnboardingStepId =
   | "workspace"

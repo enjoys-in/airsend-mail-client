@@ -1,6 +1,6 @@
-import type { client } from "@tasks/_packages/libs";
+import type { client } from "../../_packages/libs";
 import type { InferResponseType } from "hono/client";
-import type Task from "@tasks/_types/task";
+import type Task from "../task";
 
 export type Project = Extract<
   InferResponseType<(typeof client)["project"][":id"]["$get"], 200>,

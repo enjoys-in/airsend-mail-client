@@ -2,7 +2,7 @@
 
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 type TabsVariant = "default" | "underline";
 

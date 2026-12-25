@@ -1,16 +1,16 @@
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { ProjectBackgroundRow } from "@tasks/_components/settings/project-general/project-background-row";
-import type { ProjectFormValues } from "@tasks/_components/settings/project-general/project-form-values";
-import { ProjectIconPicker } from "@tasks/_components/settings/project-general/project-icon-picker";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsFormRow } from "@tasks/_components/settings/settings-form-row";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Form, FormField } from "@tasks/_components/ui/form";
-import { Switch } from "@tasks/_components/ui/switch";
-import { Input } from "@tasks/_components/ui/input";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { ProjectBackgroundRow } from "./project-background-row";
+import type { ProjectFormValues } from "./project-form-values";
+import { ProjectIconPicker } from "./project-icon-picker";
+import { SettingsCard } from "../settings-card";
+import { SettingsFormRow } from "../settings-form-row";
+import { SettingsRow } from "../settings-row";
+import { SettingsSection } from "../settings-section";
+import { Form, FormField } from "../../ui/form";
+import { Switch } from "../../ui/switch";
+import { Input } from "../../ui/input";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 type ProjectDetailsSectionProps = {
   form: UseFormReturn<ProjectFormValues>;

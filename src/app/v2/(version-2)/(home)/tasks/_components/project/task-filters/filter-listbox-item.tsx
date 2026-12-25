@@ -1,6 +1,6 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Check, ChevronRight } from "lucide-react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 import type { FilterEntry } from "./filter-entries";
 
 type FilterListboxItemProps = {

@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import getColumns from "@tasks/_fetchers/column/get-columns";
-import { useUpdateTaskStatus } from "@tasks/_hooks/mutations/task/use-update-task-status";
-import { toast } from "@tasks/_lib/toast";
-import queryClient from "@tasks/_query-client";
-import type Task from "@tasks/_types/task";
+import getColumns from "../../_fetchers/column/get-columns";
+import { useUpdateTaskStatus } from "../../_hooks/mutations/task/use-update-task-status";
+import { toast } from "../../_lib/toast";
+import queryClient from "../../_query-client";
+import type Task from "../../_types/task";
 
 export function useToggleTaskCompletion() {
   const { t } = useTranslation();

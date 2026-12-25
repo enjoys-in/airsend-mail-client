@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import {
   IMPORT_UNIT_COPY,
   type ImportUnit,
-} from "@tasks/_components/import/import-unit-copy";
-import { cn } from "@tasks/_lib/cn";
+} from "./import-unit-copy";
+import { cn } from "../../_lib/cn";
 
 export type ImportStepNumber = 1 | 2 | 3;
 

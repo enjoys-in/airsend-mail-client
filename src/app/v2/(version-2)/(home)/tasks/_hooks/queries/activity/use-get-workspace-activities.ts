@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getWorkspaceActivities from "@tasks/_fetchers/activity/get-workspace-activities";
+import getWorkspaceActivities from "../../../_fetchers/activity/get-workspace-activities";
 
 function useGetWorkspaceActivities(workspaceId: string | undefined) {
   return useQuery({

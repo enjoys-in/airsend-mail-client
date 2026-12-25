@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
+import { Skeleton } from "../../ui/skeleton";
 
 export function CodeHostingPanelSkeleton() {
   const { t } = useTranslation();

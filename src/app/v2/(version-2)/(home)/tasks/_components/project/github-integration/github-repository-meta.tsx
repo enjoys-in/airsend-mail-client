@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import type { GithubRepository } from "@tasks/_fetchers/github-integration/list-repositories";
-import { useLocale } from "@tasks/_hooks/use-locale";
-import { formatRelativeTime } from "@tasks/_lib/format";
+import type { GithubRepository } from "../../../_fetchers/github-integration/list-repositories";
+import { useLocale } from "../../../_hooks/use-locale";
+import { formatRelativeTime } from "../../../_lib/format";
 
 type GithubRepositoryMetaProps = {
   repository: GithubRepository;

@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import {
   getNotificationContent,
   getNotificationTitle,
-} from "@tasks/_components/notification/notification-text";
-import { Button } from "@tasks/_components/ui/button";
-import { formatDateTime, formatRelativeTime } from "@tasks/_lib/format";
-import type { Notification } from "@tasks/_types/notification";
+} from "../notification/notification-text";
+import { Button } from "../ui/button";
+import { formatDateTime, formatRelativeTime } from "../../_lib/format";
+import type { Notification } from "../../_types/notification";
 import { InboxTask } from "./inbox-task";
 import { NotificationIcon } from "./notification-icon";
 

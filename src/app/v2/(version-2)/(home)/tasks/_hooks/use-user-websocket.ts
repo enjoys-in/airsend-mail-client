@@ -1,15 +1,15 @@
-import { workspaceStatusQueryKey } from "@tasks/_hooks/queries/workspace/use-workspace-archived";
-import { windowId } from "@tasks/_packages/libs";
+import { workspaceStatusQueryKey } from "./queries/workspace/use-workspace-archived";
+import { windowId } from "../_packages/libs";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "@tasks/_lib/navigation";
+import { useLocation, useNavigate } from "../_lib/navigation";
 import { useEffect, useRef } from "react";
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
+import { getApiUrl } from "../_fetchers/get-api-url";
 import {
   evictInaccessibleWorkspaceCache,
   evictWorkspaceCache,
-} from "@tasks/_lib/evict-workspace-cache";
-import { authClient } from "@tasks/_lib/auth-client";
-import { reconcileProjectAccess } from "@tasks/_lib/reconcile-project-access";
+} from "../_lib/evict-workspace-cache";
+import { authClient } from "../_lib/auth-client";
+import { reconcileProjectAccess } from "../_lib/reconcile-project-access";
 
 export function getUserWsUrl() {
   const base = getApiUrl("ws");

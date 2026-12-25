@@ -1,7 +1,7 @@
 import {
   AttachmentCard as AttachmentCardNode,
   isValidUrl,
-} from "@tasks/_packages/editor";
+} from "../../../_packages/editor";
 import type { NodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
 import { FileText } from "lucide-react";

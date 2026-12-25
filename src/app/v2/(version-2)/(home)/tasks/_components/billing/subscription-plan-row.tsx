@@ -1,14 +1,14 @@
 import { User, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { getBillingStatusTone } from "@tasks/_components/billing/get-billing-status-tone";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import type { GetBillingResponse } from "@tasks/_fetchers/billing/get-billing";
+import { SettingsRow } from "../settings/settings-row";
+import { getBillingStatusTone } from "./get-billing-status-tone";
+import { StatusBadge } from "../settings/status-badge";
+import type { GetBillingResponse } from "../../_fetchers/billing/get-billing";
 import {
   formatBillingDate,
   getPlanPrice,
   isBillingPlanKey,
-} from "@tasks/_lib/billing";
+} from "../../_lib/billing";
 
 type SubscriptionPlanRowProps = {
   billing: GetBillingResponse;

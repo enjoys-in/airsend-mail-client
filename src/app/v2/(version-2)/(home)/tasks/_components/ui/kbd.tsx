@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 const kbdVariants = cva(
   "pointer-events-none inline-flex select-none items-center justify-center border font-medium font-sans data-highlighted:border-foreground/26 data-highlighted:bg-foreground/16 data-highlighted:font-semibold data-highlighted:text-foreground [&_svg:not([class*='size-'])]:size-3",

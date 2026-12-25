@@ -13,9 +13,9 @@ import {
   AutocompleteItem,
   AutocompleteList,
   AutocompleteSeparator,
-} from "@tasks/_components/ui/autocomplete";
-import { cn } from "@tasks/_lib/cn";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+} from "./autocomplete";
+import { cn } from "../../_lib/cn";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const CommandDialog = CommandDialogPrimitive.Root;
 

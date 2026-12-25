@@ -1,4 +1,4 @@
-import type { CustomRolePermission } from "@tasks/_packages/permissions";
+import type { CustomRolePermission } from "../../../_packages/permissions";
 
 type PermissionGroup = {
   id: string;

@@ -1,16 +1,16 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle2, User } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
-import { Logo } from "@tasks/_components/common/logo";
-import PageTitle from "@tasks/_components/page-title";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { Button } from "@tasks/_components/ui/button";
+import { Logo } from "../common/logo";
+import PageTitle from "../page-title";
+import useAuth from "../providers/auth-provider/hooks/use-auth";
+import { Button } from "../ui/button";
 import {
   Form,
   FormControl,
@@ -18,11 +18,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@tasks/_components/ui/form";
-import { Input } from "@tasks/_components/ui/input";
-import { useFadeTransition } from "@tasks/_hooks/use-fade-transition";
-import useUpdateUserProfile from "@tasks/_hooks/mutations/use-update-user-profile";
-import { toast } from "@tasks/_lib/toast";
+} from "../ui/form";
+import { Input } from "../ui/input";
+import { useFadeTransition } from "../../_hooks/use-fade-transition";
+import useUpdateUserProfile from "../../_hooks/mutations/use-update-user-profile";
+import { toast } from "../../_lib/toast";
 
 type ProfileSetupStep = "profile" | "success";
 

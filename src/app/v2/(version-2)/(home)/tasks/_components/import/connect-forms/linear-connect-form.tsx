@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { ConnectFieldRow } from "@tasks/_components/import/connect-forms/connect-field-row";
-import type { ConnectFormProps } from "@tasks/_components/import/connect-forms/connect-form-props";
-import { ConnectHelpSteps } from "@tasks/_components/import/connect-forms/connect-help-steps";
-import { SecretInput } from "@tasks/_components/import/connect-forms/secret-input";
+import { ConnectFieldRow } from "./connect-field-row";
+import type { ConnectFormProps } from "./connect-form-props";
+import { ConnectHelpSteps } from "./connect-help-steps";
+import { SecretInput } from "./secret-input";
 
 const API_KEY_ID = "import-linear-api-key";
 

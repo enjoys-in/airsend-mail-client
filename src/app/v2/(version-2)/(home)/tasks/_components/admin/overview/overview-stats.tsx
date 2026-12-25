@@ -1,6 +1,6 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import type { AdminOverview } from "@tasks/_fetchers/admin/overview-types";
+import type { AdminOverview } from "../../../_fetchers/admin/overview-types";
 
 export function OverviewStats({ data }: { data: AdminOverview }) {
   const { t, i18n } = useTranslation();

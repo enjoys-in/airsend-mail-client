@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 import { isPlainClick } from "./is-plain-click";
 import type { ProjectView } from "./project-views";
 import { useProjectViewHref } from "./use-project-view-href";

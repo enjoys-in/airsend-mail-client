@@ -2,8 +2,8 @@ import {
   INSTANCE_PERMISSIONS,
   type InstancePermission,
   parseInstanceRoles,
-} from "@tasks/_packages/permissions";
-import type { AdminRole } from "@tasks/_fetchers/admin/role-types";
+} from "../../../_packages/permissions";
+import type { AdminRole } from "../../../_fetchers/admin/role-types";
 
 /**
  * Mirrors the API: only admins act on users holding permissions the viewer

@@ -1,11 +1,11 @@
 import { ListTree, SquareCheck } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@tasks/_components/ui/tooltip";
-import { cn } from "@tasks/_lib/cn";
-import { getTaskItemStats } from "@tasks/_lib/get-task-item-stats";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
-import type Task from "@tasks/_types/task";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { cn } from "../../_lib/cn";
+import { getTaskItemStats } from "../../_lib/get-task-item-stats";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
+import type Task from "../../_types/task";
 
 export function TaskProgressBadges({
   task,

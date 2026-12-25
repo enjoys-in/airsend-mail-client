@@ -1,11 +1,11 @@
 import { Calendar, CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import icons from "@tasks/_constants/project-icons";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { cn } from "@tasks/_lib/cn";
-import { formatDateShort } from "@tasks/_lib/format";
-import { getPriorityLabel } from "@tasks/_lib/i18n/domain";
-import { getPriorityIcon } from "@tasks/_lib/priority";
+import icons from "../../../_constants/project-icons";
+import { getColumnIcon } from "../../../_lib/column";
+import { cn } from "../../../_lib/cn";
+import { formatDateShort } from "../../../_lib/format";
+import { getPriorityLabel } from "../../../_lib/i18n/domain";
+import { getPriorityIcon } from "../../../_lib/priority";
 import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
 import TaskDueDatePopover from "../task-due-date-popover";

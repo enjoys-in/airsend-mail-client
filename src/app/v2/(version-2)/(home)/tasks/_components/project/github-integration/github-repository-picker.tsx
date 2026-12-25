@@ -1,13 +1,13 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RepositoryPickerDialog } from "@tasks/_components/project/code-hosting/picker/repository-picker-dialog";
-import { RepositoryPickerSearch } from "@tasks/_components/project/code-hosting/picker/repository-picker-search";
-import { GithubRepositoryResults } from "@tasks/_components/project/github-integration/github-repository-results";
-import { useGithubAppInfo } from "@tasks/_components/project/github-integration/use-github-app-info";
-import { useGithubRepositorySearch } from "@tasks/_components/project/github-integration/use-github-repository-search";
-import type { GithubRepository } from "@tasks/_fetchers/github-integration/list-repositories";
-import { useDebouncedValue } from "@tasks/_hooks/use-debounced-value";
+import { RepositoryPickerDialog } from "../code-hosting/picker/repository-picker-dialog";
+import { RepositoryPickerSearch } from "../code-hosting/picker/repository-picker-search";
+import { GithubRepositoryResults } from "./github-repository-results";
+import { useGithubAppInfo } from "./use-github-app-info";
+import { useGithubRepositorySearch } from "./use-github-repository-search";
+import type { GithubRepository } from "../../../_fetchers/github-integration/list-repositories";
+import { useDebouncedValue } from "../../../_hooks/use-debounced-value";
 
 type GithubRepositoryPickerProps = {
   projectId: string;

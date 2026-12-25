@@ -1,4 +1,4 @@
-import type Task from "@tasks/_types/task";
+import type Task from "../_types/task";
 
 export type SortField =
   | "position"

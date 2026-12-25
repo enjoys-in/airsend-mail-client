@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { authClient } from "@tasks/_lib/auth-client";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import useActiveWorkspace from "../workspace/use-active-workspace";
+import { authClient } from "../../../_lib/auth-client";
 
 export const useGetActiveWorkspaceUser = () => {
   const { user } = useAuth();

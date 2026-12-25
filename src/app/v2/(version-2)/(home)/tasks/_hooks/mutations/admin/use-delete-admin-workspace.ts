@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { deleteAdminWorkspace } from "@tasks/_fetchers/admin/delete-admin-workspace";
-import { toast } from "@tasks/_lib/toast";
+import { deleteAdminWorkspace } from "../../../_fetchers/admin/delete-admin-workspace";
+import { toast } from "../../../_lib/toast";
 import { refreshAfterWorkspaceLifecycle } from "./refresh-after-workspace-lifecycle";
 
 function useDeleteAdminWorkspace() {

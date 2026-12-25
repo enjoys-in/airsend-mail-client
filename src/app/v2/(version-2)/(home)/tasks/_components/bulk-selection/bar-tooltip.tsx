@@ -3,7 +3,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
+} from "../ui/tooltip";
 import { useCompactBar } from "./use-compact-bar";
 
 type BarTooltipProps = {

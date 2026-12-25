@@ -1,4 +1,4 @@
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
+import useGetProjects from "../../../_hooks/queries/project/use-get-projects";
 
 export function useProjectSlugs(workspaceId: string) {
   const { data: projects = [] } = useGetProjects({ workspaceId });

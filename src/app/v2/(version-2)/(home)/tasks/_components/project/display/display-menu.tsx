@@ -1,20 +1,20 @@
 import { SlidersHorizontal } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { ShortcutTooltipLabel } from "@tasks/_components/shortcuts/shortcut-tooltip-label";
+} from "../../ui/popover";
+import { ShortcutTooltipLabel } from "../../shortcuts/shortcut-tooltip-label";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+} from "../../ui/tooltip";
+import { useShortcut } from "../../../_lib/shortcuts/use-shortcut";
 
 export function DisplayMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation();

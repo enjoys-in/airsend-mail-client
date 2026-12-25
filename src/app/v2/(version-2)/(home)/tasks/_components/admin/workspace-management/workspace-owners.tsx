@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import type { AdminWorkspace } from "@tasks/_fetchers/admin/workspace-types";
+import { StatusBadge } from "../../settings/status-badge";
+import type { AdminWorkspace } from "../../../_fetchers/admin/workspace-types";
 
 type WorkspaceOwnersProps = {
   owners: AdminWorkspace["owners"];

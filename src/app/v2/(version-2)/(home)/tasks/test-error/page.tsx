@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorTest } from "@tasks/_components/ui/error-test";
+import { ErrorTest } from "../_components/ui/error-test";
 
 
 export default function TestErrorComponent() {

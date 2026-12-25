@@ -6,22 +6,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { ScrollArea } from "@tasks/_components/ui/scroll-area";
-import { Separator } from "@tasks/_components/ui/separator";
+import { Button } from "./button";
+import { Input } from "./input";
+import { ScrollArea } from "./scroll-area";
+import { Separator } from "./separator";
 import {
   Sheet,
   SheetDescription,
   SheetHeader,
   SheetPopup,
   SheetTitle,
-} from "@tasks/_components/ui/sheet";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@tasks/_components/ui/tooltip";
-import { useIsMobile } from "@tasks/_hooks/use-mobile";
-import { cn } from "@tasks/_lib/cn";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+} from "./sheet";
+import { Skeleton } from "./skeleton";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
+import { useIsMobile } from "../../_hooks/use-mobile";
+import { cn } from "../../_lib/cn";
+import { useShortcut } from "../../_lib/shortcuts/use-shortcut";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

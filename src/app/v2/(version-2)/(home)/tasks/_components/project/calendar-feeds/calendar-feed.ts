@@ -1,3 +1,3 @@
-import type { getCalendarFeeds } from "@tasks/_fetchers/calendar-feed";
+import type { getCalendarFeeds } from "../../../_fetchers/calendar-feed";
 
 export type CalendarFeed = Awaited<ReturnType<typeof getCalendarFeeds>>[number];

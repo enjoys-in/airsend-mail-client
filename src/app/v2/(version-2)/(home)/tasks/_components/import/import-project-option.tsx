@@ -1,5 +1,5 @@
-import { Checkbox } from "@tasks/_components/ui/checkbox";
-import type { ImportSourceProject } from "@tasks/_fetchers/import/list-import-source-projects";
+import { Checkbox } from "../ui/checkbox";
+import type { ImportSourceProject } from "../../_fetchers/import/list-import-source-projects";
 
 type ImportProjectOptionProps = {
   project: ImportSourceProject;

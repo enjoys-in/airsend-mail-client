@@ -1,10 +1,10 @@
 import { LogOutIcon, MonitorIcon, SmartphoneIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { Button } from "@tasks/_components/ui/button";
-import type { ActiveSession } from "@tasks/_fetchers/user/session-types";
-import { formatDateMedium, formatRelativeTime } from "@tasks/_lib/format";
+import { SettingsRow } from "../../settings/settings-row";
+import { StatusBadge } from "../../settings/status-badge";
+import { Button } from "../../ui/button";
+import type { ActiveSession } from "../../../_fetchers/user/session-types";
+import { formatDateMedium, formatRelativeTime } from "../../../_lib/format";
 import { getSessionDeviceLabel } from "./get-session-device-label";
 
 const MOBILE_SYSTEMS = new Set(["iPhone", "iPad", "Android"]);

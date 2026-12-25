@@ -1,6 +1,6 @@
-import { cn } from "@tasks/_lib/cn";
-import { useTasksSidebarSlot } from "@tasks/_lib/sidebar-slot";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { cn } from "../../_lib/cn";
+import { useTasksSidebarSlot } from "../../_lib/sidebar-slot";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 
 export function ShellFrame() {
   const sidebarOpen = useUserPreferencesStore(

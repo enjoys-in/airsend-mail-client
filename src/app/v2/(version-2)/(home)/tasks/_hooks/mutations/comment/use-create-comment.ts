@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import createComment from "@tasks/_fetchers/comment/create-comment";
+import createComment from "../../../_fetchers/comment/create-comment";
 
 function useCreateComment() {
   const queryClient = useQueryClient();

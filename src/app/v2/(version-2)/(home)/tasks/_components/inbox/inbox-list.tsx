@@ -9,13 +9,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
-import useClearNotifications from "@tasks/_hooks/mutations/notification/use-clear-notifications";
-import useMarkAllNotificationsAsRead from "@tasks/_hooks/mutations/notification/use-mark-all-notifications-as-read";
-import { useLocalDay } from "@tasks/_hooks/use-local-day";
-import { cn } from "@tasks/_lib/cn";
-import type { Notification } from "@tasks/_types/notification";
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
+import useClearNotifications from "../../_hooks/mutations/notification/use-clear-notifications";
+import useMarkAllNotificationsAsRead from "../../_hooks/mutations/notification/use-mark-all-notifications-as-read";
+import { useLocalDay } from "../../_hooks/use-local-day";
+import { cn } from "../../_lib/cn";
+import type { Notification } from "../../_types/notification";
 import {
   filterNotifications,
   groupNotifications,

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import deleteTaskRelation from "@tasks/_fetchers/task-relation/delete-task-relation";
+import deleteTaskRelation from "../../../_fetchers/task-relation/delete-task-relation";
 
 import { invalidateRelationTaskProject } from "./invalidate-relation-task-project";
 

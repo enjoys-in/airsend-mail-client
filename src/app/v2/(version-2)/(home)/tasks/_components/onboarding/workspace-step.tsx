@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { authMessageClassName } from "@tasks/_components/auth/auth-form-styles";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
+import { authMessageClassName } from "../auth/auth-form-styles";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 
 type WorkspaceStepProps = {
   value: string;

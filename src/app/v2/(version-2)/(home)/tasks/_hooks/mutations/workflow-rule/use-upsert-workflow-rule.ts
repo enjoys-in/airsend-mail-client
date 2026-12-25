@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import upsertWorkflowRule from "@tasks/_fetchers/workflow-rule/upsert-workflow-rule";
+import upsertWorkflowRule from "../../../_fetchers/workflow-rule/upsert-workflow-rule";
 
 export function useUpsertWorkflowRule() {
   const queryClient = useQueryClient();

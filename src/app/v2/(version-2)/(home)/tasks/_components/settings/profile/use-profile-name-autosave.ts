@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import useUpdateUserProfile from "@tasks/_hooks/mutations/use-update-user-profile";
-import { toast } from "@tasks/_lib/toast";
+import useUpdateUserProfile from "../../../_hooks/mutations/use-update-user-profile";
+import { toast } from "../../../_lib/toast";
 
 type ProfileFormValues = {
   name: string;

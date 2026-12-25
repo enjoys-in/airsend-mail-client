@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type {
   SyncParams,
   SyncPreview,
-} from "@tasks/_fetchers/integration-sync/types";
+} from "../../../_fetchers/integration-sync/types";
 import { providerName } from "./provider-name";
 import { RuleValue } from "./rule-value";
 

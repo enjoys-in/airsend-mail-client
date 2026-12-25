@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import getWorkspace from "@tasks/_fetchers/workspace/get-workspace";
-import { isWorkspaceArchivedError } from "@tasks/_lib/is-workspace-archived-error";
+import getWorkspace from "../../../_fetchers/workspace/get-workspace";
+import { isWorkspaceArchivedError } from "../../../_lib/is-workspace-archived-error";
 
 export const workspaceStatusQueryKey = (workspaceId: string) =>
   ["workspace-status", workspaceId] as const;

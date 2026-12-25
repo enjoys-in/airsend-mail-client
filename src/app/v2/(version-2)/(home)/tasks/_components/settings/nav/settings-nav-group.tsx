@@ -1,5 +1,5 @@
-import { Link } from "@tasks/_lib/navigation";
-import type { SettingsNavGroup as SettingsNavGroupModel } from "@tasks/_components/settings/nav/types";
+import { Link } from "../../../_lib/navigation";
+import type { SettingsNavGroup as SettingsNavGroupModel } from "./types";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -7,7 +7,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@tasks/_components/ui/sidebar";
+} from "../../ui/sidebar";
 
 type SettingsNavGroupProps = {
   group: SettingsNavGroupModel;

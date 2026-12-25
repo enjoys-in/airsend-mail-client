@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import getSyncRules from "@tasks/_fetchers/integration-sync/get-sync-rules";
-import type { SyncParams } from "@tasks/_fetchers/integration-sync/types";
+import getSyncRules from "../../../_fetchers/integration-sync/get-sync-rules";
+import type { SyncParams } from "../../../_fetchers/integration-sync/types";
 
 export function useSyncRules(param: SyncParams, after?: string) {
   return useQuery({

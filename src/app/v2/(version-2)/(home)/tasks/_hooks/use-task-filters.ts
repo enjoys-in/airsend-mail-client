@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
-import { taskMatchesFilters } from "@tasks/_lib/task-filters/task-matches-filters";
+import { useUserPreferencesStore } from "../_store/user-preferences";
+import type { ProjectWithTasks } from "../_types/project";
+import type Task from "../_types/task";
+import { taskMatchesFilters } from "../_lib/task-filters/task-matches-filters";
 
 export type BoardFilters = {
   status: string[] | null;
@@ -15,7 +15,7 @@ export type BoardFilters = {
   negated?: string[] | null;
 };
 
-export { DUE_DATE_FILTER_VALUES } from "@tasks/_lib/task-filters/due-date-filter-values";
+export { DUE_DATE_FILTER_VALUES } from "../_lib/task-filters/due-date-filter-values";
 
 const DEFAULT_FILTERS: BoardFilters = {
   status: null,

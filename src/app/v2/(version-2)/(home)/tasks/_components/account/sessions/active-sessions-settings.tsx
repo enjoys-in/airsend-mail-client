@@ -1,16 +1,16 @@
 import { LogOutIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import type { ActiveSession } from "@tasks/_fetchers/user/session-types";
-import useRevokeOtherSessions from "@tasks/_hooks/mutations/user/use-revoke-other-sessions";
-import useRevokeUserSession from "@tasks/_hooks/mutations/user/use-revoke-user-session";
-import useUserSessions from "@tasks/_hooks/queries/user/use-user-sessions";
-import { toast } from "@tasks/_lib/toast";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsRowsSkeleton } from "../../settings/settings-rows-skeleton";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import type { ActiveSession } from "../../../_fetchers/user/session-types";
+import useRevokeOtherSessions from "../../../_hooks/mutations/user/use-revoke-other-sessions";
+import useRevokeUserSession from "../../../_hooks/mutations/user/use-revoke-user-session";
+import useUserSessions from "../../../_hooks/queries/user/use-user-sessions";
+import { toast } from "../../../_lib/toast";
 import { RevokeSessionDialog } from "./revoke-session-dialog";
 import { SessionRow } from "./session-row";
 

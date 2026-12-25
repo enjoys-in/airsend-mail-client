@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createGiteaIntegration, {
   type CreateGiteaIntegrationRequest,
-} from "@tasks/_fetchers/gitea-integration/create-gitea-integration";
-import deleteGiteaIntegration from "@tasks/_fetchers/gitea-integration/delete-gitea-integration";
+} from "../../../_fetchers/gitea-integration/create-gitea-integration";
+import deleteGiteaIntegration from "../../../_fetchers/gitea-integration/delete-gitea-integration";
 import verifyGiteaAccess, {
   type VerifyGiteaAccessRequest,
-} from "@tasks/_fetchers/gitea-integration/verify-gitea-access";
+} from "../../../_fetchers/gitea-integration/verify-gitea-access";
 
 export function useCreateGiteaIntegration() {
   const queryClient = useQueryClient();

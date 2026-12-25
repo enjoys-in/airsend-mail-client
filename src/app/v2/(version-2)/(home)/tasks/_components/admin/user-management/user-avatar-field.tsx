@@ -1,13 +1,13 @@
 import { Loader2 } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DirectoryAvatar } from "@tasks/_components/admin/directory/directory-avatar";
-import { Button } from "@tasks/_components/ui/button";
-import useRemoveAdminUserAvatar from "@tasks/_hooks/mutations/admin/use-remove-admin-user-avatar";
-import useSetAdminUserAvatar from "@tasks/_hooks/mutations/admin/use-set-admin-user-avatar";
-import type { AdminUser } from "@tasks/_hooks/queries/admin/use-admin-users";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import { ACCEPTED_AVATAR_TYPES } from "@tasks/_lib/prepare-avatar-image";
+import { DirectoryAvatar } from "../directory/directory-avatar";
+import { Button } from "../../ui/button";
+import useRemoveAdminUserAvatar from "../../../_hooks/mutations/admin/use-remove-admin-user-avatar";
+import useSetAdminUserAvatar from "../../../_hooks/mutations/admin/use-set-admin-user-avatar";
+import type { AdminUser } from "../../../_hooks/queries/admin/use-admin-users";
+import useGetConfig from "../../../_hooks/queries/config/use-get-config";
+import { ACCEPTED_AVATAR_TYPES } from "../../../_lib/prepare-avatar-image";
 
 const KANEO_UPLOAD_PREFIX = "/api/user/avatar/";
 

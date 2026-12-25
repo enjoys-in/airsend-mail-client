@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import type { LabelRule, SyncPreview } from "@tasks/_fetchers/integration-sync/types";
+import type { LabelRule, SyncPreview } from "../../../_fetchers/integration-sync/types";
 import { LabelPill } from "./label-pill";
 
 type RuleValueProps = {

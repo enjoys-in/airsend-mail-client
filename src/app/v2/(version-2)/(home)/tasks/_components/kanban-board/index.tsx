@@ -1,5 +1,5 @@
-import { invalidateMyWork } from "@tasks/_lib/invalidate-my-work";
-import { markBoardCacheChanged } from "@tasks/_lib/board-cache-version";
+import { invalidateMyWork } from "../../_lib/invalidate-my-work";
+import { markBoardCacheChanged } from "../../_lib/board-cache-version";
 import { selectReorderBoard } from "./select-reorder-board";
 import {
   DndContext,
@@ -17,8 +17,8 @@ import {
 } from "@dnd-kit/core";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
-import reorderTasks, { type TaskReorder } from "@tasks/_fetchers/task/reorder-tasks";
-import { toast } from "@tasks/_lib/toast";
+import reorderTasks, { type TaskReorder } from "../../_fetchers/task/reorder-tasks";
+import { toast } from "../../_lib/toast";
 import { useTranslation } from "react-i18next";
 import { rollbackBoardReorder } from "./apply-reorder";
 import { boardCollisionDetection } from "./board-collision-detection";
@@ -27,14 +27,14 @@ import { moveBoardTask } from "./move-task";
 import { useDragPreview } from "./drag-preview/use-drag-preview";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
-import { useTaskViewShortcuts } from "@tasks/_components/project/task-view-keys/use-task-view-shortcuts";
-import { useProjectBackground } from "@tasks/_hooks/use-project-background";
-import { cn } from "@tasks/_lib/cn";
-import { EASE_OUT_CSS } from "@tasks/_lib/motion";
-import { useBackgroundStore } from "@tasks/_store/background";
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import useProjectStore from "@tasks/_store/project";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { useTaskViewShortcuts } from "../project/task-view-keys/use-task-view-shortcuts";
+import { useProjectBackground } from "../../_hooks/use-project-background";
+import { cn } from "../../_lib/cn";
+import { EASE_OUT_CSS } from "../../_lib/motion";
+import { useBackgroundStore } from "../../_store/background";
+import useBulkSelectionStore from "../../_store/bulk-selection";
+import useProjectStore from "../../_store/project";
+import type { ProjectWithTasks } from "../../_types/project";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
 import Column from "./column";
 import TaskCardContent from "./task-card/task-card-content";

@@ -1,6 +1,6 @@
-import { client } from "@tasks/_packages/libs";
-import { HttpError } from "@tasks/_lib/http-error";
-import type { WorkspaceUserInvitation } from "@tasks/_types/workspace-user";
+import { client } from "../../_packages/libs";
+import { HttpError } from "../../_lib/http-error";
+import type { WorkspaceUserInvitation } from "../../_types/workspace-user";
 
 export async function getPendingInvitations(): Promise<
   WorkspaceUserInvitation[]

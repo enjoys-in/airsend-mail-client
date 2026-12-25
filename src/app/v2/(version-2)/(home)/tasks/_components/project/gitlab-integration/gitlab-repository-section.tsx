@@ -1,15 +1,15 @@
 import { MessageSquareIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CommentLinkRow } from "@tasks/_components/project/code-hosting/comment-link-row";
-import { RepositoryLink } from "@tasks/_components/project/code-hosting/repository-link";
-import { StoredTokenRow } from "@tasks/_components/project/code-hosting/stored-token-row";
-import { GitlabChangeToken } from "@tasks/_components/project/gitlab-integration/gitlab-change-token";
-import { IntegrationCheckLine } from "@tasks/_components/project/integrations/panel/integration-check-line";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Button } from "@tasks/_components/ui/button";
-import type { GitlabIntegration } from "@tasks/_fetchers/gitlab-integration/get-gitlab-integration";
-import { useUpdateGitlabIntegration } from "@tasks/_hooks/mutations/gitlab-integration/use-update-gitlab-integration";
-import { toast } from "@tasks/_lib/toast";
+import { CommentLinkRow } from "../code-hosting/comment-link-row";
+import { RepositoryLink } from "../code-hosting/repository-link";
+import { StoredTokenRow } from "../code-hosting/stored-token-row";
+import { GitlabChangeToken } from "./gitlab-change-token";
+import { IntegrationCheckLine } from "../integrations/panel/integration-check-line";
+import { IntegrationPanelSection } from "../integrations/panel/integration-panel-section";
+import { Button } from "../../ui/button";
+import type { GitlabIntegration } from "../../../_fetchers/gitlab-integration/get-gitlab-integration";
+import { useUpdateGitlabIntegration } from "../../../_hooks/mutations/gitlab-integration/use-update-gitlab-integration";
+import { toast } from "../../../_lib/toast";
 
 type GitlabRepositorySectionProps = {
   projectId: string;

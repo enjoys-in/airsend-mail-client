@@ -1,10 +1,10 @@
 import { FolderLockIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import useUpdateMemberProjectAccess from "@tasks/_hooks/mutations/workspace-user/use-update-member-project-access";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useGetMyProjectAccess from "@tasks/_hooks/queries/workspace-users/use-get-my-project-access";
-import { toast } from "@tasks/_lib/toast";
+import useUpdateMemberProjectAccess from "../../_hooks/mutations/workspace-user/use-update-member-project-access";
+import useGetProjects from "../../_hooks/queries/project/use-get-projects";
+import useGetMyProjectAccess from "../../_hooks/queries/workspace-users/use-get-my-project-access";
+import { toast } from "../../_lib/toast";
 import { Button } from "../ui/button";
 import {
   Dialog,

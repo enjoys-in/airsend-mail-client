@@ -1,7 +1,7 @@
 import type {
   CustomFieldDefinition,
   CustomFieldType,
-} from "@tasks/_components/project/custom-fields/types";
+} from "../project/custom-fields/types";
 import { parseMultiselect } from "./parse-multiselect";
 
 export function isCustomFieldValueEmpty(type: CustomFieldType, raw: string) {

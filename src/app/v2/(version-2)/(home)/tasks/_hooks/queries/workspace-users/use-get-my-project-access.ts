@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getMyProjectAccess from "@tasks/_fetchers/workspace-user/get-my-project-access";
+import getMyProjectAccess from "../../../_fetchers/workspace-user/get-my-project-access";
 
 function useGetMyProjectAccess(workspaceId: string, enabled = true) {
   return useQuery({

@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { OptionMenu } from "@tasks/_components/common/option-menu/option-menu";
+import { OptionMenu } from "../common/option-menu/option-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { useUpdateTaskAssignee } from "@tasks/_hooks/mutations/task/use-update-task-assignee";
-import useGetProjectMembers from "@tasks/_hooks/queries/workspace-users/use-get-project-members";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
+} from "../ui/popover";
+import { useUpdateTaskAssignee } from "../../_hooks/mutations/task/use-update-task-assignee";
+import useGetProjectMembers from "../../_hooks/queries/workspace-users/use-get-project-members";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
 import { assigneeMenuOptions } from "./menus/assignee-menu-options";
 
 type TaskAssigneePopoverProps = {

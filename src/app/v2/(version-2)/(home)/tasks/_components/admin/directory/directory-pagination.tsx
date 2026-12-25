@@ -1,4 +1,4 @@
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 
 type DirectoryPaginationProps = {
   page: number;

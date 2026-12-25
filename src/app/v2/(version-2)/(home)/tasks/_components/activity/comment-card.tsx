@@ -8,28 +8,28 @@ import {
 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import CommentEditor from "@tasks/_components/activity/comment-editor";
-import { GithubIcon } from "@tasks/_components/icons/github-icon";
-import { GitlabIcon } from "@tasks/_components/icons/gitlab-icon";
-import { useAuth } from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { Button } from "@tasks/_components/ui/button";
+import CommentEditor from "./comment-editor";
+import { GithubIcon } from "../icons/github-icon";
+import { GitlabIcon } from "../icons/gitlab-icon";
+import { useAuth } from "../providers/auth-provider/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Button } from "../ui/button";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@tasks/_components/ui/preview-card";
+} from "../ui/preview-card";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import useDeleteComment from "@tasks/_hooks/mutations/comment/use-delete-comment";
-import useUpdateComment from "@tasks/_hooks/mutations/comment/use-update-comment";
-import { formatDateTime, formatRelativeTime } from "@tasks/_lib/format";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { toast } from "@tasks/_lib/toast";
+} from "../ui/tooltip";
+import useDeleteComment from "../../_hooks/mutations/comment/use-delete-comment";
+import useUpdateComment from "../../_hooks/mutations/comment/use-update-comment";
+import { formatDateTime, formatRelativeTime } from "../../_lib/format";
+import { getInitials } from "../../_lib/get-initials";
+import { toast } from "../../_lib/toast";
 
 const forges = {
   github: { name: "GitHub", Icon: GithubIcon },

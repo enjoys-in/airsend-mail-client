@@ -1,6 +1,6 @@
 import { GitMerge, GitPullRequest, GitPullRequestClosed } from "lucide-react";
-import { cn } from "@tasks/_lib/cn";
-import type { PullRequestStatus } from "@tasks/_lib/pull-request";
+import { cn } from "../../../_lib/cn";
+import type { PullRequestStatus } from "../../../_lib/pull-request";
 
 const statusClassName: Record<PullRequestStatus, string> = {
   merged: "text-violet-600 dark:text-violet-400",

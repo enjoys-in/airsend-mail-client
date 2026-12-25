@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 import { format, parseISO } from "date-fns";
-import { MonthGrid } from "@tasks/_components/common/date-picker/month-grid";
+import { MonthGrid } from "../../common/date-picker/month-grid";
 import {
   parseDateCondition,
   serializeDateCondition,
   type DateCondition,
-} from "@tasks/_lib/task-filters/date-condition";
+} from "../../../_lib/task-filters/date-condition";
 
 export function DateFilterEditor({
   selected,

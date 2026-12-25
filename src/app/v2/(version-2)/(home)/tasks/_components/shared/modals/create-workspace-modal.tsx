@@ -1,4 +1,4 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../_lib/navigation";
 import { SquarePlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,8 +7,8 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbSeparator,
-} from "@tasks/_components/ui/breadcrumb";
-import { Button } from "@tasks/_components/ui/button";
+} from "../../ui/breadcrumb";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogContent,
@@ -16,11 +16,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
-import useCreateWorkspace from "@tasks/_hooks/queries/workspace/use-create-workspace";
-import { authClient } from "@tasks/_lib/auth-client";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/dialog";
+import { Input } from "../../ui/input";
+import useCreateWorkspace from "../../../_hooks/queries/workspace/use-create-workspace";
+import { authClient } from "../../../_lib/auth-client";
+import { toast } from "../../../_lib/toast";
 
 type CreateWorkspaceModalProps = {
   open: boolean;

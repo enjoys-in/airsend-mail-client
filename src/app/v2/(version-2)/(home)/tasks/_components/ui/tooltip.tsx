@@ -3,8 +3,8 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import * as React from "react";
 
-import { cn } from "@tasks/_lib/cn";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { cn } from "../../_lib/cn";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const TooltipCreateHandle = TooltipPrimitive.createHandle;
 

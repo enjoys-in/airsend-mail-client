@@ -1,8 +1,8 @@
 import { MoonIcon, SunIcon } from "lucide-react";
 import { useId } from "react";
-import { Label } from "@tasks/_components/ui/label";
-import { Switch } from "@tasks/_components/ui/switch";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { Label } from "./ui/label";
+import { Switch } from "./ui/switch";
+import { useUserPreferencesStore } from "../_store/user-preferences";
 
 export function ThemeToggleDropdown() {
   const { theme, setTheme } = useUserPreferencesStore();

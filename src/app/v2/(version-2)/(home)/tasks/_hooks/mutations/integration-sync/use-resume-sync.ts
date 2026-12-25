@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import resumeSync from "@tasks/_fetchers/integration-sync/resume-sync";
-import type { SyncParams } from "@tasks/_fetchers/integration-sync/types";
+import resumeSync from "../../../_fetchers/integration-sync/resume-sync";
+import type { SyncParams } from "../../../_fetchers/integration-sync/types";
 
 export function useResumeSync(param: SyncParams, linkId: string) {
   const client = useQueryClient();

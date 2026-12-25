@@ -1,4 +1,4 @@
-import { useLocation, useParams } from "@tasks/_lib/navigation";
+import { useLocation, useParams } from "../../../_lib/navigation";
 import { produce } from "immer";
 import {
   CalendarIcon,
@@ -15,15 +15,15 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CustomFieldChip } from "@tasks/_components/custom-fields/custom-field-chip";
+import { CustomFieldChip } from "../../custom-fields/custom-field-chip";
 import {
   findMissingRequiredFields,
   isCustomFieldValueEmpty,
-} from "@tasks/_components/custom-fields/missing-required-fields";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import TaskDescriptionEditor from "@tasks/_components/task/task-description-editor";
-import TaskDueDatePicker from "@tasks/_components/task/task-due-date-picker";
-import { TaskRecurrenceBadge } from "@tasks/_components/task/task-recurrence-badge";
+} from "../../custom-fields/missing-required-fields";
+import type { CustomFieldDefinition } from "../../project/custom-fields/types";
+import TaskDescriptionEditor from "../../task/task-description-editor";
+import TaskDueDatePicker from "../../task/task-due-date-picker";
+import { TaskRecurrenceBadge } from "../../task/task-recurrence-badge";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -32,17 +32,17 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { Badge } from "@tasks/_components/ui/badge";
+} from "../../ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { Badge } from "../../ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbSeparator,
-} from "@tasks/_components/ui/breadcrumb";
-import { DatePickerMenu } from "@tasks/_components/common/date-picker/date-picker-menu";
-import { Button } from "@tasks/_components/ui/button";
+} from "../../ui/breadcrumb";
+import { DatePickerMenu } from "../../common/date-picker/date-picker-menu";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogContent,
@@ -50,36 +50,36 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
+} from "../../ui/dialog";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { useGetColumns } from "@tasks/_hooks/queries/column/use-get-columns";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { getStatusDisplayLabel } from "@tasks/_lib/i18n/domain";
-import useCreateLabel from "@tasks/_hooks/mutations/label/use-create-label";
-import useCreateTask from "@tasks/_hooks/mutations/task/use-create-task";
-import useGetCustomFieldsByProject from "@tasks/_hooks/queries/custom-field/use-get-custom-fields-by-project";
-import useGetLabelsByWorkspace from "@tasks/_hooks/queries/label/use-get-labels-by-workspace";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import useGetProjectMembers from "@tasks/_hooks/queries/workspace-users/use-get-project-members";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { cn } from "@tasks/_lib/cn";
-import { uploadDraftAsset } from "@tasks/_lib/upload-draft-asset";
-import { formatDateMedium } from "@tasks/_lib/format";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import { toast } from "@tasks/_lib/toast";
-import { useAutoGrowTextarea } from "@tasks/_hooks/use-auto-grow-textarea";
-import { stripLineBreaks } from "@tasks/_lib/strip-line-breaks";
-import useProjectStore from "@tasks/_store/project";
-import type Task from "@tasks/_types/task";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+} from "../../ui/popover";
+import { useGetColumns } from "../../../_hooks/queries/column/use-get-columns";
+import { getColumnIcon } from "../../../_lib/column";
+import { getStatusDisplayLabel } from "../../../_lib/i18n/domain";
+import useCreateLabel from "../../../_hooks/mutations/label/use-create-label";
+import useCreateTask from "../../../_hooks/mutations/task/use-create-task";
+import useGetCustomFieldsByProject from "../../../_hooks/queries/custom-field/use-get-custom-fields-by-project";
+import useGetLabelsByWorkspace from "../../../_hooks/queries/label/use-get-labels-by-workspace";
+import useGetProjects from "../../../_hooks/queries/project/use-get-projects";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "../../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import useGetProjectMembers from "../../../_hooks/queries/workspace-users/use-get-project-members";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { cn } from "../../../_lib/cn";
+import { uploadDraftAsset } from "../../../_lib/upload-draft-asset";
+import { formatDateMedium } from "../../../_lib/format";
+import { getInitials } from "../../../_lib/get-initials";
+import { resolveLabelColor } from "../../../_lib/label-color";
+import { getPriorityIcon } from "../../../_lib/priority";
+import { toast } from "../../../_lib/toast";
+import { useAutoGrowTextarea } from "../../../_hooks/use-auto-grow-textarea";
+import { stripLineBreaks } from "../../../_lib/strip-line-breaks";
+import useProjectStore from "../../../_store/project";
+import type Task from "../../../_types/task";
+import type { TaskRecurrence } from "../../../_types/task/recurrence";
 import { getInitialTaskColumn } from "./initial-task-column";
 
 type CreateTaskModalProps = {

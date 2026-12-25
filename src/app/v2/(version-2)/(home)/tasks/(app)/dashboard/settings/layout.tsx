@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { SettingsShell } from "@tasks/_components/settings/settings-shell";
+import { SettingsShell } from "../../../_components/settings/settings-shell";
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   return (

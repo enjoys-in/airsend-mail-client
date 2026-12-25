@@ -1,25 +1,25 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../../_lib/navigation";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TrialExpiredCallout } from "@tasks/_components/billing/trial-expired-callout";
-import WorkspaceLayout from "@tasks/_components/common/workspace-layout";
-import { ActivityFeed } from "@tasks/_components/home/activity-feed";
-import { getDayPart } from "@tasks/_components/home/day-part";
-import { HomeProjects } from "@tasks/_components/home/home-projects";
-import { UpNext } from "@tasks/_components/home/up-next";
-import { WeekStrip } from "@tasks/_components/home/week-strip";
-import PageTitle from "@tasks/_components/page-title";
-import CreateProjectModal from "@tasks/_components/shared/modals/create-project-modal";
-import CreateTaskModal from "@tasks/_components/shared/modals/create-task-modal";
-import { Button } from "@tasks/_components/ui/button";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useGetAssignedTasks from "@tasks/_hooks/queries/task/use-get-assigned-tasks";
-import { useLocalDay } from "@tasks/_hooks/use-local-day";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { formatDate } from "@tasks/_lib/format";
+import { TrialExpiredCallout } from "../../../../_components/billing/trial-expired-callout";
+import WorkspaceLayout from "../../../../_components/common/workspace-layout";
+import { ActivityFeed } from "../../../../_components/home/activity-feed";
+import { getDayPart } from "../../../../_components/home/day-part";
+import { HomeProjects } from "../../../../_components/home/home-projects";
+import { UpNext } from "../../../../_components/home/up-next";
+import { WeekStrip } from "../../../../_components/home/week-strip";
+import PageTitle from "../../../../_components/page-title";
+import CreateProjectModal from "../../../../_components/shared/modals/create-project-modal";
+import CreateTaskModal from "../../../../_components/shared/modals/create-task-modal";
+import { Button } from "../../../../_components/ui/button";
+import useGetProjects from "../../../../_hooks/queries/project/use-get-projects";
+import useGetAssignedTasks from "../../../../_hooks/queries/task/use-get-assigned-tasks";
+import { useLocalDay } from "../../../../_hooks/use-local-day";
+import { useWorkspacePermission } from "../../../../_hooks/use-workspace-permission";
+import { formatDate } from "../../../../_lib/format";
 
 
 export default function RouteComponent() {

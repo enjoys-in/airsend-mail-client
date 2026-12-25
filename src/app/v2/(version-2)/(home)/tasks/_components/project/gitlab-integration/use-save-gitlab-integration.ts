@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { isAccessVerified } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import type { GitlabAccess } from "@tasks/_components/project/gitlab-integration/gitlab-access";
+import { isAccessVerified } from "../code-hosting/access-verification-tone";
+import type { GitlabAccess } from "./gitlab-access";
 import {
   useCreateGitlabIntegration,
   useVerifyGitlabAccess,
-} from "@tasks/_hooks/mutations/gitlab-integration/use-create-gitlab-integration";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../_hooks/mutations/gitlab-integration/use-create-gitlab-integration";
+import { toast } from "../../../_lib/toast";
 
 export function useSaveGitlabIntegration(projectId: string) {
   const { t } = useTranslation();

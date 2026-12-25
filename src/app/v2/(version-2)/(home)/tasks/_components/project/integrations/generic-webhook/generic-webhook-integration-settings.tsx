@@ -3,19 +3,19 @@ import { UnplugIcon, PlugIcon } from "lucide-react";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { DeliveryActiveRow } from "@tasks/_components/project/integrations/delivery-panel/delivery-active-row";
-import { DeliveryFooter } from "@tasks/_components/project/integrations/delivery-panel/delivery-footer";
-import { DeliveryPanelSkeleton } from "@tasks/_components/project/integrations/delivery-panel/delivery-panel-skeleton";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Form } from "@tasks/_components/ui/form";
+import { DeliveryActiveRow } from "../delivery-panel/delivery-active-row";
+import { DeliveryFooter } from "../delivery-panel/delivery-footer";
+import { DeliveryPanelSkeleton } from "../delivery-panel/delivery-panel-skeleton";
+import { IntegrationPanel } from "../panel/integration-panel";
+import { IntegrationPanelSection } from "../panel/integration-panel-section";
+import { Form } from "../../../ui/form";
 import {
   useCreateGenericWebhookIntegration,
   useDeleteGenericWebhookIntegration,
   useUpdateGenericWebhookIntegration,
-} from "@tasks/_hooks/mutations/generic-webhook-integration/use-generic-webhook-integration";
-import useGetGenericWebhookIntegration from "@tasks/_hooks/queries/generic-webhook-integration/use-get-generic-webhook-integration";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../../_hooks/mutations/generic-webhook-integration/use-generic-webhook-integration";
+import useGetGenericWebhookIntegration from "../../../../_hooks/queries/generic-webhook-integration/use-get-generic-webhook-integration";
+import { toast } from "../../../../_lib/toast";
 import { buildGenericWebhookRequest } from "./build-generic-webhook-request";
 import { GenericWebhookEventChecklist } from "./generic-webhook-event-checklist";
 import { GenericWebhookFields } from "./generic-webhook-fields";

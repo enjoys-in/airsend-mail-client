@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+import type { TaskRecurrence } from "../_types/task/recurrence";
 
 // 2026-10-04 is a Sunday, so adding a weekday number gives that weekday.
 const SUNDAY = Date.UTC(2026, 9, 4);

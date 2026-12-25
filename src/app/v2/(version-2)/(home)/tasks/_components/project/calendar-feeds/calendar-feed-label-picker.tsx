@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { CalendarLabelOption } from "@tasks/_components/project/calendar-feeds/get-calendar-label-options";
-import { LabelDot } from "@tasks/_components/settings/labels/label-dot";
+import type { CalendarLabelOption } from "./get-calendar-label-options";
+import { LabelDot } from "../../settings/labels/label-dot";
 import {
   Combobox,
   ComboboxChip,
@@ -11,7 +11,7 @@ import {
   ComboboxList,
   ComboboxPopup,
   ComboboxValue,
-} from "@tasks/_components/ui/combobox";
+} from "../../ui/combobox";
 
 type CalendarFeedLabelPickerProps = {
   id: string;

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { Form, FormField } from "@tasks/_components/ui/form";
-import { useUpdateTaskTitle } from "@tasks/_hooks/mutations/task/use-update-task-title";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
-import { useAutoGrowTextarea } from "@tasks/_hooks/use-auto-grow-textarea";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { cn } from "@tasks/_lib/cn";
-import debounce from "@tasks/_lib/debounce";
-import { stripLineBreaks } from "@tasks/_lib/strip-line-breaks";
+import { Form, FormField } from "../ui/form";
+import { useUpdateTaskTitle } from "../../_hooks/mutations/task/use-update-task-title";
+import useGetTask from "../../_hooks/queries/task/use-get-task";
+import { useAutoGrowTextarea } from "../../_hooks/use-auto-grow-textarea";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { cn } from "../../_lib/cn";
+import debounce from "../../_lib/debounce";
+import { stripLineBreaks } from "../../_lib/strip-line-breaks";
 
 type TaskTitleProps = {
   taskId: string;

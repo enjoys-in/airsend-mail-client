@@ -1,6 +1,6 @@
 import { CloudOffIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import {
   Empty,
   EmptyContent,
@@ -8,7 +8,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
+} from "../ui/empty";
 
 type BoardLoadErrorProps = {
   isRetrying: boolean;

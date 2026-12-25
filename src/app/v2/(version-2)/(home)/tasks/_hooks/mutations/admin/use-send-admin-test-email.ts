@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MailCheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { sendAdminTestEmail } from "@tasks/_fetchers/admin/send-admin-test-email";
-import { ADMIN_AUDIT_LOG_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-audit-log";
-import { toast } from "@tasks/_lib/toast";
+import { sendAdminTestEmail } from "../../../_fetchers/admin/send-admin-test-email";
+import { ADMIN_AUDIT_LOG_QUERY_KEY } from "../../queries/admin/use-admin-audit-log";
+import { toast } from "../../../_lib/toast";
 
 function useSendAdminTestEmail() {
   const { t } = useTranslation();

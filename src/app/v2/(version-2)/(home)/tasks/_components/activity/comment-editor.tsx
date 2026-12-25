@@ -1,15 +1,15 @@
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
 import {
   richTextCommands,
   type SlashCommand,
   type SlashRange,
-} from "@tasks/_components/editor/slash-commands";
-import { BubbleLinkEditor } from "@tasks/_components/editor/bubble-link-editor";
-import { selectionStartAnchor } from "@tasks/_components/editor/selection-start-anchor";
-import { TableToolbar } from "@tasks/_components/editor/table-toolbar";
-import { createEditorExtensions } from "@tasks/_components/editor/extensions";
-import { insertUploadedAsset as insertEditorAsset } from "@tasks/_components/editor/insert-uploaded-asset";
-import { useEditorHighlighter } from "@tasks/_components/editor/use-editor-highlighter";
+} from "../editor/slash-commands";
+import { BubbleLinkEditor } from "../editor/bubble-link-editor";
+import { selectionStartAnchor } from "../editor/selection-start-anchor";
+import { TableToolbar } from "../editor/table-toolbar";
+import { createEditorExtensions } from "../editor/extensions";
+import { insertUploadedAsset as insertEditorAsset } from "../editor/insert-uploaded-asset";
+import { useEditorHighlighter } from "../editor/use-editor-highlighter";
 import type { Editor } from "@tiptap/core";
 import Image from "@tiptap/extension-image";
 import { TextSelection } from "@tiptap/pm/state";
@@ -32,13 +32,13 @@ import {
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KaneoMention } from "@tasks/_packages/editor";
-import type { MentionMember } from "@tasks/_components/task/extensions/mention-list";
-import { MentionSuggestion } from "@tasks/_components/task/extensions/mention-suggestion";
-import { SHIKI_CODEBLOCK_REFRESH_META } from "@tasks/_components/task/extensions/shiki-code-block";
-import { Button } from "@tasks/_components/ui/button";
-import { Dialog, DialogPopup } from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
+import { KaneoMention } from "../../_packages/editor";
+import type { MentionMember } from "../task/extensions/mention-list";
+import { MentionSuggestion } from "../task/extensions/mention-suggestion";
+import { SHIKI_CODEBLOCK_REFRESH_META } from "../task/extensions/shiki-code-block";
+import { Button } from "../ui/button";
+import { Dialog, DialogPopup } from "../ui/dialog";
+import { Input } from "../ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,22 +46,22 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@tasks/_components/ui/menu";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import useGetProjectMembers from "@tasks/_hooks/queries/workspace-users/use-get-project-members";
-import { cn } from "@tasks/_lib/cn";
+} from "../ui/menu";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import useGetProjectMembers from "../../_hooks/queries/workspace-users/use-get-project-members";
+import { cn } from "../../_lib/cn";
 import {
   extractIssueKeyFromUrl,
   extractTaskIdFromUrl,
   isYouTubeUrl,
   normalizeUrl,
-} from "@tasks/_lib/editor-url-utils";
-import { isInCodeBlockLanguagePicker } from "@tasks/_lib/is-in-codeblock-language-picker";
-import { normalizeCommentMarkdown } from "@tasks/_lib/normalize-comment-markdown";
-import { pasteMarkdown } from "@tasks/_lib/paste-markdown";
-import { toast } from "@tasks/_lib/toast";
-import { uploadTaskImage } from "@tasks/_lib/upload-task-image";
+} from "../../_lib/editor-url-utils";
+import { isInCodeBlockLanguagePicker } from "../../_lib/is-in-codeblock-language-picker";
+import { normalizeCommentMarkdown } from "../../_lib/normalize-comment-markdown";
+import { pasteMarkdown } from "../../_lib/paste-markdown";
+import { toast } from "../../_lib/toast";
+import { uploadTaskImage } from "../../_lib/upload-task-image";
 
 type CommentEditorProps = {
   value: string;

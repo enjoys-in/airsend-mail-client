@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_ROLE_NAMES, statement } from "@tasks/_packages/permissions";
+import { DEFAULT_ROLE_NAMES, statement } from "../../../../../_packages/permissions";
 import {
   Plus,
   Shield,
@@ -12,13 +12,13 @@ import {
 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
+import PageTitle from "../../../../../_components/page-title";
 import {
   Accordion,
   AccordionItem,
   AccordionPanel,
   AccordionTrigger,
-} from "@tasks/_components/ui/accordion";
+} from "../../../../../_components/ui/accordion";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -27,31 +27,31 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
+} from "../../../../../_components/ui/alert-dialog";
+import { Button } from "../../../../../_components/ui/button";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
-import { Separator } from "@tasks/_components/ui/separator";
-import { Switch } from "@tasks/_components/ui/switch";
-import useCreateWorkspaceRole from "@tasks/_hooks/mutations/workspace/use-create-workspace-role";
-import useDeleteWorkspaceRole from "@tasks/_hooks/mutations/workspace/use-delete-workspace-role";
-import useUpdateWorkspaceRole from "@tasks/_hooks/mutations/workspace/use-update-workspace-role";
+} from "../../../../../_components/ui/empty";
+import { Input } from "../../../../../_components/ui/input";
+import { Label } from "../../../../../_components/ui/label";
+import { Separator } from "../../../../../_components/ui/separator";
+import { Switch } from "../../../../../_components/ui/switch";
+import useCreateWorkspaceRole from "../../../../../_hooks/mutations/workspace/use-create-workspace-role";
+import useDeleteWorkspaceRole from "../../../../../_hooks/mutations/workspace/use-delete-workspace-role";
+import useUpdateWorkspaceRole from "../../../../../_hooks/mutations/workspace/use-update-workspace-role";
 import useWorkspaceRoles, {
   type WorkspaceRole,
-} from "@tasks/_hooks/queries/workspace/use-workspace-roles";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsIconTile } from "@tasks/_components/settings/settings-icon-tile";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
+} from "../../../../../_hooks/queries/workspace/use-workspace-roles";
+import { useWorkspacePermission } from "../../../../../_hooks/use-workspace-permission";
+import { toast } from "../../../../../_lib/toast";
+import { SettingsCard } from "../../../../../_components/settings/settings-card";
+import { SettingsIconTile } from "../../../../../_components/settings/settings-icon-tile";
+import { SettingsPage } from "../../../../../_components/settings/settings-page";
+import { SettingsSection } from "../../../../../_components/settings/settings-section";
 
 
 // Every permission that can be saved must also be visible and removable.

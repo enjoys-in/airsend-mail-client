@@ -1,4 +1,4 @@
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
+import { getApiUrl } from "../_fetchers/get-api-url";
 
 export function resolveAvatarSrc(src: string | undefined) {
   if (!src?.startsWith("/api/")) return src;

@@ -1,5 +1,5 @@
-import type { NotificationPreferenceWorkspaceRule } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
-import type { UpsertNotificationWorkspaceRuleRequest } from "@tasks/_fetchers/notification-preferences/upsert-notification-workspace-rule";
+import type { NotificationPreferenceWorkspaceRule } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
+import type { UpsertNotificationWorkspaceRuleRequest } from "../../../../_fetchers/notification-preferences/upsert-notification-workspace-rule";
 import type {
   ChannelAvailabilityMap,
   NotificationChannelId,

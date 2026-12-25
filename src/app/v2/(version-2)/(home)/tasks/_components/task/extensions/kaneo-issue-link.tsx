@@ -1,7 +1,7 @@
 import {
   isValidUrl,
   KaneoIssueLink as KaneoIssueLinkNode,
-} from "@tasks/_packages/editor";
+} from "../../../_packages/editor";
 import { useQuery } from "@tanstack/react-query";
 import type { NodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
@@ -10,9 +10,9 @@ import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@tasks/_components/ui/preview-card";
-import getProject from "@tasks/_fetchers/project/get-project";
-import getTask from "@tasks/_fetchers/task/get-task";
+} from "../../ui/preview-card";
+import getProject from "../../../_fetchers/project/get-project";
+import getTask from "../../../_fetchers/task/get-task";
 
 function parseTaskRouteFromUrl(url: string) {
   try {

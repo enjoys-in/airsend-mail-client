@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import useGetWorkspaces from "@tasks/_hooks/queries/workspace/use-get-workspaces";
-import { useWorkspacesWithPermission } from "@tasks/_hooks/queries/workspace/use-workspaces-with-permission";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import useGetWorkspaces from "../../../_hooks/queries/workspace/use-get-workspaces";
+import { useWorkspacesWithPermission } from "../../../_hooks/queries/workspace/use-workspaces-with-permission";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 const PROJECT_MOVE_TARGET = {
   project: ["create"],

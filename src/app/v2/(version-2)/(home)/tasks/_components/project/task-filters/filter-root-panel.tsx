@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Popover, PopoverContent } from "@tasks/_components/ui/popover";
+import { Popover, PopoverContent } from "../../ui/popover";
 import { type FilterEntry, rootFilterEntries } from "./filter-entries";
 import { FilterListbox } from "./filter-listbox";
 import type { FilterSubject } from "./filter-subject";

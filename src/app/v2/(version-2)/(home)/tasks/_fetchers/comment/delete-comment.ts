@@ -1,6 +1,6 @@
-import { client } from "@tasks/_packages/libs";
+import { client } from "../../_packages/libs";
 import type { InferRequestType } from "hono/client";
-import { HttpError } from "@tasks/_lib/http-error";
+import { HttpError } from "../../_lib/http-error";
 
 export type DeleteCommentRequest = InferRequestType<
   (typeof client)["activity"]["comment"]["$delete"]

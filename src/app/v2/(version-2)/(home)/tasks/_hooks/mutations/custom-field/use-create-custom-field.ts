@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CreateCustomFieldRequest } from "@tasks/_fetchers/custom-field/create-custom-field";
-import createCustomField from "@tasks/_fetchers/custom-field/create-custom-field";
+import type { CreateCustomFieldRequest } from "../../../_fetchers/custom-field/create-custom-field";
+import createCustomField from "../../../_fetchers/custom-field/create-custom-field";
 
 function useCreateCustomField() {
   const queryClient = useQueryClient();

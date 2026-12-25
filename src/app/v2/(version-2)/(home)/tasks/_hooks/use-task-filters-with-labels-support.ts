@@ -1,17 +1,17 @@
 import { useCallback, useMemo } from "react";
-import { countActiveFilters } from "@tasks/_lib/task-filters/count-active-filters";
-import { filterProjectTasks } from "@tasks/_lib/task-filters/filter-project-tasks";
+import { countActiveFilters } from "../_lib/task-filters/count-active-filters";
+import { filterProjectTasks } from "../_lib/task-filters/filter-project-tasks";
 import {
   expandLabelFilter,
   type FilterLabel,
-} from "@tasks/_lib/task-filters/label-groups";
-import { customFieldSubjectId } from "@tasks/_lib/task-filters/filter-subject-id";
-import { setSubjectNegated } from "@tasks/_lib/task-filters/set-subject-negated";
-import { taskMatchesFilters } from "@tasks/_lib/task-filters/task-matches-filters";
-import { toggleFilterValue } from "@tasks/_lib/task-filters/toggle-filter-value";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
+} from "../_lib/task-filters/label-groups";
+import { customFieldSubjectId } from "../_lib/task-filters/filter-subject-id";
+import { setSubjectNegated } from "../_lib/task-filters/set-subject-negated";
+import { taskMatchesFilters } from "../_lib/task-filters/task-matches-filters";
+import { toggleFilterValue } from "../_lib/task-filters/toggle-filter-value";
+import { useUserPreferencesStore } from "../_store/user-preferences";
+import type { ProjectWithTasks } from "../_types/project";
+import type Task from "../_types/task";
 import useGetCachedCustomFieldValues from "./queries/custom-field/use-get-all-custom-field-values-by-project";
 import useGetLabelsByWorkspace from "./queries/label/use-get-labels-by-workspace";
 import type { BoardFilters } from "./use-task-filters";

@@ -1,11 +1,11 @@
 import { MailIcon, SendIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import { Spinner } from "@tasks/_components/ui/spinner";
-import type { AdminSystemStatus } from "@tasks/_fetchers/admin/system-types";
-import useSendAdminTestEmail from "@tasks/_hooks/mutations/admin/use-send-admin-test-email";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import { Spinner } from "../../ui/spinner";
+import type { AdminSystemStatus } from "../../../_fetchers/admin/system-types";
+import useSendAdminTestEmail from "../../../_hooks/mutations/admin/use-send-admin-test-email";
 import { ServiceStatusBadge } from "./service-status-badge";
 import { SystemStatusRow } from "./system-status-row";
 

@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { SyncPreview } from "@tasks/_fetchers/integration-sync/types";
+import type { SyncPreview } from "../_fetchers/integration-sync/types";
 
 export function patchSyncTaskTitles(
   client: QueryClient,

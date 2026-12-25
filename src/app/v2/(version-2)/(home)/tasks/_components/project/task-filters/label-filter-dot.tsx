@@ -1,4 +1,4 @@
-import { resolveLabelColor } from "@tasks/_lib/label-color";
+import { resolveLabelColor } from "../../../_lib/label-color";
 
 export function LabelFilterDot({ color }: { color: string }) {
   return (

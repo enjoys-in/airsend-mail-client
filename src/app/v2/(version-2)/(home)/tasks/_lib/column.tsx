@@ -1,7 +1,7 @@
 import { CheckCircle2, Circle } from "lucide-react";
 import columnIcons, {
   DEFAULT_COLUMN_ICON_NAMES,
-} from "@tasks/_constants/column-icons";
+} from "../_constants/column-icons";
 
 export const getColumnIcon = (
   columnId: string,

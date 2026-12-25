@@ -1,12 +1,12 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { RepositoryPickerMessage } from "@tasks/_components/project/code-hosting/picker/repository-picker-message";
-import { RepositoryPickerRow } from "@tasks/_components/project/code-hosting/picker/repository-picker-row";
-import { RepositoryPickerSkeleton } from "@tasks/_components/project/code-hosting/picker/repository-picker-skeleton";
-import { GithubRepositoryMeta } from "@tasks/_components/project/github-integration/github-repository-meta";
-import { Button } from "@tasks/_components/ui/button";
-import type { GithubRepository } from "@tasks/_fetchers/github-integration/list-repositories";
-import { openExternalWebUrl } from "@tasks/_lib/external-url";
+import { RepositoryPickerMessage } from "../code-hosting/picker/repository-picker-message";
+import { RepositoryPickerRow } from "../code-hosting/picker/repository-picker-row";
+import { RepositoryPickerSkeleton } from "../code-hosting/picker/repository-picker-skeleton";
+import { GithubRepositoryMeta } from "./github-repository-meta";
+import { Button } from "../../ui/button";
+import type { GithubRepository } from "../../../_fetchers/github-integration/list-repositories";
+import { openExternalWebUrl } from "../../../_lib/external-url";
 
 type GithubRepositoryResultsProps = {
   repositories: GithubRepository[];

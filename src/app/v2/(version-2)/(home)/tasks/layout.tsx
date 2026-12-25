@@ -3,10 +3,10 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { createPortal, preload } from "react-dom";
 import { TasksSkeleton } from "@/components/common/tasks-skeleton";
-import TasksApp from "@tasks/_components/providers/tasks-app";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
-import { useTasksSidebarSlot } from "@tasks/_lib/sidebar-slot";
-import { TASKS_CSS_VERSION } from "@tasks/_lib/tasks-css-version";
+import TasksApp from "./_components/providers/tasks-app";
+import { kaneoPortalContainer } from "./_lib/portal-container";
+import { useTasksSidebarSlot } from "./_lib/sidebar-slot";
+import { TASKS_CSS_VERSION } from "./_lib/tasks-css-version";
 
 // Fills the space below the AirSend header (3.5rem on mobile, 3rem from md up, same as the
 // calendar page) so the page never overflows the host's scroll area.

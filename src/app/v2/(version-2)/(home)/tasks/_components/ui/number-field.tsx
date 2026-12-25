@@ -3,8 +3,8 @@
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
-import { Label } from "@tasks/_components/ui/label";
-import { cn } from "@tasks/_lib/cn";
+import { Label } from "./label";
+import { cn } from "../../_lib/cn";
 
 const NumberFieldContext = React.createContext<{
   fieldId: string;

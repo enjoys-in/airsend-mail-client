@@ -1,16 +1,16 @@
 import { CircleAlert } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ImportSourceDefinition } from "@tasks/_components/import/import-source-definitions";
-import { ImportOptionsCard } from "@tasks/_components/import/import-options-card";
-import { ImportProjectOption } from "@tasks/_components/import/import-project-option";
-import { ImportStepLayout } from "@tasks/_components/import/import-step-layout";
-import { IMPORT_UNIT_COPY } from "@tasks/_components/import/import-unit-copy";
-import { SettingsSectionHeader } from "@tasks/_components/settings/settings-section-header";
-import { Alert, AlertDescription } from "@tasks/_components/ui/alert";
-import { Button } from "@tasks/_components/ui/button";
-import { CheckboxGroup } from "@tasks/_components/ui/checkbox-group";
-import type { ImportSourceProject } from "@tasks/_fetchers/import/list-import-source-projects";
+import type { ImportSourceDefinition } from "./import-source-definitions";
+import { ImportOptionsCard } from "./import-options-card";
+import { ImportProjectOption } from "./import-project-option";
+import { ImportStepLayout } from "./import-step-layout";
+import { IMPORT_UNIT_COPY } from "./import-unit-copy";
+import { SettingsSectionHeader } from "../settings/settings-section-header";
+import { Alert, AlertDescription } from "../ui/alert";
+import { Button } from "../ui/button";
+import { CheckboxGroup } from "../ui/checkbox-group";
+import type { ImportSourceProject } from "../../_fetchers/import/list-import-source-projects";
 
 const MAX_IMPORT_PROJECTS = 50;
 

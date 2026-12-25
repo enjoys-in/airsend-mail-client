@@ -1,10 +1,10 @@
 import { CrownIcon, ShieldIcon, UserMinusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { DirectoryAvatar } from "@tasks/_components/admin/directory/directory-avatar";
-import { RowActionsMenu } from "@tasks/_components/settings/row-actions-menu";
-import type { ProjectAccessValue } from "@tasks/_components/team/project-access/project-access-value";
-import { Badge } from "@tasks/_components/ui/badge";
-import type { AdminWorkspaceMember } from "@tasks/_fetchers/admin/workspace-types";
+import { DirectoryAvatar } from "../directory/directory-avatar";
+import { RowActionsMenu } from "../../settings/row-actions-menu";
+import type { ProjectAccessValue } from "../../team/project-access/project-access-value";
+import { Badge } from "../../ui/badge";
+import type { AdminWorkspaceMember } from "../../../_fetchers/admin/workspace-types";
 import { getWorkspaceRoleLabel } from "./get-workspace-role-label";
 import { isWorkspaceOwnerRole } from "./is-workspace-owner-role";
 import { MemberAccessButton } from "./member-access-button";

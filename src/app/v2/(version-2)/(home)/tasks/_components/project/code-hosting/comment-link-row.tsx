@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { IntegrationPanelRow } from "@tasks/_components/project/integrations/panel/integration-panel-row";
-import { Switch } from "@tasks/_components/ui/switch";
+import { IntegrationPanelRow } from "../integrations/panel/integration-panel-row";
+import { Switch } from "../../ui/switch";
 
 type CommentLinkRowProps = {
   title: string;

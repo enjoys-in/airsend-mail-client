@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessVerificationLine } from "@tasks/_components/project/code-hosting/access-verification-line";
-import { isAccessVerified } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { isValidUrl } from "@tasks/_components/project/code-hosting/is-valid-url";
-import { RepositoryChoiceStep } from "@tasks/_components/project/code-hosting/repository-choice-step";
+import { AccessVerificationLine } from "../code-hosting/access-verification-line";
+import { isAccessVerified } from "../code-hosting/access-verification-tone";
+import { isValidUrl } from "../code-hosting/is-valid-url";
+import { RepositoryChoiceStep } from "../code-hosting/repository-choice-step";
 import {
   GITLAB_CLOUD_URL,
   type GitlabTokenType,
   isValidProjectPath,
   normalizeProjectPath,
-} from "@tasks/_components/project/gitlab-integration/gitlab-access";
-import { GitlabProjectPicker } from "@tasks/_components/project/gitlab-integration/gitlab-project-picker";
-import { GitlabSignInStep } from "@tasks/_components/project/gitlab-integration/gitlab-sign-in-step";
-import { useGitlabVerification } from "@tasks/_components/project/gitlab-integration/use-gitlab-verification";
-import { useSaveGitlabIntegration } from "@tasks/_components/project/gitlab-integration/use-save-gitlab-integration";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelFooter } from "@tasks/_components/project/integrations/panel/integration-panel-footer";
-import { IntegrationSteps } from "@tasks/_components/project/integrations/panel/integration-steps";
-import { Button } from "@tasks/_components/ui/button";
+} from "./gitlab-access";
+import { GitlabProjectPicker } from "./gitlab-project-picker";
+import { GitlabSignInStep } from "./gitlab-sign-in-step";
+import { useGitlabVerification } from "./use-gitlab-verification";
+import { useSaveGitlabIntegration } from "./use-save-gitlab-integration";
+import { IntegrationPanel } from "../integrations/panel/integration-panel";
+import { IntegrationPanelFooter } from "../integrations/panel/integration-panel-footer";
+import { IntegrationSteps } from "../integrations/panel/integration-steps";
+import { Button } from "../../ui/button";
 
 type GitlabSetupPanelProps = {
   projectId: string;

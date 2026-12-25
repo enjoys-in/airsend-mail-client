@@ -1,7 +1,7 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
+import { Button } from "../../ui/button";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
 
 export default function WorkspaceCrumbSelect() {
   const { t } = useTranslation();

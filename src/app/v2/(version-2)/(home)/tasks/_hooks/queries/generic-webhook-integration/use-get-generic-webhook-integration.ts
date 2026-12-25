@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getGenericWebhookIntegration from "@tasks/_fetchers/generic-webhook-integration/get-generic-webhook-integration";
+import getGenericWebhookIntegration from "../../../_fetchers/generic-webhook-integration/get-generic-webhook-integration";
 
 function useGetGenericWebhookIntegration(
   projectId: string,

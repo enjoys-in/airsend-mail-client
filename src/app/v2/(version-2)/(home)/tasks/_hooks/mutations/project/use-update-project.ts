@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import updateProject from "@tasks/_fetchers/project/update-project";
+import updateProject from "../../../_fetchers/project/update-project";
 
 function useUpdateProject() {
   return useMutation({

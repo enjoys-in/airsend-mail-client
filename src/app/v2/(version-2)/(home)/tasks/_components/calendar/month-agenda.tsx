@@ -2,8 +2,8 @@ import CalendarSubtasks from "./calendar-subtasks";
 import { isBefore, isToday, startOfToday } from "date-fns";
 import { type JSX, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
-import { formatDate, formatDateShort } from "@tasks/_lib/format";
+import { cn } from "../../_lib/cn";
+import { formatDate, formatDateShort } from "../../_lib/format";
 import {
   type CalendarTask,
   getCalendarTaskStatusClass,

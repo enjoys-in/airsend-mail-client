@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/core";
-import type { uploadTaskImage } from "@tasks/_lib/upload-task-image";
+import type { uploadTaskImage } from "../../_lib/upload-task-image";
 
 export function insertUploadedAsset(
   editor: Editor,

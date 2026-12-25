@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Switch } from "@tasks/_components/ui/switch";
+import { Switch } from "../../../ui/switch";
 
 type DeliveryActiveRowProps = {
   title: string;

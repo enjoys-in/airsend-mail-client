@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import type { ServiceStatus } from "@tasks/_fetchers/admin/system-types";
+import { StatusBadge } from "../../settings/status-badge";
+import type { ServiceStatus } from "../../../_fetchers/admin/system-types";
 import { serviceStatusTone } from "./service-status-tone";
 
 const SERVICE_LABELS = {

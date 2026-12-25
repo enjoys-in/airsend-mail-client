@@ -1,33 +1,33 @@
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { useLocation, useNavigate } from "@tasks/_lib/navigation";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
+import { useLocation, useNavigate } from "../../_lib/navigation";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import MobileProjectNav from "@tasks/_components/common/header/mobile-project-nav";
-import ProjectCrumbSelect from "@tasks/_components/common/header/project-crumb-select";
-import WorkspaceCrumbSelect from "@tasks/_components/common/header/workspace-crumb-select";
-import Layout from "@tasks/_components/common/layout";
-import { ProjectScopeToggle } from "@tasks/_components/project/views/project-scope-toggle";
+import MobileProjectNav from "./header/mobile-project-nav";
+import ProjectCrumbSelect from "./header/project-crumb-select";
+import WorkspaceCrumbSelect from "./header/workspace-crumb-select";
+import Layout from "./layout";
+import { ProjectScopeToggle } from "../project/views/project-scope-toggle";
 import {
   PROJECT_ROUTE_PATHS,
   type ProjectRoute,
   resolveProjectView,
-} from "@tasks/_components/project/views/project-views";
-import { useGoToProjectView } from "@tasks/_components/project/views/use-go-to-project-view";
-import { useProjectViewShortcuts } from "@tasks/_components/project/views/use-project-view-shortcuts";
-import CreateProjectModal from "@tasks/_components/shared/modals/create-project-modal";
-import { SidebarTrigger } from "@tasks/_components/ui/sidebar";
+} from "../project/views/project-views";
+import { useGoToProjectView } from "../project/views/use-go-to-project-view";
+import { useProjectViewShortcuts } from "../project/views/use-project-view-shortcuts";
+import CreateProjectModal from "../shared/modals/create-project-modal";
+import { SidebarTrigger } from "../ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import { useProjectWebSocket } from "@tasks/_hooks/use-project-websocket";
-import { cn } from "@tasks/_lib/cn";
-import { getProjectUnavailableReason } from "@tasks/_lib/project-unavailable-reason";
-import { useBackgroundStore } from "@tasks/_store/background";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+} from "../ui/tooltip";
+import useGetProject from "../../_hooks/queries/project/use-get-project";
+import { useProjectWebSocket } from "../../_hooks/use-project-websocket";
+import { cn } from "../../_lib/cn";
+import { getProjectUnavailableReason } from "../../_lib/project-unavailable-reason";
+import { useBackgroundStore } from "../../_store/background";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 import ProjectUnavailable from "./project-unavailable";
 
 type ProjectLayoutProps = {

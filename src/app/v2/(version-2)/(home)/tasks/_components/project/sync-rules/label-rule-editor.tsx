@@ -1,18 +1,18 @@
 import { Plus, X } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Checkbox } from "@tasks/_components/ui/checkbox";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
+import { Button } from "../../ui/button";
+import { Checkbox } from "../../ui/checkbox";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
-import type { LabelRule, SyncPreview } from "@tasks/_fetchers/integration-sync/types";
+} from "../../ui/select";
+import type { LabelRule, SyncPreview } from "../../../_fetchers/integration-sync/types";
 
 export function LabelRuleEditor({
   direction,

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { authClient } from "@tasks/_lib/auth-client";
+import useAuth from "../../_components/providers/auth-provider/hooks/use-auth";
+import { authClient } from "../../_lib/auth-client";
 
 function useListAccounts() {
   const { user } = useAuth();

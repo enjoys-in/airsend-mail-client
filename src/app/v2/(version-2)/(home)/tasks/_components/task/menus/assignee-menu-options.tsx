@@ -1,7 +1,7 @@
-import type { OptionMenuItem } from "@tasks/_components/common/option-menu/option-menu-item";
-import { UnassignedAvatar } from "@tasks/_components/common/unassigned-avatar";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { getInitials } from "@tasks/_lib/get-initials";
+import type { OptionMenuItem } from "../../common/option-menu/option-menu-item";
+import { UnassignedAvatar } from "../../common/unassigned-avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { getInitials } from "../../../_lib/get-initials";
 
 type AssignableMember = {
   id: string;

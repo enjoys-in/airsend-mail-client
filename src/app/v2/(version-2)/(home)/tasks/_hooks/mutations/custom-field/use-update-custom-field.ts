@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateCustomField, {
   type UpdateCustomFieldRequest,
-} from "@tasks/_fetchers/custom-field/update-custom-field";
+} from "../../../_fetchers/custom-field/update-custom-field";
 
 function useUpdateCustomField(projectId: string) {
   const queryClient = useQueryClient();

@@ -1,4 +1,4 @@
-import { tokenFingerprint } from "@tasks/_lib/token-fingerprint";
+import { tokenFingerprint } from "../../../_lib/token-fingerprint";
 
 export type GitlabTokenType = "private" | "bearer";
 

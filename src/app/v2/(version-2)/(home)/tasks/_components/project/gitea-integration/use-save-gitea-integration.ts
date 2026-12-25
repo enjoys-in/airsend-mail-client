@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { isAccessVerified } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import type { GiteaAccess } from "@tasks/_components/project/gitea-integration/gitea-access";
+import { isAccessVerified } from "../code-hosting/access-verification-tone";
+import type { GiteaAccess } from "./gitea-access";
 import {
   useCreateGiteaIntegration,
   useVerifyGiteaAccess,
-} from "@tasks/_hooks/mutations/gitea-integration/use-create-gitea-integration";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../_hooks/mutations/gitea-integration/use-create-gitea-integration";
+import { toast } from "../../../_lib/toast";
 
 export function useSaveGiteaIntegration(projectId: string) {
   const { t } = useTranslation();

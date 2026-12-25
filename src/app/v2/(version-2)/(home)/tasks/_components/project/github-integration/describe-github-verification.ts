@@ -1,4 +1,4 @@
-import type { VerifyGithubInstallationResponse } from "@tasks/_fetchers/github-integration/verify-github-installation";
+import type { VerifyGithubInstallationResponse } from "../../../_fetchers/github-integration/verify-github-installation";
 
 export type GithubVerificationOutcome =
   | { kind: "ready" }

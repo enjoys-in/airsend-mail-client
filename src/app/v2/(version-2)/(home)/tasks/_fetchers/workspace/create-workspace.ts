@@ -1,8 +1,8 @@
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../_lib/auth-client";
 import {
   createUniqueWorkspaceSlug,
   isWorkspaceSlugCollisionError,
-} from "@tasks/_lib/utils/create-workspace-slug";
+} from "../../_lib/utils/create-workspace-slug";
 
 export type CreateWorkspaceRequest = {
   name: string;

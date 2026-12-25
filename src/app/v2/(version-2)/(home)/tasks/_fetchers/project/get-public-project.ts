@@ -1,7 +1,7 @@
-import { client } from "@tasks/_packages/libs";
+import { client } from "../../_packages/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
-import { loadBoardPages } from "@tasks/_fetchers/task/load-board-pages";
-import { HttpError } from "@tasks/_lib/http-error";
+import { loadBoardPages } from "../task/load-board-pages";
+import { HttpError } from "../../_lib/http-error";
 export type GetPublicProjectRequest = InferRequestType<
   (typeof client)["public-project"][":id"]["$get"]
 >["param"];

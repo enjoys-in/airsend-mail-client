@@ -1,19 +1,19 @@
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../_lib/navigation";
 import { Globe, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { PublicLinkUrlRow } from "@tasks/_components/settings/project-visibility/public-link-url-row";
-import { useCanShareProject } from "@tasks/_components/settings/project-visibility/use-can-share-project";
-import { useToggleProjectPublic } from "@tasks/_components/settings/project-visibility/use-toggle-project-public";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsNote } from "@tasks/_components/settings/settings-note";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { Switch } from "@tasks/_components/ui/switch";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
+import PageTitle from "../../page-title";
+import { PublicLinkUrlRow } from "./public-link-url-row";
+import { useCanShareProject } from "./use-can-share-project";
+import { useToggleProjectPublic } from "./use-toggle-project-public";
+import { SettingsCard } from "../settings-card";
+import { SettingsNote } from "../settings-note";
+import { SettingsPage } from "../settings-page";
+import { SettingsRow } from "../settings-row";
+import { SettingsSection } from "../settings-section";
+import { StatusBadge } from "../status-badge";
+import { Switch } from "../../ui/switch";
+import useGetProject from "../../../_hooks/queries/project/use-get-project";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
 
 export function ProjectVisibilityPage() {
   const { t } = useTranslation();

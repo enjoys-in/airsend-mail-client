@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 import { sectionIdClass, sectionRowClass } from "./section-row-class";
 
 type TaskReferenceRowProps = ComponentProps<"div"> & {

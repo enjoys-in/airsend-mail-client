@@ -1,15 +1,15 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CustomFieldList } from "@tasks/_components/project/custom-fields/custom-field-list";
-import { CustomFieldDialog } from "@tasks/_components/project/custom-fields/field-dialog/custom-field-dialog";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+import { CustomFieldList } from "./custom-field-list";
+import { CustomFieldDialog } from "./field-dialog/custom-field-dialog";
+import type { CustomFieldDefinition } from "./types";
+import { SettingsPage } from "../../settings/settings-page";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import useGetProject from "../../../_hooks/queries/project/use-get-project";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
 
 type CustomFieldsPageProps = {
   projectId: string;

@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { Badge } from "@tasks/_components/ui/badge";
-import { Checkbox } from "@tasks/_components/ui/checkbox";
-import { CheckboxGroup } from "@tasks/_components/ui/checkbox-group";
-import { Field, FieldError } from "@tasks/_components/ui/field";
-import { Fieldset, FieldsetLegend } from "@tasks/_components/ui/fieldset";
-import { Label } from "@tasks/_components/ui/label";
-import { Radio, RadioGroup } from "@tasks/_components/ui/radio-group";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
+import { Badge } from "../ui/badge";
+import { Checkbox } from "../ui/checkbox";
+import { CheckboxGroup } from "../ui/checkbox-group";
+import { Field, FieldError } from "../ui/field";
+import { Fieldset, FieldsetLegend } from "../ui/fieldset";
+import { Label } from "../ui/label";
+import { Radio, RadioGroup } from "../ui/radio-group";
+import { Skeleton } from "../ui/skeleton";
 import type { ProjectAccessValue } from "./project-access/project-access-value";
 
 type Props = {

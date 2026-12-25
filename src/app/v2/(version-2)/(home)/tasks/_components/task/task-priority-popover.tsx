@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { OptionMenu } from "@tasks/_components/common/option-menu/option-menu";
+import { OptionMenu } from "../common/option-menu/option-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { useUpdateTaskPriority } from "@tasks/_hooks/mutations/task/use-update-task-status-priority";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { getPriorityLabel } from "@tasks/_lib/i18n/domain";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
+} from "../ui/popover";
+import { useUpdateTaskPriority } from "../../_hooks/mutations/task/use-update-task-status-priority";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { getPriorityLabel } from "../../_lib/i18n/domain";
+import { getPriorityIcon } from "../../_lib/priority";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
 
 type TaskPriorityPopoverProps = {
   task: Task;

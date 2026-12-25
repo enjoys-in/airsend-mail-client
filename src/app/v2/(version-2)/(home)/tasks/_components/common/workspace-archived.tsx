@@ -1,8 +1,8 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { ArchiveIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { Button } from "@tasks/_components/ui/button";
+import PageTitle from "../page-title";
+import { Button } from "../ui/button";
 import {
   Empty,
   EmptyContent,
@@ -10,8 +10,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
+} from "../ui/empty";
+import useAdminAccess from "../../_hooks/queries/admin/use-admin-access";
 
 /** Shown in place of a workspace an instance administrator archived. */
 export default function WorkspaceArchived() {

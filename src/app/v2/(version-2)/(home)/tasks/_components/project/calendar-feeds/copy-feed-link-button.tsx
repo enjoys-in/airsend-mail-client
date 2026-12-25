@@ -1,9 +1,9 @@
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { copyToClipboard } from "@tasks/_lib/copy-to-clipboard";
-import { toast } from "@tasks/_lib/toast";
+import { Button } from "../../ui/button";
+import { copyToClipboard } from "../../../_lib/copy-to-clipboard";
+import { toast } from "../../../_lib/toast";
 
 const COPIED_RESET_MS = 2000;
 

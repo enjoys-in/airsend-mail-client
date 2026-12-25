@@ -1,13 +1,13 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldDescribedBy } from "@tasks/_components/import/connect-forms/field-ids";
-import { Button } from "@tasks/_components/ui/button";
+import { fieldDescribedBy } from "./field-ids";
+import { Button } from "../../ui/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@tasks/_components/ui/input-group";
+} from "../../ui/input-group";
 
 type SecretInputProps = {
   id: string;

@@ -1,15 +1,15 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { useInstanceRoleLabel } from "@tasks/_components/admin/user-management/use-instance-role-label";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Label } from "@tasks/_components/ui/label";
+import { useInstanceRoleLabel } from "../user-management/use-instance-role-label";
+import { SettingsRow } from "../../settings/settings-row";
+import { Label } from "../../ui/label";
 import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 
 type DefaultRoleRowProps = {
   value: string;

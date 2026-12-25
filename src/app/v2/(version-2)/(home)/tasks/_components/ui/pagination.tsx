@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
-import { type Button, buttonVariants } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
+import { type Button, buttonVariants } from "./button";
+import { cn } from "../../_lib/cn";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   const { t } = useTranslation();

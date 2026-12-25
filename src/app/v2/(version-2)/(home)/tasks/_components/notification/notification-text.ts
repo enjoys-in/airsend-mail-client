@@ -1,5 +1,5 @@
-import { getStatusLabel } from "@tasks/_lib/i18n/domain";
-import type { Notification } from "@tasks/_types/notification";
+import { getStatusLabel } from "../../_lib/i18n/domain";
+import type { Notification } from "../../_types/notification";
 
 export function getEventDataRecord(
   eventData: unknown,

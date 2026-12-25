@@ -1,15 +1,15 @@
 "use client";
 
-import { Link, useNavigate, useParams } from "@tasks/_lib/navigation";
+import { Link, useNavigate, useParams } from "../../../../../_lib/navigation";
 import { ArrowLeft, Loader2, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import WorkspaceLayout from "@tasks/_components/common/workspace-layout";
-import PageTitle from "@tasks/_components/page-title";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import useGlobalSearch from "@tasks/_hooks/queries/search/use-global-search";
-import { getPriorityIcon } from "@tasks/_lib/priority";
+import WorkspaceLayout from "../../../../../_components/common/workspace-layout";
+import PageTitle from "../../../../../_components/page-title";
+import { Button } from "../../../../../_components/ui/button";
+import { Input } from "../../../../../_components/ui/input";
+import useGlobalSearch from "../../../../../_hooks/queries/search/use-global-search";
+import { getPriorityIcon } from "../../../../../_lib/priority";
 
 
 export default function SearchComponent() {

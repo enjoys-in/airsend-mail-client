@@ -1,5 +1,5 @@
-import { LabelDot } from "@tasks/_components/settings/labels/label-dot";
-import { cn } from "@tasks/_lib/cn";
+import { LabelDot } from "./label-dot";
+import { cn } from "../../../_lib/cn";
 
 type LabelPillProps = {
   name: string;

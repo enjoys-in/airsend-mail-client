@@ -1,5 +1,5 @@
 import i18n from "i18next";
-import { DEFAULT_COLUMNS } from "@tasks/_constants/columns";
+import { DEFAULT_COLUMNS } from "../../_constants/columns";
 
 export function getStatusLabel(status: string) {
   return i18n.t(`tasks:status.${status}`, {

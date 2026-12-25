@@ -1,9 +1,9 @@
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import type { BillingIntervalKey, BillingPlan } from "@tasks/_constants/billing";
-import { getPlanPrice } from "@tasks/_lib/billing";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../ui/button";
+import type { BillingIntervalKey, BillingPlan } from "../../_constants/billing";
+import { getPlanPrice } from "../../_lib/billing";
+import { cn } from "../../_lib/cn";
 
 type PlanCardProps = {
   plan: BillingPlan;

@@ -1,9 +1,9 @@
-import { CheckingLine } from "@tasks/_components/project/code-hosting/checking-line";
+import { CheckingLine } from "./checking-line";
 import {
   type AccessVerificationResult,
   accessVerificationTone,
-} from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { IntegrationCheckLine } from "@tasks/_components/project/integrations/panel/integration-check-line";
+} from "./access-verification-tone";
+import { IntegrationCheckLine } from "../integrations/panel/integration-check-line";
 
 type AccessVerificationLineProps = {
   checking: boolean;

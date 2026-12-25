@@ -1,16 +1,16 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ColumnIconPicker } from "@tasks/_components/project/columns/column-icon-picker";
-import type { ProjectColumn } from "@tasks/_components/project/columns/types";
-import { InlineNameInput } from "@tasks/_components/project/inline-name-input";
-import { DragHandle } from "@tasks/_components/project/sortable/drag-handle";
-import { useSortableRow } from "@tasks/_components/project/sortable/use-sortable-row";
-import { Button } from "@tasks/_components/ui/button";
-import { Switch } from "@tasks/_components/ui/switch";
-import { DEFAULT_COLUMN_ICON_NAMES } from "@tasks/_constants/column-icons";
-import { cn } from "@tasks/_lib/cn";
-import { getColumnIcon } from "@tasks/_lib/column";
+import { ColumnIconPicker } from "./column-icon-picker";
+import type { ProjectColumn } from "./types";
+import { InlineNameInput } from "../inline-name-input";
+import { DragHandle } from "../sortable/drag-handle";
+import { useSortableRow } from "../sortable/use-sortable-row";
+import { Button } from "../../ui/button";
+import { Switch } from "../../ui/switch";
+import { DEFAULT_COLUMN_ICON_NAMES } from "../../../_constants/column-icons";
+import { cn } from "../../../_lib/cn";
+import { getColumnIcon } from "../../../_lib/column";
 
 type ColumnRowProps = {
   column: ProjectColumn;

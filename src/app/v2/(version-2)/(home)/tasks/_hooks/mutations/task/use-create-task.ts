@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { invalidateMyWork } from "@tasks/_lib/invalidate-my-work";
+import { invalidateMyWork } from "../../../_lib/invalidate-my-work";
 import createTask, {
   type CreateTaskRequest,
-} from "@tasks/_fetchers/task/create-task";
-import { trackFirstTask } from "@tasks/_lib/analytics/activation";
+} from "../../../_fetchers/task/create-task";
+import { trackFirstTask } from "../../../_lib/analytics/activation";
 
 function useCreateTask() {
   const queryClient = useQueryClient();

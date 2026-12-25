@@ -1,8 +1,8 @@
 import { CheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { GithubLinkAccountButton } from "@tasks/_components/project/github-integration/github-link-account-button";
-import { IntegrationStep } from "@tasks/_components/project/integrations/panel/integration-step";
-import type { GitHubAppInfo } from "@tasks/_fetchers/github-integration/get-app-info";
+import { GithubLinkAccountButton } from "./github-link-account-button";
+import { IntegrationStep } from "../integrations/panel/integration-step";
+import type { GitHubAppInfo } from "../../../_fetchers/github-integration/get-app-info";
 
 type GithubAccountStepProps = {
   appInfo: GitHubAppInfo | undefined;

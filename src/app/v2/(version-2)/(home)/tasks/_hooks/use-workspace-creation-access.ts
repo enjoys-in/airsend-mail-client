@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import { authClient } from "@tasks/_lib/auth-client";
-import { hasInstanceAdminRole } from "@tasks/_lib/instance-admin";
+import useAuth from "../_components/providers/auth-provider/hooks/use-auth";
+import useGetConfig from "./queries/config/use-get-config";
+import { authClient } from "../_lib/auth-client";
+import { hasInstanceAdminRole } from "../_lib/instance-admin";
 
 // "stale" is a refresh that failed: the cached role is all there is.
 type RoleStatus = "pending" | "fresh" | "stale";

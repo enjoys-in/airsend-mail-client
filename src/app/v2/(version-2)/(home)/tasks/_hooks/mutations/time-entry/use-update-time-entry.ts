@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type getTimeEntriesByTaskId from "@tasks/_fetchers/time-entry/get-time-entries";
+import type getTimeEntriesByTaskId from "../../../_fetchers/time-entry/get-time-entries";
 import updateTimeEntry, {
   type UpdateTimeEntryRequest,
-} from "@tasks/_fetchers/time-entry/update-time-entry";
+} from "../../../_fetchers/time-entry/update-time-entry";
 
 function useUpdateTimeEntry(taskId: string) {
   const queryClient = useQueryClient();

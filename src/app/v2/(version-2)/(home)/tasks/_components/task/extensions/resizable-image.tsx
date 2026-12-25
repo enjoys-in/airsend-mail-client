@@ -1,4 +1,4 @@
-import { KaneoImage, parseWidth } from "@tasks/_packages/editor";
+import { KaneoImage, parseWidth } from "../../../_packages/editor";
 import type { NodeViewProps } from "@tiptap/react";
 import {
   NodeViewWrapper,
@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 
 const MIN_WIDTH = 80;
 const RESIZE_STEP = 16;

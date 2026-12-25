@@ -1,1 +1,1 @@
-export { GenericWebhookIntegrationSettings } from "@tasks/_components/project/integrations/generic-webhook/generic-webhook-integration-settings";
+export { GenericWebhookIntegrationSettings } from "./integrations/generic-webhook/generic-webhook-integration-settings";

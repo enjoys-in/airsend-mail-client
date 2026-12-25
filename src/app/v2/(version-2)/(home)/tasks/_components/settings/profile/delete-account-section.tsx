@@ -1,20 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../_lib/navigation";
 import { Trash2Icon } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isDeleteConfirmationValid } from "@tasks/_components/settings/profile/is-delete-confirmation-valid";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
+import { isDeleteConfirmationValid } from "./is-delete-confirmation-valid";
+import { ConfirmDialog } from "../confirm-dialog";
+import { SettingsCard } from "../settings-card";
+import { SettingsRow } from "../settings-row";
+import { SettingsSection } from "../settings-section";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
 import useDeleteAccount, {
   SESSION_TOO_OLD,
-} from "@tasks/_hooks/mutations/use-delete-account";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../_hooks/mutations/use-delete-account";
+import { toast } from "../../../_lib/toast";
 
 type DeleteAccountSectionProps = {
   email: string | undefined;

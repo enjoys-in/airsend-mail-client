@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import TaskLabelsPopover from "@tasks/_components/task/task-labels-popover";
-import { cn } from "@tasks/_lib/cn";
-import { localeCompareSort } from "@tasks/_lib/format";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
-import type Task from "@tasks/_types/task";
+import TaskLabelsPopover from "../task/task-labels-popover";
+import { cn } from "../../_lib/cn";
+import { localeCompareSort } from "../../_lib/format";
+import { resolveLabelColor } from "../../_lib/label-color";
+import type Task from "../../_types/task";
 import { stopCardEvents } from "./stop-card-events";
 import { taskChipClass } from "./task-chip-class";
 

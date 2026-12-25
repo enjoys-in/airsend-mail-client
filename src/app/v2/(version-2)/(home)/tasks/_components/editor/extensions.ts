@@ -1,12 +1,12 @@
-import { createBaseExtensions } from "@tasks/_packages/editor";
+import { createBaseExtensions } from "../../_packages/editor";
 import type { AnyExtension } from "@tiptap/core";
 import type { Highlighter } from "shiki";
-import { AttachmentCard } from "@tasks/_components/task/extensions/attachment-card";
-import { EmbedBlock } from "@tasks/_components/task/extensions/embed-block";
-import { KaneoIssueLink } from "@tasks/_components/task/extensions/kaneo-issue-link";
-import { MermaidBlock } from "@tasks/_components/task/extensions/mermaid-block";
-import { ShikiCodeBlock } from "@tasks/_components/task/extensions/shiki-code-block";
-import { TaskItemWithCheckbox } from "@tasks/_components/task/extensions/task-item-with-checkbox";
+import { AttachmentCard } from "../task/extensions/attachment-card";
+import { EmbedBlock } from "../task/extensions/embed-block";
+import { KaneoIssueLink } from "../task/extensions/kaneo-issue-link";
+import { MermaidBlock } from "../task/extensions/mermaid-block";
+import { ShikiCodeBlock } from "../task/extensions/shiki-code-block";
+import { TaskItemWithCheckbox } from "../task/extensions/task-item-with-checkbox";
 import { EditorKeymap } from "./editor-keymap";
 import { detectCodeLanguage } from "./detect-code-language";
 

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Switch } from "@tasks/_components/ui/switch";
+import { SettingsRow } from "../../settings-row";
+import { Switch } from "../../../ui/switch";
 import {
   getLeadTimeMax,
   getValidLeadTimeMinutes,

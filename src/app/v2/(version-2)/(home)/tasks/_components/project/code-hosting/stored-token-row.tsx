@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { IntegrationPanelRow } from "@tasks/_components/project/integrations/panel/integration-panel-row";
-import { Button } from "@tasks/_components/ui/button";
+import { IntegrationPanelRow } from "../integrations/panel/integration-panel-row";
+import { Button } from "../../ui/button";
 
 type StoredTokenRowProps = {
   maskedToken: string | null | undefined;

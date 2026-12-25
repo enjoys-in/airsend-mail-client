@@ -1,19 +1,19 @@
 import { KeyRoundIcon, LockIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiKeyCreatedDialog } from "@tasks/_components/settings/api-keys/api-key-created-dialog";
-import type { ApiKeyItem } from "@tasks/_components/settings/api-keys/api-key-item";
-import { ApiKeyRow } from "@tasks/_components/settings/api-keys/api-key-row";
-import { CreateApiKeyDialog } from "@tasks/_components/settings/api-keys/create-api-key-dialog";
-import { DeleteApiKeyDialog } from "@tasks/_components/settings/api-keys/delete-api-key-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { SettingsNote } from "@tasks/_components/settings/settings-note";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import useGetApiKeys from "@tasks/_hooks/queries/use-get-api-keys";
+import { ApiKeyCreatedDialog } from "./api-key-created-dialog";
+import type { ApiKeyItem } from "./api-key-item";
+import { ApiKeyRow } from "./api-key-row";
+import { CreateApiKeyDialog } from "./create-api-key-dialog";
+import { DeleteApiKeyDialog } from "./delete-api-key-dialog";
+import { SettingsCard } from "../settings-card";
+import { SettingsEmpty } from "../settings-empty";
+import { SettingsNote } from "../settings-note";
+import { SettingsPage } from "../settings-page";
+import { SettingsRowsSkeleton } from "../settings-rows-skeleton";
+import { SettingsSection } from "../settings-section";
+import { Button } from "../../ui/button";
+import useGetApiKeys from "../../../_hooks/queries/use-get-api-keys";
 
 export function ApiKeysSettings() {
   const { t } = useTranslation();

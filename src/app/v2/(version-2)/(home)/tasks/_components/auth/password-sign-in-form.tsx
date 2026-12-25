@@ -1,10 +1,10 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import {
   Form,
   FormControl,
@@ -12,10 +12,10 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@tasks/_components/ui/form";
-import { Input } from "@tasks/_components/ui/input";
-import { authClient } from "@tasks/_lib/auth-client";
-import { toast } from "@tasks/_lib/toast";
+} from "../ui/form";
+import { Input } from "../ui/input";
+import { authClient } from "../../_lib/auth-client";
+import { toast } from "../../_lib/toast";
 import { AuthCaptcha } from "./auth-captcha";
 import {
   authFieldClassName,

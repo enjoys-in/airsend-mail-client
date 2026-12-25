@@ -1,12 +1,12 @@
 import { isBefore, isSameDay, startOfDay } from "date-fns";
 import { Calendar, CalendarDays, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { MonthGrid } from "@tasks/_components/common/date-picker/month-grid";
+import { MonthGrid } from "../../common/date-picker/month-grid";
 import {
   formatPickerDay,
   QUICK_DATE_LABEL_KEYS,
-} from "@tasks/_components/common/date-picker/quick-date-labels";
-import { getQuickDates } from "@tasks/_components/common/date-picker/quick-dates";
+} from "../../common/date-picker/quick-date-labels";
+import { getQuickDates } from "../../common/date-picker/quick-dates";
 import {
   ContextMenuCheckboxItem,
   ContextMenuItem,
@@ -14,11 +14,11 @@ import {
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
-} from "@tasks/_components/ui/context-menu";
-import { useUpdateTaskDueDate } from "@tasks/_hooks/mutations/task/use-update-task-due-date";
-import { toast } from "@tasks/_lib/toast";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
-import type Task from "@tasks/_types/task";
+} from "../../ui/context-menu";
+import { useUpdateTaskDueDate } from "../../../_hooks/mutations/task/use-update-task-due-date";
+import { toast } from "../../../_lib/toast";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
+import type Task from "../../../_types/task";
 
 export function DueDateSubmenu({ task }: { task: Task }) {
   const { t } = useTranslation();

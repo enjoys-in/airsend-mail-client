@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { updateAdminSettings } from "@tasks/_fetchers/admin/update-admin-settings";
-import { ADMIN_SETTINGS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-settings";
-import { ADMIN_SYSTEM_STATUS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-system-status";
-import { configQueryOptions } from "@tasks/_hooks/queries/config/use-get-config";
-import { toast } from "@tasks/_lib/toast";
+import { updateAdminSettings } from "../../../_fetchers/admin/update-admin-settings";
+import { ADMIN_SETTINGS_QUERY_KEY } from "../../queries/admin/use-admin-settings";
+import { ADMIN_SYSTEM_STATUS_QUERY_KEY } from "../../queries/admin/use-admin-system-status";
+import { configQueryOptions } from "../../queries/config/use-get-config";
+import { toast } from "../../../_lib/toast";
 
 function useUpdateAdminSettings() {
   const { t } = useTranslation();

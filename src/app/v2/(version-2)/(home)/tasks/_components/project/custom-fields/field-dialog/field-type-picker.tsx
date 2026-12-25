@@ -1,8 +1,8 @@
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { useTranslation } from "react-i18next";
-import { FIELD_KINDS } from "@tasks/_components/project/custom-fields/field-kinds";
-import type { FieldKind } from "@tasks/_components/project/custom-fields/types";
-import { RadioGroup } from "@tasks/_components/ui/radio-group";
+import { FIELD_KINDS } from "../field-kinds";
+import type { FieldKind } from "../types";
+import { RadioGroup } from "../../../ui/radio-group";
 
 type FieldTypePickerProps = {
   value: FieldKind;

@@ -1,4 +1,4 @@
-import { type AppLocale, supportedLocales } from "@tasks/_i18n/resources";
+import { type AppLocale, supportedLocales } from "../../_i18n/resources";
 
 export function getLocaleLabel(locale: AppLocale) {
   try {

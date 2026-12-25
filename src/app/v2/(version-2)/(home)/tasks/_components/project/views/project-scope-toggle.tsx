@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 import { ProjectScopeLink } from "./project-scope-link";
 import { type ProjectView, tasksViewFor } from "./project-views";
 

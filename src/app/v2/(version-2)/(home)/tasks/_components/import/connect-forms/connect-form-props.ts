@@ -1,4 +1,4 @@
-import type { ImportConnectValues } from "@tasks/_components/import/connect-values";
+import type { ImportConnectValues } from "../connect-values";
 
 export type ConnectFormProps = {
   values: ImportConnectValues;

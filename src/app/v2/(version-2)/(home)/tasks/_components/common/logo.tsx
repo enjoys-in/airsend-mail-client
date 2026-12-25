@@ -1,5 +1,5 @@
-import { Link } from "@tasks/_lib/navigation";
-import useProjectStore from "@tasks/_store/project";
+import { Link } from "../../_lib/navigation";
+import useProjectStore from "../../_store/project";
 
 type LogoProps = {
   className?: string;

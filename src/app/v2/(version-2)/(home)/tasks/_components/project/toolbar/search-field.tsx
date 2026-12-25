@@ -1,9 +1,9 @@
 import { Search, X } from "lucide-react";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { cn } from "../../../_lib/cn";
 
 type SearchFieldProps = {
   ref?: Ref<HTMLInputElement>;

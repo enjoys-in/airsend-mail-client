@@ -1,13 +1,13 @@
 import type { ComponentType } from "react";
-import type { ImportUnit } from "@tasks/_components/import/import-unit-copy";
-import { JiraLogo } from "@tasks/_components/import/source-logos/jira-logo";
-import { KaneoLogo } from "@tasks/_components/import/source-logos/kaneo-logo";
-import { LinearLogo } from "@tasks/_components/import/source-logos/linear-logo";
-import { PlaneLogo } from "@tasks/_components/import/source-logos/plane-logo";
-import { PlankaLogo } from "@tasks/_components/import/source-logos/planka-logo";
-import type { SourceLogoProps } from "@tasks/_components/import/source-logos/source-logo-size";
-import { TrelloLogo } from "@tasks/_components/import/source-logos/trello-logo";
-import type { ImportConnection } from "@tasks/_fetchers/import/list-import-source-projects";
+import type { ImportUnit } from "./import-unit-copy";
+import { JiraLogo } from "./source-logos/jira-logo";
+import { KaneoLogo } from "./source-logos/kaneo-logo";
+import { LinearLogo } from "./source-logos/linear-logo";
+import { PlaneLogo } from "./source-logos/plane-logo";
+import { PlankaLogo } from "./source-logos/planka-logo";
+import type { SourceLogoProps } from "./source-logos/source-logo-size";
+import { TrelloLogo } from "./source-logos/trello-logo";
+import type { ImportConnection } from "../../_fetchers/import/list-import-source-projects";
 
 // The API still accepts the pre-rename "kaneo" as an alias of "airsend"; the UI only uses "airsend".
 export type ImportSourceId = Exclude<ImportConnection["source"], "kaneo">;

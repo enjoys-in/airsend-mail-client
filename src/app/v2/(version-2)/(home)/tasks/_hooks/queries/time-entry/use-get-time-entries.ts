@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getTimeEntriesByTaskId from "@tasks/_fetchers/time-entry/get-time-entries";
+import getTimeEntriesByTaskId from "../../../_fetchers/time-entry/get-time-entries";
 
 function useGetTimeEntriesByTaskId(taskId: string) {
   return useQuery({

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import { ReadySummaryRow } from "./ready-summary-row";
 
 type ReadyStepProps = {

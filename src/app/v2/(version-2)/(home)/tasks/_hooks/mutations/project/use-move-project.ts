@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import moveProject from "@tasks/_fetchers/project/move-project";
+import moveProject from "../../../_fetchers/project/move-project";
 
 function useMoveProject() {
   const queryClient = useQueryClient();

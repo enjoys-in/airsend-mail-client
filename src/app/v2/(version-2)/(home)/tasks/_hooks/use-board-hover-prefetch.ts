@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { usePrefetch } from "@tasks/_lib/navigation";
+import { usePrefetch } from "../_lib/navigation";
 import { type PointerEvent, useEffect, useRef } from "react";
-import { prefetchBoard } from "@tasks/_hooks/queries/task/prefetch-board";
+import { prefetchBoard } from "./queries/task/prefetch-board";
 
 const HOVER_DELAY_MS = 120;
 

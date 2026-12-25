@@ -1,4 +1,4 @@
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (

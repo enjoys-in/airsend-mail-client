@@ -1,8 +1,8 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { FolderXIcon, LockIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { Button } from "@tasks/_components/ui/button";
+import PageTitle from "../page-title";
+import { Button } from "../ui/button";
 import {
   Empty,
   EmptyContent,
@@ -10,8 +10,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
-import type { ProjectUnavailableReason } from "@tasks/_lib/project-unavailable-reason";
+} from "../ui/empty";
+import type { ProjectUnavailableReason } from "../../_lib/project-unavailable-reason";
 
 type Props = {
   reason: ProjectUnavailableReason;

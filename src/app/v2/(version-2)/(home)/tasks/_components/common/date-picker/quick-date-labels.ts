@@ -1,4 +1,4 @@
-import { formatDate } from "@tasks/_lib/format";
+import { formatDate } from "../../../_lib/format";
 import type { QuickDateId } from "./quick-dates";
 
 export const QUICK_DATE_LABEL_KEYS: Record<QuickDateId, string> = {

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getInvitationDetails } from "@tasks/_fetchers/invitation/get-invitation-details";
+import { getInvitationDetails } from "../../../_fetchers/invitation/get-invitation-details";
 
 export function useGetInvitationDetails(invitationId: string | undefined) {
   return useQuery({

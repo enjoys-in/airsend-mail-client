@@ -1,9 +1,9 @@
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessVerificationLine } from "@tasks/_components/project/code-hosting/access-verification-line";
-import type { AccessVerificationResult } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
+import { AccessVerificationLine } from "./access-verification-line";
+import type { AccessVerificationResult } from "./access-verification-tone";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
 
 type ChangeTokenFormProps = {
   token: string;

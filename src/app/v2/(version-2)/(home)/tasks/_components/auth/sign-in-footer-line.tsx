@@ -1,4 +1,4 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { useTranslation } from "react-i18next";
 import { authLinkClassName } from "./auth-link-class";
 import type { SignInFooter } from "./auth-methods";

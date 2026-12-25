@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { shouldLeaveOnEscape } from "@tasks/_components/settings/nav/should-leave-on-escape";
+import { shouldLeaveOnEscape } from "./should-leave-on-escape";
 
 export function useLeaveSettingsOnEscape(onLeave: (() => void) | undefined) {
   useEffect(() => {

@@ -1,10 +1,10 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import type { AssignedTask } from "@tasks/_fetchers/task/get-assigned-tasks";
-import { useLocalDay } from "@tasks/_hooks/use-local-day";
-import { cn } from "@tasks/_lib/cn";
-import { formatDate } from "@tasks/_lib/format";
+import type { AssignedTask } from "../../_fetchers/task/get-assigned-tasks";
+import { useLocalDay } from "../../_hooks/use-local-day";
+import { cn } from "../../_lib/cn";
+import { formatDate } from "../../_lib/format";
 import { buildWeek } from "./build-week";
 
 type WeekStripProps = {

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import { Ban, Link2, Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,25 +25,25 @@ import {
   CommandList,
   CommandPanel,
   CommandSeparator,
-} from "@tasks/_components/ui/command";
+} from "../ui/command";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@tasks/_components/ui/context-menu";
-import useCreateTaskRelation from "@tasks/_hooks/mutations/task-relation/use-create-task-relation";
-import useDeleteTaskRelation from "@tasks/_hooks/mutations/task-relation/use-delete-task-relation";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import { useGetTasks } from "@tasks/_hooks/queries/task/use-get-tasks";
-import useGetTaskRelations from "@tasks/_hooks/queries/task-relation/use-get-task-relations";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
+} from "../ui/context-menu";
+import useCreateTaskRelation from "../../_hooks/mutations/task-relation/use-create-task-relation";
+import useDeleteTaskRelation from "../../_hooks/mutations/task-relation/use-delete-task-relation";
+import useGetProject from "../../_hooks/queries/project/use-get-project";
+import { useGetTasks } from "../../_hooks/queries/task/use-get-tasks";
+import useGetTaskRelations from "../../_hooks/queries/task-relation/use-get-task-relations";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { getColumnIcon } from "../../_lib/column";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
 import { ReferenceAssigneeButton } from "./sections/reference-assignee-button";
 import { ReferenceStatusButton } from "./sections/reference-status-button";
 import { type RelationKind, RelationTag } from "./sections/relation-tag";

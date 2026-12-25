@@ -2,16 +2,16 @@ import type { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-d
 import { ChevronDown, ChevronRight, Maximize2, X } from "lucide-react";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { ShortcutTooltipLabel } from "@tasks/_components/shortcuts/shortcut-tooltip-label";
+import { Button } from "../../ui/button";
+import { ShortcutTooltipLabel } from "../../shortcuts/shortcut-tooltip-label";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import icons from "@tasks/_constants/project-icons";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
+} from "../../ui/tooltip";
+import icons from "../../../_constants/project-icons";
+import useGetProject from "../../../_hooks/queries/project/use-get-project";
+import useGetTask from "../../../_hooks/queries/task/use-get-task";
 import { HeaderIconButton } from "./header-icon-button";
 import { TaskHeaderActions } from "./task-header-actions";
 import { useTaskCopyActions } from "./use-task-copy-actions";

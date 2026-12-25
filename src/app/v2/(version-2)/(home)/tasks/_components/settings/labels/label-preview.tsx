@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { LabelPill } from "@tasks/_components/settings/labels/label-pill";
+import { LabelPill } from "./label-pill";
 
 type LabelPreviewProps = {
   name: string;

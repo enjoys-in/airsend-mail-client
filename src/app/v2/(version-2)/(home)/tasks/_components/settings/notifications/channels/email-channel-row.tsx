@@ -1,10 +1,10 @@
 import { MailIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { Switch } from "@tasks/_components/ui/switch";
-import type { NotificationPreferences } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
-import { useUpdateNotificationPreferences } from "@tasks/_hooks/mutations/notification-preferences/use-notification-preferences";
+import { SettingsRow } from "../../settings-row";
+import { StatusBadge } from "../../status-badge";
+import { Switch } from "../../../ui/switch";
+import type { NotificationPreferences } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
+import { useUpdateNotificationPreferences } from "../../../../_hooks/mutations/notification-preferences/use-notification-preferences";
 
 type EmailChannelRowProps = {
   preferences: NotificationPreferences;

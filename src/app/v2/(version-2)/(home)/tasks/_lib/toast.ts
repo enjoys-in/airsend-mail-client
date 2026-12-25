@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { toastManager } from "@tasks/_components/ui/toast";
+import { toastManager } from "../_components/ui/toast";
 
 export type ToastIcon = ComponentType<{ className?: string }>;
 

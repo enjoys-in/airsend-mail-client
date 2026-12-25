@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
+import type { ProjectWithTasks } from "../_types/project";
+import type Task from "../_types/task";
 import {
   getBoardCacheVersion,
   markBoardCacheChanged,

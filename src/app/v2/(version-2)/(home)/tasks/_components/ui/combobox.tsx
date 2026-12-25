@@ -3,11 +3,11 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { ChevronsUpDownIcon, XIcon } from "lucide-react";
 import * as React from "react";
-import { Input } from "@tasks/_components/ui/input";
-import { ScrollArea } from "@tasks/_components/ui/scroll-area";
-import { cn } from "@tasks/_lib/cn";
-import { i18n } from "@tasks/_lib/i18n";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { Input } from "./input";
+import { ScrollArea } from "./scroll-area";
+import { cn } from "../../_lib/cn";
+import { i18n } from "../../_lib/i18n";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const ComboboxContext = React.createContext<{
   chipsRef: React.RefObject<Element | null> | null;

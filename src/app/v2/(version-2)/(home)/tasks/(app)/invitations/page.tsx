@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import {
   CheckCircle,
   Loader2,
@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { Badge } from "@tasks/_components/ui/badge";
-import { Button } from "@tasks/_components/ui/button";
+import PageTitle from "../../_components/page-title";
+import useAuth from "../../_components/providers/auth-provider/hooks/use-auth";
+import { Badge } from "../../_components/ui/badge";
+import { Button } from "../../_components/ui/button";
 import {
   Table,
   TableBody,
@@ -23,13 +23,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@tasks/_components/ui/table";
-import { usePendingInvitations } from "@tasks/_hooks/queries/invitation/use-pending-invitations";
-import useWorkspaceCreationAccess from "@tasks/_hooks/use-workspace-creation-access";
-import { authClient } from "@tasks/_lib/auth-client";
-import { cn } from "@tasks/_lib/cn";
-import { formatDateMedium } from "@tasks/_lib/format";
-import { toast } from "@tasks/_lib/toast";
+} from "../../_components/ui/table";
+import { usePendingInvitations } from "../../_hooks/queries/invitation/use-pending-invitations";
+import useWorkspaceCreationAccess from "../../_hooks/use-workspace-creation-access";
+import { authClient } from "../../_lib/auth-client";
+import { cn } from "../../_lib/cn";
+import { formatDateMedium } from "../../_lib/format";
+import { toast } from "../../_lib/toast";
 
 
 export default function InvitationsPage() {

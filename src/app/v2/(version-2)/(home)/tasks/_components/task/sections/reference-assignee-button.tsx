@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type Task from "@tasks/_types/task";
+import type Task from "../../../_types/task";
 import { AssigneeAvatar } from "../properties/assignee-avatar";
 import SubtaskAssigneePopover from "../subtask-assignee-popover";
 

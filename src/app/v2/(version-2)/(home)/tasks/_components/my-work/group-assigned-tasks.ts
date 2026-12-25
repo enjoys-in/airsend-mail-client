@@ -1,4 +1,4 @@
-import type { AssignedTask } from "@tasks/_fetchers/task/get-assigned-tasks";
+import type { AssignedTask } from "../../_fetchers/task/get-assigned-tasks";
 import { DUE_BUCKETS, type DueBucket, getDueBucket } from "./due-bucket";
 
 export type AssignedTaskGroup = {

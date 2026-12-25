@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getCustomFieldFilterValues from "@tasks/_fetchers/custom-field/get-custom-field-filter-values";
+import getCustomFieldFilterValues from "../../../_fetchers/custom-field/get-custom-field-filter-values";
 
 function useGetCustomFieldFilterValues(projectId: string) {
   return useQuery({

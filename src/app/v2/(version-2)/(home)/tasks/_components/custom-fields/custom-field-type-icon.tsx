@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import type { CustomFieldType } from "@tasks/_components/project/custom-fields/types";
+import type { CustomFieldType } from "../project/custom-fields/types";
 import { customFieldIcon } from "./custom-field-icon";
 
 type CustomFieldTypeIconProps = {

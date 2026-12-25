@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { authClient } from "@tasks/_lib/auth-client";
-import { toast } from "@tasks/_lib/toast";
+import { authClient } from "../../../_lib/auth-client";
+import { toast } from "../../../_lib/toast";
 
 export function useLinkGithubAccount() {
   const { t } = useTranslation();

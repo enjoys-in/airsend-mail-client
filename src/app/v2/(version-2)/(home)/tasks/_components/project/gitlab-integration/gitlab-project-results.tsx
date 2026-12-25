@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { RepositoryPickerMessage } from "@tasks/_components/project/code-hosting/picker/repository-picker-message";
-import { RepositoryPickerRow } from "@tasks/_components/project/code-hosting/picker/repository-picker-row";
-import { RepositoryPickerSkeleton } from "@tasks/_components/project/code-hosting/picker/repository-picker-skeleton";
-import { Button } from "@tasks/_components/ui/button";
-import type { ListGitlabProjectsResponse } from "@tasks/_fetchers/gitlab-integration/list-gitlab-projects";
+import { RepositoryPickerMessage } from "../code-hosting/picker/repository-picker-message";
+import { RepositoryPickerRow } from "../code-hosting/picker/repository-picker-row";
+import { RepositoryPickerSkeleton } from "../code-hosting/picker/repository-picker-skeleton";
+import { Button } from "../../ui/button";
+import type { ListGitlabProjectsResponse } from "../../../_fetchers/gitlab-integration/list-gitlab-projects";
 
 type GitlabProject = ListGitlabProjectsResponse["projects"][number];
 

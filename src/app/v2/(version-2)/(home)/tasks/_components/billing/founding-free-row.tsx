@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
+import { SettingsRow } from "../settings/settings-row";
+import { StatusBadge } from "../settings/status-badge";
 
 export function FoundingFreeRow() {
   const { t } = useTranslation();

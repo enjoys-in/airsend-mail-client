@@ -1,20 +1,20 @@
 import { Webhook } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
-import { DiscordIcon } from "@tasks/_components/icons/discord-icon";
-import { GiteaIcon } from "@tasks/_components/icons/gitea-icon";
-import { GithubIcon } from "@tasks/_components/icons/github-icon";
-import { GitlabIcon } from "@tasks/_components/icons/gitlab-icon";
-import { MattermostIcon } from "@tasks/_components/icons/mattermost-icon";
-import { SlackIcon } from "@tasks/_components/icons/slack-icon";
-import { TelegramIcon } from "@tasks/_components/icons/telegram-icon";
-import { DiscordIntegrationSettings } from "@tasks/_components/project/discord-integration-settings";
-import { GenericWebhookIntegrationSettings } from "@tasks/_components/project/generic-webhook-integration-settings";
-import { GiteaIntegrationSettings } from "@tasks/_components/project/gitea-integration/gitea-integration-settings";
-import { GitHubIntegrationSettings } from "@tasks/_components/project/github-integration/github-integration-settings";
-import { GitlabIntegrationSettings } from "@tasks/_components/project/gitlab-integration/gitlab-integration-settings";
-import { MattermostIntegrationSettings } from "@tasks/_components/project/mattermost-integration-settings";
-import { SlackIntegrationSettings } from "@tasks/_components/project/slack-integration-settings";
-import { TelegramIntegrationSettings } from "@tasks/_components/project/telegram-integration-settings";
+import { DiscordIcon } from "../../icons/discord-icon";
+import { GiteaIcon } from "../../icons/gitea-icon";
+import { GithubIcon } from "../../icons/github-icon";
+import { GitlabIcon } from "../../icons/gitlab-icon";
+import { MattermostIcon } from "../../icons/mattermost-icon";
+import { SlackIcon } from "../../icons/slack-icon";
+import { TelegramIcon } from "../../icons/telegram-icon";
+import { DiscordIntegrationSettings } from "../discord-integration-settings";
+import { GenericWebhookIntegrationSettings } from "../generic-webhook-integration-settings";
+import { GiteaIntegrationSettings } from "../gitea-integration/gitea-integration-settings";
+import { GitHubIntegrationSettings } from "../github-integration/github-integration-settings";
+import { GitlabIntegrationSettings } from "../gitlab-integration/gitlab-integration-settings";
+import { MattermostIntegrationSettings } from "../mattermost-integration-settings";
+import { SlackIntegrationSettings } from "../slack-integration-settings";
+import { TelegramIntegrationSettings } from "../telegram-integration-settings";
 
 export type IntegrationId =
   | "github"

@@ -2,16 +2,16 @@ import {
   formatChannel,
   formatRepository,
   getIntegrationStatus,
-} from "@tasks/_components/project/integrations/get-integration-status";
-import type { IntegrationId } from "@tasks/_components/project/integrations/integration-definitions";
-import useGetDiscordIntegration from "@tasks/_hooks/queries/discord-integration/use-get-discord-integration";
-import useGetGenericWebhookIntegration from "@tasks/_hooks/queries/generic-webhook-integration/use-get-generic-webhook-integration";
-import useGetGiteaIntegration from "@tasks/_hooks/queries/gitea-integration/use-get-gitea-integration";
-import useGetGithubIntegration from "@tasks/_hooks/queries/github-integration/use-get-github-integration";
-import useGetGitlabIntegration from "@tasks/_hooks/queries/gitlab-integration/use-get-gitlab-integration";
-import useGetMattermostIntegration from "@tasks/_hooks/queries/mattermost-integration/use-get-mattermost-integration";
-import useGetSlackIntegration from "@tasks/_hooks/queries/slack-integration/use-get-slack-integration";
-import useGetTelegramIntegration from "@tasks/_hooks/queries/telegram-integration/use-get-telegram-integration";
+} from "./get-integration-status";
+import type { IntegrationId } from "./integration-definitions";
+import useGetDiscordIntegration from "../../../_hooks/queries/discord-integration/use-get-discord-integration";
+import useGetGenericWebhookIntegration from "../../../_hooks/queries/generic-webhook-integration/use-get-generic-webhook-integration";
+import useGetGiteaIntegration from "../../../_hooks/queries/gitea-integration/use-get-gitea-integration";
+import useGetGithubIntegration from "../../../_hooks/queries/github-integration/use-get-github-integration";
+import useGetGitlabIntegration from "../../../_hooks/queries/gitlab-integration/use-get-gitlab-integration";
+import useGetMattermostIntegration from "../../../_hooks/queries/mattermost-integration/use-get-mattermost-integration";
+import useGetSlackIntegration from "../../../_hooks/queries/slack-integration/use-get-slack-integration";
+import useGetTelegramIntegration from "../../../_hooks/queries/telegram-integration/use-get-telegram-integration";
 
 // Shares query keys with the per-integration settings panels, so opening a
 // panel reuses what the list already loaded.

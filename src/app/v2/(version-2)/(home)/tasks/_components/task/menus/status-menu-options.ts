@@ -1,6 +1,6 @@
-import type { OptionMenuItem } from "@tasks/_components/common/option-menu/option-menu-item";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { getStatusDisplayLabel } from "@tasks/_lib/i18n/domain";
+import type { OptionMenuItem } from "../../common/option-menu/option-menu-item";
+import { getColumnIcon } from "../../../_lib/column";
+import { getStatusDisplayLabel } from "../../../_lib/i18n/domain";
 
 type StatusColumn = {
   slug: string;

@@ -1,8 +1,8 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import { AssignedTaskRow } from "@tasks/_components/my-work/assigned-task-row";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import type { AssignedTask } from "@tasks/_fetchers/task/get-assigned-tasks";
+import { AssignedTaskRow } from "../my-work/assigned-task-row";
+import { Skeleton } from "../ui/skeleton";
+import type { AssignedTask } from "../../_fetchers/task/get-assigned-tasks";
 import { SectionHeader } from "./section-header";
 
 type UpNextProps = {

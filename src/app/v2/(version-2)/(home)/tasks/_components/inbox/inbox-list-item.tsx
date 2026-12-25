@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import {
   getNotificationContent,
   getNotificationTitle,
-} from "@tasks/_components/notification/notification-text";
-import { cn } from "@tasks/_lib/cn";
-import { formatDateTime, formatRelativeTime } from "@tasks/_lib/format";
-import type { Notification } from "@tasks/_types/notification";
+} from "../notification/notification-text";
+import { cn } from "../../_lib/cn";
+import { formatDateTime, formatRelativeTime } from "../../_lib/format";
+import type { Notification } from "../../_types/notification";
 import { NotificationIcon } from "./notification-icon";
 
 type InboxListItemProps = {

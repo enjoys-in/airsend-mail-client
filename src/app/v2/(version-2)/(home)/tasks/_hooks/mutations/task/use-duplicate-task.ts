@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CopyPlusIcon } from "lucide-react";
-import { invalidateMyWork } from "@tasks/_lib/invalidate-my-work";
+import { invalidateMyWork } from "../../../_lib/invalidate-my-work";
 import { useTranslation } from "react-i18next";
-import duplicateTask from "@tasks/_fetchers/task/duplicate-task";
-import { toast } from "@tasks/_lib/toast";
+import duplicateTask from "../../../_fetchers/task/duplicate-task";
+import { toast } from "../../../_lib/toast";
 
 export function useDuplicateTask() {
   const { t } = useTranslation();

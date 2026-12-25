@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserXIcon, UserCheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { toggleAdminUserStatus } from "@tasks/_fetchers/admin/toggle-admin-user-status";
-import { ADMIN_USERS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-users";
-import { toast } from "@tasks/_lib/toast";
+import { toggleAdminUserStatus } from "../../../_fetchers/admin/toggle-admin-user-status";
+import { ADMIN_USERS_QUERY_KEY } from "../../queries/admin/use-admin-users";
+import { toast } from "../../../_lib/toast";
 
 function useToggleAdminUserStatus() {
   const { t } = useTranslation();

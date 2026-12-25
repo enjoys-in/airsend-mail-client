@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type getPublicProjectType from "@tasks/_fetchers/project/get-public-project";
+import type getPublicProjectType from "../../../_fetchers/project/get-public-project";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import getPublicProject from "@tasks/_fetchers/project/get-public-project";
+import getPublicProject from "../../../_fetchers/project/get-public-project";
 
 function useGetPublicProject(id: string) {
   const queryClient = useQueryClient();

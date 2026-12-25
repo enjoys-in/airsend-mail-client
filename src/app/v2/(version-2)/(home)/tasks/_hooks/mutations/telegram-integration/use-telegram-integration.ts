@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createTelegramIntegration, {
   type CreateTelegramIntegrationRequest,
-} from "@tasks/_fetchers/telegram-integration/create-telegram-integration";
-import deleteTelegramIntegration from "@tasks/_fetchers/telegram-integration/delete-telegram-integration";
+} from "../../../_fetchers/telegram-integration/create-telegram-integration";
+import deleteTelegramIntegration from "../../../_fetchers/telegram-integration/delete-telegram-integration";
 import updateTelegramIntegration, {
   type UpdateTelegramIntegrationRequest,
-} from "@tasks/_fetchers/telegram-integration/update-telegram-integration";
+} from "../../../_fetchers/telegram-integration/update-telegram-integration";
 
 export function useCreateTelegramIntegration() {
   const queryClient = useQueryClient();

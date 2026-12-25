@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { Badge } from "@tasks/_components/ui/badge";
+import { Badge } from "../ui/badge";
 import {
   BILLING_INTERVALS,
   type BillingIntervalKey,
-} from "@tasks/_constants/billing";
-import { cn } from "@tasks/_lib/cn";
+} from "../../_constants/billing";
+import { cn } from "../../_lib/cn";
 
 type BillingIntervalToggleProps = {
   value: BillingIntervalKey;

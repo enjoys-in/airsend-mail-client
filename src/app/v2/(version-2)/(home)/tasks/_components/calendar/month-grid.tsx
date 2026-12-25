@@ -1,7 +1,7 @@
 import { format, isSameMonth, isToday, isWeekend } from "date-fns";
 import { type JSX, useMemo } from "react";
-import { cn } from "@tasks/_lib/cn";
-import { formatDate } from "@tasks/_lib/format";
+import { cn } from "../../_lib/cn";
+import { formatDate } from "../../_lib/format";
 import CalendarTaskBar, { type CalendarTask } from "./calendar-task-bar";
 import DayOverflowPopover from "./day-overflow-popover";
 import { packWeekLanes } from "./month-grid-model";

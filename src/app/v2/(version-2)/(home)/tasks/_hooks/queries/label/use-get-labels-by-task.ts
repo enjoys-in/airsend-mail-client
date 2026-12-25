@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import getLabelsByTask from "@tasks/_fetchers/label/get-labels-by-task";
-import { localeCompareSort } from "@tasks/_lib/format";
+import getLabelsByTask from "../../../_fetchers/label/get-labels-by-task";
+import { localeCompareSort } from "../../../_lib/format";
 
 function useGetLabelsByTask(taskId: string) {
   const { i18n } = useTranslation();

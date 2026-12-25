@@ -1,10 +1,10 @@
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { Kbd, type KbdProps } from "@tasks/_components/ui/kbd";
-import { cn } from "@tasks/_lib/cn";
-import { SHORTCUTS, type ShortcutId } from "@tasks/_lib/shortcuts/catalog";
-import { formatBinding } from "@tasks/_lib/shortcuts/format-binding";
-import { isMacPlatform } from "@tasks/_lib/shortcuts/platform";
+import { Kbd, type KbdProps } from "../ui/kbd";
+import { cn } from "../../_lib/cn";
+import { SHORTCUTS, type ShortcutId } from "../../_lib/shortcuts/catalog";
+import { formatBinding } from "../../_lib/shortcuts/format-binding";
+import { isMacPlatform } from "../../_lib/shortcuts/platform";
 
 type ShortcutKeysProps = {
   id: ShortcutId;

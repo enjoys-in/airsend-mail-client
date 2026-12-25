@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
-import type { CreateGenericWebhookIntegrationRequest } from "@tasks/_fetchers/generic-webhook-integration/create-generic-webhook-integration";
-import type { UpdateGenericWebhookIntegrationRequest } from "@tasks/_fetchers/generic-webhook-integration/update-generic-webhook-integration";
+import type { CreateGenericWebhookIntegrationRequest } from "../../../../_fetchers/generic-webhook-integration/create-generic-webhook-integration";
+import type { UpdateGenericWebhookIntegrationRequest } from "../../../../_fetchers/generic-webhook-integration/update-generic-webhook-integration";
 import type { GenericWebhookFormValues } from "./generic-webhook-form-values";
 
 export type GenericWebhookRequest =

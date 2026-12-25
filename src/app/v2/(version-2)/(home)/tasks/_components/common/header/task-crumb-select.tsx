@@ -1,6 +1,6 @@
 import { ChevronsUpDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,8 +9,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@tasks/_components/ui/menu";
-import { useGetTasks } from "@tasks/_hooks/queries/task/use-get-tasks";
+} from "../../ui/menu";
+import { useGetTasks } from "../../../_hooks/queries/task/use-get-tasks";
 
 type TaskCrumbSelectProps = {
   projectId: string;

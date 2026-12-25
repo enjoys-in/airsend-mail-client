@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IntegrationPanelFooter } from "@tasks/_components/project/integrations/panel/integration-panel-footer";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { Button } from "@tasks/_components/ui/button";
+import { IntegrationPanelFooter } from "../panel/integration-panel-footer";
+import { ConfirmDialog } from "../../../settings/confirm-dialog";
+import { Button } from "../../../ui/button";
 
 type DeliveryFooterProps = {
   connected: boolean;

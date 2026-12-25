@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { AdminSettings } from "@tasks/_fetchers/admin/settings-types";
+import type { AdminSettings } from "../../../_fetchers/admin/settings-types";
 import { ENV_LOCK_VARIABLES } from "./env-lock-variables";
 
 type LockableSetting = AdminSettings["lockedByEnv"][number];

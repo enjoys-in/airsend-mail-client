@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import useArchiveAdminWorkspace from "@tasks/_hooks/mutations/admin/use-archive-admin-workspace";
-import useRestoreAdminWorkspace from "@tasks/_hooks/mutations/admin/use-restore-admin-workspace";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import useArchiveAdminWorkspace from "../../../_hooks/mutations/admin/use-archive-admin-workspace";
+import useRestoreAdminWorkspace from "../../../_hooks/mutations/admin/use-restore-admin-workspace";
 import type { PendingWorkspaceAction } from "./pending-workspace-action";
 
 type WorkspaceLifecycleConfirmDialogProps = {

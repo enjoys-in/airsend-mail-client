@@ -4,18 +4,18 @@ import { AlertTriangle, RefreshCw } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { TasksSkeleton } from "@/components/common/tasks-skeleton";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@tasks/_components/ui/card";
-import { ErrorDisplay } from "@tasks/_components/ui/error-display";
-import { stripTasksBasePath } from "@tasks/_lib/base-path";
-import { isSessionBootstrapError } from "@tasks/_lib/ensure-session";
-import { useNavigate } from "@tasks/_lib/navigation";
+} from "../ui/card";
+import { ErrorDisplay } from "../ui/error-display";
+import { stripTasksBasePath } from "../../_lib/base-path";
+import { isSessionBootstrapError } from "../../_lib/ensure-session";
+import { useNavigate } from "../../_lib/navigation";
 import { BootFrame, isShellPath } from "./boot-frame";
 
 // Shared page states for the Tasks routes: `loading.tsx` / page guards (pending), `error.tsx` /

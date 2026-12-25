@@ -1,9 +1,9 @@
-import { useNavigate } from "@tasks/_lib/navigation";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { isOwnDomEvent } from "@tasks/_lib/is-own-dom-event";
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import useProjectStore from "@tasks/_store/project";
-import type Task from "@tasks/_types/task";
+import { useNavigate } from "../../../_lib/navigation";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { isOwnDomEvent } from "../../../_lib/is-own-dom-event";
+import useBulkSelectionStore from "../../../_store/bulk-selection";
+import useProjectStore from "../../../_store/project";
+import type Task from "../../../_types/task";
 
 export function useTaskCardClick(task: Task) {
   const { data: workspace } = useActiveWorkspace();

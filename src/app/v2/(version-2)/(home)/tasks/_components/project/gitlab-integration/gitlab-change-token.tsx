@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isAccessVerified } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { ChangeTokenForm } from "@tasks/_components/project/code-hosting/change-token-form";
-import type { GitlabTokenType } from "@tasks/_components/project/gitlab-integration/gitlab-access";
-import { GitlabTokenTypeSelect } from "@tasks/_components/project/gitlab-integration/gitlab-token-type-select";
-import { useGitlabVerification } from "@tasks/_components/project/gitlab-integration/use-gitlab-verification";
-import { useSaveGitlabIntegration } from "@tasks/_components/project/gitlab-integration/use-save-gitlab-integration";
-import type { GitlabIntegration } from "@tasks/_fetchers/gitlab-integration/get-gitlab-integration";
+import { isAccessVerified } from "../code-hosting/access-verification-tone";
+import { ChangeTokenForm } from "../code-hosting/change-token-form";
+import type { GitlabTokenType } from "./gitlab-access";
+import { GitlabTokenTypeSelect } from "./gitlab-token-type-select";
+import { useGitlabVerification } from "./use-gitlab-verification";
+import { useSaveGitlabIntegration } from "./use-save-gitlab-integration";
+import type { GitlabIntegration } from "../../../_fetchers/gitlab-integration/get-gitlab-integration";
 
 type GitlabChangeTokenProps = {
   projectId: string;

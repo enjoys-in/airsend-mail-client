@@ -1,5 +1,5 @@
-import { cn } from "@tasks/_lib/cn";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
+import { cn } from "../../../_lib/cn";
+import { resolveLabelColor } from "../../../_lib/label-color";
 
 type LabelDotProps = {
   color: string;

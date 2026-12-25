@@ -1,11 +1,11 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import icons from "@tasks/_constants/project-icons";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import { useBoardHoverPrefetch } from "@tasks/_hooks/use-board-hover-prefetch";
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
+import icons from "../../_constants/project-icons";
+import useGetProjects from "../../_hooks/queries/project/use-get-projects";
+import { useBoardHoverPrefetch } from "../../_hooks/use-board-hover-prefetch";
 import { SectionHeader } from "./section-header";
 
 type HomeProjectsProps = {

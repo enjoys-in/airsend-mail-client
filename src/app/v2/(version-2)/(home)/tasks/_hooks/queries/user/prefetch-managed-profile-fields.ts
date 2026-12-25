@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { configQueryOptions } from "@tasks/_hooks/queries/config/use-get-config";
-import { currentUserQueryOptions } from "@tasks/_hooks/queries/user/use-managed-profile-fields";
+import { configQueryOptions } from "../config/use-get-config";
+import { currentUserQueryOptions } from "./use-managed-profile-fields";
 
 // Offline fails at once and retries stay short, so the page opens quickly.
 const LOADER_FETCH_OPTIONS = {

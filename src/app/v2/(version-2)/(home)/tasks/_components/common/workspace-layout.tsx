@@ -1,24 +1,24 @@
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { Link } from "@tasks/_lib/navigation";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
+import { Link } from "../../_lib/navigation";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import Layout from "@tasks/_components/common/layout";
+import Layout from "./layout";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbSeparator,
-} from "@tasks/_components/ui/breadcrumb";
-import { SidebarTrigger } from "@tasks/_components/ui/sidebar";
+} from "../ui/breadcrumb";
+import { SidebarTrigger } from "../ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { cn } from "@tasks/_lib/cn";
+} from "../ui/tooltip";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { cn } from "../../_lib/cn";
 
 type WorkspaceLayoutProps = {
   title: string;

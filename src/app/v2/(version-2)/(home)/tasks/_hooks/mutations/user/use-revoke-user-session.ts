@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { revokeUserSession } from "@tasks/_fetchers/user/revoke-user-session";
-import { USER_SESSIONS_QUERY_KEY } from "@tasks/_hooks/queries/user/use-user-sessions";
+import { revokeUserSession } from "../../../_fetchers/user/revoke-user-session";
+import { USER_SESSIONS_QUERY_KEY } from "../../queries/user/use-user-sessions";
 
 function useRevokeUserSession() {
   const queryClient = useQueryClient();

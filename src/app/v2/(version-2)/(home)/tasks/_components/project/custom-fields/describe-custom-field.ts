@@ -1,4 +1,4 @@
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
+import type { CustomFieldDefinition } from "./types";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 

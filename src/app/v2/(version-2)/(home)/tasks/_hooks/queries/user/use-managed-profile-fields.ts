@@ -1,8 +1,8 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import type { GetConfigResponse } from "@tasks/_fetchers/config/get-config";
-import getCurrentUser from "@tasks/_fetchers/user/get-current-user";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import type { GetConfigResponse } from "../../../_fetchers/config/get-config";
+import getCurrentUser from "../../../_fetchers/user/get-current-user";
+import useGetConfig from "../config/use-get-config";
 
 export type ManagedProfileField =
   GetConfigResponse["customOAuthManagedProfileFields"][number];

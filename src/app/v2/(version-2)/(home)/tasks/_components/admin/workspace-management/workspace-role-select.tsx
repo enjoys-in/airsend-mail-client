@@ -5,7 +5,7 @@ import {
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 import { getWorkspaceRoleLabel } from "./get-workspace-role-label";
 
 type Props = {

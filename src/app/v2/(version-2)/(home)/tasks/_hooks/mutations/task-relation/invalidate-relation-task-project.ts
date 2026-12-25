@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 /** Refresh only cached boards that contain the relation's parent task. */
 export function invalidateRelationTaskProject(

@@ -1,7 +1,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { CSSProperties } from "react";
-import { EASE_OUT_CSS } from "@tasks/_lib/motion";
+import { EASE_OUT_CSS } from "../../../_lib/motion";
 
 export function useSortableRow(id: string, disabled: boolean) {
   const {

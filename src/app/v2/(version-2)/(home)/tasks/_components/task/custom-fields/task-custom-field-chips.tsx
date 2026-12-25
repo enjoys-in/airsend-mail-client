@@ -1,4 +1,4 @@
-import { CustomFieldChip } from "@tasks/_components/custom-fields/custom-field-chip";
+import { CustomFieldChip } from "../../custom-fields/custom-field-chip";
 import { useTaskCustomFields } from "./use-task-custom-fields";
 
 type TaskCustomFieldChipsProps = {

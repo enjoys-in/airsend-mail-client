@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import type { ComponentProps } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 
 export function SectionAddButton({
   className,

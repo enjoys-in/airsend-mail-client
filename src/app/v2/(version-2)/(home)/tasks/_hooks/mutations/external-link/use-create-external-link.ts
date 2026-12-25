@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import createExternalLink, {
   type CreateExternalLinkRequest,
-} from "@tasks/_fetchers/external-link/create-external-link";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../_fetchers/external-link/create-external-link";
+import { toast } from "../../../_lib/toast";
 
 function useCreateExternalLink() {
   const queryClient = useQueryClient();

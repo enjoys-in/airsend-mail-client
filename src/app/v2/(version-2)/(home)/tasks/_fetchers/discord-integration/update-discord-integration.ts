@@ -1,5 +1,5 @@
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
-import { HttpError } from "@tasks/_lib/http-error";
+import { getApiUrl } from "../get-api-url";
+import { HttpError } from "../../_lib/http-error";
 import type { DiscordIntegration } from "./get-discord-integration";
 
 export type UpdateDiscordIntegrationRequest = {

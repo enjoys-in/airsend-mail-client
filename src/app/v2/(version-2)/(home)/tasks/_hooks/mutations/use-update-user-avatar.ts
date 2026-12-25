@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import uploadAvatar from "@tasks/_fetchers/user/upload-avatar";
-import { authClient } from "@tasks/_lib/auth-client";
-import { prepareAvatarImage } from "@tasks/_lib/prepare-avatar-image";
+import uploadAvatar from "../../_fetchers/user/upload-avatar";
+import { authClient } from "../../_lib/auth-client";
+import { prepareAvatarImage } from "../../_lib/prepare-avatar-image";
 import invalidateUserProfileQueries from "./invalidate-user-profile-queries";
 
 function useUpdateUserAvatar() {

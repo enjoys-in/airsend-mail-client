@@ -2,10 +2,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ImportIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { getImportRunOutcome } from "@tasks/_components/import/get-import-run-progress";
-import { getImportSource } from "@tasks/_components/import/import-source-definitions";
-import type { ImportRun } from "@tasks/_fetchers/import/get-import-run";
-import { toast } from "@tasks/_lib/toast";
+import { getImportRunOutcome } from "./get-import-run-progress";
+import { getImportSource } from "./import-source-definitions";
+import type { ImportRun } from "../../_fetchers/import/get-import-run";
+import { toast } from "../../_lib/toast";
 
 export function useImportRunFinished(run: ImportRun | undefined) {
   const { t } = useTranslation();

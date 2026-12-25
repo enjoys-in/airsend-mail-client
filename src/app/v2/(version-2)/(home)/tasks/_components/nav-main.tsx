@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "@tasks/_lib/navigation";
+import { useLocation, useNavigate } from "../_lib/navigation";
 import {
   CircleCheck,
   House,
@@ -14,12 +14,12 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@tasks/_components/ui/sidebar";
-import { usePendingInvitations } from "@tasks/_hooks/queries/invitation/use-pending-invitations";
-import useGetNotifications from "@tasks/_hooks/queries/notification/use-get-notifications";
-import useGetAssignedTasks from "@tasks/_hooks/queries/task/use-get-assigned-tasks";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { cn } from "@tasks/_lib/cn";
+} from "./ui/sidebar";
+import { usePendingInvitations } from "../_hooks/queries/invitation/use-pending-invitations";
+import useGetNotifications from "../_hooks/queries/notification/use-get-notifications";
+import useGetAssignedTasks from "../_hooks/queries/task/use-get-assigned-tasks";
+import useActiveWorkspace from "../_hooks/queries/workspace/use-active-workspace";
+import { cn } from "../_lib/cn";
 
 type NavItem = {
   title: string;

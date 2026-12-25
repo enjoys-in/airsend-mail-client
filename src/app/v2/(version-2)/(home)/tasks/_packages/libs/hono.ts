@@ -1,4 +1,4 @@
-import type { AppType } from "@tasks/_packages/api";
+import type { AppType } from "../api";
 import { hc } from "hono/client";
 import { getTasksApiUrl, resolveApiBaseUrl } from "./api-url";
 

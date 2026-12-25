@@ -1,5 +1,5 @@
-import { mattermostChatProvider } from "@tasks/_components/project/integrations/chat-webhook/chat-webhook-providers";
-import { ChatWebhookSettings } from "@tasks/_components/project/integrations/chat-webhook/chat-webhook-settings";
+import { mattermostChatProvider } from "./integrations/chat-webhook/chat-webhook-providers";
+import { ChatWebhookSettings } from "./integrations/chat-webhook/chat-webhook-settings";
 
 export function MattermostIntegrationSettings({
   projectId,

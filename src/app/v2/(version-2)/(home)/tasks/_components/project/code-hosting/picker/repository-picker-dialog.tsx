@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../../ui/button";
 import {
   Dialog,
   DialogDescription,
@@ -9,7 +9,7 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
+} from "../../../ui/dialog";
 
 type RepositoryPickerDialogProps = {
   open: boolean;

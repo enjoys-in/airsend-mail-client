@@ -1,6 +1,6 @@
-import { useDebouncedCheck } from "@tasks/_components/project/code-hosting/use-debounced-check";
-import type { RepositoryPath } from "@tasks/_components/project/code-hosting/parse-repository-path";
-import { useVerifyGithubInstallation } from "@tasks/_hooks/mutations/github-integration/use-create-github-integration";
+import { useDebouncedCheck } from "../code-hosting/use-debounced-check";
+import type { RepositoryPath } from "../code-hosting/parse-repository-path";
+import { useVerifyGithubInstallation } from "../../../_hooks/mutations/github-integration/use-create-github-integration";
 
 export function useGithubVerification(
   projectId: string,

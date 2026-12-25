@@ -1,4 +1,4 @@
-import { client } from "@tasks/_packages/libs";
+import { client } from "../../_packages/libs";
 
 async function getProjectTaskRelations(projectId: string) {
   const response = await client["task-relation"].project[":projectId"].$get({

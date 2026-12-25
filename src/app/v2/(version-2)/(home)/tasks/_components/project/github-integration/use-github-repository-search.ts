@@ -1,11 +1,11 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { collectRepositories } from "@tasks/_components/project/github-integration/collect-repositories";
+import { collectRepositories } from "./collect-repositories";
 import listRepositories, {
   FIRST_REPOSITORY_PAGE,
   type RepositoryPage,
-} from "@tasks/_fetchers/github-integration/list-repositories";
-import { authClient } from "@tasks/_lib/auth-client";
+} from "../../../_fetchers/github-integration/list-repositories";
+import { authClient } from "../../../_lib/auth-client";
 
 export const AUTO_FETCH_TARGET = 20;
 export const AUTO_FETCH_LIMIT = 5;

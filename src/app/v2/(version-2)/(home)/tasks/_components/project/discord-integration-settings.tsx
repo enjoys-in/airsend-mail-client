@@ -1,5 +1,5 @@
-import { discordChatProvider } from "@tasks/_components/project/integrations/chat-webhook/chat-webhook-providers";
-import { ChatWebhookSettings } from "@tasks/_components/project/integrations/chat-webhook/chat-webhook-settings";
+import { discordChatProvider } from "./integrations/chat-webhook/chat-webhook-providers";
+import { ChatWebhookSettings } from "./integrations/chat-webhook/chat-webhook-settings";
 
 export function DiscordIntegrationSettings({
   projectId,

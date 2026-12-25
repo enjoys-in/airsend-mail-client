@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import type { NotificationPreferences } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
-import useGetWorkspaces from "@tasks/_hooks/queries/workspace/use-get-workspaces";
+import { SettingsCard } from "../../settings-card";
+import { SettingsSection } from "../../settings-section";
+import type { NotificationPreferences } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
+import useGetWorkspaces from "../../../../_hooks/queries/workspace/use-get-workspaces";
 import { getChannelAvailability } from "../get-channel-availability";
 import { WorkspaceRuleRow } from "./workspace-rule-row";
 

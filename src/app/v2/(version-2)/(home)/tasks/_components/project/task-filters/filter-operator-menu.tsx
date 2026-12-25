@@ -4,7 +4,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@tasks/_components/ui/menu";
+} from "../../ui/menu";
 import type { FilterSubject } from "./filter-subject";
 
 export function FilterOperatorMenu({ subject }: { subject: FilterSubject }) {

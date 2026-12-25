@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { RouteGuard, type RouteGuardContext } from "@tasks/_components/common/route-guard";
-import getWorkspaces from "@tasks/_fetchers/workspace/get-workspaces";
-import { authClient } from "@tasks/_lib/auth-client";
-import { redirect } from "@tasks/_lib/navigation";
-import type Workspace from "@tasks/_types/workspace";
+import { RouteGuard, type RouteGuardContext } from "../../../../_components/common/route-guard";
+import getWorkspaces from "../../../../_fetchers/workspace/get-workspaces";
+import { authClient } from "../../../../_lib/auth-client";
+import { redirect } from "../../../../_lib/navigation";
+import type Workspace from "../../../../_types/workspace";
 
 // Settings pages live outside `/dashboard/workspace/$workspaceId`, so they
 // have no route param to identify "which workspace". They rely on the

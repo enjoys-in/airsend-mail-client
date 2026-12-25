@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import useGetWorkspaceActivities from "@tasks/_hooks/queries/activity/use-get-workspace-activities";
+import { Skeleton } from "../ui/skeleton";
+import useGetWorkspaceActivities from "../../_hooks/queries/activity/use-get-workspace-activities";
 import { ActivityFeedItem } from "./activity-feed-item";
 import { SectionHeader } from "./section-header";
 

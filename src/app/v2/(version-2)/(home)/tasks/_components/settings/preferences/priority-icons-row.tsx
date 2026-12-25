@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { ClassicPriorityIcon } from "@tasks/_components/task-chips/classic-priority-icon";
-import { PriorityMarks } from "@tasks/_components/task-chips/priority-marks";
-import { ToggleGroup, ToggleGroupItem } from "@tasks/_components/ui/toggle-group";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { SettingsRow } from "../settings-row";
+import { ClassicPriorityIcon } from "../../task-chips/classic-priority-icon";
+import { PriorityMarks } from "../../task-chips/priority-marks";
+import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 const PREVIEW_LEVELS = ["low", "high", "urgent"];
 

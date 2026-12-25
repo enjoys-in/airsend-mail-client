@@ -1,4 +1,4 @@
-import type { BillingIntervalKey, BillingPlanKey } from "@tasks/_constants/billing";
+import type { BillingIntervalKey, BillingPlanKey } from "../../_constants/billing";
 
 const KEY = "kaneo:pending-purchase";
 const PLANS = new Set<string>(["personal", "team"]);

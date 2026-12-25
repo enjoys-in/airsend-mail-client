@@ -1,9 +1,9 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { CalendarFeedSettings } from "@tasks/_components/project/calendar-feeds/calendar-feed-settings";
+import PageTitle from "../../../../../../_components/page-title";
+import { CalendarFeedSettings } from "../../../../../../_components/project/calendar-feeds/calendar-feed-settings";
 
 
 export default function CalendarSettings() {

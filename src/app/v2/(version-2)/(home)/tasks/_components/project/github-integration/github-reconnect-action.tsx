@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { GithubLinkAccountButton } from "@tasks/_components/project/github-integration/github-link-account-button";
-import { Button } from "@tasks/_components/ui/button";
-import type { GitHubAppInfo } from "@tasks/_fetchers/github-integration/get-app-info";
+import { GithubLinkAccountButton } from "./github-link-account-button";
+import { Button } from "../../ui/button";
+import type { GitHubAppInfo } from "../../../_fetchers/github-integration/get-app-info";
 
 type GithubReconnectActionProps = {
   appInfo: GitHubAppInfo | undefined;

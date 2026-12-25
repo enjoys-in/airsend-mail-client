@@ -1,14 +1,14 @@
 import { ArchiveIcon, ArchiveRestoreIcon, Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
+import useAdminAccess from "../../../_hooks/queries/admin/use-admin-access";
 import {
   type RowAction,
   RowActionsMenu,
-} from "@tasks/_components/settings/row-actions-menu";
-import { Button } from "@tasks/_components/ui/button";
-import type { AdminWorkspace } from "@tasks/_fetchers/admin/workspace-types";
-import { cn } from "@tasks/_lib/cn";
-import { formatDateMedium } from "@tasks/_lib/format";
+} from "../../settings/row-actions-menu";
+import { Button } from "../../ui/button";
+import type { AdminWorkspace } from "../../../_fetchers/admin/workspace-types";
+import { cn } from "../../../_lib/cn";
+import { formatDateMedium } from "../../../_lib/format";
 import type { PendingWorkspaceAction } from "./pending-workspace-action";
 import { WorkspaceArchivedBadge } from "./workspace-archived-badge";
 import { WORKSPACE_DIRECTORY_COLUMNS } from "./workspace-directory-columns";

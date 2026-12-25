@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CreateLabelRequest } from "@tasks/_fetchers/label/create-label";
-import createLabel from "@tasks/_fetchers/label/create-label";
+import type { CreateLabelRequest } from "../../../_fetchers/label/create-label";
+import createLabel from "../../../_fetchers/label/create-label";
 import { addLabelToTaskInTasksCache } from "./sync-task-labels-cache";
 
 function useCreateLabel() {

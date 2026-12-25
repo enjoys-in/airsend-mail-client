@@ -1,10 +1,10 @@
 import {
   getBoardCacheVersion,
   markBoardCacheChanged,
-} from "@tasks/_lib/board-cache-version";
+} from "../../../_lib/board-cache-version";
 import type { QueryClient } from "@tanstack/react-query";
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
+import type { ProjectWithTasks } from "../../../_types/project";
+import type Task from "../../../_types/task";
 
 type TaskLabel = NonNullable<Task["labels"]>[number];
 type TaskLabelsUpdater = (labels: TaskLabel[]) => TaskLabel[];

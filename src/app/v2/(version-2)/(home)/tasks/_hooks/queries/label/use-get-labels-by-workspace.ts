@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import getLabelsByWorkspace from "@tasks/_fetchers/label/get-label-by-workspace";
-import { localeCompareSort } from "@tasks/_lib/format";
+import getLabelsByWorkspace from "../../../_fetchers/label/get-label-by-workspace";
+import { localeCompareSort } from "../../../_lib/format";
 
 function useGetLabelsByWorkspace(workspaceId: string) {
   const { i18n } = useTranslation();

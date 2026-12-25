@@ -21,7 +21,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "@tasks/_lib/navigation";
+import { useNavigate, useParams } from "../_lib/navigation";
 import {
   ChevronRight,
   Folder,
@@ -36,19 +36,19 @@ import {
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ProjectProgress } from "@tasks/_components/project-progress";
+import { ProjectProgress } from "./project-progress";
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
-} from "@tasks/_components/ui/collapsible";
+} from "./ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@tasks/_components/ui/menu";
+} from "./ui/menu";
 import {
   SidebarGroup,
   SidebarGroupAction,
@@ -58,17 +58,17 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@tasks/_components/ui/sidebar";
-import icons from "@tasks/_constants/project-icons";
-import useDeleteProject from "@tasks/_hooks/mutations/project/use-delete-project";
-import useReorderProjects from "@tasks/_hooks/mutations/project/use-reorder-projects";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useBoardHoverPrefetch } from "@tasks/_hooks/use-board-hover-prefetch";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { EASE_OUT_CSS } from "@tasks/_lib/motion";
-import { toast } from "@tasks/_lib/toast";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+} from "./ui/sidebar";
+import icons from "../_constants/project-icons";
+import useDeleteProject from "../_hooks/mutations/project/use-delete-project";
+import useReorderProjects from "../_hooks/mutations/project/use-reorder-projects";
+import useGetProjects from "../_hooks/queries/project/use-get-projects";
+import useActiveWorkspace from "../_hooks/queries/workspace/use-active-workspace";
+import { useBoardHoverPrefetch } from "../_hooks/use-board-hover-prefetch";
+import { useWorkspacePermission } from "../_hooks/use-workspace-permission";
+import { EASE_OUT_CSS } from "../_lib/motion";
+import { toast } from "../_lib/toast";
+import type { ProjectWithTasks } from "../_types/project";
 import CreateProjectModal from "./shared/modals/create-project-modal";
 import {
   AlertDialog,
@@ -80,8 +80,8 @@ import {
   AlertDialogTitle,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
-import { withTasksBasePath } from "@tasks/_lib/base-path";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { withTasksBasePath } from "../_lib/base-path";
+import { kaneoPortalContainer } from "../_lib/portal-container";
 
 function SortableProjectItem({
   id,

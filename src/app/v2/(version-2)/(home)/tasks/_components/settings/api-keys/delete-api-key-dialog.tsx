@@ -1,9 +1,9 @@
 import { Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { ApiKeyItem } from "@tasks/_components/settings/api-keys/api-key-item";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import useDeleteApiKey from "@tasks/_hooks/mutations/api-key/use-delete-api-key";
-import { toast } from "@tasks/_lib/toast";
+import type { ApiKeyItem } from "./api-key-item";
+import { ConfirmDialog } from "../confirm-dialog";
+import useDeleteApiKey from "../../../_hooks/mutations/api-key/use-delete-api-key";
+import { toast } from "../../../_lib/toast";
 
 type DeleteApiKeyDialogProps = {
   open: boolean;

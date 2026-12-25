@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { GithubIcon } from "@tasks/_components/icons/github-icon";
-import { useLinkGithubAccount } from "@tasks/_components/project/github-integration/use-link-github-account";
-import { Button } from "@tasks/_components/ui/button";
+import { GithubIcon } from "../../icons/github-icon";
+import { useLinkGithubAccount } from "./use-link-github-account";
+import { Button } from "../../ui/button";
 
 export function GithubLinkAccountButton() {
   const { t } = useTranslation();

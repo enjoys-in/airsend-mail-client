@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 import { hasAuthEntered, markAuthEntered } from "./auth-entrance";
 import { AuthLegalFooter } from "./auth-legal-footer";
 

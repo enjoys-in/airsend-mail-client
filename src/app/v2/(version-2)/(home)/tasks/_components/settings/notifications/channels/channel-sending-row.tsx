@@ -1,9 +1,9 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Label } from "@tasks/_components/ui/label";
-import { Switch } from "@tasks/_components/ui/switch";
-import type { UpdateNotificationPreferencesRequest } from "@tasks/_fetchers/notification-preferences/update-notification-preferences";
-import { useUpdateNotificationPreferences } from "@tasks/_hooks/mutations/notification-preferences/use-notification-preferences";
+import { Label } from "../../../ui/label";
+import { Switch } from "../../../ui/switch";
+import type { UpdateNotificationPreferencesRequest } from "../../../../_fetchers/notification-preferences/update-notification-preferences";
+import { useUpdateNotificationPreferences } from "../../../../_hooks/mutations/notification-preferences/use-notification-preferences";
 import type { ExternalChannelId } from "../notification-channels";
 
 const ENABLED_KEYS = {

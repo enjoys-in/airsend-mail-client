@@ -3,7 +3,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@tasks/_components/ui/input-group";
+} from "../../ui/input-group";
 
 type DirectorySearchInputProps = {
   value: string;

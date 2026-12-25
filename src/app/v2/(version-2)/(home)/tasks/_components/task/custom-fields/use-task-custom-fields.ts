@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import useSetCustomFieldValue from "@tasks/_hooks/mutations/custom-field/use-set-custom-field-value";
-import useGetCustomFieldValuesByTask from "@tasks/_hooks/queries/custom-field/use-get-custom-field-values-by-task";
-import useGetCustomFieldsByProject from "@tasks/_hooks/queries/custom-field/use-get-custom-fields-by-project";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
+import type { CustomFieldDefinition } from "../../project/custom-fields/types";
+import useSetCustomFieldValue from "../../../_hooks/mutations/custom-field/use-set-custom-field-value";
+import useGetCustomFieldValuesByTask from "../../../_hooks/queries/custom-field/use-get-custom-field-values-by-task";
+import useGetCustomFieldsByProject from "../../../_hooks/queries/custom-field/use-get-custom-fields-by-project";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { toast } from "../../../_lib/toast";
 
 type StoredValue = { fieldId: string; value: string | null };
 

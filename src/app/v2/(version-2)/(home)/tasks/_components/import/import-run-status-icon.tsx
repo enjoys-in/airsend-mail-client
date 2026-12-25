@@ -1,8 +1,8 @@
 import { Check, CircleDashed, X } from "lucide-react";
 import { useState } from "react";
-import { Spinner } from "@tasks/_components/ui/spinner";
-import type { ImportRunProject } from "@tasks/_fetchers/import/get-import-run";
-import { cn } from "@tasks/_lib/cn";
+import { Spinner } from "../ui/spinner";
+import type { ImportRunProject } from "../../_fetchers/import/get-import-run";
+import { cn } from "../../_lib/cn";
 
 type ImportRunStatusIconProps = {
   status: ImportRunProject["status"];

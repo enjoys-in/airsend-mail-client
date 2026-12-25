@@ -1,5 +1,5 @@
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { useShortcut } from "../../../_lib/shortcuts/use-shortcut";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 import { type ProjectView, tasksViewFor } from "./project-views";
 
 export function useProjectViewShortcuts(

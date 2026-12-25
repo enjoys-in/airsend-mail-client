@@ -6,7 +6,7 @@ import MentionList, {
   type MentionListRef,
   type MentionMember,
 } from "./mention-list";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { kaneoPortalContainer } from "../../../_lib/portal-container";
 
 type MentionSuggestionOptions = {
   getMembers: () => MentionMember[];

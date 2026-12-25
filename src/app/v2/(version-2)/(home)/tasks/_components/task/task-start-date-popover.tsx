@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DatePickerMenu } from "@tasks/_components/common/date-picker/date-picker-menu";
+import { DatePickerMenu } from "../common/date-picker/date-picker-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { useUpdateTask } from "@tasks/_hooks/mutations/task/use-update-task";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
+} from "../ui/popover";
+import { useUpdateTask } from "../../_hooks/mutations/task/use-update-task";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
 
 type TaskStartDatePopoverProps = {
   task: Task;

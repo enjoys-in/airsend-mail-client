@@ -4,7 +4,7 @@ import {
   isSupportedLocale,
   loadLocale,
   supportedLocales,
-} from "@tasks/_i18n/resources";
+} from "../../_i18n/resources";
 import i18n from "i18next";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { initReactI18next } from "react-i18next";

@@ -4,9 +4,9 @@ import type { EditorState, Transaction } from "@tiptap/pm/state";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import DOMPurify from "dompurify";
-import debounce from "@tasks/_lib/debounce";
-import { i18n } from "@tasks/_lib/i18n";
-import { toast } from "@tasks/_lib/toast";
+import debounce from "../../../_lib/debounce";
+import { i18n } from "../../../_lib/i18n";
+import { toast } from "../../../_lib/toast";
 import { isDarkTheme, SHIKI_CODEBLOCK_REFRESH_META } from "./shiki-code-block";
 
 const MERMAID_LANGUAGE = "mermaid";

@@ -1,15 +1,15 @@
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import icons from "@tasks/_constants/project-icons";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import { cn } from "@tasks/_lib/cn";
+} from "../../ui/popover";
+import icons from "../../../_constants/project-icons";
+import useGetProjects from "../../../_hooks/queries/project/use-get-projects";
+import { cn } from "../../../_lib/cn";
 
 type MobileProjectNavProps = {
   workspaceId: string;

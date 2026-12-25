@@ -5,13 +5,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../ui/select";
 import {
   isWeekStartDay,
   useUserPreferencesStore,
   WEEK_START_DAYS,
   type WeekStartDay,
-} from "@tasks/_store/user-preferences";
+} from "../../../_store/user-preferences";
 
 export function WeekStartControl() {
   const { t } = useTranslation();

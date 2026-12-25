@@ -5,7 +5,7 @@ import {
 } from "@dnd-kit/sortable";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import { memo } from "react";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../../../_types/project";
 import DropzoneCard from "./dropzone-card";
 import { VirtualCardList } from "./virtual-card-list";
 

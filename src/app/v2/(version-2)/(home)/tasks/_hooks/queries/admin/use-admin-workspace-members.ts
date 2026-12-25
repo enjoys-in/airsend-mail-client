@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAdminWorkspaceMembers } from "@tasks/_fetchers/admin/get-admin-workspace-members";
+import { getAdminWorkspaceMembers } from "../../../_fetchers/admin/get-admin-workspace-members";
 
-export type { AdminWorkspaceMember } from "@tasks/_fetchers/admin/workspace-types";
+export type { AdminWorkspaceMember } from "../../../_fetchers/admin/workspace-types";
 
 export function adminWorkspaceMembersQueryKey(workspaceId: string) {
   return ["admin", "workspace-members", workspaceId] as const;

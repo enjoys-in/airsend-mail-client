@@ -4,8 +4,8 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 
-import { cn } from "@tasks/_lib/cn";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { cn } from "../../_lib/cn";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const MenuCreateHandle = MenuPrimitive.createHandle;
 

@@ -1,18 +1,18 @@
 "use client";
 
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
+import { ShortcutKeys } from "./shortcuts/shortcut-keys";
 import { SearchIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import SearchCommandMenu from "@tasks/_components/search-command-menu";
-import { Button } from "@tasks/_components/ui/button";
+import SearchCommandMenu from "./search-command-menu";
+import { Button } from "./ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+} from "./ui/tooltip";
+import { useShortcut } from "../_lib/shortcuts/use-shortcut";
 
 export default function Search() {
   const { t } = useTranslation();

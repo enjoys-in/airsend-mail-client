@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import startImportRun, {
   type StartImportRunRequest,
-} from "@tasks/_fetchers/import/start-import-run";
+} from "../../../_fetchers/import/start-import-run";
 
 function useStartImportRun() {
   const queryClient = useQueryClient();

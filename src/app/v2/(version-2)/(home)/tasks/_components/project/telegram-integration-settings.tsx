@@ -1,1 +1,1 @@
-export { TelegramIntegrationSettings } from "@tasks/_components/project/integrations/telegram/telegram-integration-settings";
+export { TelegramIntegrationSettings } from "./integrations/telegram/telegram-integration-settings";

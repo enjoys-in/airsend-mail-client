@@ -1,22 +1,22 @@
 import { TagIcon } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LabelColorSwatches } from "@tasks/_components/settings/labels/label-color-swatches";
-import { LabelPreview } from "@tasks/_components/settings/labels/label-preview";
-import type { WorkspaceLabel } from "@tasks/_components/settings/labels/workspace-label";
-import { Button } from "@tasks/_components/ui/button";
+import { LabelColorSwatches } from "./label-color-swatches";
+import { LabelPreview } from "./label-preview";
+import type { WorkspaceLabel } from "./workspace-label";
+import { Button } from "../../ui/button";
 import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogPanel,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
-import useCreateLabel from "@tasks/_hooks/mutations/label/use-create-label";
-import useUpdateLabel from "@tasks/_hooks/mutations/label/use-update-label";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/dialog";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
+import useCreateLabel from "../../../_hooks/mutations/label/use-create-label";
+import useUpdateLabel from "../../../_hooks/mutations/label/use-update-label";
+import { toast } from "../../../_lib/toast";
 
 type LabelFormProps = {
   label: WorkspaceLabel | null;

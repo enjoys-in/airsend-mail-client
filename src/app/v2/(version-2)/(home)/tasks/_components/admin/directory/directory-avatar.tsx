@@ -1,6 +1,6 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { cn } from "@tasks/_lib/cn";
-import { getInitials } from "@tasks/_lib/get-initials";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { cn } from "../../../_lib/cn";
+import { getInitials } from "../../../_lib/get-initials";
 
 type DirectoryAvatarProps = {
   name: string;

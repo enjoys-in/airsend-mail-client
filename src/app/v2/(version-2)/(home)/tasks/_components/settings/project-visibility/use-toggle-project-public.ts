@@ -2,9 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { GlobeIcon } from "lucide-react";
 import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import useUpdateProject from "@tasks/_hooks/mutations/project/use-update-project";
-import { toast } from "@tasks/_lib/toast";
-import type { Project } from "@tasks/_types/project";
+import useUpdateProject from "../../../_hooks/mutations/project/use-update-project";
+import { toast } from "../../../_lib/toast";
+import type { Project } from "../../../_types/project";
 
 export function useToggleProjectPublic(
   project: Project | undefined,

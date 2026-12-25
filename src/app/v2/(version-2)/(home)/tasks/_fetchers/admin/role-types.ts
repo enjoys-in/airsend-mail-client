@@ -1,4 +1,4 @@
-import type { CustomRolePermission } from "@tasks/_packages/permissions";
+import type { CustomRolePermission } from "../../_packages/permissions";
 import type { getAdminRoles } from "./get-admin-roles";
 
 export type AdminRole = Awaited<ReturnType<typeof getAdminRoles>>[number];

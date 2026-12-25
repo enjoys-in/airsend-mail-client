@@ -3,15 +3,15 @@ import {
   NumberField,
   NumberFieldGroup,
   NumberFieldInput,
-} from "@tasks/_components/ui/number-field";
+} from "../ui/number-field";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+} from "../ui/select";
+import type { TaskRecurrence } from "../../_types/task/recurrence";
 import WeekdayPicker from "./weekday-picker";
 
 type Frequency = TaskRecurrence["frequency"];

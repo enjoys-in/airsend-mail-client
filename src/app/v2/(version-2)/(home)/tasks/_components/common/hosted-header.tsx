@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useHeaderSlot } from "@/components/common/header-slot";
-import { useIsMobile } from "@tasks/_hooks/use-mobile";
+import { useIsMobile } from "../../_hooks/use-mobile";
 
 /**
  * Renders a page header's content in the AirSend top bar (desktop) instead of a second bar under

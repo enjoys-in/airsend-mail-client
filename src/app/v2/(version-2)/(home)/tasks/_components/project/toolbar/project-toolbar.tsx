@@ -1,11 +1,11 @@
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Switch } from "@tasks/_components/ui/switch";
-import { DisplaySection } from "@tasks/_components/project/display/display-section";
-import { DisplayMenu } from "@tasks/_components/project/display/display-menu";
-import { FilterMenu } from "@tasks/_components/project/task-filters/filter-menu";
-import { useFilterShortcuts } from "@tasks/_components/project/task-filters/use-filter-shortcuts";
+import { Button } from "../../ui/button";
+import { Switch } from "../../ui/switch";
+import { DisplaySection } from "../display/display-section";
+import { DisplayMenu } from "../display/display-menu";
+import { FilterMenu } from "../task-filters/filter-menu";
+import { useFilterShortcuts } from "../task-filters/use-filter-shortcuts";
 import { ProjectSearch } from "./project-search";
 import type { ProjectTaskView } from "./use-project-task-view";
 

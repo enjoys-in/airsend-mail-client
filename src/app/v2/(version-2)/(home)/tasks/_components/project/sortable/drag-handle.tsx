@@ -1,6 +1,6 @@
 import { GripVertical } from "lucide-react";
-import type { SortableHandleProps } from "@tasks/_components/project/sortable/use-sortable-row";
-import { cn } from "@tasks/_lib/cn";
+import type { SortableHandleProps } from "./use-sortable-row";
+import { cn } from "../../../_lib/cn";
 
 type DragHandleProps = {
   label: string;

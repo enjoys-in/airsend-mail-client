@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 import { WORKSPACE_DIRECTORY_COLUMNS } from "./workspace-directory-columns";
 
 const HEADER_CLASS = "shrink-0 text-xs text-muted-foreground";

@@ -1,10 +1,10 @@
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { copyToClipboard } from "@tasks/_lib/copy-to-clipboard";
-import { toast } from "@tasks/_lib/toast";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+import { copyToClipboard } from "../../../_lib/copy-to-clipboard";
+import { toast } from "../../../_lib/toast";
 
 type PublicLinkUrlRowProps = {
   url: string;

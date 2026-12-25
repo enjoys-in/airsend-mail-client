@@ -1,6 +1,6 @@
-import { AddOptionInput } from "@tasks/_components/project/custom-fields/field-dialog/add-option-input";
-import { FieldOptionRow } from "@tasks/_components/project/custom-fields/field-dialog/field-option-row";
-import { SortableList } from "@tasks/_components/project/sortable/sortable-list";
+import { AddOptionInput } from "./add-option-input";
+import { FieldOptionRow } from "./field-option-row";
+import { SortableList } from "../../sortable/sortable-list";
 
 type FieldOptionsEditorProps = {
   options: string[];

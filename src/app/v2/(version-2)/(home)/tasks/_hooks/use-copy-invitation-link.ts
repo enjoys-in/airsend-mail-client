@@ -1,9 +1,9 @@
 import { LinkIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { copyToClipboard } from "@tasks/_lib/copy-to-clipboard";
-import { buildInvitationLink } from "@tasks/_lib/invitation-link";
-import { toast } from "@tasks/_lib/toast";
+import { copyToClipboard } from "../_lib/copy-to-clipboard";
+import { buildInvitationLink } from "../_lib/invitation-link";
+import { toast } from "../_lib/toast";
 
 const COPIED_RESET_MS = 2000;
 

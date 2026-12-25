@@ -1,10 +1,10 @@
 import { Sparkles, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { Button } from "@tasks/_components/ui/button";
-import type { GetBillingResponse } from "@tasks/_fetchers/billing/get-billing";
-import { getTrialState } from "@tasks/_lib/billing";
+import { SettingsRow } from "../settings/settings-row";
+import { StatusBadge } from "../settings/status-badge";
+import { Button } from "../ui/button";
+import type { GetBillingResponse } from "../../_fetchers/billing/get-billing";
+import { getTrialState } from "../../_lib/billing";
 
 type TrialStatusRowProps = {
   billing: GetBillingResponse;

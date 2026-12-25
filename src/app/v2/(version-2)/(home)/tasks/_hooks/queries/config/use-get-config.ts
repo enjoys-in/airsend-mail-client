@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { getConfig } from "@tasks/_fetchers/config/get-config";
+import { getConfig } from "../../../_fetchers/config/get-config";
 
 export function configQueryOptions() {
   return queryOptions({

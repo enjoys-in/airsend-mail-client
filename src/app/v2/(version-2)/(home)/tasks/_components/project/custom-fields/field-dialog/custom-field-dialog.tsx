@@ -13,13 +13,13 @@ import {
   toCreatePayload,
   toggleOptionHidden,
   toUpdatePayload,
-} from "@tasks/_components/project/custom-fields/field-dialog/field-form";
-import { FieldOptionsEditor } from "@tasks/_components/project/custom-fields/field-dialog/field-options-editor";
-import { FieldSettingsBox } from "@tasks/_components/project/custom-fields/field-dialog/field-settings-box";
-import { FieldTypePicker } from "@tasks/_components/project/custom-fields/field-dialog/field-type-picker";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { errorMessage } from "@tasks/_components/project/error-message";
-import { Button } from "@tasks/_components/ui/button";
+} from "./field-form";
+import { FieldOptionsEditor } from "./field-options-editor";
+import { FieldSettingsBox } from "./field-settings-box";
+import { FieldTypePicker } from "./field-type-picker";
+import type { CustomFieldDefinition } from "../types";
+import { errorMessage } from "../../error-message";
+import { Button } from "../../../ui/button";
 import {
   Dialog,
   DialogDescription,
@@ -28,12 +28,12 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
-import useCreateCustomField from "@tasks/_hooks/mutations/custom-field/use-create-custom-field";
-import useUpdateCustomField from "@tasks/_hooks/mutations/custom-field/use-update-custom-field";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../ui/dialog";
+import { Input } from "../../../ui/input";
+import { Label } from "../../../ui/label";
+import useCreateCustomField from "../../../../_hooks/mutations/custom-field/use-create-custom-field";
+import useUpdateCustomField from "../../../../_hooks/mutations/custom-field/use-update-custom-field";
+import { toast } from "../../../../_lib/toast";
 
 type CustomFieldDialogProps = {
   projectId: string;

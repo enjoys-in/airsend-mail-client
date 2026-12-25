@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { getAdminPageRedirect } from "@tasks/_components/admin/admin-page-access";
-import { RouteGuard, type RouteGuardContext } from "@tasks/_components/common/route-guard";
-import { adminAccessQueryOptions } from "@tasks/_hooks/queries/admin/use-admin-access";
-import { redirect, useLocation } from "@tasks/_lib/navigation";
+import { getAdminPageRedirect } from "../../../../_components/admin/admin-page-access";
+import { RouteGuard, type RouteGuardContext } from "../../../../_components/common/route-guard";
+import { adminAccessQueryOptions } from "../../../../_hooks/queries/admin/use-admin-access";
+import { redirect, useLocation } from "../../../../_lib/navigation";
 
 // Sends each admin page to one the user's permissions allow (checked again on every admin page).
 async function checkAdminAccess(context: RouteGuardContext) {

@@ -1,9 +1,9 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { buttonVariants } from "@tasks/_components/ui/button";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsEmpty } from "../../settings/settings-empty";
+import { buttonVariants } from "../../ui/button";
 
 export function AutomationsEmpty({ projectId }: { projectId: string }) {
   const { t } = useTranslation();

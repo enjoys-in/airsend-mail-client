@@ -3,7 +3,7 @@ import {
   closestCorners,
   type DroppableContainer,
 } from "@dnd-kit/core";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../../_types/project";
 
 const COLUMN_GAP = 16;
 

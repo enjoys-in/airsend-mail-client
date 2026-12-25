@@ -1,15 +1,15 @@
-import { useLocation } from "@tasks/_lib/navigation";
+import { useLocation } from "../../../_lib/navigation";
 import { useEffect } from "react";
 import {
   HostedSidebar,
   useHostedSidebarSlot,
-} from "@tasks/_components/common/hosted-sidebar";
-import { normalizeSettingsPath } from "@tasks/_components/settings/nav/get-settings-breadcrumb";
-import { SettingsNavGroup } from "@tasks/_components/settings/nav/settings-nav-group";
-import { SettingsNavProjects } from "@tasks/_components/settings/nav/settings-nav-projects";
-import { SettingsSidebarHeader } from "@tasks/_components/settings/nav/settings-sidebar-header";
-import type { SettingsNav } from "@tasks/_components/settings/nav/types";
-import { Sidebar, SidebarContent, useSidebar } from "@tasks/_components/ui/sidebar";
+} from "../../common/hosted-sidebar";
+import { normalizeSettingsPath } from "./get-settings-breadcrumb";
+import { SettingsNavGroup } from "./settings-nav-group";
+import { SettingsNavProjects } from "./settings-nav-projects";
+import { SettingsSidebarHeader } from "./settings-sidebar-header";
+import type { SettingsNav } from "./types";
+import { Sidebar, SidebarContent, useSidebar } from "../../ui/sidebar";
 
 type SettingsSidebarProps = {
   nav: SettingsNav;

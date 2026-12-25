@@ -10,14 +10,14 @@ import {
 } from "lucide-react";
 import { createElement, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useBulkOperations } from "@tasks/_hooks/mutations/task/use-bulk-operations";
-import useGetLabelsByWorkspace from "@tasks/_hooks/queries/label/use-get-labels-by-workspace";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import useGetProjectMembers from "@tasks/_hooks/queries/workspace-users/use-get-project-members";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { PriorityGlyph } from "@tasks/_components/task-chips/priority-glyph";
-import { type ToastIcon, toast } from "@tasks/_lib/toast";
-import useProjectStore from "@tasks/_store/project";
+import { useBulkOperations } from "../../_hooks/mutations/task/use-bulk-operations";
+import useGetLabelsByWorkspace from "../../_hooks/queries/label/use-get-labels-by-workspace";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import useGetProjectMembers from "../../_hooks/queries/workspace-users/use-get-project-members";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { PriorityGlyph } from "../task-chips/priority-glyph";
+import { type ToastIcon, toast } from "../../_lib/toast";
+import useProjectStore from "../../_store/project";
 
 export function useBulkActions(
   selectedTaskIds: Set<string>,

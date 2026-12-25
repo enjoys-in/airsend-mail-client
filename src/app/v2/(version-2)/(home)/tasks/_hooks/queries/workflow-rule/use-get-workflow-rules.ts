@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getWorkflowRules from "@tasks/_fetchers/workflow-rule/get-workflow-rules";
+import getWorkflowRules from "../../../_fetchers/workflow-rule/get-workflow-rules";
 
 export function useGetWorkflowRules(projectId: string) {
   return useQuery({

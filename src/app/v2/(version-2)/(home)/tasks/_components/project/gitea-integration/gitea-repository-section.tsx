@@ -1,17 +1,17 @@
 import { MessageSquareIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { AccessStatusLine } from "@tasks/_components/project/code-hosting/access-status-line";
-import type { AccessVerificationResult } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { CommentLinkRow } from "@tasks/_components/project/code-hosting/comment-link-row";
-import { RepositoryLink } from "@tasks/_components/project/code-hosting/repository-link";
-import { StoredTokenRow } from "@tasks/_components/project/code-hosting/stored-token-row";
-import { GiteaChangeToken } from "@tasks/_components/project/gitea-integration/gitea-change-token";
-import { IntegrationCheckLine } from "@tasks/_components/project/integrations/panel/integration-check-line";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Button } from "@tasks/_components/ui/button";
-import type { GiteaIntegration } from "@tasks/_fetchers/gitea-integration/get-gitea-integration";
-import { useUpdateGiteaIntegration } from "@tasks/_hooks/mutations/gitea-integration/use-update-gitea-integration";
-import { toast } from "@tasks/_lib/toast";
+import { AccessStatusLine } from "../code-hosting/access-status-line";
+import type { AccessVerificationResult } from "../code-hosting/access-verification-tone";
+import { CommentLinkRow } from "../code-hosting/comment-link-row";
+import { RepositoryLink } from "../code-hosting/repository-link";
+import { StoredTokenRow } from "../code-hosting/stored-token-row";
+import { GiteaChangeToken } from "./gitea-change-token";
+import { IntegrationCheckLine } from "../integrations/panel/integration-check-line";
+import { IntegrationPanelSection } from "../integrations/panel/integration-panel-section";
+import { Button } from "../../ui/button";
+import type { GiteaIntegration } from "../../../_fetchers/gitea-integration/get-gitea-integration";
+import { useUpdateGiteaIntegration } from "../../../_hooks/mutations/gitea-integration/use-update-gitea-integration";
+import { toast } from "../../../_lib/toast";
 
 type GiteaRepositorySectionProps = {
   projectId: string;

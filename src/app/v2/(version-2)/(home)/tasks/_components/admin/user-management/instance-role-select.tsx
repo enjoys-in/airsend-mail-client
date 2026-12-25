@@ -4,9 +4,9 @@ import {
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
-import useAdminRoles from "@tasks/_hooks/queries/admin/use-admin-roles";
+} from "../../ui/select";
+import useAdminAccess from "../../../_hooks/queries/admin/use-admin-access";
+import useAdminRoles from "../../../_hooks/queries/admin/use-admin-roles";
 import { getAssignableRoles } from "./get-assignable-roles";
 import { useInstanceRoleLabel } from "./use-instance-role-label";
 

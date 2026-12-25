@@ -1,8 +1,8 @@
-import { CodeHostingLoadError } from "@tasks/_components/project/code-hosting/code-hosting-load-error";
-import { CodeHostingPanelSkeleton } from "@tasks/_components/project/code-hosting/code-hosting-panel-skeleton";
-import { GiteaConnectedPanel } from "@tasks/_components/project/gitea-integration/gitea-connected-panel";
-import { GiteaSetupPanel } from "@tasks/_components/project/gitea-integration/gitea-setup-panel";
-import useGetGiteaIntegration from "@tasks/_hooks/queries/gitea-integration/use-get-gitea-integration";
+import { CodeHostingLoadError } from "../code-hosting/code-hosting-load-error";
+import { CodeHostingPanelSkeleton } from "../code-hosting/code-hosting-panel-skeleton";
+import { GiteaConnectedPanel } from "./gitea-connected-panel";
+import { GiteaSetupPanel } from "./gitea-setup-panel";
+import useGetGiteaIntegration from "../../../_hooks/queries/gitea-integration/use-get-gitea-integration";
 
 type GiteaIntegrationSettingsProps = {
   projectId: string;

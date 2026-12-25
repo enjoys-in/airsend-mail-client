@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getActiveWorkspaceUsers from "@tasks/_fetchers/workspace-user/get-active-workspace-users";
+import getActiveWorkspaceUsers from "../../../_fetchers/workspace-user/get-active-workspace-users";
 
 export function useGetActiveWorkspaceUsers(workspaceId: string) {
   return useQuery({

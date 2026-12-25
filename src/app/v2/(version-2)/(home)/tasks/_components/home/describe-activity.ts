@@ -1,6 +1,6 @@
-import type { WorkspaceActivity } from "@tasks/_fetchers/activity/get-workspace-activities";
-import { formatDateMedium } from "@tasks/_lib/format";
-import { getPriorityLabel, getStatusDisplayLabel } from "@tasks/_lib/i18n/domain";
+import type { WorkspaceActivity } from "../../_fetchers/activity/get-workspace-activities";
+import { formatDateMedium } from "../../_lib/format";
+import { getPriorityLabel, getStatusDisplayLabel } from "../../_lib/i18n/domain";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 

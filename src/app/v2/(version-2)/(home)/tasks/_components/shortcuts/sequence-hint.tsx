@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { Kbd } from "@tasks/_components/ui/kbd";
-import { SHORTCUTS } from "@tasks/_lib/shortcuts/catalog";
-import { formatCombo } from "@tasks/_lib/shortcuts/format-binding";
-import { isMacPlatform } from "@tasks/_lib/shortcuts/platform";
-import { shortcutRegistry } from "@tasks/_lib/shortcuts/registry";
+import { Kbd } from "../ui/kbd";
+import { SHORTCUTS } from "../../_lib/shortcuts/catalog";
+import { formatCombo } from "../../_lib/shortcuts/format-binding";
+import { isMacPlatform } from "../../_lib/shortcuts/platform";
+import { shortcutRegistry } from "../../_lib/shortcuts/registry";
 
 const SHOW_AFTER_MS = 400;
 const CATALOG_ORDER = Object.keys(SHORTCUTS);

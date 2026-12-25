@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -9,10 +9,10 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import type { SyncParams } from "@tasks/_fetchers/integration-sync/types";
-import { useResumeSync } from "@tasks/_hooks/mutations/integration-sync/use-resume-sync";
-import { useResumePreview } from "@tasks/_hooks/queries/integration-sync/use-resume-preview";
+} from "../../ui/dialog";
+import type { SyncParams } from "../../../_fetchers/integration-sync/types";
+import { useResumeSync } from "../../../_hooks/mutations/integration-sync/use-resume-sync";
+import { useResumePreview } from "../../../_hooks/queries/integration-sync/use-resume-preview";
 
 export function ResumeSyncDialog({
   param,

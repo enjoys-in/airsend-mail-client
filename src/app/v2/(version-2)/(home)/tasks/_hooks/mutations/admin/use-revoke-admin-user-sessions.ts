@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ADMIN_USERS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-users";
-import { ADMIN_AUDIT_LOG_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-audit-log";
-import { revokeAdminUserSessions } from "@tasks/_fetchers/admin/revoke-admin-user-sessions";
-import { adminUserSessionsQueryKey } from "@tasks/_hooks/queries/admin/use-admin-user-sessions";
+import { ADMIN_USERS_QUERY_KEY } from "../../queries/admin/use-admin-users";
+import { ADMIN_AUDIT_LOG_QUERY_KEY } from "../../queries/admin/use-admin-audit-log";
+import { revokeAdminUserSessions } from "../../../_fetchers/admin/revoke-admin-user-sessions";
+import { adminUserSessionsQueryKey } from "../../queries/admin/use-admin-user-sessions";
 
 function useRevokeAdminUserSessions() {
   const queryClient = useQueryClient();

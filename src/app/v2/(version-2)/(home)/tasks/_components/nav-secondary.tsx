@@ -1,14 +1,14 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../_lib/navigation";
 import { Settings, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import InviteTeamMemberModal from "@tasks/_components/team/invite-team-member-modal";
+import InviteTeamMemberModal from "./team/invite-team-member-modal";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@tasks/_components/ui/sidebar";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+} from "./ui/sidebar";
+import { useWorkspacePermission } from "../_hooks/use-workspace-permission";
 
 export function NavSecondary() {
   const { t } = useTranslation();

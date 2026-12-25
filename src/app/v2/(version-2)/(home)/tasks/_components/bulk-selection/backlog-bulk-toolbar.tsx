@@ -1,5 +1,5 @@
-import useBacklogBulkSelectionStore from "@tasks/_store/backlog-bulk-selection";
-import { useTaskActionShortcuts } from "@tasks/_components/project/task-view-keys/use-task-action-shortcuts";
+import useBacklogBulkSelectionStore from "../../_store/backlog-bulk-selection";
+import { useTaskActionShortcuts } from "../project/task-view-keys/use-task-action-shortcuts";
 import { BulkBar } from "./bulk-bar";
 
 function BacklogBulkToolbar() {

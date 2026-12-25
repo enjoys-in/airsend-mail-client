@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Toggle } from "@tasks/_components/ui/toggle";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { Toggle } from "../../ui/toggle";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function CardFieldToggles() {
   const { t } = useTranslation();

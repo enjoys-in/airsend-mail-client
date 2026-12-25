@@ -8,9 +8,9 @@ import {
   DEFAULT_API_KEY_EXPIRATION,
   getExpirationSeconds,
   isApiKeyExpiration,
-} from "@tasks/_components/settings/api-keys/api-key-expirations";
-import { ApiKeyExpiryToggle } from "@tasks/_components/settings/api-keys/api-key-expiry-toggle";
-import { Button } from "@tasks/_components/ui/button";
+} from "./api-key-expirations";
+import { ApiKeyExpiryToggle } from "./api-key-expiry-toggle";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogDescription,
@@ -19,7 +19,7 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
+} from "../../ui/dialog";
 import {
   Form,
   FormControl,
@@ -28,12 +28,12 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@tasks/_components/ui/form";
-import { Input } from "@tasks/_components/ui/input";
-import { Label } from "@tasks/_components/ui/label";
-import useCreateApiKey from "@tasks/_hooks/mutations/api-key/use-create-api-key";
-import { toast } from "@tasks/_lib/toast";
-import type { CreateApiKeyResponse } from "@tasks/_types/api-key";
+} from "../../ui/form";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
+import useCreateApiKey from "../../../_hooks/mutations/api-key/use-create-api-key";
+import { toast } from "../../../_lib/toast";
+import type { CreateApiKeyResponse } from "../../../_types/api-key";
 
 type FormValues = {
   name: string;

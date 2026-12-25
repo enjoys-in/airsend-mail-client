@@ -1,13 +1,13 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BillingIntervalToggle } from "@tasks/_components/billing/billing-interval-toggle";
-import { Button } from "@tasks/_components/ui/button";
+import { BillingIntervalToggle } from "../billing/billing-interval-toggle";
+import { Button } from "../ui/button";
 import {
   BILLING_PLANS,
   type BillingIntervalKey,
   type BillingPlanKey,
-} from "@tasks/_constants/billing";
-import type { CheckoutIntent } from "@tasks/_lib/checkout-intent";
+} from "../../_constants/billing";
+import type { CheckoutIntent } from "../../_lib/checkout-intent";
 import { OptionCard } from "./option-card";
 import { PlanOptionPrice } from "./plan-option-price";
 

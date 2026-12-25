@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import deleteCustomField from "@tasks/_fetchers/custom-field/delete-custom-field";
+import deleteCustomField from "../../../_fetchers/custom-field/delete-custom-field";
 
 function useDeleteCustomField(projectId: string) {
   const queryClient = useQueryClient();

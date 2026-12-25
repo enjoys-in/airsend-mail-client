@@ -1,6 +1,6 @@
 import { CheckIcon } from "lucide-react";
-import labelColors from "@tasks/_constants/label-colors";
-import { cn } from "@tasks/_lib/cn";
+import labelColors from "../../../_constants/label-colors";
+import { cn } from "../../../_lib/cn";
 
 type LabelColorSwatchesProps = {
   value: string;

@@ -5,8 +5,8 @@ import { useRender } from "@base-ui/react/use-render";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
 import type * as React from "react";
 
-import { cn } from "@tasks/_lib/cn";
-import { i18n } from "@tasks/_lib/i18n";
+import { cn } from "../../_lib/cn";
+import { i18n } from "../../_lib/i18n";
 
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
   return (

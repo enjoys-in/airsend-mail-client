@@ -1,7 +1,7 @@
 import { CopyIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { toast } from "@tasks/_lib/toast";
+import { Button } from "../../ui/button";
+import { toast } from "../../../_lib/toast";
 
 type CopyValueButtonProps = {
   value: string;

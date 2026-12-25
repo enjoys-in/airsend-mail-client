@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../../_lib/auth-client";
 
 function useDeleteApiKey() {
   const queryClient = useQueryClient();

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { Button } from "@tasks/_components/ui/button";
+import { SettingsRow } from "../../settings-row";
+import { StatusBadge } from "../../status-badge";
+import { Button } from "../../../ui/button";
 import type { ChannelAvailabilityMap } from "../notification-channels";
 import { getWorkspaceRuleSummary } from "./get-workspace-rule-summary";
 import { WorkspaceRuleDialog } from "./workspace-rule-dialog";

@@ -1,6 +1,6 @@
 import { AlertTriangleIcon, CheckCircle2Icon, XCircleIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../../_lib/cn";
 
 type IntegrationCheckLineProps = {
   tone: "success" | "warning" | "destructive";

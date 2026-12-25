@@ -1,7 +1,7 @@
-import { useRestoreTaskFocus } from "@tasks/_components/project/task-view-keys/use-restore-task-focus";
+import { useRestoreTaskFocus } from "../project/task-view-keys/use-restore-task-focus";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../_lib/navigation";
 import { ChevronRight, Trash2Icon } from "lucide-react";
 import { type CSSProperties, useMemo, useState, memo } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,24 +13,24 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
-import { useDeleteTask } from "@tasks/_hooks/mutations/task/use-delete-task";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import { useTaskHoverPrefetch } from "@tasks/_hooks/use-task-hover-prefetch";
-import { cn } from "@tasks/_lib/cn";
-import { isKeyboardFocus } from "@tasks/_lib/is-keyboard-focus";
-import { isOwnDomEvent } from "@tasks/_lib/is-own-dom-event";
-import { isTaskCompleted } from "@tasks/_lib/due-date-status";
-import { toast } from "@tasks/_lib/toast";
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import useProjectStore from "@tasks/_store/project";
-import type Task from "@tasks/_types/task";
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
+import { useDeleteTask } from "../../_hooks/mutations/task/use-delete-task";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import { useTaskHoverPrefetch } from "../../_hooks/use-task-hover-prefetch";
+import { cn } from "../../_lib/cn";
+import { isKeyboardFocus } from "../../_lib/is-keyboard-focus";
+import { isOwnDomEvent } from "../../_lib/is-own-dom-event";
+import { isTaskCompleted } from "../../_lib/due-date-status";
+import { toast } from "../../_lib/toast";
+import useBulkSelectionStore from "../../_store/bulk-selection";
+import useProjectStore from "../../_store/project";
+import type Task from "../../_types/task";
 import TaskCardContextMenuContent from "../kanban-board/task-card-context-menu/task-card-context-menu-content";
 import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { TaskRowBody } from "./task-row-body";
-import { EASE_OUT_CSS } from "@tasks/_lib/motion";
+import { EASE_OUT_CSS } from "../../_lib/motion";
 
 type TaskRowProps = {
   task: Task;

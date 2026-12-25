@@ -1,6 +1,6 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../_lib/navigation";
 import { useCallback } from "react";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 import {
   PROJECT_ROUTE_PATHS,
   type ProjectRoute,

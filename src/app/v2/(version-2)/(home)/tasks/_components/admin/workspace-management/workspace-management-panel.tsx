@@ -1,23 +1,23 @@
 import { Building2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
-import { DirectoryHeading } from "@tasks/_components/admin/directory/directory-heading";
-import { DirectoryPagination } from "@tasks/_components/admin/directory/directory-pagination";
-import { DirectorySearchInput } from "@tasks/_components/admin/directory/directory-search-input";
-import { DirectorySkeletonRows } from "@tasks/_components/admin/directory/directory-skeleton-rows";
-import { getPageCount } from "@tasks/_components/admin/directory/get-page-count";
-import { useDirectoryPaging } from "@tasks/_components/admin/directory/use-directory-paging";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
+import { DirectoryErrorRow } from "../directory/directory-error-row";
+import { DirectoryHeading } from "../directory/directory-heading";
+import { DirectoryPagination } from "../directory/directory-pagination";
+import { DirectorySearchInput } from "../directory/directory-search-input";
+import { DirectorySkeletonRows } from "../directory/directory-skeleton-rows";
+import { getPageCount } from "../directory/get-page-count";
+import { useDirectoryPaging } from "../directory/use-directory-paging";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsEmpty } from "../../settings/settings-empty";
+import { SettingsPage } from "../../settings/settings-page";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
 import useAdminWorkspaces, {
   ADMIN_WORKSPACES_PAGE_SIZE,
   ADMIN_WORKSPACES_SEARCH_MAX_LENGTH,
   type AdminWorkspace,
-} from "@tasks/_hooks/queries/admin/use-admin-workspaces";
+} from "../../../_hooks/queries/admin/use-admin-workspaces";
 import { DeleteWorkspaceDialog } from "./delete-workspace-dialog";
 import type { PendingWorkspaceAction } from "./pending-workspace-action";
 import { WorkspaceDirectoryHead } from "./workspace-directory-head";

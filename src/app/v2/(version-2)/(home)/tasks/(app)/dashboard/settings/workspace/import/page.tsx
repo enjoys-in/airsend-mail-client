@@ -1,17 +1,17 @@
 "use client";
 
-import { useValidatedSearch } from "@tasks/_lib/navigation";
+import { useValidatedSearch } from "../../../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import { ImportFlow } from "@tasks/_components/import/import-flow";
-import { ImportNotAllowed } from "@tasks/_components/import/import-not-allowed";
+import { ImportFlow } from "../../../../../_components/import/import-flow";
+import { ImportNotAllowed } from "../../../../../_components/import/import-not-allowed";
 import {
   type ImportSourceId,
   isImportSourceId,
-} from "@tasks/_components/import/import-source-definitions";
-import PageTitle from "@tasks/_components/page-title";
-import { Spinner } from "@tasks/_components/ui/spinner";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useCanImport } from "@tasks/_hooks/use-can-import";
+} from "../../../../../_components/import/import-source-definitions";
+import PageTitle from "../../../../../_components/page-title";
+import { Spinner } from "../../../../../_components/ui/spinner";
+import useActiveWorkspace from "../../../../../_hooks/queries/workspace/use-active-workspace";
+import { useCanImport } from "../../../../../_hooks/use-can-import";
 
 type ImportSearch = {
   source?: ImportSourceId;

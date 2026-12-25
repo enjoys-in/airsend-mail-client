@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { deleteAdminUser } from "@tasks/_fetchers/admin/delete-admin-user";
-import { ADMIN_ROLES_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-roles";
-import { ADMIN_USERS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-users";
-import { toast } from "@tasks/_lib/toast";
+import { deleteAdminUser } from "../../../_fetchers/admin/delete-admin-user";
+import { ADMIN_ROLES_QUERY_KEY } from "../../queries/admin/use-admin-roles";
+import { ADMIN_USERS_QUERY_KEY } from "../../queries/admin/use-admin-users";
+import { toast } from "../../../_lib/toast";
 
 function useDeleteAdminUser() {
   const { t } = useTranslation();

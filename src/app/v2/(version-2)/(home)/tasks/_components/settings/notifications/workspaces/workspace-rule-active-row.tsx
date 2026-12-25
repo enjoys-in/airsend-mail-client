@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Label } from "@tasks/_components/ui/label";
-import { Switch } from "@tasks/_components/ui/switch";
+import { Label } from "../../../ui/label";
+import { Switch } from "../../../ui/switch";
 
 type WorkspaceRuleActiveRowProps = {
   checked: boolean;

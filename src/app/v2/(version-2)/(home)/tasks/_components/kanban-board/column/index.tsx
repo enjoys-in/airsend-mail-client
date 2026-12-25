@@ -1,8 +1,8 @@
 import { useDroppable } from "@dnd-kit/core";
 import { cva } from "class-variance-authority";
 import { memo, useState } from "react";
-import { useBackgroundStore } from "@tasks/_store/background";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { useBackgroundStore } from "../../../_store/background";
+import type { ProjectWithTasks } from "../../../_types/project";
 import ColumnDropzone from "./column-dropzone";
 import { ColumnHeader } from "./column-header";
 import { ColumnSortHint } from "./column-sort-hint";

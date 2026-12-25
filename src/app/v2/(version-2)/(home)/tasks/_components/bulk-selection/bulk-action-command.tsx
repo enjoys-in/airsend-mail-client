@@ -13,7 +13,7 @@ import {
   CommandList,
   CommandPanel,
   CommandSeparator,
-} from "@tasks/_components/ui/command";
+} from "../ui/command";
 
 export type BulkCommandItem = {
   value: string;

@@ -1,5 +1,5 @@
-import { createSlug } from "@tasks/_lib/utils/create-slug";
-import { isReservedWorkspaceSlug } from "@tasks/_lib/utils/create-workspace-slug";
+import { createSlug } from "./utils/create-slug";
+import { isReservedWorkspaceSlug } from "./utils/create-workspace-slug";
 
 const MAX_TITLE_SLUG_LENGTH = 60;
 const MAX_LOOKUP_VALUE_LENGTH = 128;

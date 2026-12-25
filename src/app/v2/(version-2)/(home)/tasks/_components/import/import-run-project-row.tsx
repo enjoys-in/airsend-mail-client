@@ -1,21 +1,21 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ImportRunStatusIcon } from "@tasks/_components/import/import-run-status-icon";
+import { ImportRunStatusIcon } from "./import-run-status-icon";
 import {
   IMPORT_COUNT_LABEL_KEYS,
   summarizeImportCounts,
-} from "@tasks/_components/import/summarize-import-counts";
-import { Badge, badgeVariants } from "@tasks/_components/ui/badge";
-import { Button } from "@tasks/_components/ui/button";
+} from "./summarize-import-counts";
+import { Badge, badgeVariants } from "../ui/badge";
+import { Button } from "../ui/button";
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
-} from "@tasks/_components/ui/collapsible";
-import type { ImportRunProject } from "@tasks/_fetchers/import/get-import-run";
-import { cn } from "@tasks/_lib/cn";
+} from "../ui/collapsible";
+import type { ImportRunProject } from "../../_fetchers/import/get-import-run";
+import { cn } from "../../_lib/cn";
 
 type ImportRunProjectRowProps = {
   project: ImportRunProject;

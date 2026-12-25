@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Badge } from "@tasks/_components/ui/badge";
+import { Badge } from "../../ui/badge";
 
 export function WorkspaceArchivedBadge() {
   const { t } = useTranslation();

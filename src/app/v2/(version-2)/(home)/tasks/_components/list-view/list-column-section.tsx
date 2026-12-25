@@ -7,11 +7,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { Archive, ChevronRight, Plus } from "lucide-react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { EASE_OUT } from "@tasks/_lib/motion";
-import type { SubtaskRow } from "@tasks/_lib/subtask-tree";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { cn } from "../../_lib/cn";
+import { getColumnIcon } from "../../_lib/column";
+import { EASE_OUT } from "../../_lib/motion";
+import type { SubtaskRow } from "../../_lib/subtask-tree";
+import type { ProjectWithTasks } from "../../_types/project";
 import TaskRow from "./task-row";
 
 type Column = ProjectWithTasks["columns"][number];

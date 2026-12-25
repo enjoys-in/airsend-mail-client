@@ -1,8 +1,8 @@
 import { Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TaskPullRequests } from "@tasks/_components/task/task-pull-requests";
-import { TaskRecurrenceBadge } from "@tasks/_components/task/task-recurrence-badge";
+import { TaskPullRequests } from "../../task/task-pull-requests";
+import { TaskRecurrenceBadge } from "../../task/task-recurrence-badge";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -11,30 +11,30 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
-import { ContextMenu, ContextMenuTrigger } from "@tasks/_components/ui/context-menu";
-import { CardFieldList } from "@tasks/_components/custom-fields/card-field-list";
-import { CheckboxMark } from "@tasks/_components/custom-fields/checkbox-mark";
-import { AssigneeButton } from "@tasks/_components/task-chips/assignee-button";
-import { ChecklistChip } from "@tasks/_components/task-chips/checklist-chip";
-import { DueDateChip } from "@tasks/_components/task-chips/due-date-chip";
-import { LabelChips } from "@tasks/_components/task-chips/label-chips";
-import { PriorityChip } from "@tasks/_components/task-chips/priority-chip";
-import { SubtasksChip } from "@tasks/_components/task-chips/subtasks-chip";
-import { taskChipClass } from "@tasks/_components/task-chips/task-chip-class";
-import { useTaskCardFields } from "@tasks/_components/custom-fields/use-task-card-fields";
-import { useDeleteTask } from "@tasks/_hooks/mutations/task/use-delete-task";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import { cn } from "@tasks/_lib/cn";
-import { isOwnDomEvent } from "@tasks/_lib/is-own-dom-event";
-import { isTaskCompleted } from "@tasks/_lib/due-date-status";
-import { toast } from "@tasks/_lib/toast";
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import useProjectStore from "@tasks/_store/project";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
-import type Task from "@tasks/_types/task";
+} from "../../ui/alert-dialog";
+import { Button } from "../../ui/button";
+import { ContextMenu, ContextMenuTrigger } from "../../ui/context-menu";
+import { CardFieldList } from "../../custom-fields/card-field-list";
+import { CheckboxMark } from "../../custom-fields/checkbox-mark";
+import { AssigneeButton } from "../../task-chips/assignee-button";
+import { ChecklistChip } from "../../task-chips/checklist-chip";
+import { DueDateChip } from "../../task-chips/due-date-chip";
+import { LabelChips } from "../../task-chips/label-chips";
+import { PriorityChip } from "../../task-chips/priority-chip";
+import { SubtasksChip } from "../../task-chips/subtasks-chip";
+import { taskChipClass } from "../../task-chips/task-chip-class";
+import { useTaskCardFields } from "../../custom-fields/use-task-card-fields";
+import { useDeleteTask } from "../../../_hooks/mutations/task/use-delete-task";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUsers } from "../../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import { cn } from "../../../_lib/cn";
+import { isOwnDomEvent } from "../../../_lib/is-own-dom-event";
+import { isTaskCompleted } from "../../../_lib/due-date-status";
+import { toast } from "../../../_lib/toast";
+import useBulkSelectionStore from "../../../_store/bulk-selection";
+import useProjectStore from "../../../_store/project";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
+import type Task from "../../../_types/task";
 import TaskCardContextMenuContent from "../task-card-context-menu/task-card-context-menu-content";
 import { useTaskCardClick } from "./use-task-card-click";
 import { useTouchDragMenu } from "./use-touch-drag-menu";

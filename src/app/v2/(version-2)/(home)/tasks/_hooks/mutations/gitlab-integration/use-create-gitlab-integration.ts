@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createGitlabIntegration, {
   type CreateGitlabIntegrationRequest,
-} from "@tasks/_fetchers/gitlab-integration/create-gitlab-integration";
-import deleteGitlabIntegration from "@tasks/_fetchers/gitlab-integration/delete-gitlab-integration";
+} from "../../../_fetchers/gitlab-integration/create-gitlab-integration";
+import deleteGitlabIntegration from "../../../_fetchers/gitlab-integration/delete-gitlab-integration";
 import verifyGitlabAccess, {
   type VerifyGitlabAccessRequest,
-} from "@tasks/_fetchers/gitlab-integration/verify-gitlab-access";
+} from "../../../_fetchers/gitlab-integration/verify-gitlab-access";
 
 export function useCreateGitlabIntegration() {
   const queryClient = useQueryClient();

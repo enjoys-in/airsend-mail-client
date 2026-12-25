@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import type {
   SyncParams,
   SyncPreview,
-} from "@tasks/_fetchers/integration-sync/types";
-import { useSaveSyncRules } from "@tasks/_hooks/mutations/integration-sync/use-save-sync-rules";
-import { useSyncPreview } from "@tasks/_hooks/queries/integration-sync/use-sync-preview";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../_fetchers/integration-sync/types";
+import { useSaveSyncRules } from "../../../_hooks/mutations/integration-sync/use-save-sync-rules";
+import { useSyncPreview } from "../../../_hooks/queries/integration-sync/use-sync-preview";
+import { toast } from "../../../_lib/toast";
 import { LabelRuleEditor } from "./label-rule-editor";
 
 export function SyncRulesEditor({

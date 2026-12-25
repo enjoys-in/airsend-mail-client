@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { updateAdminWorkspaceMemberRole } from "@tasks/_fetchers/admin/update-admin-workspace-member-role";
-import { toast } from "@tasks/_lib/toast";
+import { updateAdminWorkspaceMemberRole } from "../../../_fetchers/admin/update-admin-workspace-member-role";
+import { toast } from "../../../_lib/toast";
 import { syncAdminWorkspaceMembers } from "./sync-admin-workspace-members";
 
 function useUpdateAdminWorkspaceMemberRole() {

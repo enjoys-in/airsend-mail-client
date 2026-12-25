@@ -1,13 +1,13 @@
 import { Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import useClearReadNotifications from "@tasks/_hooks/mutations/notification/use-clear-read-notifications";
-import useDeleteNotification from "@tasks/_hooks/mutations/notification/use-delete-notification";
-import useMarkAllNotificationsAsRead from "@tasks/_hooks/mutations/notification/use-mark-all-notifications-as-read";
-import useMarkNotificationAsRead from "@tasks/_hooks/mutations/notification/use-mark-notification-as-read";
-import useMarkNotificationAsUnread from "@tasks/_hooks/mutations/notification/use-mark-notification-as-unread";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { toast } from "@tasks/_lib/toast";
-import type { Notification } from "@tasks/_types/notification";
+import useClearReadNotifications from "../../_hooks/mutations/notification/use-clear-read-notifications";
+import useDeleteNotification from "../../_hooks/mutations/notification/use-delete-notification";
+import useMarkAllNotificationsAsRead from "../../_hooks/mutations/notification/use-mark-all-notifications-as-read";
+import useMarkNotificationAsRead from "../../_hooks/mutations/notification/use-mark-notification-as-read";
+import useMarkNotificationAsUnread from "../../_hooks/mutations/notification/use-mark-notification-as-unread";
+import { useShortcut } from "../../_lib/shortcuts/use-shortcut";
+import { toast } from "../../_lib/toast";
+import type { Notification } from "../../_types/notification";
 
 type InboxShortcutsOptions = {
   workspaceId: string;

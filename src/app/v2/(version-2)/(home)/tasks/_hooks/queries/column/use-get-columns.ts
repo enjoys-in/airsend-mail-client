@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getColumns from "@tasks/_fetchers/column/get-columns";
+import getColumns from "../../../_fetchers/column/get-columns";
 
 type ColumnRefreshOptions = {
   refreshOnMount?: boolean;

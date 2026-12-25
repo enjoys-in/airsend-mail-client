@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageMinusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { removeAdminUserAvatar } from "@tasks/_fetchers/admin/remove-admin-user-avatar";
-import { ADMIN_USERS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-users";
-import { toast } from "@tasks/_lib/toast";
+import { removeAdminUserAvatar } from "../../../_fetchers/admin/remove-admin-user-avatar";
+import { ADMIN_USERS_QUERY_KEY } from "../../queries/admin/use-admin-users";
+import { toast } from "../../../_lib/toast";
 
 function useRemoveAdminUserAvatar() {
   const { t } = useTranslation();

@@ -1,6 +1,6 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
-import getTasks from "@tasks/_fetchers/task/get-tasks";
-import { markBoardCacheChanged } from "@tasks/_lib/board-cache-version";
+import getTasks from "../../../_fetchers/task/get-tasks";
+import { markBoardCacheChanged } from "../../../_lib/board-cache-version";
 import { setBoardProgress } from "./board-progress";
 import { shareBoardTasks } from "./share-board-tasks";
 

@@ -1,5 +1,5 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { getInitials } from "@tasks/_lib/get-initials";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { getInitials } from "../../../_lib/get-initials";
 
 export function MemberFilterAvatar({
   name,

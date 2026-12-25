@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import clearReadNotifications from "@tasks/_fetchers/notification/clear-read-notifications";
+import clearReadNotifications from "../../../_fetchers/notification/clear-read-notifications";
 
 function useClearReadNotifications(workspaceId: string) {
   const queryClient = useQueryClient();

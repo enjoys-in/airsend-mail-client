@@ -1,5 +1,5 @@
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
+import { SettingsCard } from "../../settings/settings-card";
+import { Skeleton } from "../../ui/skeleton";
 
 const ROWS = ["a", "b", "c", "d"];
 

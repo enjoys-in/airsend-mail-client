@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import detachLabelFromTask from "@tasks/_fetchers/label/detach-label-from-task";
+import detachLabelFromTask from "../../../_fetchers/label/detach-label-from-task";
 import { removeLabelFromTaskInTasksCache } from "./sync-task-labels-cache";
 
 export default function useDetachLabelFromTask() {

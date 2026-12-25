@@ -1,9 +1,9 @@
-import { useDebouncedCheck } from "@tasks/_components/project/code-hosting/use-debounced-check";
+import { useDebouncedCheck } from "../code-hosting/use-debounced-check";
 import {
   type GiteaAccess,
   giteaAccessKey,
-} from "@tasks/_components/project/gitea-integration/gitea-access";
-import { useVerifyGiteaAccess } from "@tasks/_hooks/mutations/gitea-integration/use-create-gitea-integration";
+} from "./gitea-access";
+import { useVerifyGiteaAccess } from "../../../_hooks/mutations/gitea-integration/use-create-gitea-integration";
 
 export function useGiteaVerification(
   projectId: string,

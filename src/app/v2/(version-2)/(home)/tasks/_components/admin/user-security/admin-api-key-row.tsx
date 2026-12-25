@@ -1,11 +1,11 @@
 import { KeyRoundIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { getApiKeyExpiry } from "@tasks/_components/settings/api-keys/get-api-key-expiry";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { Button } from "@tasks/_components/ui/button";
-import type { AdminApiKey } from "@tasks/_fetchers/admin/get-admin-user-api-keys";
-import { formatDateMedium, formatRelativeTime } from "@tasks/_lib/format";
+import { getApiKeyExpiry } from "../../settings/api-keys/get-api-key-expiry";
+import { SettingsRow } from "../../settings/settings-row";
+import { StatusBadge } from "../../settings/status-badge";
+import { Button } from "../../ui/button";
+import type { AdminApiKey } from "../../../_fetchers/admin/get-admin-user-api-keys";
+import { formatDateMedium, formatRelativeTime } from "../../../_lib/format";
 
 type Props = {
   apiKey: AdminApiKey;

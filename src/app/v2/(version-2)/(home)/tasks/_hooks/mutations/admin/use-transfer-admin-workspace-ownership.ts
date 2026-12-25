@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CrownIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { transferAdminWorkspaceOwnership } from "@tasks/_fetchers/admin/transfer-admin-workspace-ownership";
-import { toast } from "@tasks/_lib/toast";
+import { transferAdminWorkspaceOwnership } from "../../../_fetchers/admin/transfer-admin-workspace-ownership";
+import { toast } from "../../../_lib/toast";
 import { syncAdminWorkspaceMembers } from "./sync-admin-workspace-members";
 
 function useTransferAdminWorkspaceOwnership() {

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { trackSignup } from "@tasks/_lib/analytics/activation";
-import { isNewSignup } from "@tasks/_lib/analytics/is-new-signup";
+import { trackSignup } from "../_lib/analytics/activation";
+import { isNewSignup } from "../_lib/analytics/is-new-signup";
 
 type SessionUser = {
   id: string;

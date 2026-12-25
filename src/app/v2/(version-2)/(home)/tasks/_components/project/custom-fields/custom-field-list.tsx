@@ -1,21 +1,21 @@
 import { List, Plus, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CustomFieldListSkeleton } from "@tasks/_components/project/custom-fields/custom-field-list-skeleton";
-import { CustomFieldRow } from "@tasks/_components/project/custom-fields/custom-field-row";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { errorMessage } from "@tasks/_components/project/error-message";
-import { toPositions } from "@tasks/_components/project/sortable/apply-order";
-import { SortableList } from "@tasks/_components/project/sortable/sortable-list";
-import { useSortableOrder } from "@tasks/_components/project/sortable/use-sortable-order";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { Button } from "@tasks/_components/ui/button";
-import useDeleteCustomField from "@tasks/_hooks/mutations/custom-field/use-delete-custom-field";
-import { useReorderCustomFields } from "@tasks/_hooks/mutations/custom-field/use-reorder-custom-field";
-import useGetCustomFieldsByProject from "@tasks/_hooks/queries/custom-field/use-get-custom-fields-by-project";
-import { toast } from "@tasks/_lib/toast";
+import { CustomFieldListSkeleton } from "./custom-field-list-skeleton";
+import { CustomFieldRow } from "./custom-field-row";
+import type { CustomFieldDefinition } from "./types";
+import { errorMessage } from "../error-message";
+import { toPositions } from "../sortable/apply-order";
+import { SortableList } from "../sortable/sortable-list";
+import { useSortableOrder } from "../sortable/use-sortable-order";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsEmpty } from "../../settings/settings-empty";
+import { Button } from "../../ui/button";
+import useDeleteCustomField from "../../../_hooks/mutations/custom-field/use-delete-custom-field";
+import { useReorderCustomFields } from "../../../_hooks/mutations/custom-field/use-reorder-custom-field";
+import useGetCustomFieldsByProject from "../../../_hooks/queries/custom-field/use-get-custom-fields-by-project";
+import { toast } from "../../../_lib/toast";
 
 type CustomFieldListProps = {
   projectId: string;

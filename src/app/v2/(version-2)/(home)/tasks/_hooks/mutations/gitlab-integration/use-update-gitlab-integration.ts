@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateGitlabIntegration, {
   type UpdateGitlabIntegrationRequest,
-} from "@tasks/_fetchers/gitlab-integration/update-gitlab-integration";
+} from "../../../_fetchers/gitlab-integration/update-gitlab-integration";
 
 export function useUpdateGitlabIntegration() {
   const queryClient = useQueryClient();

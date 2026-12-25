@@ -1,4 +1,4 @@
-import type { client } from "@tasks/_packages/libs";
+import type { client } from "../_packages/libs";
 import type { InferResponseType } from "hono/client";
 
 export type Notification = Extract<

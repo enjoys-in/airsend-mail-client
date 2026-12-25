@@ -1,5 +1,5 @@
-import type { StatusTone } from "@tasks/_components/settings/status-badge";
-import type { ServiceStatus } from "@tasks/_fetchers/admin/system-types";
+import type { StatusTone } from "../../settings/status-badge";
+import type { ServiceStatus } from "../../../_fetchers/admin/system-types";
 
 const tones: Record<ServiceStatus, StatusTone> = {
   ok: "success",

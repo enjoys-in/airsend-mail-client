@@ -5,8 +5,8 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { formatDate, formatDateShort } from "@tasks/_lib/format";
+} from "../ui/popover";
+import { formatDate, formatDateShort } from "../../_lib/format";
 import type { CalendarTask } from "./calendar-task-bar";
 
 type DayOverflowPopoverProps = {

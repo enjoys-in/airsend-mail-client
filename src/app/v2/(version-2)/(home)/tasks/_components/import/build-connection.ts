@@ -1,6 +1,6 @@
-import type { ImportConnectValues } from "@tasks/_components/import/connect-values";
-import type { ImportSourceId } from "@tasks/_components/import/import-source-definitions";
-import type { ImportConnection } from "@tasks/_fetchers/import/list-import-source-projects";
+import type { ImportConnectValues } from "./connect-values";
+import type { ImportSourceId } from "./import-source-definitions";
+import type { ImportConnection } from "../../_fetchers/import/list-import-source-projects";
 
 type BuildConnectionOptions = {
   serverHasTrelloKey: boolean;

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getCustomFieldValuesByTask from "@tasks/_fetchers/custom-field/get-custom-field-values-by-task";
+import getCustomFieldValuesByTask from "../../../_fetchers/custom-field/get-custom-field-values-by-task";
 
 function useGetCustomFieldValuesByTask(taskId: string) {
   return useQuery({

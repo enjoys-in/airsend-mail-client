@@ -1,12 +1,12 @@
 import type { ComponentType } from "react";
-import type { ConnectFormProps } from "@tasks/_components/import/connect-forms/connect-form-props";
-import { JiraConnectForm } from "@tasks/_components/import/connect-forms/jira-connect-form";
-import { KaneoConnectForm } from "@tasks/_components/import/connect-forms/kaneo-connect-form";
-import { LinearConnectForm } from "@tasks/_components/import/connect-forms/linear-connect-form";
-import { PlaneConnectForm } from "@tasks/_components/import/connect-forms/plane-connect-form";
-import { PlankaConnectForm } from "@tasks/_components/import/connect-forms/planka-connect-form";
-import { TrelloConnectForm } from "@tasks/_components/import/connect-forms/trello-connect-form";
-import type { ImportSourceId } from "@tasks/_components/import/import-source-definitions";
+import type { ConnectFormProps } from "./connect-form-props";
+import { JiraConnectForm } from "./jira-connect-form";
+import { KaneoConnectForm } from "./kaneo-connect-form";
+import { LinearConnectForm } from "./linear-connect-form";
+import { PlaneConnectForm } from "./plane-connect-form";
+import { PlankaConnectForm } from "./planka-connect-form";
+import { TrelloConnectForm } from "./trello-connect-form";
+import type { ImportSourceId } from "../import-source-definitions";
 
 export const CONNECT_FORMS: Record<
   ImportSourceId,

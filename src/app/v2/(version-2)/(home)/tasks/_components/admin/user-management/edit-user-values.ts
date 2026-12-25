@@ -1,4 +1,4 @@
-import type { AdminUser } from "@tasks/_hooks/queries/admin/use-admin-users";
+import type { AdminUser } from "../../../_hooks/queries/admin/use-admin-users";
 import { getPrimaryInstanceRole } from "./get-primary-instance-role";
 
 export type EditUserValues = {

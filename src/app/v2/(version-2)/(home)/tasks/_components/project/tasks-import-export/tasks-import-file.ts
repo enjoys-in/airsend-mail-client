@@ -1,4 +1,4 @@
-import type { TaskToImport } from "@tasks/_fetchers/task/import-tasks";
+import type { TaskToImport } from "../../../_fetchers/task/import-tasks";
 
 export function parseTasksImport(content: string): TaskToImport[] | null {
   const data: unknown = JSON.parse(content);

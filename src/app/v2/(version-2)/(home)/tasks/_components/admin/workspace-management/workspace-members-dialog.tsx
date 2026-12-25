@@ -1,13 +1,13 @@
 import { UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import MemberProjectAccessDialog from "@tasks/_components/team/member-project-access-dialog";
-import { findMemberProjectAccess } from "@tasks/_components/team/project-access/find-member-project-access";
+import MemberProjectAccessDialog from "../../team/member-project-access-dialog";
+import { findMemberProjectAccess } from "../../team/project-access/find-member-project-access";
 import {
   ALL_PROJECTS_ACCESS,
   type ProjectAccessValue,
-} from "@tasks/_components/team/project-access/project-access-value";
-import { Button } from "@tasks/_components/ui/button";
+} from "../../team/project-access/project-access-value";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogDescription,
@@ -15,15 +15,15 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import type { AdminWorkspace } from "@tasks/_fetchers/admin/workspace-types";
-import useRemoveAdminWorkspaceMember from "@tasks/_hooks/mutations/admin/use-remove-admin-workspace-member";
-import useTransferAdminWorkspaceOwnership from "@tasks/_hooks/mutations/admin/use-transfer-admin-workspace-ownership";
-import useUpdateAdminWorkspaceMemberRole from "@tasks/_hooks/mutations/admin/use-update-admin-workspace-member-role";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
-import useAdminWorkspaceMembers from "@tasks/_hooks/queries/admin/use-admin-workspace-members";
-import useAdminWorkspaceRoles from "@tasks/_hooks/queries/admin/use-admin-workspace-roles";
-import useGetWorkspaceProjectAccess from "@tasks/_hooks/queries/workspace-users/use-get-workspace-project-access";
+} from "../../ui/dialog";
+import type { AdminWorkspace } from "../../../_fetchers/admin/workspace-types";
+import useRemoveAdminWorkspaceMember from "../../../_hooks/mutations/admin/use-remove-admin-workspace-member";
+import useTransferAdminWorkspaceOwnership from "../../../_hooks/mutations/admin/use-transfer-admin-workspace-ownership";
+import useUpdateAdminWorkspaceMemberRole from "../../../_hooks/mutations/admin/use-update-admin-workspace-member-role";
+import useAdminAccess from "../../../_hooks/queries/admin/use-admin-access";
+import useAdminWorkspaceMembers from "../../../_hooks/queries/admin/use-admin-workspace-members";
+import useAdminWorkspaceRoles from "../../../_hooks/queries/admin/use-admin-workspace-roles";
+import useGetWorkspaceProjectAccess from "../../../_hooks/queries/workspace-users/use-get-workspace-project-access";
 import AddWorkspaceMemberDialog from "./add-workspace-member-dialog";
 import { getAssignableRoleOptions } from "./get-assignable-role-options";
 import { isWorkspaceOwnerRole } from "./is-workspace-owner-role";

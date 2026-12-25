@@ -2,8 +2,8 @@ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 import * as React from "react";
 
-import { cn } from "@tasks/_lib/cn";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { cn } from "../../_lib/cn";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 function ContextMenu(props: ContextMenuPrimitive.Root.Props) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;

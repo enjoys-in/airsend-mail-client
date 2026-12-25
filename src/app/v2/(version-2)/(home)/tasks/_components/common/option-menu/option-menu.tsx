@@ -2,7 +2,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Check } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isEditableTarget } from "@tasks/_lib/shortcuts/registry";
+import { isEditableTarget } from "../../../_lib/shortcuts/registry";
 import type { OptionMenuItem } from "./option-menu-item";
 
 type OptionMenuProps = {

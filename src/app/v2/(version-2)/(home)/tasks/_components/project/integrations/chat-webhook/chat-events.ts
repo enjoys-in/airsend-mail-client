@@ -1,4 +1,4 @@
-import type { EventChecklistItem } from "@tasks/_components/project/integrations/event-checklist/event-checklist-item";
+import type { EventChecklistItem } from "../event-checklist/event-checklist-item";
 
 export type ChatEvents = {
   taskCreated: boolean;

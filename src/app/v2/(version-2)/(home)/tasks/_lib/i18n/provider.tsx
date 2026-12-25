@@ -1,6 +1,6 @@
 import { type PropsWithChildren, useEffect, useMemo } from "react";
 import { I18nextProvider } from "react-i18next";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
+import useAuth from "../../_components/providers/auth-provider/hooks/use-auth";
 import {
   getBrowserLocale,
   i18n,

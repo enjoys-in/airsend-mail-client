@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getNotificationPreferences from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
+import getNotificationPreferences from "../../../_fetchers/notification-preferences/get-notification-preferences";
 
 function useGetNotificationPreferences() {
   return useQuery({

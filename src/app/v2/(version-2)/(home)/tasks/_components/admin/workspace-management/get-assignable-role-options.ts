@@ -1,4 +1,4 @@
-import { DEFAULT_ROLE_NAMES } from "@tasks/_packages/permissions";
+import { DEFAULT_ROLE_NAMES } from "../../../_packages/permissions";
 import { isWorkspaceOwnerRole } from "./is-workspace-owner-role";
 
 export function getAssignableRoleOptions(

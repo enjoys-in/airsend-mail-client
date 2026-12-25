@@ -1,6 +1,6 @@
-import { client } from "@tasks/_packages/libs";
+import { client } from "../../_packages/libs";
 
-import { HttpError } from "@tasks/_lib/http-error";
+import { HttpError } from "../../_lib/http-error";
 
 async function getCustomFieldsByProject({ projectId }: { projectId: string }) {
   const response = await client["custom-field"].project[":projectId"].$get({

@@ -1,5 +1,5 @@
-import { useParams } from "@tasks/_lib/navigation";
-import { authClient } from "@tasks/_lib/auth-client";
+import { useParams } from "../../../_lib/navigation";
+import { authClient } from "../../../_lib/auth-client";
 
 function useActiveWorkspace() {
   const { data: activeOrganization, error } =

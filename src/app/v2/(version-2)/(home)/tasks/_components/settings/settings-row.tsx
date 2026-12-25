@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SettingsIconTile } from "@tasks/_components/settings/settings-icon-tile";
-import { cn } from "@tasks/_lib/cn";
+import { SettingsIconTile } from "./settings-icon-tile";
+import { cn } from "../../_lib/cn";
 
 type SettingsRowProps = {
   title: ReactNode;

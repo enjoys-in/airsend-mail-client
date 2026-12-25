@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import useGetCustomFieldFilterValues from "@tasks/_hooks/queries/custom-field/use-get-custom-field-filter-values";
-import useGetCustomFieldsByProject from "@tasks/_hooks/queries/custom-field/use-get-custom-fields-by-project";
-import useGetLabelsByWorkspace from "@tasks/_hooks/queries/label/use-get-labels-by-workspace";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
+import type { CustomFieldDefinition } from "../custom-fields/types";
+import useGetCustomFieldFilterValues from "../../../_hooks/queries/custom-field/use-get-custom-field-filter-values";
+import useGetCustomFieldsByProject from "../../../_hooks/queries/custom-field/use-get-custom-fields-by-project";
+import useGetLabelsByWorkspace from "../../../_hooks/queries/label/use-get-labels-by-workspace";
+import { useGetActiveWorkspaceUsers } from "../../../_hooks/queries/workspace-users/use-get-active-workspace-users";
 
 export type TaskFilterOptions = ReturnType<typeof useTaskFilterOptions>;
 

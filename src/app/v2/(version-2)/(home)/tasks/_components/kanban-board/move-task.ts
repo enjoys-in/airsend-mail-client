@@ -1,5 +1,5 @@
 import { produce } from "immer";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import type { ProjectWithTasks } from "../../_types/project";
 import { placeMovedTask } from "./place-moved-task";
 
 export function moveBoardTask(

@@ -3,7 +3,7 @@ import {
   getPullRequestRepoName,
   getPullRequestStatus,
   type PullRequest,
-} from "@tasks/_lib/pull-request";
+} from "../../../_lib/pull-request";
 import { PullRequestStatusIcon } from "./pull-request-status-icon";
 
 type PullRequestRowProps = {

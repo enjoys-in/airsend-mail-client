@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -10,11 +10,11 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Field, FieldLabel } from "@tasks/_components/ui/field";
-import { Input } from "@tasks/_components/ui/input";
-import useUpdateAdminUser from "@tasks/_hooks/mutations/admin/use-update-admin-user";
-import type { AdminUser } from "@tasks/_hooks/queries/admin/use-admin-users";
+} from "../../ui/dialog";
+import { Field, FieldLabel } from "../../ui/field";
+import { Input } from "../../ui/input";
+import useUpdateAdminUser from "../../../_hooks/mutations/admin/use-update-admin-user";
+import type { AdminUser } from "../../../_hooks/queries/admin/use-admin-users";
 import {
   buildUserUpdate,
   EMPTY_EDIT_USER_VALUES,

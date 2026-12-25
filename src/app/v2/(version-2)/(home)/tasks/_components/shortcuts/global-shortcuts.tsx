@@ -1,8 +1,8 @@
-import { useNavigate } from "@tasks/_lib/navigation";
-import { toastManager } from "@tasks/_components/ui/toast";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+import { useNavigate } from "../../_lib/navigation";
+import { toastManager } from "../ui/toast";
+import useGetProjects from "../../_hooks/queries/project/use-get-projects";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { useShortcut } from "../../_lib/shortcuts/use-shortcut";
 
 export function GlobalShortcuts() {
   const navigate = useNavigate();

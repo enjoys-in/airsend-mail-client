@@ -1,9 +1,9 @@
-import { Link } from "@tasks/_lib/navigation";
-import type { AssignedTask } from "@tasks/_fetchers/task/get-assigned-tasks";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { getStatusDisplayLabel } from "@tasks/_lib/i18n/domain";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
-import { getPriorityIcon } from "@tasks/_lib/priority";
+import { Link } from "../../_lib/navigation";
+import type { AssignedTask } from "../../_fetchers/task/get-assigned-tasks";
+import { getColumnIcon } from "../../_lib/column";
+import { getStatusDisplayLabel } from "../../_lib/i18n/domain";
+import { resolveLabelColor } from "../../_lib/label-color";
+import { getPriorityIcon } from "../../_lib/priority";
 import { DueDateText } from "./due-date-text";
 
 type AssignedTaskRowProps = {

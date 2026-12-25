@@ -1,20 +1,20 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../_lib/navigation";
 import { ArrowRight, FolderInputIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
-import { Label } from "@tasks/_components/ui/label";
+import { ConfirmDialog } from "../confirm-dialog";
+import { SettingsRow } from "../settings-row";
+import { Button } from "../../ui/button";
+import { Label } from "../../ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
-import useMoveProject from "@tasks/_hooks/mutations/project/use-move-project";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/select";
+import useMoveProject from "../../../_hooks/mutations/project/use-move-project";
+import { toast } from "../../../_lib/toast";
 
 type MoveTarget = { id: string; name: string };
 

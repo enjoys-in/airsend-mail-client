@@ -3,21 +3,21 @@ import { UnplugIcon, PlugIcon } from "lucide-react";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { CHAT_EVENT_ITEMS } from "@tasks/_components/project/integrations/chat-webhook/chat-events";
-import { DeliveryActiveRow } from "@tasks/_components/project/integrations/delivery-panel/delivery-active-row";
-import { DeliveryFooter } from "@tasks/_components/project/integrations/delivery-panel/delivery-footer";
-import { DeliveryPanelSkeleton } from "@tasks/_components/project/integrations/delivery-panel/delivery-panel-skeleton";
-import { EventChecklist } from "@tasks/_components/project/integrations/event-checklist/event-checklist";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Form, FormField } from "@tasks/_components/ui/form";
+import { CHAT_EVENT_ITEMS } from "../chat-webhook/chat-events";
+import { DeliveryActiveRow } from "../delivery-panel/delivery-active-row";
+import { DeliveryFooter } from "../delivery-panel/delivery-footer";
+import { DeliveryPanelSkeleton } from "../delivery-panel/delivery-panel-skeleton";
+import { EventChecklist } from "../event-checklist/event-checklist";
+import { IntegrationPanel } from "../panel/integration-panel";
+import { IntegrationPanelSection } from "../panel/integration-panel-section";
+import { Form, FormField } from "../../../ui/form";
 import {
   useCreateTelegramIntegration,
   useDeleteTelegramIntegration,
   useUpdateTelegramIntegration,
-} from "@tasks/_hooks/mutations/telegram-integration/use-telegram-integration";
-import useGetTelegramIntegration from "@tasks/_hooks/queries/telegram-integration/use-get-telegram-integration";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../../_hooks/mutations/telegram-integration/use-telegram-integration";
+import useGetTelegramIntegration from "../../../../_hooks/queries/telegram-integration/use-get-telegram-integration";
+import { toast } from "../../../../_lib/toast";
 import { buildTelegramRequest } from "./build-telegram-request";
 import { TelegramFields } from "./telegram-fields";
 import {

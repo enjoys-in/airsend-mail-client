@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getMattermostIntegration from "@tasks/_fetchers/mattermost-integration/get-mattermost-integration";
+import getMattermostIntegration from "../../../_fetchers/mattermost-integration/get-mattermost-integration";
 
 function useGetMattermostIntegration(
   projectId: string,

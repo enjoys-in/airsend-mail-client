@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getSlackIntegration from "@tasks/_fetchers/slack-integration/get-slack-integration";
+import getSlackIntegration from "../../../_fetchers/slack-integration/get-slack-integration";
 
 function useGetSlackIntegration(
   projectId: string,

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getGitlabIntegration from "@tasks/_fetchers/gitlab-integration/get-gitlab-integration";
+import getGitlabIntegration from "../../../_fetchers/gitlab-integration/get-gitlab-integration";
 
 function useGetGitlabIntegration(
   projectId: string,

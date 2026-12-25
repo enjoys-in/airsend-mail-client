@@ -1,6 +1,6 @@
-import { LabelForm } from "@tasks/_components/settings/labels/label-form";
-import type { WorkspaceLabel } from "@tasks/_components/settings/labels/workspace-label";
-import { Dialog, DialogPopup } from "@tasks/_components/ui/dialog";
+import { LabelForm } from "./label-form";
+import type { WorkspaceLabel } from "./workspace-label";
+import { Dialog, DialogPopup } from "../../ui/dialog";
 
 type LabelDialogProps = {
   open: boolean;

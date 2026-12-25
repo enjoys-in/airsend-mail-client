@@ -1,25 +1,25 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../../../_lib/navigation";
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import WorkspaceLayout from "@tasks/_components/common/workspace-layout";
+import WorkspaceLayout from "../../../../../_components/common/workspace-layout";
 import {
   type MyTasksGroupBy,
   MyTasksGroupByToggle,
-} from "@tasks/_components/my-tasks/my-tasks-group-by";
-import { MyTasksList } from "@tasks/_components/my-tasks/my-tasks-list";
-import PageTitle from "@tasks/_components/page-title";
+} from "../../../../../_components/my-tasks/my-tasks-group-by";
+import { MyTasksList } from "../../../../../_components/my-tasks/my-tasks-list";
+import PageTitle from "../../../../../_components/page-title";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@tasks/_components/ui/empty";
-import { Skeleton } from "@tasks/_components/ui/skeleton";
-import useGetAssignedTasks from "@tasks/_hooks/queries/task/use-get-assigned-tasks";
+} from "../../../../../_components/ui/empty";
+import { Skeleton } from "../../../../../_components/ui/skeleton";
+import useGetAssignedTasks from "../../../../../_hooks/queries/task/use-get-assigned-tasks";
 
 
 export default function RouteComponent() {

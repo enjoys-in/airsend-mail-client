@@ -1,8 +1,8 @@
 import { Plus } from "lucide-react";
 import { type FocusEvent, type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ColumnIconPicker } from "@tasks/_components/project/columns/column-icon-picker";
-import { getColumnIcon } from "@tasks/_lib/column";
+import { ColumnIconPicker } from "./column-icon-picker";
+import { getColumnIcon } from "../../../_lib/column";
 
 type AddColumnRowProps = {
   onCreate: (column: { name: string; icon: string }) => Promise<boolean>;

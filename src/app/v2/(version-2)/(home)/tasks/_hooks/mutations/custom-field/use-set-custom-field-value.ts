@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { SetCustomFieldValueRequest } from "@tasks/_fetchers/custom-field/set-custom-field-value";
-import setCustomFieldValue from "@tasks/_fetchers/custom-field/set-custom-field-value";
+import type { SetCustomFieldValueRequest } from "../../../_fetchers/custom-field/set-custom-field-value";
+import setCustomFieldValue from "../../../_fetchers/custom-field/set-custom-field-value";
 
 type SetCustomFieldValueArgs = SetCustomFieldValueRequest & {
   projectId?: string;

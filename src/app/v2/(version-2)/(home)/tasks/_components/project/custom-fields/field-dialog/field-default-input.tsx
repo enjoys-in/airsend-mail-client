@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { CheckboxDefaultSelect } from "@tasks/_components/project/custom-fields/field-dialog/checkbox-default-select";
-import { ChoiceDefaultSelect } from "@tasks/_components/project/custom-fields/field-dialog/choice-default-select";
-import { DateDefaultPicker } from "@tasks/_components/project/custom-fields/field-dialog/date-default-picker";
+import { CheckboxDefaultSelect } from "./checkbox-default-select";
+import { ChoiceDefaultSelect } from "./choice-default-select";
+import { DateDefaultPicker } from "./date-default-picker";
 import {
   type FieldFormState,
   visibleOptions,
-} from "@tasks/_components/project/custom-fields/field-dialog/field-form";
-import { MultiChoiceDefaultSelect } from "@tasks/_components/project/custom-fields/field-dialog/multi-choice-default-select";
-import { Input } from "@tasks/_components/ui/input";
+} from "./field-form";
+import { MultiChoiceDefaultSelect } from "./multi-choice-default-select";
+import { Input } from "../../../ui/input";
 
 type FieldDefaultInputProps = {
   form: FieldFormState;

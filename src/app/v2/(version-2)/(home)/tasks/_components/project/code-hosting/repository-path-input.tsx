@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
 
 type RepositoryPathInputProps = {
   id: string;

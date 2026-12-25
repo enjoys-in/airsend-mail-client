@@ -9,8 +9,8 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { Button } from "@tasks/_components/ui/button";
+import { ShortcutKeys } from "../../shortcuts/shortcut-keys";
+import { Button } from "../../ui/button";
 import {
   Menu,
   MenuItem,
@@ -18,8 +18,8 @@ import {
   MenuSeparator,
   MenuShortcut,
   MenuTrigger,
-} from "@tasks/_components/ui/menu";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
+} from "../../ui/menu";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
 import type { useTaskCopyActions } from "./use-task-copy-actions";
 
 type TaskMoreMenuProps = {

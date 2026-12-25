@@ -1,19 +1,19 @@
 import { ScrollTextIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
-import { DirectoryHeading } from "@tasks/_components/admin/directory/directory-heading";
-import { DirectoryPagination } from "@tasks/_components/admin/directory/directory-pagination";
-import { DirectorySkeletonRows } from "@tasks/_components/admin/directory/directory-skeleton-rows";
-import { getPageCount } from "@tasks/_components/admin/directory/get-page-count";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
+import { DirectoryErrorRow } from "../directory/directory-error-row";
+import { DirectoryHeading } from "../directory/directory-heading";
+import { DirectoryPagination } from "../directory/directory-pagination";
+import { DirectorySkeletonRows } from "../directory/directory-skeleton-rows";
+import { getPageCount } from "../directory/get-page-count";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsEmpty } from "../../settings/settings-empty";
+import { SettingsPage } from "../../settings/settings-page";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
 import useAdminAuditLog, {
   ADMIN_AUDIT_LOG_PAGE_SIZE,
-} from "@tasks/_hooks/queries/admin/use-admin-audit-log";
+} from "../../../_hooks/queries/admin/use-admin-audit-log";
 import { AuditLogCategorySelect } from "./audit-log-category-select";
 import { AuditLogHead } from "./audit-log-head";
 import { AuditLogRow } from "./audit-log-row";

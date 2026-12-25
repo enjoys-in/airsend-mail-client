@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { FieldDefaultInput } from "@tasks/_components/project/custom-fields/field-dialog/field-default-input";
-import type { FieldFormState } from "@tasks/_components/project/custom-fields/field-dialog/field-form";
-import { FieldSettingRow } from "@tasks/_components/project/custom-fields/field-dialog/field-setting-row";
-import { Switch } from "@tasks/_components/ui/switch";
+import { FieldDefaultInput } from "./field-default-input";
+import type { FieldFormState } from "./field-form";
+import { FieldSettingRow } from "./field-setting-row";
+import { Switch } from "../../../ui/switch";
 
 type FieldSettingsBoxProps = {
   form: FieldFormState;

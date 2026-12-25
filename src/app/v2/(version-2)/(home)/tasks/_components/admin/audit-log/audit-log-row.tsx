@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import type { AdminAuditLogEntry } from "@tasks/_fetchers/admin/audit-log-types";
-import { cn } from "@tasks/_lib/cn";
-import { formatDate, formatDateMedium, formatDateTime } from "@tasks/_lib/format";
+import type { AdminAuditLogEntry } from "../../../_fetchers/admin/audit-log-types";
+import { cn } from "../../../_lib/cn";
+import { formatDate, formatDateMedium, formatDateTime } from "../../../_lib/format";
 import { AUDIT_LOG_COLUMNS } from "./audit-log-columns";
 import { getAuditActionLabel } from "./get-audit-action-label";
 import { getAuditEntryDetail } from "./get-audit-entry-detail";

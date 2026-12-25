@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessVerificationLine } from "@tasks/_components/project/code-hosting/access-verification-line";
-import { isAccessVerified } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { isValidUrl } from "@tasks/_components/project/code-hosting/is-valid-url";
+import { AccessVerificationLine } from "../code-hosting/access-verification-line";
+import { isAccessVerified } from "../code-hosting/access-verification-tone";
+import { isValidUrl } from "../code-hosting/is-valid-url";
 import {
   formatRepositoryPath,
   GITEA_OWNER_PATTERN,
   parseRepositoryPath,
-} from "@tasks/_components/project/code-hosting/parse-repository-path";
-import { RepositoryChoiceStep } from "@tasks/_components/project/code-hosting/repository-choice-step";
-import { GiteaRepositoryPicker } from "@tasks/_components/project/gitea-integration/gitea-repository-picker";
-import { GiteaSignInStep } from "@tasks/_components/project/gitea-integration/gitea-sign-in-step";
-import { useGiteaVerification } from "@tasks/_components/project/gitea-integration/use-gitea-verification";
-import { useSaveGiteaIntegration } from "@tasks/_components/project/gitea-integration/use-save-gitea-integration";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelFooter } from "@tasks/_components/project/integrations/panel/integration-panel-footer";
-import { IntegrationSteps } from "@tasks/_components/project/integrations/panel/integration-steps";
-import { Button } from "@tasks/_components/ui/button";
+} from "../code-hosting/parse-repository-path";
+import { RepositoryChoiceStep } from "../code-hosting/repository-choice-step";
+import { GiteaRepositoryPicker } from "./gitea-repository-picker";
+import { GiteaSignInStep } from "./gitea-sign-in-step";
+import { useGiteaVerification } from "./use-gitea-verification";
+import { useSaveGiteaIntegration } from "./use-save-gitea-integration";
+import { IntegrationPanel } from "../integrations/panel/integration-panel";
+import { IntegrationPanelFooter } from "../integrations/panel/integration-panel-footer";
+import { IntegrationSteps } from "../integrations/panel/integration-steps";
+import { Button } from "../../ui/button";
 
 type GiteaSetupPanelProps = {
   projectId: string;

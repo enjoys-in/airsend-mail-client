@@ -1,10 +1,10 @@
 import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { PreferenceSwitchRow } from "@tasks/_components/settings/preferences/preference-switch-row";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { PreferenceSwitchRow } from "./preference-switch-row";
+import { SettingsCard } from "../settings-card";
+import { SettingsSection } from "../settings-section";
+import { Button } from "../../ui/button";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function TaskDetailsSection() {
   const { t } = useTranslation();

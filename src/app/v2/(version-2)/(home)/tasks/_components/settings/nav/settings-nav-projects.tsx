@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { SettingsNavProject } from "@tasks/_components/settings/nav/settings-nav-project";
-import type { SettingsNavProject as SettingsNavProjectModel } from "@tasks/_components/settings/nav/types";
+import { SettingsNavProject } from "./settings-nav-project";
+import type { SettingsNavProject as SettingsNavProjectModel } from "./types";
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
-} from "@tasks/_components/ui/sidebar";
+} from "../../ui/sidebar";
 
 type SettingsNavProjectsProps = {
   projects: SettingsNavProjectModel[];

@@ -1,5 +1,5 @@
-import { NewCalendarFeedForm } from "@tasks/_components/project/calendar-feeds/new-calendar-feed-form";
-import { Dialog, DialogPopup } from "@tasks/_components/ui/dialog";
+import { NewCalendarFeedForm } from "./new-calendar-feed-form";
+import { Dialog, DialogPopup } from "../../ui/dialog";
 
 type NewCalendarFeedDialogProps = {
   open: boolean;

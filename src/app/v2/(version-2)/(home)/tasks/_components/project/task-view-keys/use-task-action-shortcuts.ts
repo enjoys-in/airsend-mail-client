@@ -11,19 +11,19 @@ import { useTranslation } from "react-i18next";
 import {
   type BulkRequest,
   useBulkRequestStore,
-} from "@tasks/_components/bulk-selection/bulk-request-store";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import type getProjects from "@tasks/_fetchers/project/get-projects";
-import { useBulkOperations } from "@tasks/_hooks/mutations/task/use-bulk-operations";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { generateLink } from "@tasks/_lib/generate-link";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { getTaskPath } from "@tasks/_lib/task-link";
-import { toast } from "@tasks/_lib/toast";
-import useProjectStore from "@tasks/_store/project";
-import type { ProjectWithTasks } from "@tasks/_types/project";
-import type Task from "@tasks/_types/task";
+} from "../../bulk-selection/bulk-request-store";
+import useAuth from "../../providers/auth-provider/hooks/use-auth";
+import type getProjects from "../../../_fetchers/project/get-projects";
+import { useBulkOperations } from "../../../_hooks/mutations/task/use-bulk-operations";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { generateLink } from "../../../_lib/generate-link";
+import { useShortcut } from "../../../_lib/shortcuts/use-shortcut";
+import { getTaskPath } from "../../../_lib/task-link";
+import { toast } from "../../../_lib/toast";
+import useProjectStore from "../../../_store/project";
+import type { ProjectWithTasks } from "../../../_types/project";
+import type Task from "../../../_types/task";
 import type { TaskSelectionStore } from "./task-selection";
 
 const findTask = (project: ProjectWithTasks | undefined, taskId: string) =>

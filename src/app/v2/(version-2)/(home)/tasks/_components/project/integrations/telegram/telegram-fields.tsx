@@ -1,7 +1,7 @@
 import type { Control } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { OptionalMarker } from "@tasks/_components/project/integrations/delivery-panel/optional-marker";
-import { SavedValueInput } from "@tasks/_components/project/integrations/delivery-panel/saved-value-input";
+import { OptionalMarker } from "../delivery-panel/optional-marker";
+import { SavedValueInput } from "../delivery-panel/saved-value-input";
 import {
   FormControl,
   FormDescription,
@@ -9,8 +9,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@tasks/_components/ui/form";
-import { Input } from "@tasks/_components/ui/input";
+} from "../../../ui/form";
+import { Input } from "../../../ui/input";
 import type { TelegramFormValues } from "./telegram-form-values";
 
 type TelegramFieldsProps = {

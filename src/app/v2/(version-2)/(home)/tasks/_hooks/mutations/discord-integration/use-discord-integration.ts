@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createDiscordIntegration, {
   type CreateDiscordIntegrationRequest,
-} from "@tasks/_fetchers/discord-integration/create-discord-integration";
-import deleteDiscordIntegration from "@tasks/_fetchers/discord-integration/delete-discord-integration";
+} from "../../../_fetchers/discord-integration/create-discord-integration";
+import deleteDiscordIntegration from "../../../_fetchers/discord-integration/delete-discord-integration";
 import updateDiscordIntegration, {
   type UpdateDiscordIntegrationRequest,
-} from "@tasks/_fetchers/discord-integration/update-discord-integration";
+} from "../../../_fetchers/discord-integration/update-discord-integration";
 
 export function useCreateDiscordIntegration() {
   const queryClient = useQueryClient();

@@ -1,15 +1,15 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../_lib/navigation";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import useDeleteWorkspace from "@tasks/_hooks/mutations/workspace/use-delete-workspace";
-import { toast } from "@tasks/_lib/toast";
+import { ConfirmDialog } from "../confirm-dialog";
+import { SettingsCard } from "../settings-card";
+import { SettingsRow } from "../settings-row";
+import { SettingsSection } from "../settings-section";
+import { Button } from "../../ui/button";
+import useDeleteWorkspace from "../../../_hooks/mutations/workspace/use-delete-workspace";
+import { toast } from "../../../_lib/toast";
 
 type WorkspaceDangerZoneProps = {
   workspaceId: string | undefined;

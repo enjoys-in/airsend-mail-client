@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { track } from "@tasks/_lib/analytics/track";
-import { authClient } from "@tasks/_lib/auth-client";
-import queryClient from "@tasks/_query-client";
+import { track } from "../../../_lib/analytics/track";
+import { authClient } from "../../../_lib/auth-client";
+import queryClient from "../../../_query-client";
 
 type InviteWorkspaceUserRequest = {
   workspaceId: string;

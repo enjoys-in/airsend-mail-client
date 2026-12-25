@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../_lib/auth-client";
 
 export function useSettledSession() {
   const { data, isPending } = authClient.useSession();

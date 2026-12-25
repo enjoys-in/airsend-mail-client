@@ -1,28 +1,28 @@
 "use client";
 
-import { useNavigate, useParams, useValidatedSearch } from "@tasks/_lib/navigation";
+import { useNavigate, useParams, useValidatedSearch } from "../../../../../../../_lib/navigation";
 import { addMonths, startOfMonth, subMonths } from "date-fns";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import CalendarToolbar from "@tasks/_components/calendar/calendar-toolbar";
-import MonthAgenda from "@tasks/_components/calendar/month-agenda";
-import MonthGrid from "@tasks/_components/calendar/month-grid";
-import { buildMonthWeeks } from "@tasks/_components/calendar/month-grid-model";
-import ProjectLayout from "@tasks/_components/common/project-layout";
-import PageTitle from "@tasks/_components/page-title";
-import { DisplaySection } from "@tasks/_components/project/display/display-section";
-import { WeekStartControl } from "@tasks/_components/project/display/week-start-control";
-import { ActiveFiltersBar } from "@tasks/_components/project/task-filters/active-filters-bar";
-import { ProjectToolbar } from "@tasks/_components/project/toolbar/project-toolbar";
-import { TaskCount } from "@tasks/_components/project/toolbar/task-count";
-import { useProjectTaskView } from "@tasks/_components/project/toolbar/use-project-task-view";
-import { LayoutSwitch } from "@tasks/_components/project/views/layout-switch";
-import TaskDetailsSheet from "@tasks/_components/task/task-details-sheet";
-import { useGetTasks } from "@tasks/_hooks/queries/task/use-get-tasks";
-import { useIsMobile } from "@tasks/_hooks/use-mobile";
-import { toCalendarTasks } from "@tasks/_lib/calendar-tasks";
-import useGetProjectTaskRelations from "@tasks/_hooks/queries/task-relation/use-get-project-task-relations";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import CalendarToolbar from "../../../../../../../_components/calendar/calendar-toolbar";
+import MonthAgenda from "../../../../../../../_components/calendar/month-agenda";
+import MonthGrid from "../../../../../../../_components/calendar/month-grid";
+import { buildMonthWeeks } from "../../../../../../../_components/calendar/month-grid-model";
+import ProjectLayout from "../../../../../../../_components/common/project-layout";
+import PageTitle from "../../../../../../../_components/page-title";
+import { DisplaySection } from "../../../../../../../_components/project/display/display-section";
+import { WeekStartControl } from "../../../../../../../_components/project/display/week-start-control";
+import { ActiveFiltersBar } from "../../../../../../../_components/project/task-filters/active-filters-bar";
+import { ProjectToolbar } from "../../../../../../../_components/project/toolbar/project-toolbar";
+import { TaskCount } from "../../../../../../../_components/project/toolbar/task-count";
+import { useProjectTaskView } from "../../../../../../../_components/project/toolbar/use-project-task-view";
+import { LayoutSwitch } from "../../../../../../../_components/project/views/layout-switch";
+import TaskDetailsSheet from "../../../../../../../_components/task/task-details-sheet";
+import { useGetTasks } from "../../../../../../../_hooks/queries/task/use-get-tasks";
+import { useIsMobile } from "../../../../../../../_hooks/use-mobile";
+import { toCalendarTasks } from "../../../../../../../_lib/calendar-tasks";
+import useGetProjectTaskRelations from "../../../../../../../_hooks/queries/task-relation/use-get-project-task-relations";
+import { useUserPreferencesStore } from "../../../../../../../_store/user-preferences";
 
 type CalendarSearchParams = {
   taskId?: string;

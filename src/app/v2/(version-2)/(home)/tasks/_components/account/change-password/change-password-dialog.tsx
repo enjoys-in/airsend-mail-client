@@ -6,9 +6,9 @@ import { useTranslation } from "react-i18next";
 import {
   type ChangePasswordFormValues,
   createChangePasswordSchema,
-} from "@tasks/_components/account/change-password/create-change-password-schema";
-import { PasswordInput } from "@tasks/_components/account/change-password/password-input";
-import { Button } from "@tasks/_components/ui/button";
+} from "./create-change-password-schema";
+import { PasswordInput } from "./password-input";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -18,7 +18,7 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
+} from "../../ui/dialog";
 import {
   Form,
   FormControl,
@@ -26,9 +26,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@tasks/_components/ui/form";
-import useChangePassword from "@tasks/_hooks/mutations/use-change-password";
-import { toast } from "@tasks/_lib/toast";
+} from "../../ui/form";
+import useChangePassword from "../../../_hooks/mutations/use-change-password";
+import { toast } from "../../../_lib/toast";
 
 const EMPTY_VALUES: ChangePasswordFormValues = {
   currentPassword: "",

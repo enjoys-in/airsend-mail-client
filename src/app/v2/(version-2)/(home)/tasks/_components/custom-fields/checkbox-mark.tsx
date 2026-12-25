@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 export function CheckboxMark({
   checked,

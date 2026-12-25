@@ -1,6 +1,6 @@
 import { PauseIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 
 type PausedLinksCalloutProps = {
   count: number;

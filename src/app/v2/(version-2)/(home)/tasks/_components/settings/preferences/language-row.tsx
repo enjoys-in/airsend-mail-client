@@ -2,20 +2,20 @@ import {
   type AppLocale,
   defaultLocale,
   supportedLocales,
-} from "@tasks/_i18n/resources";
+} from "../../../_i18n/resources";
 import { useTranslation } from "react-i18next";
-import { ManagedProfileNote } from "@tasks/_components/settings/managed-profile-note";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
+import { ManagedProfileNote } from "../managed-profile-note";
+import { SettingsRow } from "../settings-row";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
-import useManagedProfileFields from "@tasks/_hooks/queries/user/use-managed-profile-fields";
-import { useLocale } from "@tasks/_hooks/use-locale";
-import { getLocaleLabel } from "@tasks/_lib/i18n/get-locale-label";
+} from "../../ui/select";
+import useManagedProfileFields from "../../../_hooks/queries/user/use-managed-profile-fields";
+import { useLocale } from "../../../_hooks/use-locale";
+import { getLocaleLabel } from "../../../_lib/i18n/get-locale-label";
 
 export function LanguageRow() {
   const { t } = useTranslation();

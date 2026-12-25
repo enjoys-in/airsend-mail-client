@@ -1,18 +1,18 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../../../_lib/navigation";
 import { Inbox } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import WorkspaceLayout from "@tasks/_components/common/workspace-layout";
-import { InboxDetail } from "@tasks/_components/inbox/inbox-detail";
-import { InboxList } from "@tasks/_components/inbox/inbox-list";
-import { Button } from "@tasks/_components/ui/button";
-import PageTitle from "@tasks/_components/page-title";
-import useMarkNotificationAsRead from "@tasks/_hooks/mutations/notification/use-mark-notification-as-read";
-import useGetNotifications from "@tasks/_hooks/queries/notification/use-get-notifications";
-import { cn } from "@tasks/_lib/cn";
-import type { Notification } from "@tasks/_types/notification";
+import WorkspaceLayout from "../../../../../_components/common/workspace-layout";
+import { InboxDetail } from "../../../../../_components/inbox/inbox-detail";
+import { InboxList } from "../../../../../_components/inbox/inbox-list";
+import { Button } from "../../../../../_components/ui/button";
+import PageTitle from "../../../../../_components/page-title";
+import useMarkNotificationAsRead from "../../../../../_hooks/mutations/notification/use-mark-notification-as-read";
+import useGetNotifications from "../../../../../_hooks/queries/notification/use-get-notifications";
+import { cn } from "../../../../../_lib/cn";
+import type { Notification } from "../../../../../_types/notification";
 
 
 export default function RouteComponent() {

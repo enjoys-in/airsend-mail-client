@@ -1,15 +1,15 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
-import { useProjectWebSocket } from "@tasks/_hooks/use-project-websocket";
+import { useParams } from "../../../../../../_lib/navigation";
+import { useProjectWebSocket } from "../../../../../../_hooks/use-project-websocket";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { filterEnabledIntegrations } from "@tasks/_components/project/integrations/filter-enabled-integrations";
-import { INTEGRATIONS } from "@tasks/_components/project/integrations/integration-definitions";
-import { IntegrationsGroup } from "@tasks/_components/project/integrations/integrations-group";
-import { useIntegrationStatuses } from "@tasks/_components/project/integrations/use-integration-statuses";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
+import PageTitle from "../../../../../../_components/page-title";
+import { filterEnabledIntegrations } from "../../../../../../_components/project/integrations/filter-enabled-integrations";
+import { INTEGRATIONS } from "../../../../../../_components/project/integrations/integration-definitions";
+import { IntegrationsGroup } from "../../../../../../_components/project/integrations/integrations-group";
+import { useIntegrationStatuses } from "../../../../../../_components/project/integrations/use-integration-statuses";
+import { SettingsPage } from "../../../../../../_components/settings/settings-page";
+import useGetConfig from "../../../../../../_hooks/queries/config/use-get-config";
 
 
 export default function RouteComponent() {

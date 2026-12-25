@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { AutosaveNote } from "@tasks/_components/settings/autosave-note";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import type { NotificationPreferences } from "@tasks/_fetchers/notification-preferences/get-notification-preferences";
+import { AutosaveNote } from "../../autosave-note";
+import { SettingsCard } from "../../settings-card";
+import { SettingsSection } from "../../settings-section";
+import type { NotificationPreferences } from "../../../../_fetchers/notification-preferences/get-notification-preferences";
 import { DueDateReminderRow } from "./due-date-reminder-row";
 import { EventSwitchRow } from "./event-switch-row";
 import { useEventPreferencesAutosave } from "./use-event-preferences-autosave";

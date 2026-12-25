@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createTimeEntry, {
   type CreateTimeEntryRequest,
-} from "@tasks/_fetchers/time-entry/create-time-entry";
+} from "../../../_fetchers/time-entry/create-time-entry";
 
 function useCreateTimeEntry() {
   const queryClient = useQueryClient();

@@ -3,11 +3,11 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
 import * as React from "react";
-import { Button } from "@tasks/_components/ui/button";
-import { ScrollArea } from "@tasks/_components/ui/scroll-area";
-import { cn } from "@tasks/_lib/cn";
-import { i18n } from "@tasks/_lib/i18n";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { Button } from "./button";
+import { ScrollArea } from "./scroll-area";
+import { cn } from "../../_lib/cn";
+import { i18n } from "../../_lib/i18n";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const DialogCreateHandle = DialogPrimitive.createHandle;
 

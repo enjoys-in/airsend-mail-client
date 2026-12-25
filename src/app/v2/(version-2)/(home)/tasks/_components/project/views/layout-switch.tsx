@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 import {
   type ProjectRoute,
   type ProjectView,

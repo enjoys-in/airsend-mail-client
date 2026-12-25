@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { DefaultViewRow } from "@tasks/_components/settings/preferences/default-view-row";
-import { LanguageRow } from "@tasks/_components/settings/preferences/language-row";
-import { PreferenceSwitchRow } from "@tasks/_components/settings/preferences/preference-switch-row";
-import { PriorityIconsRow } from "@tasks/_components/settings/preferences/priority-icons-row";
-import { WeekStartRow } from "@tasks/_components/settings/preferences/week-start-row";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { DefaultViewRow } from "./default-view-row";
+import { LanguageRow } from "./language-row";
+import { PreferenceSwitchRow } from "./preference-switch-row";
+import { PriorityIconsRow } from "./priority-icons-row";
+import { WeekStartRow } from "./week-start-row";
+import { SettingsCard } from "../settings-card";
+import { SettingsSection } from "../settings-section";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function GeneralPreferencesSection() {
   const { t } = useTranslation();

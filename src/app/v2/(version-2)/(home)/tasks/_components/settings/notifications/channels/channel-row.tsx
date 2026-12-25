@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
-import { buttonVariants } from "@tasks/_components/ui/button";
+import { SettingsRow } from "../../settings-row";
+import { StatusBadge } from "../../status-badge";
+import { buttonVariants } from "../../../ui/button";
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
-} from "@tasks/_components/ui/collapsible";
+} from "../../../ui/collapsible";
 import type { ChannelAvailability } from "../notification-channels";
 
 type ChannelRowProps = {

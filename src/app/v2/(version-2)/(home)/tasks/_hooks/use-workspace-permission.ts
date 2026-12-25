@@ -1,13 +1,13 @@
 import {
   WORKSPACE_CAPABILITY_NAMES,
   type WorkspaceCapability,
-} from "@tasks/_packages/permissions";
+} from "../_packages/permissions";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import getMyCapabilities from "@tasks/_fetchers/workspace/get-my-capabilities";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useGetActiveWorkspaceUser } from "@tasks/_hooks/queries/workspace-users/use-active-workspace-user";
-import { authClient } from "@tasks/_lib/auth-client";
+import getMyCapabilities from "../_fetchers/workspace/get-my-capabilities";
+import useActiveWorkspace from "./queries/workspace/use-active-workspace";
+import { useGetActiveWorkspaceUser } from "./queries/workspace-users/use-active-workspace-user";
+import { authClient } from "../_lib/auth-client";
 
 export type PermissionLevel = "owner" | "admin" | "member";
 

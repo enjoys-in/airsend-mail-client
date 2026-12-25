@@ -1,5 +1,5 @@
-import { Badge } from "@tasks/_components/ui/badge";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
+import { Badge } from "../ui/badge";
+import { resolveLabelColor } from "../../_lib/label-color";
 
 type PublicTaskLabelsProps = {
   labels: Array<{ id: string; name: string; color: string }>;

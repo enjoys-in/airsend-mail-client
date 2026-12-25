@@ -1,7 +1,7 @@
 import { parseISO } from "date-fns";
-import { formatDateMedium } from "@tasks/_lib/format";
+import { formatDateMedium } from "../../../_lib/format";
 import type { TFunction } from "i18next";
-import { parseDateCondition } from "@tasks/_lib/task-filters/date-condition";
+import { parseDateCondition } from "../../../_lib/task-filters/date-condition";
 
 export function formatDateCondition(value: string, t: TFunction) {
   const condition = parseDateCondition(value);

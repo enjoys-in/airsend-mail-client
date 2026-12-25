@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getTrelloAuthorizeUrl from "@tasks/_fetchers/import/get-trello-authorize-url";
+import getTrelloAuthorizeUrl from "../../../_fetchers/import/get-trello-authorize-url";
 
 function useTrelloAuthorizeUrl(workspaceId: string, enabled: boolean) {
   return useQuery({

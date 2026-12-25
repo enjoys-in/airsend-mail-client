@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Alert, AlertDescription, AlertTitle } from "@tasks/_components/ui/alert";
-import { useGetInvitationDetails } from "@tasks/_hooks/queries/invitation/use-get-invitation-details";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { useGetInvitationDetails } from "../../_hooks/queries/invitation/use-get-invitation-details";
 
 type InvitationNoticeProps = {
   invitationId: string;

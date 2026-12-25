@@ -4,13 +4,13 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { useUpdateTaskDueDate } from "@tasks/_hooks/mutations/task/use-update-task-due-date";
-import { useUpdateTaskRecurrence } from "@tasks/_hooks/mutations/task/use-update-task-recurrence";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
-import type Task from "@tasks/_types/task";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+} from "../ui/popover";
+import { useUpdateTaskDueDate } from "../../_hooks/mutations/task/use-update-task-due-date";
+import { useUpdateTaskRecurrence } from "../../_hooks/mutations/task/use-update-task-recurrence";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
+import type Task from "../../_types/task";
+import type { TaskRecurrence } from "../../_types/task/recurrence";
 import TaskDueDatePicker from "./task-due-date-picker";
 
 type TaskDueDatePopoverProps = {

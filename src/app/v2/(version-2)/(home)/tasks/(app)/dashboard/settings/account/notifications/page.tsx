@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { NotificationSettings } from "@tasks/_components/settings/notifications/notification-settings";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
+import PageTitle from "../../../../../_components/page-title";
+import { NotificationSettings } from "../../../../../_components/settings/notifications/notification-settings";
+import { SettingsPage } from "../../../../../_components/settings/settings-page";
 
 
 export default function RouteComponent() {

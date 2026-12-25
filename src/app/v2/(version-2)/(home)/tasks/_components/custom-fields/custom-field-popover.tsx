@@ -1,11 +1,11 @@
 import { type ReactElement, useState } from "react";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
+import type { CustomFieldDefinition } from "../project/custom-fields/types";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { cn } from "@tasks/_lib/cn";
+} from "../ui/popover";
+import { cn } from "../../_lib/cn";
 import { DateFieldEditor } from "./date-field-editor";
 import { OptionFieldEditor } from "./option-field-editor";
 import { parseMultiselect } from "./parse-multiselect";

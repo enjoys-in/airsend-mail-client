@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import updateTaskRecurrence from "@tasks/_fetchers/task/update-task-recurrence";
+import updateTaskRecurrence from "../../../_fetchers/task/update-task-recurrence";
 import {
   getBoardCacheVersion,
   markBoardCacheChanged,
-} from "@tasks/_lib/board-cache-version";
-import { updateBoardTaskCache } from "@tasks/_lib/update-board-task-cache";
-import type Task from "@tasks/_types/task";
-import type { TaskRecurrence } from "@tasks/_types/task/recurrence";
+} from "../../../_lib/board-cache-version";
+import { updateBoardTaskCache } from "../../../_lib/update-board-task-cache";
+import type Task from "../../../_types/task";
+import type { TaskRecurrence } from "../../../_types/task/recurrence";
 
 type Variables = { task: Task; recurrence: TaskRecurrence | null };
 

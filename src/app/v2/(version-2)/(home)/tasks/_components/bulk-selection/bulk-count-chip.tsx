@@ -1,11 +1,11 @@
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
+} from "../ui/tooltip";
 
 type BulkCountChipProps = {
   count: number;

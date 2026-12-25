@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getAssignedTasks from "@tasks/_fetchers/task/get-assigned-tasks";
+import getAssignedTasks from "../../../_fetchers/task/get-assigned-tasks";
 
 function useGetAssignedTasks(
   workspaceId: string | undefined,

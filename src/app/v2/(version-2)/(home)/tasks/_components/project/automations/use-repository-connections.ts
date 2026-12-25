@@ -2,14 +2,14 @@ import {
   formatRepository,
   getIntegrationStatus,
   type IntegrationStatus,
-} from "@tasks/_components/project/integrations/get-integration-status";
+} from "../integrations/get-integration-status";
 import {
   REPOSITORY_PROVIDERS,
   type RepositoryProvider,
-} from "@tasks/_components/project/automations/repository-providers";
-import useGetGiteaIntegration from "@tasks/_hooks/queries/gitea-integration/use-get-gitea-integration";
-import useGetGithubIntegration from "@tasks/_hooks/queries/github-integration/use-get-github-integration";
-import useGetGitlabIntegration from "@tasks/_hooks/queries/gitlab-integration/use-get-gitlab-integration";
+} from "./repository-providers";
+import useGetGiteaIntegration from "../../../_hooks/queries/gitea-integration/use-get-gitea-integration";
+import useGetGithubIntegration from "../../../_hooks/queries/github-integration/use-get-github-integration";
+import useGetGitlabIntegration from "../../../_hooks/queries/gitlab-integration/use-get-gitlab-integration";
 
 export type RepositoryConnection = RepositoryProvider & {
   status: IntegrationStatus;

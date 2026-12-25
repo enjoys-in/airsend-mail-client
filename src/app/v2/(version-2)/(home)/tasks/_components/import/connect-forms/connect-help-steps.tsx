@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ExternalLinkButton } from "@tasks/_components/import/connect-forms/external-link-button";
+import { ExternalLinkButton } from "./external-link-button";
 
 type ConnectHelpStepsProps = {
   steps: string[];

@@ -1,16 +1,16 @@
 "use client";
 
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../../_lib/navigation";
 import { Building2, SquarePlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { Button } from "@tasks/_components/ui/button";
-import { Card, CardContent } from "@tasks/_components/ui/card";
-import { Input } from "@tasks/_components/ui/input";
-import useCreateWorkspace from "@tasks/_hooks/queries/workspace/use-create-workspace";
-import { authClient } from "@tasks/_lib/auth-client";
-import { toast } from "@tasks/_lib/toast";
+import PageTitle from "../../../../_components/page-title";
+import { Button } from "../../../../_components/ui/button";
+import { Card, CardContent } from "../../../../_components/ui/card";
+import { Input } from "../../../../_components/ui/input";
+import useCreateWorkspace from "../../../../_hooks/queries/workspace/use-create-workspace";
+import { authClient } from "../../../../_lib/auth-client";
+import { toast } from "../../../../_lib/toast";
 
 
 export default function RouteComponent() {

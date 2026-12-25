@@ -1,4 +1,4 @@
-import type { ImportRunProject } from "@tasks/_fetchers/import/get-import-run";
+import type { ImportRunProject } from "../../_fetchers/import/get-import-run";
 
 export type ImportCounts = ImportRunProject["counts"];
 

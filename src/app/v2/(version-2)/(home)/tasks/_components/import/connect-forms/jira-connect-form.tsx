@@ -1,11 +1,11 @@
 import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ConnectFieldRow } from "@tasks/_components/import/connect-forms/connect-field-row";
-import type { ConnectFormProps } from "@tasks/_components/import/connect-forms/connect-form-props";
-import { ConnectHelpSteps } from "@tasks/_components/import/connect-forms/connect-help-steps";
-import { fieldDescribedBy } from "@tasks/_components/import/connect-forms/field-ids";
-import { SecretInput } from "@tasks/_components/import/connect-forms/secret-input";
-import { Input } from "@tasks/_components/ui/input";
+import { ConnectFieldRow } from "./connect-field-row";
+import type { ConnectFormProps } from "./connect-form-props";
+import { ConnectHelpSteps } from "./connect-help-steps";
+import { fieldDescribedBy } from "./field-ids";
+import { SecretInput } from "./secret-input";
+import { Input } from "../../ui/input";
 
 const URL_ID = "import-jira-url";
 const EMAIL_ID = "import-jira-email";

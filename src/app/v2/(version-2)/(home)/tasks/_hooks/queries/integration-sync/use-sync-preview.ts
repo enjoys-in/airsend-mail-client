@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import previewSyncRules from "@tasks/_fetchers/integration-sync/preview-sync-rules";
-import type { SyncParams, SyncRules } from "@tasks/_fetchers/integration-sync/types";
+import previewSyncRules from "../../../_fetchers/integration-sync/preview-sync-rules";
+import type { SyncParams, SyncRules } from "../../../_fetchers/integration-sync/types";
 
 export function useSyncPreview(
   param: SyncParams,

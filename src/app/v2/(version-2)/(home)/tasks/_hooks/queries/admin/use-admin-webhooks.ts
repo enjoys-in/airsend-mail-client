@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminWebhooks } from "@tasks/_fetchers/admin/get-admin-webhooks";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminWebhooks } from "../../../_fetchers/admin/get-admin-webhooks";
 export const ADMIN_WEBHOOKS_QUERY_KEY = ["admin", "webhooks"] as const;
 export default function useAdminWebhooks() {
   const { user } = useAuth();

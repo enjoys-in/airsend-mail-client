@@ -1,18 +1,18 @@
 import { ChevronDown, ChevronRight, Loader2, Play, Square } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { Button } from "@tasks/_components/ui/button";
+import useAuth from "../providers/auth-provider/hooks/use-auth";
+import { Button } from "../ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@tasks/_components/ui/collapsible";
-import useCreateTimeEntry from "@tasks/_hooks/mutations/time-entry/use-create-time-entry";
-import useUpdateTimeEntry from "@tasks/_hooks/mutations/time-entry/use-update-time-entry";
-import useGetTimeEntriesByTaskId from "@tasks/_hooks/queries/time-entry/use-get-time-entries";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
+} from "../ui/collapsible";
+import useCreateTimeEntry from "../../_hooks/mutations/time-entry/use-create-time-entry";
+import useUpdateTimeEntry from "../../_hooks/mutations/time-entry/use-update-time-entry";
+import useGetTimeEntriesByTaskId from "../../_hooks/queries/time-entry/use-get-time-entries";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
 
 import formatDuration from "./format-tracked-duration";
 

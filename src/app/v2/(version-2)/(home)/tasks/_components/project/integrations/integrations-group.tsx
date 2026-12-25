@@ -1,12 +1,12 @@
-import type { IntegrationStatus } from "@tasks/_components/project/integrations/get-integration-status";
+import type { IntegrationStatus } from "./get-integration-status";
 import type {
   IntegrationDefinition,
   IntegrationId,
-} from "@tasks/_components/project/integrations/integration-definitions";
+} from "./integration-definitions";
 import { providerType } from "./filter-enabled-integrations";
-import { IntegrationRow } from "@tasks/_components/project/integrations/integration-row";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
+import { IntegrationRow } from "./integration-row";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsSection } from "../../settings/settings-section";
 
 type IntegrationsGroupProps = {
   onRetry: (id: IntegrationId) => void;

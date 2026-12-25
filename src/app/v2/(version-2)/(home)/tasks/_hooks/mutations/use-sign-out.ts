@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { replayShellEntrance } from "@tasks/_components/common/shell-entered";
-import { getIdToken } from "@tasks/_fetchers/oauth/get-id-token";
-import { withTasksBasePath } from "@tasks/_lib/base-path";
-import { descriptionSaveQueue } from "@tasks/_lib/description-save-queue";
-import { i18n } from "@tasks/_lib/i18n";
-import { authClient } from "@tasks/_lib/auth-client";
-import { signOutState } from "@tasks/_lib/sign-out-state";
+import { replayShellEntrance } from "../../_components/common/shell-entered";
+import { getIdToken } from "../../_fetchers/oauth/get-id-token";
+import { withTasksBasePath } from "../../_lib/base-path";
+import { descriptionSaveQueue } from "../../_lib/description-save-queue";
+import { i18n } from "../../_lib/i18n";
+import { authClient } from "../../_lib/auth-client";
+import { signOutState } from "../../_lib/sign-out-state";
 
 function useSignOut(idpLogoutUrl?: string | null) {
   const queryClient = useQueryClient();

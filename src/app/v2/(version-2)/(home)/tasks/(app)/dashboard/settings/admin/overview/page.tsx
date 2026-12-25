@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import AdminOverviewPanel from "@tasks/_components/admin/overview/admin-overview-panel";
-import PageTitle from "@tasks/_components/page-title";
+import AdminOverviewPanel from "../../../../../_components/admin/overview/admin-overview-panel";
+import PageTitle from "../../../../../_components/page-title";
 
 
 export default function RouteComponent() {

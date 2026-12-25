@@ -1,8 +1,8 @@
 import { startOfDay } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { DayPicker, type DateRange, type Matcher } from "react-day-picker";
-import { cn } from "@tasks/_lib/cn";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { cn } from "../../../_lib/cn";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 const navButtonClass =
   "flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5";

@@ -1,4 +1,4 @@
-import type { SyncParams } from "@tasks/_fetchers/integration-sync/types";
+import type { SyncParams } from "../../../_fetchers/integration-sync/types";
 
 const PROVIDER_NAMES: Record<SyncParams["provider"], string> = {
   github: "GitHub",

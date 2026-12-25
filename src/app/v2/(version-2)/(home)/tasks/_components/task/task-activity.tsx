@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import Activity from "@tasks/_components/activity";
-import CommentInput from "@tasks/_components/activity/comment-input";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { Timeline } from "@tasks/_components/ui/timeline";
-import useGetActivitiesByTaskId from "@tasks/_hooks/queries/activity/use-get-activities-by-task-id";
-import { cn } from "@tasks/_lib/cn";
+import Activity from "../activity";
+import CommentInput from "../activity/comment-input";
+import useAuth from "../providers/auth-provider/hooks/use-auth";
+import { Timeline } from "../ui/timeline";
+import useGetActivitiesByTaskId from "../../_hooks/queries/activity/use-get-activities-by-task-id";
+import { cn } from "../../_lib/cn";
 
 type TaskActivityProps = {
   taskId: string;

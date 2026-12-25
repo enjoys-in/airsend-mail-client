@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import deleteAvatar from "@tasks/_fetchers/user/delete-avatar";
-import { authClient } from "@tasks/_lib/auth-client";
+import deleteAvatar from "../../_fetchers/user/delete-avatar";
+import { authClient } from "../../_lib/auth-client";
 import invalidateUserProfileQueries from "./invalidate-user-profile-queries";
 
 function useRemoveUserAvatar() {

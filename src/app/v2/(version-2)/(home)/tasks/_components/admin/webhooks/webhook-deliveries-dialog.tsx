@@ -1,9 +1,9 @@
 import { getWebhookErrorLabel } from "./get-webhook-error-label";
 import { useTranslation } from "react-i18next";
-import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
-import { getAuditActionLabel } from "@tasks/_components/admin/audit-log/get-audit-action-label";
-import { Button } from "@tasks/_components/ui/button";
-import { Badge } from "@tasks/_components/ui/badge";
+import { DirectoryErrorRow } from "../directory/directory-error-row";
+import { getAuditActionLabel } from "../audit-log/get-audit-action-label";
+import { Button } from "../../ui/button";
+import { Badge } from "../../ui/badge";
 import {
   Dialog,
   DialogClose,
@@ -12,9 +12,9 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import useAdminWebhookDeliveries from "@tasks/_hooks/queries/admin/use-admin-webhook-deliveries";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
+} from "../../ui/dialog";
+import useAdminWebhookDeliveries from "../../../_hooks/queries/admin/use-admin-webhook-deliveries";
+import { SettingsRowsSkeleton } from "../../settings/settings-rows-skeleton";
 
 export function WebhookDeliveriesDialog({
   webhookId,

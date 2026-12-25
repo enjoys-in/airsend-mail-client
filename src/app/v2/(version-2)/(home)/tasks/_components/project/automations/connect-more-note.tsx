@@ -1,7 +1,7 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { Trans, useTranslation } from "react-i18next";
-import { formatProviderList } from "@tasks/_components/project/automations/format-provider-list";
-import { SettingsNote } from "@tasks/_components/settings/settings-note";
+import { formatProviderList } from "./format-provider-list";
+import { SettingsNote } from "../../settings/settings-note";
 
 type ConnectMoreNoteProps = {
   projectId: string;

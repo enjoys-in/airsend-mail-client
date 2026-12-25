@@ -1,15 +1,15 @@
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { LabelDot } from "@tasks/_components/settings/labels/label-dot";
-import type { WorkspaceLabel } from "@tasks/_components/settings/labels/workspace-label";
+import { LabelDot } from "./label-dot";
+import type { WorkspaceLabel } from "./workspace-label";
 import {
   type RowAction,
   RowActionsMenu,
-} from "@tasks/_components/settings/row-actions-menu";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
+} from "../row-actions-menu";
+import { SettingsRow } from "../settings-row";
+import { Button } from "../../ui/button";
+import { cn } from "../../../_lib/cn";
 
 type LabelRowProps = {
   label: WorkspaceLabel;

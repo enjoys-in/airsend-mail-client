@@ -2,15 +2,15 @@ import { format, isValid, parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DatePickerMenu } from "@tasks/_components/common/date-picker/date-picker-menu";
-import { formatDateDefault } from "@tasks/_components/project/custom-fields/describe-custom-field";
-import { Button } from "@tasks/_components/ui/button";
+import { DatePickerMenu } from "../../../common/date-picker/date-picker-menu";
+import { formatDateDefault } from "../describe-custom-field";
+import { Button } from "../../../ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import { cn } from "@tasks/_lib/cn";
+} from "../../../ui/popover";
+import { cn } from "../../../../_lib/cn";
 
 type DateDefaultPickerProps = {
   value: string;

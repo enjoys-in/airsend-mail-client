@@ -1,9 +1,9 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../_lib/navigation";
 import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { ImportSourceId } from "@tasks/_components/import/import-source-definitions";
-import { Button } from "@tasks/_components/ui/button";
-import { Switch } from "@tasks/_components/ui/switch";
+import type { ImportSourceId } from "./import-source-definitions";
+import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
 
 type ImportOptionsCardProps = {
   sourceId: ImportSourceId;

@@ -1,8 +1,8 @@
 import { Check, Copy, LinkIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { toast } from "@tasks/_lib/toast";
+import { Button } from "../ui/button";
+import { toast } from "../../_lib/toast";
 
 export function CopyUrlButton() {
   const { t } = useTranslation();

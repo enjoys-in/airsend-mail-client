@@ -1,14 +1,14 @@
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
-import columnIcons from "@tasks/_constants/column-icons";
-import { cn } from "@tasks/_lib/cn";
+} from "../../ui/popover";
+import columnIcons from "../../../_constants/column-icons";
+import { cn } from "../../../_lib/cn";
 
 type ColumnIconPickerProps = {
   selected: string | undefined;

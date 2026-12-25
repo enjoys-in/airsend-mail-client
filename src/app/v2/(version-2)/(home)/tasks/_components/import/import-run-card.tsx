@@ -1,19 +1,19 @@
 import { useTranslation } from "react-i18next";
-import type { ImportRunProgress } from "@tasks/_components/import/get-import-run-progress";
-import { ImportRunProjectRow } from "@tasks/_components/import/import-run-project-row";
-import { importRunMinutes } from "@tasks/_components/import/import-run-minutes";
-import type { ImportSourceDefinition } from "@tasks/_components/import/import-source-definitions";
-import { IMPORT_UNIT_COPY } from "@tasks/_components/import/import-unit-copy";
+import type { ImportRunProgress } from "./get-import-run-progress";
+import { ImportRunProjectRow } from "./import-run-project-row";
+import { importRunMinutes } from "./import-run-minutes";
+import type { ImportSourceDefinition } from "./import-source-definitions";
+import { IMPORT_UNIT_COPY } from "./import-unit-copy";
 import {
   IMPORT_COUNT_LABEL_KEYS,
   summarizeImportCounts,
   sumImportCounts,
   TOTAL_COUNT_KEYS,
-} from "@tasks/_components/import/summarize-import-counts";
-import { Progress } from "@tasks/_components/ui/progress";
-import type { ImportRun } from "@tasks/_fetchers/import/get-import-run";
-import { cn } from "@tasks/_lib/cn";
-import { formatRelativeTime } from "@tasks/_lib/format";
+} from "./summarize-import-counts";
+import { Progress } from "../ui/progress";
+import type { ImportRun } from "../../_fetchers/import/get-import-run";
+import { cn } from "../../_lib/cn";
+import { formatRelativeTime } from "../../_lib/format";
 import { useCompletionLinger } from "./use-completion-linger";
 
 const FINISH_LINGER_MS = 750;

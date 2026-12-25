@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import type * as React from "react";
 
-import { cn } from "@tasks/_lib/cn";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { cn } from "../../_lib/cn";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const Select = SelectPrimitive.Root;
 

@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import { DrawnCheck } from "./drawn-check";
 
 export function CheckoutSuccessCallout({

@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminUsers } from "@tasks/_fetchers/admin/get-admin-users";
-import type { AdminUserFilters } from "@tasks/_fetchers/admin/types";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminUsers } from "../../../_fetchers/admin/get-admin-users";
+import type { AdminUserFilters } from "../../../_fetchers/admin/types";
 
 export {
   ADMIN_USERS_PAGE_SIZE,
   ADMIN_USERS_SEARCH_MAX_LENGTH,
   type AdminUser,
   type AdminUserFilters,
-} from "@tasks/_fetchers/admin/types";
+} from "../../../_fetchers/admin/types";
 
 export const ADMIN_USERS_QUERY_KEY = ["admin", "users"] as const;
 

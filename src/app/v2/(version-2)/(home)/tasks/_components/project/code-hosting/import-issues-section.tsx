@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { IntegrationPanelRow } from "@tasks/_components/project/integrations/panel/integration-panel-row";
-import { IntegrationPanelSection } from "@tasks/_components/project/integrations/panel/integration-panel-section";
-import { Button } from "@tasks/_components/ui/button";
+import { IntegrationPanelRow } from "../integrations/panel/integration-panel-row";
+import { IntegrationPanelSection } from "../integrations/panel/integration-panel-section";
+import { Button } from "../../ui/button";
 
 type ImportIssuesSectionProps = {
   description: ReactNode;

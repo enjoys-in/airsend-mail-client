@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import type { SyncPreview } from "@tasks/_fetchers/integration-sync/types";
+import { Button } from "../../ui/button";
+import type { SyncPreview } from "../../../_fetchers/integration-sync/types";
 
 type PausedLinksListProps = {
   data: SyncPreview;

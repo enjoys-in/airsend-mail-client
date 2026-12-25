@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Spinner } from "@tasks/_components/ui/spinner";
+import { Spinner } from "../ui/spinner";
 import { authLinkClassName } from "./auth-link-class";
 import { AuthPage } from "./auth-page";
 

@@ -1,12 +1,12 @@
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
+} from "../../ui/tooltip";
 import { SearchField } from "./search-field";
 import { useFindShortcut } from "./use-find-shortcut";
 

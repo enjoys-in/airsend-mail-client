@@ -1,13 +1,13 @@
 import { Loader2, ImageMinusIcon, ImageUpIcon } from "lucide-react";
 import { type ChangeEvent, type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { Button } from "@tasks/_components/ui/button";
-import useRemoveUserAvatar from "@tasks/_hooks/mutations/use-remove-user-avatar";
-import useUpdateUserAvatar from "@tasks/_hooks/mutations/use-update-user-avatar";
-import { getInitials } from "@tasks/_lib/get-initials";
-import { ACCEPTED_AVATAR_TYPES } from "@tasks/_lib/prepare-avatar-image";
-import { toast } from "@tasks/_lib/toast";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { Button } from "../../ui/button";
+import useRemoveUserAvatar from "../../../_hooks/mutations/use-remove-user-avatar";
+import useUpdateUserAvatar from "../../../_hooks/mutations/use-update-user-avatar";
+import { getInitials } from "../../../_lib/get-initials";
+import { ACCEPTED_AVATAR_TYPES } from "../../../_lib/prepare-avatar-image";
+import { toast } from "../../../_lib/toast";
 
 type AvatarRowProps = {
   name: string | undefined;

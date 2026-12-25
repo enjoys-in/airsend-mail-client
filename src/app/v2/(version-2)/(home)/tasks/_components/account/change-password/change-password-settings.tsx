@@ -1,12 +1,12 @@
 import { Loader2, Lock } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChangePasswordDialog } from "@tasks/_components/account/change-password/change-password-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import useListAccounts from "@tasks/_hooks/queries/use-list-accounts";
+import { ChangePasswordDialog } from "./change-password-dialog";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsRow } from "../../settings/settings-row";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import useListAccounts from "../../../_hooks/queries/use-list-accounts";
 
 export function ChangePasswordSettings() {
   const { t } = useTranslation();

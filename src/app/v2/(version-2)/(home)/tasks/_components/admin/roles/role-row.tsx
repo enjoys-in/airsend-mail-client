@@ -1,8 +1,8 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { RowActionsMenu } from "@tasks/_components/settings/row-actions-menu";
-import { Badge } from "@tasks/_components/ui/badge";
+import { RowActionsMenu } from "../../settings/row-actions-menu";
+import { Badge } from "../../ui/badge";
 
 type RoleRowProps = {
   name: string;

@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { ApiKeysSettings } from "@tasks/_components/settings/api-keys/api-keys-settings";
+import PageTitle from "../../../../../_components/page-title";
+import { ApiKeysSettings } from "../../../../../_components/settings/api-keys/api-keys-settings";
 
 
 export default function RouteComponent() {

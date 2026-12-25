@@ -1,4 +1,4 @@
-import type { SortConfig, SortField } from "@tasks/_lib/sort-tasks";
+import type { SortConfig, SortField } from "../../../_lib/sort-tasks";
 
 export const SORT_FIELDS: SortField[] = [
   "position",

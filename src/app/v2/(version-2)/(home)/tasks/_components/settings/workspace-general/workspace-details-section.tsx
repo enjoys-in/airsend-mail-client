@@ -1,11 +1,11 @@
 import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsFormRow } from "@tasks/_components/settings/settings-form-row";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import type { WorkspaceFormValues } from "@tasks/_components/settings/workspace-general/workspace-form-values";
-import { Form, FormField } from "@tasks/_components/ui/form";
-import { Input } from "@tasks/_components/ui/input";
+import { SettingsCard } from "../settings-card";
+import { SettingsFormRow } from "../settings-form-row";
+import { SettingsSection } from "../settings-section";
+import type { WorkspaceFormValues } from "./workspace-form-values";
+import { Form, FormField } from "../../ui/form";
+import { Input } from "../../ui/input";
 
 type WorkspaceDetailsSectionProps = {
   form: UseFormReturn<WorkspaceFormValues>;

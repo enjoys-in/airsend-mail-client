@@ -1,6 +1,6 @@
-import type { ImportSourceDefinition } from "@tasks/_components/import/import-source-definitions";
-import type { SourceLogoSize } from "@tasks/_components/import/source-logos/source-logo-size";
-import { cn } from "@tasks/_lib/cn";
+import type { ImportSourceDefinition } from "./import-source-definitions";
+import type { SourceLogoSize } from "./source-logos/source-logo-size";
+import { cn } from "../../_lib/cn";
 
 type ImportSourceLogoTileProps = {
   source: ImportSourceDefinition;

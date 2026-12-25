@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { useCreateCheckout } from "@tasks/_hooks/mutations/billing/use-billing-actions";
-import { useGetBilling } from "@tasks/_hooks/queries/billing/use-get-billing";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { clearCheckoutIntent, readCheckoutIntent } from "@tasks/_lib/checkout-intent";
+import { useCreateCheckout } from "./mutations/billing/use-billing-actions";
+import { useGetBilling } from "./queries/billing/use-get-billing";
+import useGetConfig from "./queries/config/use-get-config";
+import useActiveWorkspace from "./queries/workspace/use-active-workspace";
+import { useWorkspacePermission } from "./use-workspace-permission";
+import { clearCheckoutIntent, readCheckoutIntent } from "../_lib/checkout-intent";
 
 /**
  * Completes a pricing-page deep link: once a new user lands in a workspace,

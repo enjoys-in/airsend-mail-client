@@ -1,19 +1,19 @@
 import { UnplugIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isAccessVerified } from "@tasks/_components/project/code-hosting/access-verification-tone";
-import { DisconnectIntegrationButton } from "@tasks/_components/project/code-hosting/disconnect-integration-button";
-import { WebhookSection } from "@tasks/_components/project/code-hosting/webhook-section";
-import { GiteaIssuesSection } from "@tasks/_components/project/gitea-integration/gitea-issues-section";
-import { GiteaRepositorySection } from "@tasks/_components/project/gitea-integration/gitea-repository-section";
-import { useGiteaVerification } from "@tasks/_components/project/gitea-integration/use-gitea-verification";
-import { useSaveGiteaIntegration } from "@tasks/_components/project/gitea-integration/use-save-gitea-integration";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelFooter } from "@tasks/_components/project/integrations/panel/integration-panel-footer";
-import { SyncRulesSection } from "@tasks/_components/project/sync-rules/sync-rules-section";
-import type { GiteaIntegration } from "@tasks/_fetchers/gitea-integration/get-gitea-integration";
-import { useDeleteGiteaIntegration } from "@tasks/_hooks/mutations/gitea-integration/use-create-gitea-integration";
-import { toast } from "@tasks/_lib/toast";
+import { isAccessVerified } from "../code-hosting/access-verification-tone";
+import { DisconnectIntegrationButton } from "../code-hosting/disconnect-integration-button";
+import { WebhookSection } from "../code-hosting/webhook-section";
+import { GiteaIssuesSection } from "./gitea-issues-section";
+import { GiteaRepositorySection } from "./gitea-repository-section";
+import { useGiteaVerification } from "./use-gitea-verification";
+import { useSaveGiteaIntegration } from "./use-save-gitea-integration";
+import { IntegrationPanel } from "../integrations/panel/integration-panel";
+import { IntegrationPanelFooter } from "../integrations/panel/integration-panel-footer";
+import { SyncRulesSection } from "../sync-rules/sync-rules-section";
+import type { GiteaIntegration } from "../../../_fetchers/gitea-integration/get-gitea-integration";
+import { useDeleteGiteaIntegration } from "../../../_hooks/mutations/gitea-integration/use-create-gitea-integration";
+import { toast } from "../../../_lib/toast";
 
 type GiteaConnectedPanelProps = {
   projectId: string;

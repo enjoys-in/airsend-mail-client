@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { getPublicTaskDescription } from "@tasks/_fetchers/task/get-description-pages";
-import type Task from "@tasks/_types/task";
+import { getPublicTaskDescription } from "../../../_fetchers/task/get-description-pages";
+import type Task from "../../../_types/task";
 
 export function usePublicTaskDescription(task: Task | null, open: boolean) {
   return useQuery({

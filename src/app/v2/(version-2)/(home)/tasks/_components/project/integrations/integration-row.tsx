@@ -1,18 +1,18 @@
 import { DisabledIntegrationDisconnect } from "./disabled-integration-disconnect";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { IntegrationStatus } from "@tasks/_components/project/integrations/get-integration-status";
-import type { IntegrationDefinition } from "@tasks/_components/project/integrations/integration-definitions";
-import { IntegrationStatusBadge } from "@tasks/_components/project/integrations/integration-status-badge";
-import { integrationTriggerLabel } from "@tasks/_components/project/integrations/integration-trigger-label";
-import { SettingsIconTile } from "@tasks/_components/settings/settings-icon-tile";
-import { Button, buttonVariants } from "@tasks/_components/ui/button";
+import type { IntegrationStatus } from "./get-integration-status";
+import type { IntegrationDefinition } from "./integration-definitions";
+import { IntegrationStatusBadge } from "./integration-status-badge";
+import { integrationTriggerLabel } from "./integration-trigger-label";
+import { SettingsIconTile } from "../../settings/settings-icon-tile";
+import { Button, buttonVariants } from "../../ui/button";
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
-} from "@tasks/_components/ui/collapsible";
-import { cn } from "@tasks/_lib/cn";
+} from "../../ui/collapsible";
+import { cn } from "../../../_lib/cn";
 
 type IntegrationRowProps = {
   disabled?: boolean;

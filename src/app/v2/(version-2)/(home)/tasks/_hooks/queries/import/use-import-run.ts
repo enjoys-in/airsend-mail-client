@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getImportRun from "@tasks/_fetchers/import/get-import-run";
+import getImportRun from "../../../_fetchers/import/get-import-run";
 
 function useImportRun(workspaceId: string, runId: string) {
   return useQuery({

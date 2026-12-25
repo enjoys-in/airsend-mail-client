@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { markAdminUserEmailVerified } from "@tasks/_fetchers/admin/mark-admin-user-email-verified";
+import { markAdminUserEmailVerified } from "../../../_fetchers/admin/mark-admin-user-email-verified";
 import {
   ADMIN_USERS_QUERY_KEY,
   type AdminUser,
-} from "@tasks/_hooks/queries/admin/use-admin-users";
-import { toast } from "@tasks/_lib/toast";
+} from "../../queries/admin/use-admin-users";
+import { toast } from "../../../_lib/toast";
 
 function useMarkAdminUserEmailVerified() {
   const { t } = useTranslation();

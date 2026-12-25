@@ -1,4 +1,4 @@
-import { Skeleton } from "@tasks/_components/ui/skeleton";
+import { Skeleton } from "../../ui/skeleton";
 
 const SECTIONS = [
   { id: "events", rows: ["assignments", "comments", "status", "reminders"] },

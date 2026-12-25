@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import {
   applyOrder,
   moveItem,
-} from "@tasks/_components/project/sortable/apply-order";
+} from "./apply-order";
 
 export function useSortableOrder<T extends { id: string }>(
   items: T[],

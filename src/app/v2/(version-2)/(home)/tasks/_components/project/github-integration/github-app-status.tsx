@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { StatusDotLine } from "@tasks/_components/project/code-hosting/status-dot-line";
+import { StatusDotLine } from "../code-hosting/status-dot-line";
 import {
   describeGithubVerification,
   githubVerificationTone,
-} from "@tasks/_components/project/github-integration/describe-github-verification";
-import { githubVerificationMessage } from "@tasks/_components/project/github-integration/github-verification-message";
-import type { VerifyGithubInstallationResponse } from "@tasks/_fetchers/github-integration/verify-github-installation";
+} from "./describe-github-verification";
+import { githubVerificationMessage } from "./github-verification-message";
+import type { VerifyGithubInstallationResponse } from "../../../_fetchers/github-integration/verify-github-installation";
 
 type GithubAppStatusProps = {
   result: VerifyGithubInstallationResponse | undefined;

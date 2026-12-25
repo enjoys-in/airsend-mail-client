@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { invalidateMyWork } from "@tasks/_lib/invalidate-my-work";
-import updateTask from "@tasks/_fetchers/task/update-task";
-import type Task from "@tasks/_types/task";
+import { invalidateMyWork } from "../../../_lib/invalidate-my-work";
+import updateTask from "../../../_fetchers/task/update-task";
+import type Task from "../../../_types/task";
 
 export function useUpdateTask() {
   const queryClient = useQueryClient();

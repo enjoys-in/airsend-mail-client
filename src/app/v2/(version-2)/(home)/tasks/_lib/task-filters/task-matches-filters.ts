@@ -5,9 +5,9 @@ import {
   isWithinInterval,
   startOfWeek,
 } from "date-fns";
-import type { BoardFilters } from "@tasks/_hooks/use-task-filters";
+import type { BoardFilters } from "../../_hooks/use-task-filters";
 import { DUE_DATE_FILTER_VALUES } from "./due-date-filter-values";
-import type Task from "@tasks/_types/task";
+import type Task from "../../_types/task";
 import { matchesDateCondition, parseDateCondition } from "./date-condition";
 import { customFieldSubjectId } from "./filter-subject-id";
 

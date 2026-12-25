@@ -1,6 +1,6 @@
-import createProject from "@tasks/_fetchers/project/create-project";
-import importTasks, { type TaskToImport } from "@tasks/_fetchers/task/import-tasks";
-import generateProjectSlug from "@tasks/_lib/generate-project-id";
+import createProject from "../../_fetchers/project/create-project";
+import importTasks, { type TaskToImport } from "../../_fetchers/task/import-tasks";
+import generateProjectSlug from "../generate-project-id";
 
 export const FALLBACK_PROJECT_SLUG = "PRJ";
 

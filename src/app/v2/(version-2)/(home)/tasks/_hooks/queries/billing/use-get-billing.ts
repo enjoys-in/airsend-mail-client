@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getBilling } from "@tasks/_fetchers/billing/get-billing";
+import { getBilling } from "../../../_fetchers/billing/get-billing";
 
 export function useGetBilling(workspaceId: string | undefined) {
   return useQuery({

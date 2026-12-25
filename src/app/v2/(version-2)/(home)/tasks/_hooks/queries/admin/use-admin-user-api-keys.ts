@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAdminUserApiKeys } from "@tasks/_fetchers/admin/get-admin-user-api-keys";
+import { getAdminUserApiKeys } from "../../../_fetchers/admin/get-admin-user-api-keys";
 
 export function adminUserApiKeysQueryKey(userId: string) {
   return ["admin", "user-api-keys", userId] as const;

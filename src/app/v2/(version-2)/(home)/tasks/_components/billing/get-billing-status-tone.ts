@@ -1,8 +1,8 @@
-import type { StatusTone } from "@tasks/_components/settings/status-badge";
+import type { StatusTone } from "../settings/status-badge";
 import {
   BILLING_STATUS_VARIANT,
   type BillingStatusVariant,
-} from "@tasks/_constants/billing";
+} from "../../_constants/billing";
 
 const TONE_BY_VARIANT: Record<BillingStatusVariant, StatusTone> = {
   success: "success",

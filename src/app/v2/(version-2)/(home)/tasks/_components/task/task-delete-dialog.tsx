@@ -10,12 +10,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@tasks/_components/ui/alert-dialog";
-import { Button } from "@tasks/_components/ui/button";
-import { useDeleteTask } from "@tasks/_hooks/mutations/task/use-delete-task";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
+} from "../ui/alert-dialog";
+import { Button } from "../ui/button";
+import { useDeleteTask } from "../../_hooks/mutations/task/use-delete-task";
+import { useShortcut } from "../../_lib/shortcuts/use-shortcut";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
 
 type TaskDeleteDialogProps = {
   handle: AlertDialogPrimitive.Handle<unknown>;

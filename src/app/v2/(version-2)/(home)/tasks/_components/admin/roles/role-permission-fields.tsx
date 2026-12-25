@@ -1,7 +1,7 @@
-import type { CustomRolePermission } from "@tasks/_packages/permissions";
+import type { CustomRolePermission } from "../../../_packages/permissions";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@tasks/_components/ui/checkbox";
+import { Checkbox } from "../../ui/checkbox";
 import { PERMISSION_GROUPS } from "./permission-groups";
 
 type RolePermissionFieldsProps = {

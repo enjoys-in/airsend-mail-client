@@ -1,12 +1,12 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsSection } from "../../settings/settings-section";
 import type {
   AdminSettings,
   AdminSettingsChange,
-} from "@tasks/_fetchers/admin/settings-types";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
+} from "../../../_fetchers/admin/settings-types";
+import useAdminAccess from "../../../_hooks/queries/admin/use-admin-access";
 import { DefaultRoleRow } from "./default-role-row";
 import { SettingSwitchRow } from "./setting-switch-row";
 import { useLockNote } from "./use-lock-note";

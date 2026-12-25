@@ -1,15 +1,15 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CheckingLine } from "@tasks/_components/project/code-hosting/checking-line";
+import { CheckingLine } from "../code-hosting/checking-line";
 import {
   describeGithubVerification,
   githubVerificationTone,
-} from "@tasks/_components/project/github-integration/describe-github-verification";
-import { githubVerificationMessage } from "@tasks/_components/project/github-integration/github-verification-message";
-import { IntegrationCheckLine } from "@tasks/_components/project/integrations/panel/integration-check-line";
-import { Button } from "@tasks/_components/ui/button";
-import type { VerifyGithubInstallationResponse } from "@tasks/_fetchers/github-integration/verify-github-installation";
-import { openExternalWebUrl } from "@tasks/_lib/external-url";
+} from "./describe-github-verification";
+import { githubVerificationMessage } from "./github-verification-message";
+import { IntegrationCheckLine } from "../integrations/panel/integration-check-line";
+import { Button } from "../../ui/button";
+import type { VerifyGithubInstallationResponse } from "../../../_fetchers/github-integration/verify-github-installation";
+import { openExternalWebUrl } from "../../../_lib/external-url";
 
 type GithubVerificationLineProps = {
   checking: boolean;

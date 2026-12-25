@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useIsMobile } from "@tasks/_hooks/use-mobile";
-import { useTasksSidebarSlot } from "@tasks/_lib/sidebar-slot";
+import { useIsMobile } from "../../_hooks/use-mobile";
+import { useTasksSidebarSlot } from "../../_lib/sidebar-slot";
 
 /**
  * The AirSend sidebar panel to render Kaneo's sidebar into, or null when Kaneo should draw its

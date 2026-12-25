@@ -1,12 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, usePrefetch } from "@tasks/_lib/navigation";
+import { useNavigate, usePrefetch } from "../../../_lib/navigation";
 import { LinkIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { isInsidePopup } from "@tasks/_components/bulk-selection/use-bulk-selection-keys";
-import { prefetchTask } from "@tasks/_hooks/queries/task/prefetch-task";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import { toast } from "@tasks/_lib/toast";
+import { isInsidePopup } from "../../bulk-selection/use-bulk-selection-keys";
+import { prefetchTask } from "../../../_hooks/queries/task/prefetch-task";
+import { useShortcut } from "../../../_lib/shortcuts/use-shortcut";
+import { toast } from "../../../_lib/toast";
 import { focusTaskElement } from "./focus-task-element";
 import { stepRowFocus } from "./step-row-focus";
 import {

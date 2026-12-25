@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import importGiteaIssues from "@tasks/_fetchers/gitea-integration/import-gitea-issues";
+import importGiteaIssues from "../../../_fetchers/gitea-integration/import-gitea-issues";
 
 export default function useImportGiteaIssues() {
   const queryClient = useQueryClient();

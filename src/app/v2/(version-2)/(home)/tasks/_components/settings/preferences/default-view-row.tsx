@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { ToggleGroup, ToggleGroupItem } from "@tasks/_components/ui/toggle-group";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { SettingsRow } from "../settings-row";
+import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function DefaultViewRow() {
   const { t } = useTranslation();

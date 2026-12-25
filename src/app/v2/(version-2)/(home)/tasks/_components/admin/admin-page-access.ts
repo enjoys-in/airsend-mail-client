@@ -1,4 +1,4 @@
-import type { InstancePermission } from "@tasks/_packages/permissions";
+import type { InstancePermission } from "../../_packages/permissions";
 
 export const ADMIN_PAGE_PERMISSIONS = {
   "/dashboard/settings/admin/overview": [

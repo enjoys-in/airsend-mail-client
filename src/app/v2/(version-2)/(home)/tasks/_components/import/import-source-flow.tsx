@@ -1,21 +1,21 @@
 import { useState } from "react";
-import { buildConnection } from "@tasks/_components/import/build-connection";
+import { buildConnection } from "./build-connection";
 import {
   EMPTY_CONNECT_VALUES,
   type ImportConnectValues,
-} from "@tasks/_components/import/connect-values";
-import { ImportConnectStep } from "@tasks/_components/import/import-connect-step";
+} from "./connect-values";
+import { ImportConnectStep } from "./import-connect-step";
 import {
   type ImportProjectSelection,
   ImportProjectPicker,
-} from "@tasks/_components/import/import-project-picker";
-import type { ImportSourceDefinition } from "@tasks/_components/import/import-source-definitions";
-import { useFocusHeadingOnChange } from "@tasks/_components/import/use-focus-heading-on-change";
-import { Spinner } from "@tasks/_components/ui/spinner";
-import type { ImportSourceProject } from "@tasks/_fetchers/import/list-import-source-projects";
-import useListImportSourceProjects from "@tasks/_hooks/mutations/import/use-list-import-source-projects";
-import useStartImportRun from "@tasks/_hooks/mutations/import/use-start-import-run";
-import useTrelloAuthorizeUrl from "@tasks/_hooks/queries/import/use-trello-authorize-url";
+} from "./import-project-picker";
+import type { ImportSourceDefinition } from "./import-source-definitions";
+import { useFocusHeadingOnChange } from "./use-focus-heading-on-change";
+import { Spinner } from "../ui/spinner";
+import type { ImportSourceProject } from "../../_fetchers/import/list-import-source-projects";
+import useListImportSourceProjects from "../../_hooks/mutations/import/use-list-import-source-projects";
+import useStartImportRun from "../../_hooks/mutations/import/use-start-import-run";
+import useTrelloAuthorizeUrl from "../../_hooks/queries/import/use-trello-authorize-url";
 
 type ImportSourceFlowProps = {
   source: ImportSourceDefinition;

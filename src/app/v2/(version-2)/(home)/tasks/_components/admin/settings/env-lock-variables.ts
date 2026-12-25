@@ -1,4 +1,4 @@
-import type { AdminSettings } from "@tasks/_fetchers/admin/settings-types";
+import type { AdminSettings } from "../../../_fetchers/admin/settings-types";
 
 type LockableSetting = AdminSettings["lockedByEnv"][number];
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getTelegramIntegration from "@tasks/_fetchers/telegram-integration/get-telegram-integration";
+import getTelegramIntegration from "../../../_fetchers/telegram-integration/get-telegram-integration";
 
 function useGetTelegramIntegration(
   projectId: string,

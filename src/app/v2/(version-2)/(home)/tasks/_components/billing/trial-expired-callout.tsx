@@ -1,11 +1,11 @@
 import { TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { useGetBilling } from "@tasks/_hooks/queries/billing/use-get-billing";
-import { useOpenWorkspaceBilling } from "@tasks/_hooks/use-open-workspace-billing";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { getTrialState } from "@tasks/_lib/billing";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../ui/button";
+import { useGetBilling } from "../../_hooks/queries/billing/use-get-billing";
+import { useOpenWorkspaceBilling } from "../../_hooks/use-open-workspace-billing";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { getTrialState } from "../../_lib/billing";
+import { cn } from "../../_lib/cn";
 
 export function TrialExpiredCallout({
   workspaceId,

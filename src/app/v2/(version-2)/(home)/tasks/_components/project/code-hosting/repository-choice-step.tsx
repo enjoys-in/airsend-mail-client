@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
-import { RepositoryPathInput } from "@tasks/_components/project/code-hosting/repository-path-input";
-import { IntegrationStep } from "@tasks/_components/project/integrations/panel/integration-step";
+import { RepositoryPathInput } from "./repository-path-input";
+import { IntegrationStep } from "../integrations/panel/integration-step";
 
 type RepositoryChoiceStepProps = {
   title: string;

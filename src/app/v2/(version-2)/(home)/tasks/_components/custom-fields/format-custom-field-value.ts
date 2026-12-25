@@ -1,6 +1,6 @@
 import { isValid, parseISO } from "date-fns";
-import type { CustomFieldType } from "@tasks/_components/project/custom-fields/types";
-import { formatDateMedium, formatDateShort } from "@tasks/_lib/format";
+import type { CustomFieldType } from "../project/custom-fields/types";
+import { formatDateMedium, formatDateShort } from "../../_lib/format";
 import { parseMultiselect } from "./parse-multiselect";
 
 const VISIBLE_OPTIONS = 2;

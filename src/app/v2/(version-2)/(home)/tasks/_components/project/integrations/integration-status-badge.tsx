@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { IntegrationState } from "@tasks/_components/project/integrations/get-integration-status";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
+import type { IntegrationState } from "./get-integration-status";
+import { StatusBadge } from "../../settings/status-badge";
 
 type IntegrationStatusBadgeProps = {
   state: IntegrationState;

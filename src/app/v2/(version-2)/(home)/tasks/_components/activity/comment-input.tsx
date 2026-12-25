@@ -2,18 +2,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, Paperclip, MessageSquareIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import CommentEditor from "@tasks/_components/activity/comment-editor";
-import { Button } from "@tasks/_components/ui/button";
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
+import CommentEditor from "./comment-editor";
+import { Button } from "../ui/button";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import useCreateComment from "@tasks/_hooks/mutations/comment/use-create-comment";
-import { cn } from "@tasks/_lib/cn";
-import { toast } from "@tasks/_lib/toast";
+} from "../ui/tooltip";
+import useCreateComment from "../../_hooks/mutations/comment/use-create-comment";
+import { cn } from "../../_lib/cn";
+import { toast } from "../../_lib/toast";
 
 type CommentInputProps = {
   taskId: string;

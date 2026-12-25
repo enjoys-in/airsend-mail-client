@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import TaskPriorityPopover from "@tasks/_components/task/task-priority-popover";
-import { cn } from "@tasks/_lib/cn";
-import { getPriorityLabel } from "@tasks/_lib/i18n/domain";
-import type Task from "@tasks/_types/task";
+import TaskPriorityPopover from "../task/task-priority-popover";
+import { cn } from "../../_lib/cn";
+import { getPriorityLabel } from "../../_lib/i18n/domain";
+import type Task from "../../_types/task";
 import { PriorityGlyph } from "./priority-glyph";
 import { stopCardEvents } from "./stop-card-events";
 import { taskChipClass } from "./task-chip-class";

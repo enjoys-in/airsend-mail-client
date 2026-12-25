@@ -2,13 +2,13 @@ import { produce } from "immer";
 import { Archive, Plus, ArchiveIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import CreateTaskModal from "@tasks/_components/shared/modals/create-task-modal";
-import { useUpdateTask } from "@tasks/_hooks/mutations/task/use-update-task";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { getColumnIcon } from "@tasks/_lib/column";
-import { toast } from "@tasks/_lib/toast";
-import useProjectStore from "@tasks/_store/project";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import CreateTaskModal from "../../shared/modals/create-task-modal";
+import { useUpdateTask } from "../../../_hooks/mutations/task/use-update-task";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { getColumnIcon } from "../../../_lib/column";
+import { toast } from "../../../_lib/toast";
+import useProjectStore from "../../../_store/project";
+import type { ProjectWithTasks } from "../../../_types/project";
 import { ArchiveTasksModal } from "../../shared/modals/archive-tasks-modal";
 
 type ColumnHeaderProps = {

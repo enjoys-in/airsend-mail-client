@@ -1,5 +1,5 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
-import globalSearch from "@tasks/_fetchers/search/global-search";
+import globalSearch from "../../../_fetchers/search/global-search";
 
 type SearchParams = {
   q: string;

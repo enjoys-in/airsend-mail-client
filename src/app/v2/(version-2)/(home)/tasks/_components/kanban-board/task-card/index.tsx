@@ -1,4 +1,4 @@
-import { useRestoreTaskFocus } from "@tasks/_components/project/task-view-keys/use-restore-task-focus";
+import { useRestoreTaskFocus } from "../../project/task-view-keys/use-restore-task-focus";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
@@ -8,13 +8,13 @@ import {
   useEffect,
   useRef,
 } from "react";
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import type Task from "@tasks/_types/task";
+import useBulkSelectionStore from "../../../_store/bulk-selection";
+import type Task from "../../../_types/task";
 import TaskCardContent from "./task-card-content";
 import { useTaskCardClick } from "./use-task-card-click";
-import { useTaskHoverPrefetch } from "@tasks/_hooks/use-task-hover-prefetch";
-import { EASE_OUT_CSS } from "@tasks/_lib/motion";
-import { isKeyboardFocus } from "@tasks/_lib/is-keyboard-focus";
+import { useTaskHoverPrefetch } from "../../../_hooks/use-task-hover-prefetch";
+import { EASE_OUT_CSS } from "../../../_lib/motion";
+import { isKeyboardFocus } from "../../../_lib/is-keyboard-focus";
 
 type TaskCardProps = {
   task: Task;

@@ -1,17 +1,17 @@
 "use client";
 
-import { useNavigate, useValidatedSearch } from "@tasks/_lib/navigation";
+import { useNavigate, useValidatedSearch } from "../../_lib/navigation";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
-import { AuthDetails } from "@tasks/_components/auth/auth-details";
-import { AuthFormSkeleton } from "@tasks/_components/auth/auth-form-skeleton";
-import { AuthPage } from "@tasks/_components/auth/auth-page";
-import { useSettledSession } from "@tasks/_components/auth/use-settled-session";
-import PageTitle from "@tasks/_components/page-title";
-import { Badge } from "@tasks/_components/ui/badge";
-import { Button } from "@tasks/_components/ui/button";
-import { useMcpAuthorizationDecision } from "@tasks/_hooks/mutations/mcp/use-authorization-decision";
-import { useMcpAuthorizationRequest } from "@tasks/_hooks/queries/mcp/use-authorization-request";
+import { AuthDetails } from "../../_components/auth/auth-details";
+import { AuthFormSkeleton } from "../../_components/auth/auth-form-skeleton";
+import { AuthPage } from "../../_components/auth/auth-page";
+import { useSettledSession } from "../../_components/auth/use-settled-session";
+import PageTitle from "../../_components/page-title";
+import { Badge } from "../../_components/ui/badge";
+import { Button } from "../../_components/ui/button";
+import { useMcpAuthorizationDecision } from "../../_hooks/mutations/mcp/use-authorization-decision";
+import { useMcpAuthorizationRequest } from "../../_hooks/queries/mcp/use-authorization-request";
 
 const authorizationSearchSchema = z.object({
   request_id: z.string().optional(),

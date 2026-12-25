@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RepositoryChoiceStep } from "@tasks/_components/project/code-hosting/repository-choice-step";
+import { RepositoryChoiceStep } from "../code-hosting/repository-choice-step";
 import {
   formatRepositoryPath,
   GITHUB_OWNER_PATTERN,
   parseRepositoryPath,
-} from "@tasks/_components/project/code-hosting/parse-repository-path";
-import { isGithubVerificationReady } from "@tasks/_components/project/github-integration/describe-github-verification";
-import { GithubAccountStep } from "@tasks/_components/project/github-integration/github-account-step";
-import { GithubRepositoryPicker } from "@tasks/_components/project/github-integration/github-repository-picker";
-import { GithubVerificationLine } from "@tasks/_components/project/github-integration/github-verification-line";
-import { useConnectGithubRepository } from "@tasks/_components/project/github-integration/use-connect-github-repository";
-import { useGithubVerification } from "@tasks/_components/project/github-integration/use-github-verification";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelFooter } from "@tasks/_components/project/integrations/panel/integration-panel-footer";
-import { IntegrationSteps } from "@tasks/_components/project/integrations/panel/integration-steps";
-import { Button } from "@tasks/_components/ui/button";
-import type { GitHubAppInfo } from "@tasks/_fetchers/github-integration/get-app-info";
+} from "../code-hosting/parse-repository-path";
+import { isGithubVerificationReady } from "./describe-github-verification";
+import { GithubAccountStep } from "./github-account-step";
+import { GithubRepositoryPicker } from "./github-repository-picker";
+import { GithubVerificationLine } from "./github-verification-line";
+import { useConnectGithubRepository } from "./use-connect-github-repository";
+import { useGithubVerification } from "./use-github-verification";
+import { IntegrationPanel } from "../integrations/panel/integration-panel";
+import { IntegrationPanelFooter } from "../integrations/panel/integration-panel-footer";
+import { IntegrationSteps } from "../integrations/panel/integration-steps";
+import { Button } from "../../ui/button";
+import type { GitHubAppInfo } from "../../../_fetchers/github-integration/get-app-info";
 
 type GithubSetupPanelProps = {
   projectId: string;

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Switch } from "@tasks/_components/ui/switch";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { Switch } from "../../ui/switch";
+import { useUserPreferencesStore } from "../../../_store/user-preferences";
 
 export function ProjectBackgroundSwitch() {
   const { t } = useTranslation();

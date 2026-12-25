@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 
 const SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";

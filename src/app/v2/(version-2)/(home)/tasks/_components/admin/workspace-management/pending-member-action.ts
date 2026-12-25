@@ -1,4 +1,4 @@
-import type { AdminWorkspaceMember } from "@tasks/_fetchers/admin/workspace-types";
+import type { AdminWorkspaceMember } from "../../../_fetchers/admin/workspace-types";
 
 export type PendingMemberAction = {
   type: "transfer" | "remove";

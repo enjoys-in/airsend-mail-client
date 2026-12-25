@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { ConnectFieldRow } from "@tasks/_components/import/connect-forms/connect-field-row";
-import type { ConnectFormProps } from "@tasks/_components/import/connect-forms/connect-form-props";
-import { ExternalLinkButton } from "@tasks/_components/import/connect-forms/external-link-button";
-import { fieldDescribedBy } from "@tasks/_components/import/connect-forms/field-ids";
-import { SecretInput } from "@tasks/_components/import/connect-forms/secret-input";
-import { TrelloLogo } from "@tasks/_components/import/source-logos/trello-logo";
-import { trelloAuthorizeUrl as buildTrelloAuthorizeUrl } from "@tasks/_components/import/trello-authorize-url";
-import { Input } from "@tasks/_components/ui/input";
+import { ConnectFieldRow } from "./connect-field-row";
+import type { ConnectFormProps } from "./connect-form-props";
+import { ExternalLinkButton } from "./external-link-button";
+import { fieldDescribedBy } from "./field-ids";
+import { SecretInput } from "./secret-input";
+import { TrelloLogo } from "../source-logos/trello-logo";
+import { trelloAuthorizeUrl as buildTrelloAuthorizeUrl } from "../trello-authorize-url";
+import { Input } from "../../ui/input";
 
 const API_KEY_ID = "import-trello-api-key";
 const AUTHORIZE_ID = "import-trello-authorize";

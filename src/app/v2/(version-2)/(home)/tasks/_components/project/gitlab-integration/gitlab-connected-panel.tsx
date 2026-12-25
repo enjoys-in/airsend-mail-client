@@ -1,17 +1,17 @@
 import { UnplugIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DisconnectIntegrationButton } from "@tasks/_components/project/code-hosting/disconnect-integration-button";
-import { WebhookSection } from "@tasks/_components/project/code-hosting/webhook-section";
-import { GitlabIssuesSection } from "@tasks/_components/project/gitlab-integration/gitlab-issues-section";
-import { GitlabRepositorySection } from "@tasks/_components/project/gitlab-integration/gitlab-repository-section";
-import { useSaveGitlabIntegration } from "@tasks/_components/project/gitlab-integration/use-save-gitlab-integration";
-import { IntegrationPanel } from "@tasks/_components/project/integrations/panel/integration-panel";
-import { IntegrationPanelFooter } from "@tasks/_components/project/integrations/panel/integration-panel-footer";
-import { SyncRulesSection } from "@tasks/_components/project/sync-rules/sync-rules-section";
-import type { GitlabIntegration } from "@tasks/_fetchers/gitlab-integration/get-gitlab-integration";
-import { useDeleteGitlabIntegration } from "@tasks/_hooks/mutations/gitlab-integration/use-create-gitlab-integration";
-import { toast } from "@tasks/_lib/toast";
+import { DisconnectIntegrationButton } from "../code-hosting/disconnect-integration-button";
+import { WebhookSection } from "../code-hosting/webhook-section";
+import { GitlabIssuesSection } from "./gitlab-issues-section";
+import { GitlabRepositorySection } from "./gitlab-repository-section";
+import { useSaveGitlabIntegration } from "./use-save-gitlab-integration";
+import { IntegrationPanel } from "../integrations/panel/integration-panel";
+import { IntegrationPanelFooter } from "../integrations/panel/integration-panel-footer";
+import { SyncRulesSection } from "../sync-rules/sync-rules-section";
+import type { GitlabIntegration } from "../../../_fetchers/gitlab-integration/get-gitlab-integration";
+import { useDeleteGitlabIntegration } from "../../../_hooks/mutations/gitlab-integration/use-create-gitlab-integration";
+import { toast } from "../../../_lib/toast";
 
 type GitlabConnectedPanelProps = {
   projectId: string;

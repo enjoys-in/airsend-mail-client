@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
-import type { WorkspaceUsage } from "@tasks/_constants/onboarding";
-import type { TaskToImport } from "@tasks/_fetchers/task/import-tasks";
+import type { WorkspaceUsage } from "../../_constants/onboarding";
+import type { TaskToImport } from "../../_fetchers/task/import-tasks";
 
 export function starterTasks(
   t: TFunction,

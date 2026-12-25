@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -10,10 +10,10 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
-import { Field, FieldLabel } from "@tasks/_components/ui/field";
-import useAddAdminWorkspaceMember from "@tasks/_hooks/mutations/admin/use-add-admin-workspace-member";
-import type { AdminUser } from "@tasks/_hooks/queries/admin/use-admin-users";
+} from "../../ui/dialog";
+import { Field, FieldLabel } from "../../ui/field";
+import useAddAdminWorkspaceMember from "../../../_hooks/mutations/admin/use-add-admin-workspace-member";
+import type { AdminUser } from "../../../_hooks/queries/admin/use-admin-users";
 import InstanceUserCombobox from "./instance-user-combobox";
 import WorkspaceRoleSelect from "./workspace-role-select";
 

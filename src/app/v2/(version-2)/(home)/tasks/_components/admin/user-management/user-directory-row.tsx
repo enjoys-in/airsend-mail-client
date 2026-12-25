@@ -11,19 +11,19 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { DirectoryAvatar } from "@tasks/_components/admin/directory/directory-avatar";
+import { DirectoryAvatar } from "../directory/directory-avatar";
 import {
   type RowAction,
   RowActionsMenu,
-} from "@tasks/_components/settings/row-actions-menu";
-import type { AdminUser } from "@tasks/_hooks/queries/admin/use-admin-users";
-import { cn } from "@tasks/_lib/cn";
+} from "../../settings/row-actions-menu";
+import type { AdminUser } from "../../../_hooks/queries/admin/use-admin-users";
+import { cn } from "../../../_lib/cn";
 import {
   formatDateMedium,
   formatDateTime,
   formatRelativeTime,
-} from "@tasks/_lib/format";
-import type { InstancePermission } from "@tasks/_packages/permissions";
+} from "../../../_lib/format";
+import type { InstancePermission } from "../../../_packages/permissions";
 import { getPrimaryInstanceRole } from "./get-primary-instance-role";
 import { getUserActionTypes } from "./get-user-action-types";
 import type { UserActionType } from "./pending-user-action";

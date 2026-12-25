@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import type { ActiveSession } from "@tasks/_fetchers/user/session-types";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import type { ActiveSession } from "../../../_fetchers/user/session-types";
 import { getSessionDeviceLabel } from "./get-session-device-label";
 
 type RevokeSessionDialogProps = {

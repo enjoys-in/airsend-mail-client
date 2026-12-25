@@ -1,4 +1,4 @@
-import type { AdminUserFilters } from "@tasks/_fetchers/admin/types";
+import type { AdminUserFilters } from "../../../_fetchers/admin/types";
 
 /** Select values for the directory filters; "" means any. */
 export type UserFilterValues = {

@@ -2,8 +2,8 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import { taskChipClass } from "@tasks/_components/task-chips/task-chip-class";
+} from "../ui/tooltip";
+import { taskChipClass } from "../task-chips/task-chip-class";
 import type { CardField } from "./card-fields";
 import { CheckboxMark } from "./checkbox-mark";
 import { formatCustomFieldValue } from "./format-custom-field-value";

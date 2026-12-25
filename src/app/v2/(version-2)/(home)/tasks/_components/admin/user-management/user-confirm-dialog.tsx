@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import useDeleteAdminUser from "@tasks/_hooks/mutations/admin/use-delete-admin-user";
-import useMarkAdminUserEmailVerified from "@tasks/_hooks/mutations/admin/use-mark-admin-user-email-verified";
-import useToggleAdminUserStatus from "@tasks/_hooks/mutations/admin/use-toggle-admin-user-status";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import useDeleteAdminUser from "../../../_hooks/mutations/admin/use-delete-admin-user";
+import useMarkAdminUserEmailVerified from "../../../_hooks/mutations/admin/use-mark-admin-user-email-verified";
+import useToggleAdminUserStatus from "../../../_hooks/mutations/admin/use-toggle-admin-user-status";
 import type { PendingUserAction } from "./pending-user-action";
 import { USER_ACTION_COPY } from "./user-action-copy";
 

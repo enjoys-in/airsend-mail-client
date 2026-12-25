@@ -1,12 +1,12 @@
 "use client";
 
-import { RouteGuard } from "@tasks/_components/common/route-guard";
-import { redirect } from "@tasks/_lib/navigation";
+import { RouteGuard } from "../../_components/common/route-guard";
+import { redirect } from "../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import { OnboardingFlow } from "@tasks/_components/onboarding/onboarding-flow";
-import PageTitle from "@tasks/_components/page-title";
-import getWorkspaces from "@tasks/_fetchers/workspace/get-workspaces";
-import { handleUnauthorized, isUnauthorizedError } from "@tasks/_lib/http-error";
+import { OnboardingFlow } from "../../_components/onboarding/onboarding-flow";
+import PageTitle from "../../_components/page-title";
+import getWorkspaces from "../../_fetchers/workspace/get-workspaces";
+import { handleUnauthorized, isUnauthorizedError } from "../../_lib/http-error";
 
 // Onboarding is only for users without a workspace.
 async function checkNoWorkspace() {

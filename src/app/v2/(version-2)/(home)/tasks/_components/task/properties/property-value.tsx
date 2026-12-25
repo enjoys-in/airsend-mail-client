@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { cn } from "@tasks/_lib/cn";
-import type { ShortcutId } from "@tasks/_lib/shortcuts/catalog";
+import { ShortcutKeys } from "../../shortcuts/shortcut-keys";
+import { cn } from "../../../_lib/cn";
+import type { ShortcutId } from "../../../_lib/shortcuts/catalog";
 
 type PropertyValueProps = ComponentProps<"button"> & {
   shortcutId?: ShortcutId;

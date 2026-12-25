@@ -2,10 +2,10 @@
 
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
 import { ChevronsUpDownIcon, XIcon } from "lucide-react";
-import { Input } from "@tasks/_components/ui/input";
-import { ScrollArea } from "@tasks/_components/ui/scroll-area";
-import { cn } from "@tasks/_lib/cn";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { Input } from "./input";
+import { ScrollArea } from "./scroll-area";
+import { cn } from "../../_lib/cn";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const Autocomplete = AutocompletePrimitive.Root;
 

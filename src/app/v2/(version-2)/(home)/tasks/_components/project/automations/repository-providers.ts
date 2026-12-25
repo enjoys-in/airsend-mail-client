@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from "react";
-import { GiteaIcon } from "@tasks/_components/icons/gitea-icon";
-import { GithubIcon } from "@tasks/_components/icons/github-icon";
-import { GitlabIcon } from "@tasks/_components/icons/gitlab-icon";
+import { GiteaIcon } from "../../icons/gitea-icon";
+import { GithubIcon } from "../../icons/github-icon";
+import { GitlabIcon } from "../../icons/gitlab-icon";
 
 export type RepositoryProviderId = "github" | "gitea" | "gitlab";
 

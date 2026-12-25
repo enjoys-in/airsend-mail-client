@@ -1,5 +1,5 @@
 import { type TouchEvent, useRef, useState } from "react";
-import { isOwnDomEvent } from "@tasks/_lib/is-own-dom-event";
+import { isOwnDomEvent } from "../../../_lib/is-own-dom-event";
 
 // Matches the TouchSensor tolerance and Base UI's long-press threshold.
 const MOVE_TOLERANCE = 10;

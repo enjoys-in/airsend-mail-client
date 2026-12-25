@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getNotifications from "@tasks/_fetchers/notification/get-notifications";
+import getNotifications from "../../../_fetchers/notification/get-notifications";
 
 function useGetNotifications(workspaceId?: string) {
   return useQuery({

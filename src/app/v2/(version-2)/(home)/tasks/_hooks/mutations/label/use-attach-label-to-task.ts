@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import attachLabelToTask from "@tasks/_fetchers/label/attach-label-to-task";
+import attachLabelToTask from "../../../_fetchers/label/attach-label-to-task";
 import { addLabelToTaskInTasksCache } from "./sync-task-labels-cache";
 
 export default function useAttachLabelToTask() {

@@ -1,16 +1,16 @@
 import { Sparkles, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useGetBilling } from "@tasks/_hooks/queries/billing/use-get-billing";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useOpenWorkspaceBilling } from "@tasks/_hooks/use-open-workspace-billing";
-import { TRIAL_ENDING_DAYS } from "@tasks/_constants/billing";
+import { useGetBilling } from "../_hooks/queries/billing/use-get-billing";
+import useActiveWorkspace from "../_hooks/queries/workspace/use-active-workspace";
+import { useOpenWorkspaceBilling } from "../_hooks/use-open-workspace-billing";
+import { TRIAL_ENDING_DAYS } from "../_constants/billing";
 import {
   getTrialState,
   readDismissedTrialCards,
   writeDismissedTrialCards,
-} from "@tasks/_lib/billing";
-import { cn } from "@tasks/_lib/cn";
+} from "../_lib/billing";
+import { cn } from "../_lib/cn";
 
 export function TrialCard() {
   const { t } = useTranslation();

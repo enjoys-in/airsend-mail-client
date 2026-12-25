@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { CONNECT_FORMS } from "@tasks/_components/import/connect-forms/connect-form-registry";
-import type { ImportConnectValues } from "@tasks/_components/import/connect-values";
-import type { ImportSourceDefinition } from "@tasks/_components/import/import-source-definitions";
-import { ImportStepLayout } from "@tasks/_components/import/import-step-layout";
-import { SettingsSectionHeader } from "@tasks/_components/settings/settings-section-header";
-import { Button } from "@tasks/_components/ui/button";
+import { CONNECT_FORMS } from "./connect-forms/connect-form-registry";
+import type { ImportConnectValues } from "./connect-values";
+import type { ImportSourceDefinition } from "./import-source-definitions";
+import { ImportStepLayout } from "./import-step-layout";
+import { SettingsSectionHeader } from "../settings/settings-section-header";
+import { Button } from "../ui/button";
 
 type ImportConnectStepProps = {
   source: ImportSourceDefinition;

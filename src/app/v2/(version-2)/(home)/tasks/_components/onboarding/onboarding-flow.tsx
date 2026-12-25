@@ -1,35 +1,35 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, usePrefetch } from "@tasks/_lib/navigation";
+import { useNavigate, usePrefetch } from "../../_lib/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { Spinner } from "@tasks/_components/ui/spinner";
+import useAuth from "../providers/auth-provider/hooks/use-auth";
+import { Spinner } from "../ui/spinner";
 import {
   DEFAULT_WORKSPACE_USAGE,
   type WorkspaceUsage,
-} from "@tasks/_constants/onboarding";
-import { getBilling } from "@tasks/_fetchers/billing/get-billing";
-import { useCreateCheckout } from "@tasks/_hooks/mutations/billing/use-billing-actions";
-import useSignOut from "@tasks/_hooks/mutations/use-sign-out";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import { prefetchBoard } from "@tasks/_hooks/queries/task/prefetch-board";
-import useCreateWorkspace from "@tasks/_hooks/queries/workspace/use-create-workspace";
-import useWorkspaceCreationAccess from "@tasks/_hooks/use-workspace-creation-access";
-import { track } from "@tasks/_lib/analytics/track";
-import { authClient } from "@tasks/_lib/auth-client";
+} from "../../_constants/onboarding";
+import { getBilling } from "../../_fetchers/billing/get-billing";
+import { useCreateCheckout } from "../../_hooks/mutations/billing/use-billing-actions";
+import useSignOut from "../../_hooks/mutations/use-sign-out";
+import useGetConfig from "../../_hooks/queries/config/use-get-config";
+import { prefetchBoard } from "../../_hooks/queries/task/prefetch-board";
+import useCreateWorkspace from "../../_hooks/queries/workspace/use-create-workspace";
+import useWorkspaceCreationAccess from "../../_hooks/use-workspace-creation-access";
+import { track } from "../../_lib/analytics/track";
+import { authClient } from "../../_lib/auth-client";
 import {
   getTrialState,
   recommendedPlanFor,
   type TrialState,
-} from "@tasks/_lib/billing";
-import { clearCheckoutIntent, readCheckoutIntent } from "@tasks/_lib/checkout-intent";
-import generateProjectSlug from "@tasks/_lib/generate-project-id";
+} from "../../_lib/billing";
+import { clearCheckoutIntent, readCheckoutIntent } from "../../_lib/checkout-intent";
+import generateProjectSlug from "../../_lib/generate-project-id";
 import {
   createStarterProject,
   FALLBACK_PROJECT_SLUG,
-} from "@tasks/_lib/onboarding/create-starter-project";
-import { starterTasks } from "@tasks/_lib/onboarding/starter-tasks";
-import { toast } from "@tasks/_lib/toast";
+} from "../../_lib/onboarding/create-starter-project";
+import { starterTasks } from "../../_lib/onboarding/starter-tasks";
+import { toast } from "../../_lib/toast";
 import { InviteStep } from "./invite-step";
 import { OnboardingRestricted } from "./onboarding-restricted";
 import { OnboardingShell } from "./onboarding-shell";

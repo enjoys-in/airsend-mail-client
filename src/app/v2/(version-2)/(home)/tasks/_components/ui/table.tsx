@@ -1,6 +1,6 @@
 import type * as React from "react";
 
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../_lib/cn";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (

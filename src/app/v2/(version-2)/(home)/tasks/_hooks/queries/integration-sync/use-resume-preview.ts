@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import reviewSyncResume from "@tasks/_fetchers/integration-sync/review-sync-resume";
-import type { SyncParams } from "@tasks/_fetchers/integration-sync/types";
+import reviewSyncResume from "../../../_fetchers/integration-sync/review-sync-resume";
+import type { SyncParams } from "../../../_fetchers/integration-sync/types";
 
 export function useResumePreview(
   param: SyncParams,

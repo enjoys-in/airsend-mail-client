@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { getPendingInvitations } from "@tasks/_fetchers/invitation/get-pending-invitations";
-import { authClient } from "@tasks/_lib/auth-client";
-import { isUnauthorizedError } from "@tasks/_lib/http-error";
+import { getPendingInvitations } from "../../../_fetchers/invitation/get-pending-invitations";
+import { authClient } from "../../../_lib/auth-client";
+import { isUnauthorizedError } from "../../../_lib/http-error";
 
 export function usePendingInvitations() {
   const { data: session } = authClient.useSession();

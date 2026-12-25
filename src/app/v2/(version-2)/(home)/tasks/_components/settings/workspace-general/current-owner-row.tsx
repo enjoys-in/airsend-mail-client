@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback, AvatarImage } from "@tasks/_components/ui/avatar";
-import { Badge } from "@tasks/_components/ui/badge";
-import { getInitials } from "@tasks/_lib/get-initials";
+import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { Badge } from "../../ui/badge";
+import { getInitials } from "../../../_lib/get-initials";
 
 type CurrentOwnerRowProps = {
   name: string;

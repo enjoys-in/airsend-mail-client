@@ -1,9 +1,9 @@
-import { Link } from "@tasks/_lib/navigation";
+import { Link } from "../../../_lib/navigation";
 import { TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import type { AdminOverview } from "@tasks/_fetchers/admin/overview-types";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsSection } from "../../settings/settings-section";
+import type { AdminOverview } from "../../../_fetchers/admin/overview-types";
 
 const WARNING_KEYS = {
   smtp_not_configured: "settings:adminOverview.warnings.smtpNotConfigured",

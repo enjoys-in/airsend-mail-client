@@ -1,4 +1,4 @@
-import CommentEditor from "@tasks/_components/activity/comment-editor";
+import CommentEditor from "../activity/comment-editor";
 
 type MarkdownRendererProps = {
   content: string;

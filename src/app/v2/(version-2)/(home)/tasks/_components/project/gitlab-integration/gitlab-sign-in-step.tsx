@@ -1,13 +1,13 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { SetupField } from "@tasks/_components/project/code-hosting/setup-field";
+import { SetupField } from "../code-hosting/setup-field";
 import {
   GITLAB_CLOUD_URL,
   type GitlabTokenType,
-} from "@tasks/_components/project/gitlab-integration/gitlab-access";
-import { GitlabTokenTypeSelect } from "@tasks/_components/project/gitlab-integration/gitlab-token-type-select";
-import { IntegrationStep } from "@tasks/_components/project/integrations/panel/integration-step";
-import { Input } from "@tasks/_components/ui/input";
+} from "./gitlab-access";
+import { GitlabTokenTypeSelect } from "./gitlab-token-type-select";
+import { IntegrationStep } from "../integrations/panel/integration-step";
+import { Input } from "../../ui/input";
 
 type GitlabSignInStepProps = {
   baseUrl: string;

@@ -1,4 +1,4 @@
-import { getApiUrl } from "@tasks/_fetchers/get-api-url";
+import { getApiUrl } from "../get-api-url";
 
 export async function submitMcpAuthorizationDecision(
   requestId: string,

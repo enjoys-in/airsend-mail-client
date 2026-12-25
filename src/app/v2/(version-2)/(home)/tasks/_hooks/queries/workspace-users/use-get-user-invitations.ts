@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../../_lib/auth-client";
 
 function useGetUserInvitations() {
   return useQuery({

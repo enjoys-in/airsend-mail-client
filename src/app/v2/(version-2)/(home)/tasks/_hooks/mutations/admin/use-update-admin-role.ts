@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { updateAdminRole } from "@tasks/_fetchers/admin/update-admin-role";
-import { toast } from "@tasks/_lib/toast";
+import { updateAdminRole } from "../../../_fetchers/admin/update-admin-role";
+import { toast } from "../../../_lib/toast";
 import { refreshAfterRoleChange } from "./refresh-after-role-change";
 
 function useUpdateAdminRole() {

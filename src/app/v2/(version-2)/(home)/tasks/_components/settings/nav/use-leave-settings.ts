@@ -1,6 +1,6 @@
-import { useNavigate } from "@tasks/_lib/navigation";
+import { useNavigate } from "../../../_lib/navigation";
 import { useCallback } from "react";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
 
 // Returns undefined until there is a workspace to go back to.
 export function useLeaveSettings() {

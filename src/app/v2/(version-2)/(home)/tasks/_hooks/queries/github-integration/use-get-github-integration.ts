@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import getGithubIntegration from "@tasks/_fetchers/github-integration/get-github-integration";
+import getGithubIntegration from "../../../_fetchers/github-integration/get-github-integration";
 
 function useGetGithubIntegration(
   projectId: string,

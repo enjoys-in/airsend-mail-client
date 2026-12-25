@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { updateAdminUser } from "@tasks/_fetchers/admin/update-admin-user";
-import { ADMIN_ROLES_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-roles";
-import { ADMIN_USERS_QUERY_KEY } from "@tasks/_hooks/queries/admin/use-admin-users";
-import { toast } from "@tasks/_lib/toast";
+import { updateAdminUser } from "../../../_fetchers/admin/update-admin-user";
+import { ADMIN_ROLES_QUERY_KEY } from "../../queries/admin/use-admin-roles";
+import { ADMIN_USERS_QUERY_KEY } from "../../queries/admin/use-admin-users";
+import { toast } from "../../../_lib/toast";
 
 function useUpdateAdminUser() {
   const { t } = useTranslation();

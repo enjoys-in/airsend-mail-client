@@ -18,16 +18,16 @@ import {
   User,
   Webhook,
 } from "lucide-react";
-import type { InstancePermission } from "@tasks/_packages/permissions";
+import type { InstancePermission } from "../../../_packages/permissions";
 import {
   canAccessAdminPage,
   type AdminPage,
-} from "@tasks/_components/admin/admin-page-access";
-import projectIcons from "@tasks/_constants/project-icons";
+} from "../../admin/admin-page-access";
+import projectIcons from "../../../_constants/project-icons";
 import type {
   SettingsNav,
   SettingsNavProject,
-} from "@tasks/_components/settings/nav/types";
+} from "./types";
 
 type Translate = (key: string) => string;
 

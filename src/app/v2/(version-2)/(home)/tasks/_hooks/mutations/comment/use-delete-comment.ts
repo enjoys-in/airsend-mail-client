@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import deleteComment from "@tasks/_fetchers/comment/delete-comment";
+import deleteComment from "../../../_fetchers/comment/delete-comment";
 
 function useDeleteComment(taskId: string) {
   const queryClient = useQueryClient();

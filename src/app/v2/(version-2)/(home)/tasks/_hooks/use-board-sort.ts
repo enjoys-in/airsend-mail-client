@@ -1,4 +1,4 @@
-import type { SortConfig, SortDirection, SortField } from "@tasks/_lib/sort-tasks";
+import type { SortConfig, SortDirection, SortField } from "../_lib/sort-tasks";
 import { useStoredState } from "./use-stored-state";
 
 const DEFAULT_SORT: SortConfig = {

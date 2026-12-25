@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createGenericWebhookIntegration, {
   type CreateGenericWebhookIntegrationRequest,
-} from "@tasks/_fetchers/generic-webhook-integration/create-generic-webhook-integration";
-import deleteGenericWebhookIntegration from "@tasks/_fetchers/generic-webhook-integration/delete-generic-webhook-integration";
+} from "../../../_fetchers/generic-webhook-integration/create-generic-webhook-integration";
+import deleteGenericWebhookIntegration from "../../../_fetchers/generic-webhook-integration/delete-generic-webhook-integration";
 import updateGenericWebhookIntegration, {
   type UpdateGenericWebhookIntegrationRequest,
-} from "@tasks/_fetchers/generic-webhook-integration/update-generic-webhook-integration";
+} from "../../../_fetchers/generic-webhook-integration/update-generic-webhook-integration";
 
 export function useCreateGenericWebhookIntegration() {
   const queryClient = useQueryClient();

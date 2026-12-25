@@ -1,5 +1,5 @@
-import type { CreateTelegramIntegrationRequest } from "@tasks/_fetchers/telegram-integration/create-telegram-integration";
-import type { UpdateTelegramIntegrationRequest } from "@tasks/_fetchers/telegram-integration/update-telegram-integration";
+import type { CreateTelegramIntegrationRequest } from "../../../../_fetchers/telegram-integration/create-telegram-integration";
+import type { UpdateTelegramIntegrationRequest } from "../../../../_fetchers/telegram-integration/update-telegram-integration";
 import type { TelegramFormValues } from "./telegram-form-values";
 
 export type TelegramRequest =

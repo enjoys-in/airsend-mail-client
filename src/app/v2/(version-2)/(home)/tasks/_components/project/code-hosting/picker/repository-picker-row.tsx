@@ -1,6 +1,6 @@
 import { CheckIcon, GlobeIcon, LockIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../../_lib/cn";
 
 type RepositoryPickerRowProps = {
   name: string;

@@ -1,11 +1,11 @@
 import {
   getBoardCacheVersion,
   markBoardCacheChanged,
-} from "@tasks/_lib/board-cache-version";
+} from "../../../_lib/board-cache-version";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import updateTaskDescription from "@tasks/_fetchers/task/update-task-description";
-import type Task from "@tasks/_types/task";
-import { updateBoardTaskCache } from "@tasks/_lib/update-board-task-cache";
+import updateTaskDescription from "../../../_fetchers/task/update-task-description";
+import type Task from "../../../_types/task";
+import { updateBoardTaskCache } from "../../../_lib/update-board-task-cache";
 
 export function useUpdateTaskDescription() {
   const queryClient = useQueryClient();

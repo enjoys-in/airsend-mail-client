@@ -5,7 +5,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@tasks/_components/ui/select";
+} from "../../../ui/select";
 
 type MultiChoiceDefaultSelectProps = {
   options: string[];

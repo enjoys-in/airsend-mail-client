@@ -6,7 +6,7 @@ import {
   SquareKanban,
   SquircleDashed,
 } from "lucide-react";
-import type { TaskLayout } from "@tasks/_store/user-preferences";
+import type { TaskLayout } from "../../../_store/user-preferences";
 
 export type ProjectView = "board" | "list" | "backlog" | "calendar" | "gantt";
 

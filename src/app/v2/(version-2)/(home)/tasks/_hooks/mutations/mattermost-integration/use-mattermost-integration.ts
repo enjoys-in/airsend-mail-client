@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import createMattermostIntegration, {
   type CreateMattermostIntegrationRequest,
-} from "@tasks/_fetchers/mattermost-integration/create-mattermost-integration";
-import deleteMattermostIntegration from "@tasks/_fetchers/mattermost-integration/delete-mattermost-integration";
+} from "../../../_fetchers/mattermost-integration/create-mattermost-integration";
+import deleteMattermostIntegration from "../../../_fetchers/mattermost-integration/delete-mattermost-integration";
 import updateMattermostIntegration, {
   type UpdateMattermostIntegrationRequest,
-} from "@tasks/_fetchers/mattermost-integration/update-mattermost-integration";
+} from "../../../_fetchers/mattermost-integration/update-mattermost-integration";
 
 export function useCreateMattermostIntegration() {
   const queryClient = useQueryClient();

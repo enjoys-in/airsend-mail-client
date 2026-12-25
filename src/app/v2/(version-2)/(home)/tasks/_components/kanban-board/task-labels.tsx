@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { localeCompareSort } from "@tasks/_lib/format";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
-import type Task from "@tasks/_types/task";
+import { localeCompareSort } from "../../_lib/format";
+import { resolveLabelColor } from "../../_lib/label-color";
+import type Task from "../../_types/task";
 
 export function TaskLabels({
   labels,

@@ -3,7 +3,7 @@ import {
   collapsedSectionsKey,
   NONE_COLLAPSED,
   normalizeCollapsed,
-} from "@tasks/_lib/collapsed-sections";
+} from "../_lib/collapsed-sections";
 import { useStoredState } from "./use-stored-state";
 
 // Stores collapsed ids rather than expanded ones so sections the user has

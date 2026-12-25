@@ -1,8 +1,8 @@
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useCopyInvitationLink } from "@tasks/_hooks/use-copy-invitation-link";
-import { buildInvitationLink } from "@tasks/_lib/invitation-link";
+import { useCopyInvitationLink } from "../../_hooks/use-copy-invitation-link";
+import { buildInvitationLink } from "../../_lib/invitation-link";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 

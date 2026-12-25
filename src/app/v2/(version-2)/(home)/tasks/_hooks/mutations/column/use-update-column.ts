@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import updateColumn from "@tasks/_fetchers/column/update-column";
+import updateColumn from "../../../_fetchers/column/update-column";
 
 export function useUpdateColumn() {
   const queryClient = useQueryClient();

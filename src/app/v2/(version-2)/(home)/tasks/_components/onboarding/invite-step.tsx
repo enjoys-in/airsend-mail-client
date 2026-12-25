@@ -1,14 +1,14 @@
 import { Plus, SendIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import {
   INITIAL_INVITE_FIELDS,
   MAX_INVITE_FIELDS,
-} from "@tasks/_constants/onboarding";
-import useInviteWorkspaceUser from "@tasks/_hooks/mutations/workspace-user/use-invite-workspace-user";
-import { parseInviteEmails } from "@tasks/_lib/invite-emails";
-import { toast } from "@tasks/_lib/toast";
+} from "../../_constants/onboarding";
+import useInviteWorkspaceUser from "../../_hooks/mutations/workspace-user/use-invite-workspace-user";
+import { parseInviteEmails } from "../../_lib/invite-emails";
+import { toast } from "../../_lib/toast";
 import { InviteEmailField } from "./invite-email-field";
 
 type InviteStepProps = {

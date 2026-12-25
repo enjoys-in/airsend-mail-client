@@ -1,6 +1,6 @@
 import { Ban, Link2, OctagonAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 
 export type RelationKind = "blocked_by" | "blocks" | "related";
 

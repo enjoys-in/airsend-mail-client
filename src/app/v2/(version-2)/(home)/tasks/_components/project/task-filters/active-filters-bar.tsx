@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../../ui/button";
 import { ActiveFilterChip } from "./active-filter-chip";
 import { AddFilterButton } from "./add-filter-button";
 import type { FilterSubject } from "./filter-subject";

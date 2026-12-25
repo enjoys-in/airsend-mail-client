@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { Button } from "@tasks/_components/ui/button";
+import { ConfirmDialog } from "../../confirm-dialog";
+import { Button } from "../../../ui/button";
 import {
   DialogClose,
   DialogDescription,
@@ -9,11 +9,11 @@ import {
   DialogHeader,
   DialogPanel,
   DialogTitle,
-} from "@tasks/_components/ui/dialog";
+} from "../../../ui/dialog";
 import {
   useDeleteNotificationWorkspaceRule,
   useUpsertNotificationWorkspaceRule,
-} from "@tasks/_hooks/mutations/notification-preferences/use-notification-preferences";
+} from "../../../../_hooks/mutations/notification-preferences/use-notification-preferences";
 import type { ChannelAvailabilityMap } from "../notification-channels";
 import { WorkspaceRuleActiveRow } from "./workspace-rule-active-row";
 import { WorkspaceRuleChannels } from "./workspace-rule-channels";

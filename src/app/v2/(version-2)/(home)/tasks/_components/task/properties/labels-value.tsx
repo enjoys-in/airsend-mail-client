@@ -1,6 +1,6 @@
 import { Tag } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { resolveLabelColor } from "@tasks/_lib/label-color";
+import { resolveLabelColor } from "../../../_lib/label-color";
 
 type LabelsValueProps = {
   labels: { id: string; name: string; color: string }[];

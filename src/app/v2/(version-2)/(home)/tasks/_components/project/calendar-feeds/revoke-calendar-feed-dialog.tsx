@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarXIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { calendarFeedsQueryKey } from "@tasks/_components/project/calendar-feeds/use-calendar-feeds";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { revokeCalendarFeed } from "@tasks/_fetchers/calendar-feed";
-import { toast } from "@tasks/_lib/toast";
+import { calendarFeedsQueryKey } from "./use-calendar-feeds";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { revokeCalendarFeed } from "../../../_fetchers/calendar-feed";
+import { toast } from "../../../_lib/toast";
 
 type RevokeCalendarFeedDialogProps = {
   open: boolean;

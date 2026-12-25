@@ -7,9 +7,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, type Clock, Plus } from "lucide-react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
-import { EASE_OUT } from "@tasks/_lib/motion";
-import type Task from "@tasks/_types/task";
+import { cn } from "../../_lib/cn";
+import { EASE_OUT } from "../../_lib/motion";
+import type Task from "../../_types/task";
 import BacklogTaskRow from "./backlog-task-row";
 
 const BacklogSection = memo(function BacklogSection({

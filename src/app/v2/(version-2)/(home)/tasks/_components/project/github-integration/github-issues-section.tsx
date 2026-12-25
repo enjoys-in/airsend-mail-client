@@ -1,10 +1,10 @@
 import { ImportIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ImportIssuesSection } from "@tasks/_components/project/code-hosting/import-issues-section";
-import type { GithubIntegration } from "@tasks/_fetchers/github-integration/get-github-integration";
-import useImportGithubIssues from "@tasks/_hooks/mutations/github-integration/use-import-github-issues";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
+import { ImportIssuesSection } from "../code-hosting/import-issues-section";
+import type { GithubIntegration } from "../../../_fetchers/github-integration/get-github-integration";
+import useImportGithubIssues from "../../../_hooks/mutations/github-integration/use-import-github-issues";
+import { useWorkspacePermission } from "../../../_hooks/use-workspace-permission";
+import { toast } from "../../../_lib/toast";
 
 type GithubIssuesSectionProps = {
   projectId: string;

@@ -17,22 +17,22 @@ import { Flag, ArchiveIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { priorityColorsTaskCard } from "@tasks/_constants/priority-colors";
-import { useUpdateTask } from "@tasks/_hooks/mutations/task/use-update-task";
-import useGetProjectTaskRelations from "@tasks/_hooks/queries/task-relation/use-get-project-task-relations";
-import { useTaskViewShortcuts } from "@tasks/_components/project/task-view-keys/use-task-view-shortcuts";
-import { useCollapsedSections } from "@tasks/_hooks/use-collapsed-sections";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../ui/button";
+import { priorityColorsTaskCard } from "../../_constants/priority-colors";
+import { useUpdateTask } from "../../_hooks/mutations/task/use-update-task";
+import useGetProjectTaskRelations from "../../_hooks/queries/task-relation/use-get-project-task-relations";
+import { useTaskViewShortcuts } from "../project/task-view-keys/use-task-view-shortcuts";
+import { useCollapsedSections } from "../../_hooks/use-collapsed-sections";
+import { cn } from "../../_lib/cn";
 import {
   readExpandedRows,
   writeExpandedRows,
-} from "@tasks/_lib/expanded-rows-storage";
-import { buildSubtaskChildren, flattenSubtaskRows } from "@tasks/_lib/subtask-tree";
-import { toast } from "@tasks/_lib/toast";
-import useBulkSelectionStore from "@tasks/_store/bulk-selection";
-import useProjectStore from "@tasks/_store/project";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+} from "../../_lib/expanded-rows-storage";
+import { buildSubtaskChildren, flattenSubtaskRows } from "../../_lib/subtask-tree";
+import { toast } from "../../_lib/toast";
+import useBulkSelectionStore from "../../_store/bulk-selection";
+import useProjectStore from "../../_store/project";
+import type { ProjectWithTasks } from "../../_types/project";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
 import { ArchiveTasksModal } from "../shared/modals/archive-tasks-modal";
 import CreateTaskModal from "../shared/modals/create-task-modal";

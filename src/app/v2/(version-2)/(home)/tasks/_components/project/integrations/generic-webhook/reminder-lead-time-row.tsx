@@ -5,8 +5,8 @@ import {
   FormField,
   FormItem,
   FormMessage,
-} from "@tasks/_components/ui/form";
-import { Input } from "@tasks/_components/ui/input";
+} from "../../../ui/form";
+import { Input } from "../../../ui/input";
 import {
   type GenericWebhookFormValues,
   MAX_LEAD_TIME_HOURS,

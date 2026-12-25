@@ -1,20 +1,20 @@
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { useNavigate } from "@tasks/_lib/navigation";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
+import { useNavigate } from "../../_lib/navigation";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import TaskCrumbSelect from "@tasks/_components/common/header/task-crumb-select";
-import Layout from "@tasks/_components/common/layout";
-import { SidebarTrigger } from "@tasks/_components/ui/sidebar";
+import TaskCrumbSelect from "./header/task-crumb-select";
+import Layout from "./layout";
+import { SidebarTrigger } from "../ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
-import useGetProject from "@tasks/_hooks/queries/project/use-get-project";
-import useGetTask from "@tasks/_hooks/queries/task/use-get-task";
-import { useProjectWebSocket } from "@tasks/_hooks/use-project-websocket";
-import { getProjectUnavailableReason } from "@tasks/_lib/project-unavailable-reason";
+} from "../ui/tooltip";
+import useGetProject from "../../_hooks/queries/project/use-get-project";
+import useGetTask from "../../_hooks/queries/task/use-get-task";
+import { useProjectWebSocket } from "../../_hooks/use-project-websocket";
+import { getProjectUnavailableReason } from "../../_lib/project-unavailable-reason";
 import ProjectUnavailable from "./project-unavailable";
 
 type TaskLayoutProps = {

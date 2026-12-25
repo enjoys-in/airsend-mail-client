@@ -1,4 +1,4 @@
-import type { GetConfigResponse } from "@tasks/_fetchers/config/get-config";
+import type { GetConfigResponse } from "../../_fetchers/config/get-config";
 
 export type AuthProvider = "google" | "github" | "discord" | "custom";
 export type EmailMethod = "code" | "password";

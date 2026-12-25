@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
+import { cn } from "../../../_lib/cn";
 
 type UserStatusProps = {
   isDeactivated: boolean;

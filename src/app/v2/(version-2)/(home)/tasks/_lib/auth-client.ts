@@ -12,7 +12,7 @@ import {
 } from "better-auth/client/plugins";
 import type { AccessControl } from "better-auth/plugins/access";
 import { createAuthClient } from "better-auth/react";
-import { getTasksApiUrl, resolveApiBaseUrl } from "@tasks/_packages/libs/api-url";
+import { getTasksApiUrl, resolveApiBaseUrl } from "../_packages/libs/api-url";
 import { ac, admin, member, owner, viewer } from "./permissions";
 
 // Session and workspace calls go straight to the Kaneo backend (/api/auth/*). It reads the AirSend `access_token`

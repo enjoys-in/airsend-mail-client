@@ -1,13 +1,13 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import type { InputProps } from "@tasks/_components/ui/input";
+import { Button } from "../ui/button";
+import type { InputProps } from "../ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@tasks/_components/ui/input-group";
+} from "../ui/input-group";
 
 export function PasswordInput(props: Omit<InputProps, "type">) {
   const { t } = useTranslation();

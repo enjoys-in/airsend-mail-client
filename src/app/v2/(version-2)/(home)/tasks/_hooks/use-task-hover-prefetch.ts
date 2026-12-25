@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type PointerEvent, useEffect, useRef } from "react";
-import { prefetchTask } from "@tasks/_hooks/queries/task/prefetch-task";
+import { prefetchTask } from "./queries/task/prefetch-task";
 
 const HOVER_DELAY_MS = 120;
 

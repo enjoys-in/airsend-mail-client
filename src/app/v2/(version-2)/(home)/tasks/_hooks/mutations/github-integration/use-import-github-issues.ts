@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import importGithubIssues from "@tasks/_fetchers/github-integration/import-github-issues";
-import queryClient from "@tasks/_query-client";
+import importGithubIssues from "../../../_fetchers/github-integration/import-github-issues";
+import queryClient from "../../../_query-client";
 
 function useImportGithubIssues() {
   return useMutation({

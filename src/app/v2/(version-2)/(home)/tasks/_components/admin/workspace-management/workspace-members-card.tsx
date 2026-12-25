@@ -1,10 +1,10 @@
 import { UsersRoundIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
-import { DirectorySkeletonRows } from "@tasks/_components/admin/directory/directory-skeleton-rows";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsEmpty } from "@tasks/_components/settings/settings-empty";
+import { DirectoryErrorRow } from "../directory/directory-error-row";
+import { DirectorySkeletonRows } from "../directory/directory-skeleton-rows";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsEmpty } from "../../settings/settings-empty";
 
 type WorkspaceMembersCardProps = {
   isLoading: boolean;

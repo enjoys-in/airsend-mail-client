@@ -7,4 +7,4 @@ export {
   owner,
   statement,
   viewer,
-} from "@tasks/_packages/permissions";
+} from "../_packages/permissions";

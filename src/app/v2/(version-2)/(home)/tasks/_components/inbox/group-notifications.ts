@@ -1,5 +1,5 @@
 import { isSameDay } from "date-fns";
-import type { Notification } from "@tasks/_types/notification";
+import type { Notification } from "../../_types/notification";
 
 export type InboxFilter = "all" | "unread" | "mentions";
 

@@ -1,6 +1,6 @@
 import { format, isValid, parseISO } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { DatePickerMenu } from "@tasks/_components/common/date-picker/date-picker-menu";
+import { DatePickerMenu } from "../common/date-picker/date-picker-menu";
 
 type DateFieldEditorProps = {
   name: string;

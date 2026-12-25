@@ -1,17 +1,17 @@
 "use client";
 
-import { Link, redirect, useParams } from "@tasks/_lib/navigation";
+import { Link, redirect, useParams } from "../../../../../_lib/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RouteGuard } from "@tasks/_components/common/route-guard";
-import PageTitle from "@tasks/_components/page-title";
-import { Button } from "@tasks/_components/ui/button";
-import getTaskByTicketId from "@tasks/_fetchers/task/get-task-by-ticket-id";
+import { RouteGuard } from "../../../../../_components/common/route-guard";
+import PageTitle from "../../../../../_components/page-title";
+import { Button } from "../../../../../_components/ui/button";
+import getTaskByTicketId from "../../../../../_fetchers/task/get-task-by-ticket-id";
 import {
   HttpError,
   handleUnauthorized,
   isUnauthorizedError,
-} from "@tasks/_lib/http-error";
+} from "../../../../../_lib/http-error";
 
 type TicketFailure = { failure: "ambiguous" | "notFound" };
 

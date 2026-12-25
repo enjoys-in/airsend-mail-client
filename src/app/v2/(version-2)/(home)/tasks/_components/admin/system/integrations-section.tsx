@@ -1,12 +1,12 @@
 import { PlugIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { StatusBadge } from "@tasks/_components/settings/status-badge";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsSection } from "../../settings/settings-section";
+import { StatusBadge } from "../../settings/status-badge";
 import type {
   AdminSystemStatus,
   ServiceStatus,
-} from "@tasks/_fetchers/admin/system-types";
+} from "../../../_fetchers/admin/system-types";
 import { ServiceStatusBadge } from "./service-status-badge";
 import { SystemStatusRow } from "./system-status-row";
 

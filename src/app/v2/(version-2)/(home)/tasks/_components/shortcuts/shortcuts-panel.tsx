@@ -2,19 +2,19 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Search, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { cn } from "@tasks/_lib/cn";
+import { Button } from "../ui/button";
+import { cn } from "../../_lib/cn";
 import {
   SHORTCUT_CATEGORIES,
   SHORTCUTS,
   type ShortcutId,
-} from "@tasks/_lib/shortcuts/catalog";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
+} from "../../_lib/shortcuts/catalog";
+import { useShortcut } from "../../_lib/shortcuts/use-shortcut";
 import { capMatcher, matchesShortcut } from "./match-shortcut";
 import { shortcutCaps } from "./shortcut-keys";
 import { ShortcutRow } from "./shortcut-row";
 import { useShortcutsPanelStore } from "./shortcuts-panel-store";
-import { kaneoPortalContainer } from "@tasks/_lib/portal-container";
+import { kaneoPortalContainer } from "../../_lib/portal-container";
 
 const SHORTCUT_IDS = Object.keys(SHORTCUTS) as ShortcutId[];
 

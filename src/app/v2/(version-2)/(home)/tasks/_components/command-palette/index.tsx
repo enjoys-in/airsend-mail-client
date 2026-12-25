@@ -1,12 +1,12 @@
-import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { useShortcutsPanelStore } from "@tasks/_components/shortcuts/shortcuts-panel-store";
-import { useLocation, useNavigate } from "@tasks/_lib/navigation";
+import { ShortcutKeys } from "../shortcuts/shortcut-keys";
+import { useShortcutsPanelStore } from "../shortcuts/shortcuts-panel-store";
+import { useLocation, useNavigate } from "../../_lib/navigation";
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon } from "lucide-react";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import SearchCommandMenu from "@tasks/_components/search-command-menu";
-import CreateTaskModal from "@tasks/_components/shared/modals/create-task-modal";
-import CreateWorkspaceModal from "@tasks/_components/shared/modals/create-workspace-modal";
+import SearchCommandMenu from "../search-command-menu";
+import CreateTaskModal from "../shared/modals/create-task-modal";
+import CreateWorkspaceModal from "../shared/modals/create-workspace-modal";
 import {
   Command,
   CommandCollection,
@@ -22,15 +22,15 @@ import {
   CommandPanel,
   CommandSeparator,
   CommandShortcut,
-} from "@tasks/_components/ui/command";
-import { Kbd, KbdGroup } from "@tasks/_components/ui/kbd";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useShortcut } from "@tasks/_lib/shortcuts/use-shortcut";
-import type { ShortcutId } from "@tasks/_lib/shortcuts/catalog";
-import { authClient } from "@tasks/_lib/auth-client";
-import { hasInstanceAdminRole } from "@tasks/_lib/instance-admin";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
+} from "../ui/command";
+import { Kbd, KbdGroup } from "../ui/kbd";
+import useGetConfig from "../../_hooks/queries/config/use-get-config";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { useShortcut } from "../../_lib/shortcuts/use-shortcut";
+import type { ShortcutId } from "../../_lib/shortcuts/catalog";
+import { authClient } from "../../_lib/auth-client";
+import { hasInstanceAdminRole } from "../../_lib/instance-admin";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
 import CreateProjectModal from "../shared/modals/create-project-modal";
 
 type PaletteActionItem = {

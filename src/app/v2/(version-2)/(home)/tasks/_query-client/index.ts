@@ -3,9 +3,9 @@ import {
   handleUnauthorized,
   isUnauthorizedError,
   setSessionRecoveredHandler,
-} from "@tasks/_lib/http-error";
-import { isForbiddenOrNotFound } from "@tasks/_lib/is-forbidden-or-not-found";
-import { isRestoredPending } from "@tasks/_lib/query-restore-state";
+} from "../_lib/http-error";
+import { isForbiddenOrNotFound } from "../_lib/is-forbidden-or-not-found";
+import { isRestoredPending } from "../_lib/query-restore-state";
 
 // TanStack raises these before any fetcher-level message exists; CORS rejections
 // from the browser also surface here. Avoid retrying those automatically.

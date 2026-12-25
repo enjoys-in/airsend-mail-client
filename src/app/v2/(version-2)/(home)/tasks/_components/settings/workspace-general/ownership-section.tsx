@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { CurrentOwnerRow } from "@tasks/_components/settings/workspace-general/current-owner-row";
-import { getOwnershipCandidates } from "@tasks/_components/settings/workspace-general/get-ownership-candidates";
-import { TransferOwnershipRow } from "@tasks/_components/settings/workspace-general/transfer-ownership-row";
+import { SettingsCard } from "../settings-card";
+import { SettingsSection } from "../settings-section";
+import { CurrentOwnerRow } from "./current-owner-row";
+import { getOwnershipCandidates } from "./get-ownership-candidates";
+import { TransferOwnershipRow } from "./transfer-ownership-row";
 
 type OwnershipMember = {
   id: string;

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import { useInstanceNameStore } from "@tasks/_store/instance-name";
+import useGetConfig from "../../_hooks/queries/config/use-get-config";
+import { useInstanceNameStore } from "../../_store/instance-name";
 
 /** Keeps the page title suffix in step with the configured instance name. */
 export function InstanceNameSync() {

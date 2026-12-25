@@ -1,9 +1,9 @@
 import { SquareCheck } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@tasks/_lib/cn";
-import { getTaskItemStats } from "@tasks/_lib/get-task-item-stats";
-import type Task from "@tasks/_types/task";
+import { cn } from "../../_lib/cn";
+import { getTaskItemStats } from "../../_lib/get-task-item-stats";
+import type Task from "../../_types/task";
 import { taskChipClass } from "./task-chip-class";
 
 type ChecklistChipProps = {

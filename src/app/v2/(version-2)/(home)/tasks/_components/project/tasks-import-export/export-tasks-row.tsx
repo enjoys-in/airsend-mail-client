@@ -1,11 +1,11 @@
 import { saveAs } from "file-saver";
 import { Loader2, Upload, DownloadIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Button } from "@tasks/_components/ui/button";
-import useExportTasks from "@tasks/_hooks/mutations/task/use-export-tasks";
-import { toast } from "@tasks/_lib/toast";
-import type { ProjectWithTasks } from "@tasks/_types/project";
+import { SettingsRow } from "../../settings/settings-row";
+import { Button } from "../../ui/button";
+import useExportTasks from "../../../_hooks/mutations/task/use-export-tasks";
+import { toast } from "../../../_lib/toast";
+import type { ProjectWithTasks } from "../../../_types/project";
 
 type ExportTasksRowProps = {
   project: ProjectWithTasks;

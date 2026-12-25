@@ -1,10 +1,10 @@
 import { Calendar } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import TaskDueDatePopover from "@tasks/_components/task/task-due-date-popover";
-import { cn } from "@tasks/_lib/cn";
-import { formatDateMedium } from "@tasks/_lib/format";
-import { getRelativeDueDate } from "@tasks/_lib/relative-due-date";
-import type Task from "@tasks/_types/task";
+import TaskDueDatePopover from "../task/task-due-date-popover";
+import { cn } from "../../_lib/cn";
+import { formatDateMedium } from "../../_lib/format";
+import { getRelativeDueDate } from "../../_lib/relative-due-date";
+import type Task from "../../_types/task";
 import { formatRelativeDueDate } from "./format-relative-due-date";
 import { stopCardEvents } from "./stop-card-events";
 import { taskChipClass } from "./task-chip-class";

@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { DirectoryErrorRow } from "@tasks/_components/admin/directory/directory-error-row";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsPage } from "@tasks/_components/settings/settings-page";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
-import useUpdateAdminSettings from "@tasks/_hooks/mutations/admin/use-update-admin-settings";
-import useAdminSettings from "@tasks/_hooks/queries/admin/use-admin-settings";
+import { DirectoryErrorRow } from "../directory/directory-error-row";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsPage } from "../../settings/settings-page";
+import { SettingsRowsSkeleton } from "../../settings/settings-rows-skeleton";
+import useUpdateAdminSettings from "../../../_hooks/mutations/admin/use-update-admin-settings";
+import useAdminSettings from "../../../_hooks/queries/admin/use-admin-settings";
 import { GeneralSection } from "./general-section";
 import { IntegrationsSection } from "./integrations-section";
 import { RegistrationSection } from "./registration-section";

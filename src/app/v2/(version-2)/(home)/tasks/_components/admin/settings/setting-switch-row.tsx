@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from "react";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { Label } from "@tasks/_components/ui/label";
-import { Switch } from "@tasks/_components/ui/switch";
+import { SettingsRow } from "../../settings/settings-row";
+import { Label } from "../../ui/label";
+import { Switch } from "../../ui/switch";
 
 type SettingSwitchRowProps = {
   title: ReactNode;

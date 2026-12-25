@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
-import { getAdminWorkspaces } from "@tasks/_fetchers/admin/get-admin-workspaces";
+import useAuth from "../../../_components/providers/auth-provider/hooks/use-auth";
+import { getAdminWorkspaces } from "../../../_fetchers/admin/get-admin-workspaces";
 
 export {
   ADMIN_WORKSPACES_PAGE_SIZE,
   ADMIN_WORKSPACES_SEARCH_MAX_LENGTH,
   type AdminWorkspace,
-} from "@tasks/_fetchers/admin/workspace-types";
+} from "../../../_fetchers/admin/workspace-types";
 
 export const ADMIN_WORKSPACES_QUERY_KEY = ["admin", "workspaces"] as const;
 

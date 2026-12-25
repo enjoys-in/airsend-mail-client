@@ -1,5 +1,5 @@
-import type { InstancePermission } from "@tasks/_packages/permissions";
-import type { AdminUser } from "@tasks/_hooks/queries/admin/use-admin-users";
+import type { InstancePermission } from "../../../_packages/permissions";
+import type { AdminUser } from "../../../_hooks/queries/admin/use-admin-users";
 import type { UserActionType } from "./pending-user-action";
 
 type Options = {

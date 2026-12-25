@@ -1,20 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { CardFieldList } from "@tasks/_components/custom-fields/card-field-list";
-import { useTaskCardFields } from "@tasks/_components/custom-fields/use-task-card-fields";
-import TaskPriorityPopover from "@tasks/_components/task/task-priority-popover";
-import { TaskPullRequests } from "@tasks/_components/task/task-pull-requests";
-import { TaskRecurrenceBadge } from "@tasks/_components/task/task-recurrence-badge";
-import { AssigneeButton } from "@tasks/_components/task-chips/assignee-button";
-import { ChecklistChip } from "@tasks/_components/task-chips/checklist-chip";
-import { DueDateChip } from "@tasks/_components/task-chips/due-date-chip";
-import { LabelChips } from "@tasks/_components/task-chips/label-chips";
-import { stopCardEvents } from "@tasks/_components/task-chips/stop-card-events";
-import { SubtasksChip } from "@tasks/_components/task-chips/subtasks-chip";
-import { cn } from "@tasks/_lib/cn";
-import { getPriorityLabel } from "@tasks/_lib/i18n/domain";
-import { getPriorityIcon } from "@tasks/_lib/priority";
-import { useUserPreferencesStore } from "@tasks/_store/user-preferences";
-import type Task from "@tasks/_types/task";
+import { CardFieldList } from "../custom-fields/card-field-list";
+import { useTaskCardFields } from "../custom-fields/use-task-card-fields";
+import TaskPriorityPopover from "../task/task-priority-popover";
+import { TaskPullRequests } from "../task/task-pull-requests";
+import { TaskRecurrenceBadge } from "../task/task-recurrence-badge";
+import { AssigneeButton } from "../task-chips/assignee-button";
+import { ChecklistChip } from "../task-chips/checklist-chip";
+import { DueDateChip } from "../task-chips/due-date-chip";
+import { LabelChips } from "../task-chips/label-chips";
+import { stopCardEvents } from "../task-chips/stop-card-events";
+import { SubtasksChip } from "../task-chips/subtasks-chip";
+import { cn } from "../../_lib/cn";
+import { getPriorityLabel } from "../../_lib/i18n/domain";
+import { getPriorityIcon } from "../../_lib/priority";
+import { useUserPreferencesStore } from "../../_store/user-preferences";
+import type Task from "../../_types/task";
 
 const inlineMetaClass =
   "h-5 gap-1 border-transparent bg-transparent px-1 font-normal text-muted-foreground hover:border-transparent hover:text-foreground data-popup-open:border-transparent";

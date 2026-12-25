@@ -1,20 +1,20 @@
 "use client";
 
-import { Link, useNavigate, useValidatedSearch } from "@tasks/_lib/navigation";
+import { Link, useNavigate, useValidatedSearch } from "../../_lib/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
-import { AuthFormSkeleton } from "@tasks/_components/auth/auth-form-skeleton";
-import { AuthPage } from "@tasks/_components/auth/auth-page";
-import { useSettledSession } from "@tasks/_components/auth/use-settled-session";
+import { AuthFormSkeleton } from "../../_components/auth/auth-form-skeleton";
+import { AuthPage } from "../../_components/auth/auth-page";
+import { useSettledSession } from "../../_components/auth/use-settled-session";
 import {
   formatDeviceCode,
   normalizeDeviceCode,
-} from "@tasks/_components/auth/device-code";
-import PageTitle from "@tasks/_components/page-title";
-import { Button } from "@tasks/_components/ui/button";
-import { authClient } from "@tasks/_lib/auth-client";
-import { toast } from "@tasks/_lib/toast";
+} from "../../_components/auth/device-code";
+import PageTitle from "../../_components/page-title";
+import { Button } from "../../_components/ui/button";
+import { authClient } from "../../_lib/auth-client";
+import { toast } from "../../_lib/toast";
 
 const approveSearchSchema = z.object({
   user_code: z.string().optional(),

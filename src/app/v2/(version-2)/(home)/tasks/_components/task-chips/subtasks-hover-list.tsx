@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { AssigneeAvatar } from "@tasks/_components/task/properties/assignee-avatar";
-import { useProjectSlugs } from "@tasks/_components/task/sections/use-project-slugs";
-import CircularProgress from "@tasks/_components/ui/circular-progress";
-import useGetTaskRelations from "@tasks/_hooks/queries/task-relation/use-get-task-relations";
-import { useGetActiveWorkspaceUsers } from "@tasks/_hooks/queries/workspace-users/use-get-active-workspace-users";
-import { cn } from "@tasks/_lib/cn";
-import { getColumnIcon } from "@tasks/_lib/column";
-import type Task from "@tasks/_types/task";
+import { AssigneeAvatar } from "../task/properties/assignee-avatar";
+import { useProjectSlugs } from "../task/sections/use-project-slugs";
+import CircularProgress from "../ui/circular-progress";
+import useGetTaskRelations from "../../_hooks/queries/task-relation/use-get-task-relations";
+import { useGetActiveWorkspaceUsers } from "../../_hooks/queries/workspace-users/use-get-active-workspace-users";
+import { cn } from "../../_lib/cn";
+import { getColumnIcon } from "../../_lib/column";
+import type Task from "../../_types/task";
 
 type SubtasksHoverListProps = {
   taskId: string;

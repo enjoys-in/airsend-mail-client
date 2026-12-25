@@ -1,9 +1,9 @@
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
-import { Input } from "@tasks/_components/ui/input";
-import { authMessageClassName } from "@tasks/_components/auth/auth-form-styles";
-import { Label } from "@tasks/_components/ui/label";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { authMessageClassName } from "../auth/auth-form-styles";
+import { Label } from "../ui/label";
 
 type InviteEmailFieldProps = {
   id: string;

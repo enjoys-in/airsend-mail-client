@@ -1,4 +1,4 @@
-import { getTasksApiUrl, resolveApiBaseUrl } from "@tasks/_packages/libs/api-url";
+import { getTasksApiUrl, resolveApiBaseUrl } from "../_packages/libs/api-url";
 
 /** The Kaneo tasks API (direct; it accepts the AirSend token). */
 export const TASKS_BASE_URL = resolveApiBaseUrl(getTasksApiUrl());

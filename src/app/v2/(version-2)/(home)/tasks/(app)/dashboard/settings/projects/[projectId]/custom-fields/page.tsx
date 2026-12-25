@@ -1,9 +1,9 @@
 "use client";
 
-import { useParams } from "@tasks/_lib/navigation";
+import { useParams } from "../../../../../../_lib/navigation";
 import { useTranslation } from "react-i18next";
-import PageTitle from "@tasks/_components/page-title";
-import { CustomFieldsPage } from "@tasks/_components/project/custom-fields/custom-fields-page";
+import PageTitle from "../../../../../../_components/page-title";
+import { CustomFieldsPage } from "../../../../../../_components/project/custom-fields/custom-fields-page";
 
 
 export default function RouteComponent() {

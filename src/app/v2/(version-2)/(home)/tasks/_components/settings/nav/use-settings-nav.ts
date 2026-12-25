@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { buildSettingsNav } from "@tasks/_components/settings/nav/build-settings-nav";
-import useAdminAccess from "@tasks/_hooks/queries/admin/use-admin-access";
-import useGetConfig from "@tasks/_hooks/queries/config/use-get-config";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useCanImport } from "@tasks/_hooks/use-can-import";
+import { buildSettingsNav } from "./build-settings-nav";
+import useAdminAccess from "../../../_hooks/queries/admin/use-admin-access";
+import useGetConfig from "../../../_hooks/queries/config/use-get-config";
+import useGetProjects from "../../../_hooks/queries/project/use-get-projects";
+import useActiveWorkspace from "../../../_hooks/queries/workspace/use-active-workspace";
+import { useCanImport } from "../../../_hooks/use-can-import";
 
 export function useSettingsNav() {
   const { t } = useTranslation();

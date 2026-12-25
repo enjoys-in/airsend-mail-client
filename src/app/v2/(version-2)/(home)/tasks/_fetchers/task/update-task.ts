@@ -1,7 +1,7 @@
-import { client } from "@tasks/_packages/libs";
+import { client } from "../../_packages/libs";
 import type { InferRequestType } from "hono/client";
-import { HttpError } from "@tasks/_lib/http-error";
-import type Task from "@tasks/_types/task";
+import { HttpError } from "../../_lib/http-error";
+import type Task from "../../_types/task";
 
 type UpdateTaskPriority = InferRequestType<
   (typeof client)["task"][":id"]["$put"]

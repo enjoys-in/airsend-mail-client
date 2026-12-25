@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { authClient } from "@tasks/_lib/auth-client";
-import { toast } from "@tasks/_lib/toast";
+import { authClient } from "../../_lib/auth-client";
+import { toast } from "../../_lib/toast";
 import type { AuthCaptcha } from "./use-auth-captcha";
 
 export function useGuestSignIn(captcha: AuthCaptcha, onSuccess: () => void) {

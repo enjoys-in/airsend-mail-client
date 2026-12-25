@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import type { CustomFieldDefinition } from "@tasks/_components/project/custom-fields/types";
-import { PropertyRow } from "@tasks/_components/task/properties/property-row";
-import { PropertyValue } from "@tasks/_components/task/properties/property-value";
+import type { CustomFieldDefinition } from "../project/custom-fields/types";
+import { PropertyRow } from "../task/properties/property-row";
+import { PropertyValue } from "../task/properties/property-value";
 import { CheckboxMark } from "./checkbox-mark";
 import { CustomFieldPopover } from "./custom-field-popover";
 import { formatCustomFieldValue } from "./format-custom-field-value";

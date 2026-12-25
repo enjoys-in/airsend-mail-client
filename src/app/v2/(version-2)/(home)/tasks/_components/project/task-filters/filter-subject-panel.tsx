@@ -1,7 +1,7 @@
 import { DateFilterEditor } from "./date-filter-editor";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { parseDateCondition } from "@tasks/_lib/task-filters/date-condition";
+import { parseDateCondition } from "../../../_lib/task-filters/date-condition";
 import { subjectFilterEntries } from "./filter-entries";
 import { FilterListbox } from "./filter-listbox";
 import type { FilterSubject } from "./filter-subject";

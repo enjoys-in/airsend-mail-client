@@ -1,11 +1,11 @@
 import { ArrowRight, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@tasks/_components/ui/button";
+import { Button } from "../ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@tasks/_components/ui/tooltip";
+} from "../ui/tooltip";
 
 type BacklogToolbarActionsProps = {
   onPlan: () => void;

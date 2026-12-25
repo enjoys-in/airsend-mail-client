@@ -1,14 +1,14 @@
 import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { ManagedProfileNote } from "@tasks/_components/settings/managed-profile-note";
-import { AvatarRow } from "@tasks/_components/settings/profile/avatar-row";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsFormRow } from "@tasks/_components/settings/settings-form-row";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Form, FormField } from "@tasks/_components/ui/form";
-import { Input } from "@tasks/_components/ui/input";
-import type { ManagedProfileField } from "@tasks/_hooks/queries/user/use-managed-profile-fields";
+import { ManagedProfileNote } from "../managed-profile-note";
+import { AvatarRow } from "./avatar-row";
+import { SettingsCard } from "../settings-card";
+import { SettingsFormRow } from "../settings-form-row";
+import { SettingsRow } from "../settings-row";
+import { SettingsSection } from "../settings-section";
+import { Form, FormField } from "../../ui/form";
+import { Input } from "../../ui/input";
+import type { ManagedProfileField } from "../../../_hooks/queries/user/use-managed-profile-fields";
 
 type ProfileDetailsSectionProps = {
   form: UseFormReturn<{ name: string }>;

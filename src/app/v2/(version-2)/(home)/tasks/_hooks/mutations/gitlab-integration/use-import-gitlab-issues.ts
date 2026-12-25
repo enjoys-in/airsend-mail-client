@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import importGitlabIssues from "@tasks/_fetchers/gitlab-integration/import-gitlab-issues";
+import importGitlabIssues from "../../../_fetchers/gitlab-integration/import-gitlab-issues";
 
 export default function useImportGitlabIssues() {
   const queryClient = useQueryClient();

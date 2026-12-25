@@ -1,12 +1,12 @@
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DatePickerMenu } from "@tasks/_components/common/date-picker/date-picker-menu";
+import { DatePickerMenu } from "../common/date-picker/date-picker-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@tasks/_components/ui/popover";
+} from "../ui/popover";
 import { barButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
 import { useBulkPickerRequest } from "./use-bulk-picker-request";

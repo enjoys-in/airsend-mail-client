@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserMinusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { removeAdminWorkspaceMember } from "@tasks/_fetchers/admin/remove-admin-workspace-member";
-import { toast } from "@tasks/_lib/toast";
+import { removeAdminWorkspaceMember } from "../../../_fetchers/admin/remove-admin-workspace-member";
+import { toast } from "../../../_lib/toast";
 import { syncAdminWorkspaceMembers } from "./sync-admin-workspace-members";
 
 function useRemoveAdminWorkspaceMember() {

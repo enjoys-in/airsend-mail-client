@@ -5,12 +5,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
-import useInviteWorkspaceUser from "@tasks/_hooks/mutations/workspace-user/use-invite-workspace-user";
-import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
-import useGetMyProjectAccess from "@tasks/_hooks/queries/workspace-users/use-get-my-project-access";
-import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
-import { useWorkspacePermission } from "@tasks/_hooks/use-workspace-permission";
-import { toast } from "@tasks/_lib/toast";
+import useInviteWorkspaceUser from "../../_hooks/mutations/workspace-user/use-invite-workspace-user";
+import useGetProjects from "../../_hooks/queries/project/use-get-projects";
+import useGetMyProjectAccess from "../../_hooks/queries/workspace-users/use-get-my-project-access";
+import useActiveWorkspace from "../../_hooks/queries/workspace/use-active-workspace";
+import { useWorkspacePermission } from "../../_hooks/use-workspace-permission";
+import { toast } from "../../_lib/toast";
 import { Button } from "../ui/button";
 import {
   Dialog,

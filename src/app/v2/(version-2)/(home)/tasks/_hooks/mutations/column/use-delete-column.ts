@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import deleteColumn from "@tasks/_fetchers/column/delete-column";
+import deleteColumn from "../../../_fetchers/column/delete-column";
 
 export function useDeleteColumn() {
   const queryClient = useQueryClient();

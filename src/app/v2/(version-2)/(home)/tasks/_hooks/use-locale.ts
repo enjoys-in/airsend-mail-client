@@ -1,9 +1,9 @@
-import type { AppLocale } from "@tasks/_i18n/resources";
+import type { AppLocale } from "../_i18n/resources";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { authClient } from "@tasks/_lib/auth-client";
-import { getBrowserLocale, resolveLocale } from "@tasks/_lib/i18n";
+import { authClient } from "../_lib/auth-client";
+import { getBrowserLocale, resolveLocale } from "../_lib/i18n";
 
 export function useLocale() {
   const { i18n } = useTranslation();

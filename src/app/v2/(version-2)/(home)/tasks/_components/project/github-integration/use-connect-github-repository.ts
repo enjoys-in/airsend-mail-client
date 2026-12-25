@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import type { RepositoryPath } from "@tasks/_components/project/code-hosting/parse-repository-path";
+import type { RepositoryPath } from "../code-hosting/parse-repository-path";
 import {
   useCreateGithubIntegration,
   useVerifyGithubInstallation,
-} from "@tasks/_hooks/mutations/github-integration/use-create-github-integration";
-import { toast } from "@tasks/_lib/toast";
+} from "../../../_hooks/mutations/github-integration/use-create-github-integration";
+import { toast } from "../../../_lib/toast";
 
 export function useConnectGithubRepository(projectId: string) {
   const { t } = useTranslation();

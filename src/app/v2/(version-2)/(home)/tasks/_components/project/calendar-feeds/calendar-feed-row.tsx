@@ -1,13 +1,13 @@
 import { CalendarIcon, Trash2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { CalendarFeed } from "@tasks/_components/project/calendar-feeds/calendar-feed";
-import { CopyFeedLinkButton } from "@tasks/_components/project/calendar-feeds/copy-feed-link-button";
-import { resolveFeedLabels } from "@tasks/_components/project/calendar-feeds/resolve-feed-labels";
-import { LabelPill } from "@tasks/_components/settings/labels/label-pill";
-import type { WorkspaceLabel } from "@tasks/_components/settings/labels/workspace-label";
-import { RowActionsMenu } from "@tasks/_components/settings/row-actions-menu";
-import { SettingsRow } from "@tasks/_components/settings/settings-row";
-import { getCalendarFeedUrl } from "@tasks/_fetchers/calendar-feed";
+import type { CalendarFeed } from "./calendar-feed";
+import { CopyFeedLinkButton } from "./copy-feed-link-button";
+import { resolveFeedLabels } from "./resolve-feed-labels";
+import { LabelPill } from "../../settings/labels/label-pill";
+import type { WorkspaceLabel } from "../../settings/labels/workspace-label";
+import { RowActionsMenu } from "../../settings/row-actions-menu";
+import { SettingsRow } from "../../settings/settings-row";
+import { getCalendarFeedUrl } from "../../../_fetchers/calendar-feed";
 
 type CalendarFeedRowProps = {
   feed: CalendarFeed;

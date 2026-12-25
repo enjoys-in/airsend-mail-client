@@ -1,19 +1,19 @@
 import { LogOutIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RevokeSessionDialog } from "@tasks/_components/account/sessions/revoke-session-dialog";
-import { SessionRow } from "@tasks/_components/account/sessions/session-row";
-import { ConfirmDialog } from "@tasks/_components/settings/confirm-dialog";
-import { SettingsCard } from "@tasks/_components/settings/settings-card";
-import { SettingsRowsSkeleton } from "@tasks/_components/settings/settings-rows-skeleton";
-import { SettingsSection } from "@tasks/_components/settings/settings-section";
-import { Button } from "@tasks/_components/ui/button";
-import type { AdminUser } from "@tasks/_fetchers/admin/types";
-import type { ActiveSession } from "@tasks/_fetchers/user/session-types";
-import useRevokeAdminUserSession from "@tasks/_hooks/mutations/admin/use-revoke-admin-user-session";
-import useRevokeAdminUserSessions from "@tasks/_hooks/mutations/admin/use-revoke-admin-user-sessions";
-import useAdminUserSessions from "@tasks/_hooks/queries/admin/use-admin-user-sessions";
-import { toast } from "@tasks/_lib/toast";
+import { RevokeSessionDialog } from "../../account/sessions/revoke-session-dialog";
+import { SessionRow } from "../../account/sessions/session-row";
+import { ConfirmDialog } from "../../settings/confirm-dialog";
+import { SettingsCard } from "../../settings/settings-card";
+import { SettingsRowsSkeleton } from "../../settings/settings-rows-skeleton";
+import { SettingsSection } from "../../settings/settings-section";
+import { Button } from "../../ui/button";
+import type { AdminUser } from "../../../_fetchers/admin/types";
+import type { ActiveSession } from "../../../_fetchers/user/session-types";
+import useRevokeAdminUserSession from "../../../_hooks/mutations/admin/use-revoke-admin-user-session";
+import useRevokeAdminUserSessions from "../../../_hooks/mutations/admin/use-revoke-admin-user-sessions";
+import useAdminUserSessions from "../../../_hooks/queries/admin/use-admin-user-sessions";
+import { toast } from "../../../_lib/toast";
 
 type Props = {
   user: AdminUser;

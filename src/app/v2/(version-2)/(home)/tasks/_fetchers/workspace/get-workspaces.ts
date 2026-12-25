@@ -1,4 +1,4 @@
-import { authClient } from "@tasks/_lib/auth-client";
+import { authClient } from "../../_lib/auth-client";
 
 const getWorkspaces = async () => {
   const { data, error } = await authClient.organization.list();
