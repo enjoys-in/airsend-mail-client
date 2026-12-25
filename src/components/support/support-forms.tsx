@@ -435,7 +435,8 @@ export function supportFormSteps(user: SupportUser): FlowStep[] {
     {
       id: "sent",
       message: "Anything else I can help with?",
-      quickReplies: [MENU_REPLY],
+      // Signed in, "That's all" ends the conversation and the rating card asks how we did
+      quickReplies: user.email ? [MENU_REPLY, { label: "👍 That's all, thanks", value: "done" }] : [MENU_REPLY],
     },
   ];
 }

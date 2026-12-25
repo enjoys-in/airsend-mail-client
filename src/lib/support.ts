@@ -58,6 +58,8 @@ export interface SupportTicket {
   updated_at: string;
   answered_at: string | null;
   closed_at: string | null;
+  /** The account's satisfaction rating of the answer, once given (an older API leaves it out). */
+  rating?: { score: number; comment: string | null; at: string } | null;
 }
 
 /** What a ticket carries about where it came from (support-context.ts); never cookies, tokens or message contents. */
@@ -181,4 +183,20 @@ export async function fetchMyTickets(): Promise<SupportTicket[] | null> {
     if (isAxiosError(e) && e.response?.status === 404) return null;
     throw new Error(apiMessage(e, "Could not load your tickets"));
   }
+}
+
+/** A satisfaction rating: of an answered ticket (its ref) or of a chat conversation ("chat-…"). */
+export async function rateSupport(ref: string, score: number, comment?: string): Promise<void> {
+  try {
+    const { data } = await instance.post("/api/v1/support/ratings", { ref, score, ...(comment?.trim() ? { comment: comment.trim() } : {}) });
+    if (!data?.success) throw new Error(data?.message || "The rating was not saved");
+  } catch (e) {
+    throw new Error(apiMessage(e, "The rating was not saved"));
+  }
+}
+
+/** A ref for one chat conversation's rating. */
+export function chatRatingRef(): string {
+  const random = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}${Math.random()}`;
+  return `chat-${random.replace(/[^A-Za-z0-9]/g, "").slice(0, 24)}`;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatBot, type ConversationsConfig, type MarkdownOptions } from "@enjoys/react-chatbot-plugin";
+import { ChatBot, ratingPlugin, type ChatPlugin, type ConversationsConfig, type MarkdownOptions } from "@enjoys/react-chatbot-plugin";
 import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -10,6 +10,7 @@ import { buildSupportFlow, supportFallback, SUPPORT_GREETING } from "./support-f
 import { supportActions, supportComponents } from "./support-forms";
 import { supportKeywords } from "./support-knowledge";
 import { aiShouldAnswer, supportAiAvailable, supportAiPlugin } from "./support-ai";
+import { chatRatingRef, rateSupport } from "@/lib/support";
 import {
   BOT_NAME,
   botAvatar,
@@ -29,6 +30,19 @@ import { supportStyle, supportTheme } from "./support-theme";
 // (support-ai.ts), grounded in the same knowledge.
 
 const AI_LOOKING = "✨ Let me look that up…";
+
+/** The rating card at the end of a conversation; each ended conversation is rated on its own (a new chat-… ref). */
+function conversationRating(): ChatPlugin {
+  return ratingPlugin({
+    triggers: ["flowEnd"],
+    prompt: "Glad I could help! How did we do?",
+    allowComment: true,
+    thankYouMessage: (rating) => (rating >= 4 ? "Thanks! 💙" : "Thanks for telling us. We'll do better."),
+    onRate: (rating, comment) => {
+      rateSupport(chatRatingRef(), rating, comment).catch((e) => console.warn("Support rating not saved:", e));
+    },
+  });
+}
 
 /** Pages where it would get in the way: calls and meetings, the admin panel (it has its own help), guest calls. */
 const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/workspace/calls"];
@@ -86,7 +100,13 @@ function SupportChatWidget() {
   }, [email]);
   // With the assistant, the catch-all routes ("help", "how to", "docs", "email address") give way to it
   const keywords = useMemo(() => (aiOn ? allKeywords.filter((r) => (r.priority ?? 0) >= 0) : allKeywords), [aiOn, allKeywords]);
-  const plugins = useMemo(() => (aiOn ? [supportAiPlugin(keywords)] : []), [aiOn, keywords]);
+  const plugins = useMemo(() => {
+    const list: ChatPlugin[] = [];
+    if (aiOn) list.push(supportAiPlugin(keywords));
+    // Signed in: when a conversation ends ("That's all, thanks"), a 1-5 rating with an optional comment
+    if (email) list.push(conversationRating());
+    return list;
+  }, [aiOn, keywords, email]);
   // With the assistant on, what it answers gets a short "looking it up" instead of "I'm not sure" (a reply is needed:
   // without one, a step waiting for a button would answer "I didn't quite get that")
   const fallback = useMemo(

@@ -1,12 +1,13 @@
 "use client";
 
-import type { HomeScreenContext } from "@enjoys/react-chatbot-plugin";
+import { RatingCard, type HomeScreenContext } from "@enjoys/react-chatbot-plugin";
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { ChevronDown, Paperclip, RefreshCw, Ticket } from "lucide-react";
-import { fetchMyTickets, type SupportTicket, type TicketStatus } from "@/lib/support";
+import { fetchMyTickets, rateSupport, type SupportTicket, type TicketStatus } from "@/lib/support";
 
 // The support chat's "My tickets" tab: the tickets this account sent from the chat's forms (GET
-// /api/v1/support/tickets), newest first, with their status and the team's replies. Loaded when the tab opens.
+// /api/v1/support/tickets), newest first, with their status and the team's replies. Loaded when the tab opens. An
+// answered ticket asks for a 1-5 rating of the answer (POST /api/v1/support/ratings), once.
 
 const STATUS: Record<TicketStatus, { label: string; className: string }> = {
   open: { label: "Open", className: "bg-[color-mix(in_srgb,#2563eb_14%,transparent)] text-[#2563eb]" },
@@ -23,6 +24,47 @@ const day = (iso: string) => {
 };
 
 type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "unavailable" } | { kind: "ready"; items: SupportTicket[] };
+
+const LABELS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
+
+/** The rating of an answered ticket: the card until rated (or skipped here), then what was given. */
+function TicketRating({ t }: { t: SupportTicket }) {
+  const [given, setGiven] = useState(t.rating ?? null);
+  const [skipped, setSkipped] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (t.rating === undefined || t.replies.length === 0 || skipped) return null; // an older API, or nothing to rate
+  if (given) {
+    return (
+      <p className={`m-0 text-xs ${muted}`}>
+        You rated the answer {given.score}/5{given.comment ? `: “${given.comment}”` : ""}.
+      </p>
+    );
+  }
+  return (
+    <div className="grid gap-1">
+      <p className="m-0 text-xs font-medium">How was our answer?</p>
+      <RatingCard
+        labels={LABELS}
+        allowComment
+        commentPlaceholder="Anything we could do better? (optional)"
+        submitLabel="Send rating"
+        onSubmit={(score, comment) => {
+          setError(null);
+          rateSupport(t.ref, score, comment).then(
+            () => setGiven({ score, comment: comment?.trim() || null, at: new Date().toISOString() }),
+            (e: unknown) => setError(e instanceof Error ? e.message : "The rating was not saved"),
+          );
+        }}
+        onSkip={() => setSkipped(true)}
+      />
+      {error && (
+        <p className="m-0 text-xs text-red-600" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function TicketRow({ t }: { t: SupportTicket }) {
   const [open, setOpen] = useState(false);
@@ -64,6 +106,7 @@ function TicketRow({ t }: { t: SupportTicket }) {
               </div>
             ))
           )}
+          {t.status !== "open" && <TicketRating t={t} />}
         </div>
       )}
     </li>

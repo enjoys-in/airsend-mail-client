@@ -47,9 +47,16 @@ const MORE: FlowQuickReply[] = [
   { label: "◀ Main menu", value: "menu", next: "menu" },
 ];
 
-const AFTER_ANSWER: FlowQuickReply[] = [
+/**
+ * Ends the conversation: a reply with no next step ends the flow, and (signed in) the rating card asks how we did
+ * (SupportChat's ratingPlugin, on flowEnd).
+ */
+export const DONE_REPLY: FlowQuickReply = { label: "👍 That's all, thanks", value: "done" };
+
+const afterAnswer = (signedIn: boolean): FlowQuickReply[] => [
   { label: "◀ Main menu", value: "menu", next: "menu" },
   { label: "📝 Contact support", value: "contact", next: "contact" },
+  ...(signedIn ? [DONE_REPLY] : []),
 ];
 
 /** Follow-ups that fit a topic better than the general ones. */
@@ -64,10 +71,10 @@ const FOLLOW_UPS: Partial<Record<TopicId, FlowQuickReply[]>> = {
   security: [topic("clear-data", "🧹 Clear data on this device")],
 };
 
-const answerStep = (id: TopicId): FlowStep => ({
+const answerStep = (id: TopicId, signedIn: boolean): FlowStep => ({
   id: topicStep(id),
   message: topicText(id),
-  quickReplies: [...(FOLLOW_UPS[id] ?? []), ...AFTER_ANSWER],
+  quickReplies: [...(FOLLOW_UPS[id] ?? []), ...afterAnswer(signedIn)],
 });
 
 export const SUPPORT_GREETING = "👋 Hello! Pick a topic below, or type your question.";
@@ -88,7 +95,7 @@ export function buildSupportFlow(user: SupportUser): FlowConfig {
       { id: "greeting", message: `${hello} I'm the **AirSend** assistant. What can I help you with?`, quickReplies: MENU },
       { id: "menu", message: "What else can I help you with?", quickReplies: MENU },
       { id: "more", message: "Here's everything I can answer:", quickReplies: MORE },
-      ...(Object.keys(TOPICS) as TopicId[]).map(answerStep),
+      ...(Object.keys(TOPICS) as TopicId[]).map((id) => answerStep(id, Boolean(user.email))),
       ...supportFormSteps(user),
     ],
   };

@@ -1,7 +1,7 @@
 "use client"
 
 import axios from "axios"
-import { CheckCircle2, Download, LifeBuoy, Loader2, Lock, MessageSquareReply, Paperclip, RefreshCw, Search, XCircle } from "lucide-react"
+import { CheckCircle2, Download, LifeBuoy, Loader2, Lock, MessageSquareReply, Paperclip, RefreshCw, Search, Star, XCircle } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,7 +20,8 @@ import { EmptyState, PageHeader, PageShell, Pill, RowsSkeleton, Section, Stat, S
 
 // h-panel › Support tickets (super admin): the tickets sent from the support chat (apiv2 /admin/support/tickets),
 // with search and a status filter; a ticket opens on the side with its text, context, files and replies, a reply
-// box (mailed to the user, status answered) and Close.
+// box (mailed to the user, status answered) and Close. Users rate answered tickets (and ended chat conversations)
+// 1 to 5: each ticket shows its rating, and the averages are on top.
 
 type Status = "open" | "answered" | "closed"
 
@@ -49,12 +50,30 @@ export interface AdminTicket {
   created_at: string
   answered_at: string | null
   closed_at: string | null
+  /** The user's rating of the answer (an API without ratings leaves it out). */
+  rating?: { score: number; comment: string | null; at: string } | null
+}
+
+interface RatingSummary {
+  count: number
+  average: number | null
 }
 
 interface ListResult {
   items: AdminTicket[]
   total: number
   counts: Record<Status, number>
+  ratings?: { tickets: RatingSummary; chat: RatingSummary }
+}
+
+function Stars({ score }: { score: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5 text-amber-500" aria-label={`${score} out of 5`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} className={`h-3.5 w-3.5 ${i < score ? "fill-current" : "opacity-30"}`} />
+      ))}
+    </span>
+  )
 }
 
 const STATUS: Record<Status, { label: string; tone: Tone }> = {
@@ -202,6 +221,16 @@ function TicketDetail({ ticket, onChange }: { ticket: AdminTicket; onChange: (t:
 
       <p className="whitespace-pre-wrap break-words rounded-lg bg-muted/50 p-3 text-sm">{ticket.description}</p>
 
+      {ticket.rating && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-muted-foreground">The user rated the answer</span>
+            <Stars score={ticket.rating.score} />
+          </div>
+          {ticket.rating.comment && <p className="m-0 mt-1.5 whitespace-pre-wrap break-words">{ticket.rating.comment}</p>}
+        </div>
+      )}
+
       <Attachments ticket={ticket} />
 
       {ticket.replies.length > 0 && (
@@ -306,6 +335,7 @@ export function SupportTickets() {
 
   const counts = data?.counts ?? { open: 0, answered: 0, closed: 0 }
   const total = counts.open + counts.answered + counts.closed
+  const ratings = data?.ratings
 
   if (axios.isAxiosError(error) && error.response?.status === 403) {
     return (
@@ -326,11 +356,22 @@ export function SupportTickets() {
         description="Help requests sent from the support chat. A reply is mailed to the user and shown under My tickets in their chat."
       />
 
-      <StatGrid className="mb-6">
+      <StatGrid className="mb-6 lg:grid-cols-5">
         <Stat label="All tickets" value={total} icon={LifeBuoy} loading={!data} />
         <Stat label="Open" value={counts.open} loading={!data} />
         <Stat label="Answered" value={counts.answered} icon={CheckCircle2} loading={!data} />
         <Stat label="Closed" value={counts.closed} loading={!data} />
+        <Stat
+          label="Satisfaction"
+          icon={Star}
+          loading={!data}
+          value={ratings?.tickets.average != null ? `${ratings.tickets.average}/5` : "—"}
+          hint={
+            ratings
+              ? `${ratings.tickets.count} answer${ratings.tickets.count === 1 ? "" : "s"} rated · chats ${ratings.chat.average != null ? `${ratings.chat.average}/5 (${ratings.chat.count})` : "not rated yet"}`
+              : undefined
+          }
+        />
       </StatGrid>
 
       <Section flush>
@@ -365,6 +406,7 @@ export function SupportTickets() {
                   <TableHead>From</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Rating</TableHead>
                   <TableHead className="pr-4 text-right">Created</TableHead>
                 </TableRow>
               </TableHeader>
@@ -385,6 +427,7 @@ export function SupportTickets() {
                       <TableCell>
                         <Pill tone={s.tone}>{s.label}</Pill>
                       </TableCell>
+                      <TableCell>{t.rating ? <Stars score={t.rating.score} /> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
                       <TableCell className="pr-4 text-right text-xs text-muted-foreground">{when(t.created_at)}</TableCell>
                     </TableRow>
                   )
