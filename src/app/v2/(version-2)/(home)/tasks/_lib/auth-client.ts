@@ -25,6 +25,10 @@ export const authClient = createAuthClient({
   baseURL: getBaseURL(),
   basePath: authBasePath,
   fetchOptions: { credentials: "include" },
+  // The session comes from the AirSend sign-in and is read once per visit. Don't ask the backend again every time the
+  // tab regains focus: an expired or revoked session still shows up as a 401 on the next API call (`handleUnauthorized`)
+  // or as a closed WebSocket, and both re-open it.
+  sessionOptions: { refetchOnWindowFocus: false },
   plugins: [
     anonymousClient(),
     lastLoginMethodClient(),

@@ -6,15 +6,13 @@ import { handleUnauthorized, isUnauthorizedError } from "@tasks/_lib/http-error"
 import type Workspace from "@tasks/_types/workspace";
 
 export const Route = createFileRoute("/_layout/_authenticated/dashboard/")({
-  beforeLoad: async () => {
+  beforeLoad: async ({ context }) => {
     let workspaces: Workspace[];
     let invitations: Awaited<ReturnType<typeof getPendingInvitations>>;
-    let session: Awaited<ReturnType<typeof authClient.getSession>>;
     try {
-      [workspaces, invitations, session] = await Promise.all([
+      [workspaces, invitations] = await Promise.all([
         getWorkspaces(),
         getPendingInvitations(),
-        authClient.getSession(),
       ]);
     } catch (error) {
       if (isUnauthorizedError(error)) {
@@ -28,7 +26,8 @@ export const Route = createFileRoute("/_layout/_authenticated/dashboard/")({
       throw redirect({ to: "/invitations" });
     }
 
-    const activeWorkspaceId = session?.data?.session?.activeOrganizationId;
+    // The session the authenticated layout already holds; no second get-session request.
+    const activeWorkspaceId = context.session?.session?.activeOrganizationId;
 
     if (workspaces && workspaces.length > 0) {
       if (
