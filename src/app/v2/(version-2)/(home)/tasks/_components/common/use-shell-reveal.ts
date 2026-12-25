@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { hasRestoredData } from "../../_lib/query-restore-state";
 
 const REVEAL_TIMEOUT_MS = 1200;
 
@@ -19,7 +20,8 @@ export function useShellReveal(isWaiting: boolean, isWorkspaceReady: boolean) {
     const check = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (queryClient.isFetching() === 0) setIsReady(true);
+        // A return visit shows the stored data at once; its refresh doesn't hold the shell back.
+        if (queryClient.isFetching() === 0 || hasRestoredData()) setIsReady(true);
       });
     };
     const unsubscribe = queryClient.getQueryCache().subscribe(check);
