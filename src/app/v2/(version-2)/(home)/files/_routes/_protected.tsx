@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { FilesForbiddenError, getSession, ORG_ONLY_MESSAGE } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { FilesForbiddenError, loadSession, ORG_ONLY_MESSAGE } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { OrgAccessDenied } from "@/app/v2/(version-2)/(home)/files/_components/org-access-denied";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
@@ -8,8 +8,9 @@ import { withFilesBasePath } from "@/app/v2/(version-2)/(home)/files/_lib/base-p
 export const Route = createFileRoute("/_protected")({
 	beforeLoad: async ({ location }) => {
 		// The backend answers from the AirSend access_token cookie. It throws FilesForbiddenError on 403 and an Error when
-		// it cannot be reached; both are shown by the route's errorComponent.
-		const session = await getSession();
+		// it cannot be reached; both are shown by the route's errorComponent. This runs on every navigation (and on hover
+		// preloads): the page load's answer is reused, so a click never waits for get-session.
+		const session = await loadSession();
 
 		if (!session?.user) {
 			// No Nimbus sign-in here: AirSend owns identity, so send the user to AirSend's own login.

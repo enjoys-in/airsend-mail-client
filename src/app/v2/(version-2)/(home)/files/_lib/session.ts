@@ -93,7 +93,25 @@ function setCacheScope(session: Session | null) {
  * Fetches the session. Resolves `null` when signed out (401); throws `FilesForbiddenError` on 403, `ServiceUnavailableError`
  * when the backend cannot be reached, and a plain Error for any other failure.
  */
-export async function getSession(): Promise<Session | null> {
+export function getSession(): Promise<Session | null> {
+	// One request at a time: callers that ask while one is running share its answer.
+	if (!inFlight) inFlight = requestSession().finally(() => (inFlight = null));
+	return inFlight;
+}
+
+let inFlight: Promise<Session | null> | null = null;
+
+/**
+ * The session for this page load: the last live answer when there is one, else a fetch (shared with any running one).
+ * The access check runs on every navigation, so it reads this instead of asking the backend again on each click. The
+ * answer is renewed by useSession's refetch (window focus, storage changes) and dropped by a refusal or a sign-out, after
+ * which the next check fetches again (that is also how Retry works).
+ */
+export function loadSession(): Promise<Session | null> {
+	return liveSession ? Promise.resolve(liveSession.session) : getSession();
+}
+
+async function requestSession(): Promise<Session | null> {
 	const response = await serviceFetch(`${env.VITE_BACKEND_URL}/api/auth/get-session`, { credentials: "include" });
 	if (!response.ok) setCacheScope(null);
 	if (response.status === 401) return null;
@@ -115,13 +133,16 @@ export function useSession() {
 	const { data, isPending, error, refetch } = useQuery({
 		queryKey: SESSION_QUERY_KEY,
 		queryFn: getSession,
-		// The access check (beforeLoad) has just fetched it live: start from that answer, so the role and organization show
-		// at once; it is refetched as before (15s / focus).
+		// The access check has just fetched it live: start from that answer, so the role and organization show at once.
 		initialData: () => liveSession?.session,
 		initialDataUpdatedAt: () => liveSession?.at,
-		// Short on purpose: a role change (published by airsend-api) is picked up on the next focus or within 15s.
+		// Fetched once per page load and shared by every screen: opening a page or a folder does not ask again. A role
+		// change (published by airsend-api) is picked up when the window gets focus again (if the answer is over 15s old),
+		// on Retry, and after storage is connected or the default changes (those invalidate this query).
 		staleTime: 15_000,
+		refetchOnMount: false,
 		refetchOnWindowFocus: true,
+		refetchOnReconnect: false,
 		retry: false,
 	});
 	return { data: data ?? null, isPending, error: error as Error | null, refetch };
