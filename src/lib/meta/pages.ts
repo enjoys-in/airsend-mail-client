@@ -158,6 +158,16 @@ export const PAGES = {
     priority: 0.7,
     changeFrequency: "monthly",
   },
+  "docs/files-storage": {
+    path: "/docs/files-storage",
+    title: "Files Storage & Bucket CORS — Airsend Docs",
+    description:
+      "How AirSend Files uploads large files in resumable chunks, and the CORS rules an S3-compatible bucket needs.",
+    keywords: ["s3 bucket cors", "resumable uploads"],
+    label: "Docs · Files",
+    priority: 0.6,
+    changeFrequency: "monthly",
+  },
   "docs/sending-emails": {
     path: "/docs/sending-emails",
     title: "Sending Emails — Airsend Docs",

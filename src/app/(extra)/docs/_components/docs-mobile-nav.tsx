@@ -24,6 +24,7 @@ import {
   Video,
   Bot,
   Workflow,
+  HardDrive,
 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +49,7 @@ const DOC_ITEMS = [
   { title: "Calendar", href: "/docs/calendar", icon: <Calendar className="h-4 w-4" /> },
   { title: "Logs", href: "/docs/logs", icon: <ScrollText className="h-4 w-4" /> },
   { title: "Error Messages", href: "/docs/error-messages", icon: <AlertTriangle className="h-4 w-4" /> },
+  { title: "Files Storage", href: "/docs/files-storage", icon: <HardDrive className="h-4 w-4" /> },
   { title: "IMAP & SMTP Setup", href: "/docs/imap-smtp", icon: <MonitorSmartphone className="h-4 w-4" /> },
   { title: "SMTP Response Codes", href: "/docs/smtp-codes", icon: <Server className="h-4 w-4" /> },
 ];

@@ -43,6 +43,7 @@ import { UserLogout } from "@/components/server-actions/logout-user"
 import { API } from "@/lib/api/handler"
 import { airsendDB } from "@/db"
 import { broadcastLogout, wipeDeviceDataWithin } from "@/lib/auth-sync"
+import { uploadManager } from "@/lib/upload/queue"
 
 export function NavUserV2() {
   const { isMobile } = useSidebar()
@@ -131,6 +132,10 @@ export function NavUserV2() {
    * shared computer. A full page load leaves nothing of the account in memory.
    */
   const handleLogout = async (clearDevice = false) => {
+    // Uploads still running: Continue in background (kept on this device, offered again after signing in) / Discard / Stay.
+    const choice = await uploadManager.confirmLeave(clearDevice ? "clear" : "signout")
+    if (choice === "stay") return
+    if (choice === "discard" || clearDevice) await uploadManager.wipe()
     const { data } = await API.handleLogout()
     if (data.success) {
       await UserLogout()

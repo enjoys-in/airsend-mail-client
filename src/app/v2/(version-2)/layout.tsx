@@ -23,6 +23,7 @@ import { AccessDenied } from "./_components/access-denied";
 import { PhoneProvider } from "./(home)/workspace/phone/_lib/phone-context";
 import MeetingWaitingRoom from "./(home)/workspace/_components/MeetingWaitingRoom";
 import PresenceSync from "./(home)/workspace/_components/PresenceSync";
+import UploadCenter from "@/components/uploads/UploadCenter";
 
 // NOTE: this must be a layout (not a template). A template remounts on every
 // navigation, which disconnected the socket, re-fetched the user/settings and
@@ -106,6 +107,8 @@ function MainLayout({ children }: { children: ReactNode }) {
           <MeetingWaitingRoom enabled={canAccessWorkspace} />
           <PresenceSync enabled={canAccessWorkspace} />
           <SentMailToast />
+          {/* Every upload of the app (Files, workspace): here, outside the pages, so navigating never stops one. */}
+          <UploadCenter email={email} />
         </Suspense>
       </CalendarProvider>
     </SocketContextProvider>

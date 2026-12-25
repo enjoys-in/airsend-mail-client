@@ -25,6 +25,7 @@ import {
   Bot,
   Workflow,
   Sparkles,
+  HardDrive,
 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -186,6 +187,15 @@ const DOCS_NAV_ITEMS: NavItem[] = [
     children: [
       { title: "Common Errors", href: "/docs/error-messages#common-errors" },
       { title: "Bounce Types", href: "/docs/error-messages#bounce-types" },
+    ],
+  },
+  {
+    title: "Files Storage",
+    href: "/docs/files-storage",
+    icon: <HardDrive className="h-4 w-4" />,
+    children: [
+      { title: "Resumable Uploads", href: "/docs/files-storage#uploads" },
+      { title: "Bucket CORS", href: "/docs/files-storage#bucket-cors" },
     ],
   },
   {
