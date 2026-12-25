@@ -9,6 +9,8 @@ interface DriveProviderState {
 	accounts: LimitedAccessAccount[] | null;
 	error: Error | null;
 	isLoading: boolean;
+	/** The storage list is being fetched (what is shown may be the stored copy). */
+	isFetchingAccounts: boolean;
 	refreshUser: () => Promise<void>;
 	refreshAccounts: () => Promise<void>;
 }
@@ -24,6 +26,7 @@ export function UserInfoProvider({ children }: { children: React.ReactNode }) {
 		data: accounts,
 		error: accountsError,
 		isLoading: isAccountsLoading,
+		isFetching: isFetchingAccounts,
 		refetch: refetchAccounts,
 	} = useAccounts();
 
@@ -33,6 +36,7 @@ export function UserInfoProvider({ children }: { children: React.ReactNode }) {
 			accounts: accounts || null,
 			error: (userError || accountsError) as Error | null,
 			isLoading: isUserLoading || isAccountsLoading,
+			isFetchingAccounts,
 			refreshUser: async () => {
 				await refetchUser();
 			},
@@ -40,7 +44,17 @@ export function UserInfoProvider({ children }: { children: React.ReactNode }) {
 				await refetchAccounts();
 			},
 		}),
-		[user, accounts, userError, accountsError, isUserLoading, isAccountsLoading, refetchUser, refetchAccounts]
+		[
+			user,
+			accounts,
+			userError,
+			accountsError,
+			isUserLoading,
+			isAccountsLoading,
+			isFetchingAccounts,
+			refetchUser,
+			refetchAccounts,
+		]
 	);
 
 	return <DriveProviderContext.Provider value={value}>{children}</DriveProviderContext.Provider>;
