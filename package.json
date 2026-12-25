@@ -4,9 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 9500",
-    "build": "npm run tasks:css && npm run files:css && next build && npm run cache",
+    "build": "npm run tasks:css && next build && npm run cache",
     "tasks:css": "node scripts/build-tasks-css.mjs",
-    "files:css": "node scripts/build-files-css.mjs",
     "start": "next start -p 9500",
     "cache": "npx workbox-cli generateSW workbox-config.js",
     "lint": "eslint ."

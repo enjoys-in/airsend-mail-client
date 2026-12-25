@@ -1,15 +1,15 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Organization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { Badge } from "@/app/v2/(version-2)/(home)/files/_components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 
 const ROLE_LABEL: Record<Organization["role"], string> = { owner: "Owner", admin: "Admin", member: "Member" };
 
 // Storage belongs to the organization, so settings show whose storage this is and what the signed-in user may do with it.
 export function OrganizationSection({ organization }: { organization: Organization | null }) {
 	return (
-		<Card id="organization" className="py-6">
+		<Card id="organization" className="rounded-xl border-border/60 shadow-none">
 			<CardHeader>
-				<CardTitle>Organization</CardTitle>
+				<CardTitle className="text-base font-semibold">Organization</CardTitle>
 				<CardDescription>Files are stored with your organization&apos;s own storage keys</CardDescription>
 			</CardHeader>
 			<CardContent className="flex items-center justify-between gap-4">

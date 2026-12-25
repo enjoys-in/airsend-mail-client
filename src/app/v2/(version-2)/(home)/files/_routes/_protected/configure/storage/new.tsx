@@ -1,9 +1,9 @@
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Card, CardContent } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
-import { Skeleton } from "@/app/v2/(version-2)/(home)/files/_components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 
 export const Route = createFileRoute("/_protected/configure/storage/new")({
@@ -19,8 +19,8 @@ function NewStorageLayout() {
 	if (canManageStorage) return <Outlet />;
 
 	return (
-		<Card className="py-10">
-			<CardContent className="flex flex-col items-center gap-4 text-center">
+		<Card className="rounded-xl border-border/60 shadow-none">
+			<CardContent className="flex flex-col items-center gap-4 py-10 text-center">
 				<Lock className="text-muted-foreground h-12 w-12" />
 				<div className="space-y-1">
 					<h2 className="text-lg font-semibold">Only an owner or admin can add storage</h2>

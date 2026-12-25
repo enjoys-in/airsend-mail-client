@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
 
 interface FieldErrorProps extends ComponentProps<"span"> {
 	error?: string;

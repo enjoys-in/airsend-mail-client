@@ -3,9 +3,9 @@ import { ArrowLeft } from "lucide-react";
 
 import { S3Icon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
 import { S3AccountForm } from "@/app/v2/(version-2)/(home)/files/_components/settings/s3-account-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_S3_SERVICE, S3_SERVICES, getS3Service, isS3ServiceId, type S3ServiceId } from "@/app/v2/(version-2)/(home)/files/_lib/s3-services";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
 
 type S3Search = { service?: S3ServiceId };
 
@@ -57,9 +57,9 @@ function ConnectS3() {
 				))}
 			</div>
 
-			<Card className="py-6">
+			<Card className="rounded-xl border-border/60 shadow-none">
 				<CardHeader>
-					<CardTitle>{service.label}</CardTitle>
+					<CardTitle className="text-base font-semibold">{service.label}</CardTitle>
 					<CardDescription>{service.description}</CardDescription>
 				</CardHeader>
 				<CardContent>

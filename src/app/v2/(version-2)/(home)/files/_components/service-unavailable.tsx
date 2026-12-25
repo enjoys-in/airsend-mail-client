@@ -1,6 +1,6 @@
 import { RefreshCw, ServerCrash } from "lucide-react";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type ServiceUnavailableProps = {
 	onRetry?: () => void;

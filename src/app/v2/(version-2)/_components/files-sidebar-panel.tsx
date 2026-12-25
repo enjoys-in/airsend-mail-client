@@ -6,11 +6,12 @@ import {
   useFilesSidebarReady,
 } from "../(home)/files/_lib/sidebar-slot";
 
-/** Secondary panel for /v2/files: Nimbus's sidebar renders into it (see hosted-app-sidebar.tsx). */
+/** Secondary panel for /v2/files: the Files sidebar renders into it (see hosted-app-sidebar.tsx). It uses the app's own
+ * stylesheet, so the slot needs no scoping class. */
 export function FilesSidebarPanel() {
   return (
     <HostedAppSidebar
-      rootClass="nimbus-root"
+      rootClass=""
       setSlot={setFilesSidebarSlot}
       useReady={useFilesSidebarReady}
     />

@@ -1,7 +1,7 @@
 import { CheckCircle, Loader2, XCircle } from "lucide-react";
-import { Progress } from "@/app/v2/(version-2)/(home)/files/_components/ui/progress";
+import { Progress } from "@/components/ui/progress";
 import { useEffect, useState } from "react";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
 
 interface DownloadProgressProps {
 	isDownloading: boolean;

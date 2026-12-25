@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 
 import { S3Icon, TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { S3_SERVICES } from "@/app/v2/(version-2)/(home)/files/_lib/s3-services";
 
 export const Route = createFileRoute("/_protected/configure/storage/new/")({
@@ -20,9 +20,9 @@ function ChooseStorageKind() {
 				<p className="text-muted-foreground text-sm">Choose where your organization&apos;s files are kept.</p>
 			</div>
 
-			<Card className="py-6">
+			<Card className="rounded-xl border-border/60 shadow-none">
 				<CardHeader>
-					<CardTitle className="flex items-center gap-2">
+					<CardTitle className="flex items-center gap-2 text-base font-semibold">
 						<S3Icon className="h-5 w-5" />
 						S3-compatible storage
 					</CardTitle>
@@ -41,9 +41,9 @@ function ChooseStorageKind() {
 				</CardContent>
 			</Card>
 
-			<Card className="py-6">
+			<Card className="rounded-xl border-border/60 shadow-none">
 				<CardHeader>
-					<CardTitle className="flex items-center gap-2">
+					<CardTitle className="flex items-center gap-2 text-base font-semibold">
 						<TelegramIcon className="h-5 w-5" />
 						Telegram
 					</CardTitle>

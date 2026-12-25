@@ -1,7 +1,7 @@
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { LoadingStatePage } from "@/app/v2/(version-2)/(home)/files/_components/loading-state-page";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { HardDrive, Plus } from "lucide-react";
 

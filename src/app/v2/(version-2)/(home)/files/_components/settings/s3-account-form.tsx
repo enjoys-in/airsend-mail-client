@@ -1,11 +1,11 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/v2/(version-2)/(home)/files/_components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AWS_REGIONS, createS3AccountSchema, type CreateS3AccountSchema } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/ui/field-error";
+import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Label } from "@/app/v2/(version-2)/(home)/files/_components/ui/label";
-import { Input } from "@/app/v2/(version-2)/(home)/files/_components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
 import { useCreateS3Account } from "@/app/v2/(version-2)/(home)/files/_hooks/useCreateAccount";
 import { useState } from "react";

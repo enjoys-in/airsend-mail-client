@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
 import { TelegramAccountForm } from "@/app/v2/(version-2)/(home)/files/_components/settings/telegram-account-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const Route = createFileRoute("/_protected/configure/storage/new/telegram")({
 	component: ConnectTelegram,
@@ -31,9 +31,9 @@ function ConnectTelegram() {
 				</p>
 			</div>
 
-			<Card className="py-6">
+			<Card className="rounded-xl border-border/60 shadow-none">
 				<CardHeader>
-					<CardTitle>Bot and chat</CardTitle>
+					<CardTitle className="text-base font-semibold">Bot and chat</CardTitle>
 					<CardDescription>Create the bot with @BotFather, then add it as an admin of the chat or channel.</CardDescription>
 				</CardHeader>
 				<CardContent>

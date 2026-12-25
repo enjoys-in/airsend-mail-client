@@ -1,9 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, HardDrive, Minus, Plus } from "lucide-react";
 
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
-import { Skeleton } from "@/app/v2/(version-2)/(home)/files/_components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import { OrgAccessDenied } from "@/app/v2/(version-2)/(home)/files/_components/org-access-denied";
@@ -65,9 +65,9 @@ function StoragePage() {
 
 function AccessCard({ canManage, role }: { canManage: boolean; role?: string }) {
 	return (
-		<Card className="py-6">
+		<Card className="rounded-xl border-border/60 shadow-none">
 			<CardHeader>
-				<CardTitle>{canManage ? "You manage this organization's storage" : "You use this organization's storage"}</CardTitle>
+				<CardTitle className="text-base font-semibold">{canManage ? "You manage this organization's storage" : "You use this organization's storage"}</CardTitle>
 				<CardDescription>
 					{canManage
 						? `As ${role === "owner" ? "the owner" : "an admin"}, you decide where everyone's files are kept.`
@@ -94,8 +94,8 @@ function AccessCard({ canManage, role }: { canManage: boolean; role?: string }) 
 
 function EmptyStorage({ canManage }: { canManage: boolean }) {
 	return (
-		<Card className="py-10">
-			<CardContent className="flex flex-col items-center gap-4 text-center">
+		<Card className="rounded-xl border-border/60 shadow-none">
+			<CardContent className="flex flex-col items-center gap-4 py-10 text-center">
 				<HardDrive className="text-muted-foreground h-12 w-12" />
 				{canManage ? (
 					<>

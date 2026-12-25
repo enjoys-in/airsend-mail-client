@@ -1,7 +1,7 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Profile from "@/app/v2/(version-2)/(home)/files/_components/user-profile";
-import { Label } from "@/app/v2/(version-2)/(home)/files/_components/ui/label";
-import { Input } from "@/app/v2/(version-2)/(home)/files/_components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 interface ProfileSectionProps {
 	name: string;
@@ -12,9 +12,9 @@ interface ProfileSectionProps {
 // The name, email and avatar belong to the AirSend account, so they are shown here but edited in AirSend.
 export function ProfileSection({ name, email, previewUrl }: ProfileSectionProps) {
 	return (
-		<Card id="profile" className="py-6">
+		<Card id="profile" className="rounded-xl border-border/60 shadow-none">
 			<CardHeader>
-				<CardTitle>Profile Information</CardTitle>
+				<CardTitle className="text-base font-semibold">Profile Information</CardTitle>
 				<CardDescription>Your profile is managed by AirSend</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-6">

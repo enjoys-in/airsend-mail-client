@@ -2,7 +2,7 @@ import { Loader2 } from "lucide-react";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import { useEffect } from "react";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 interface LoadingStatePageProps {

@@ -1,6 +1,6 @@
 import { ArrowLeft, Building2, Lock, RefreshCw, ServerCog, ShieldAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+import { Button } from "@/components/ui/button";
 import type { FilesAccessReason } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 
 type OrgAccessDeniedProps = {

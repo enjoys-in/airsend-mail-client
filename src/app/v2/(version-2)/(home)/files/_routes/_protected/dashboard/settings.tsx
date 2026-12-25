@@ -2,8 +2,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { HardDrive } from "lucide-react";
 
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 
 import { OrganizationSection } from "@/app/v2/(version-2)/(home)/files/_components/settings/organization-section";
@@ -21,14 +21,14 @@ function SettingsPage() {
 	return (
 		<div className="flex flex-1 flex-col">
 			<SettingsHeader />
-			<div className="container mx-auto w-200 flex-1 space-y-6 p-6">
+			<div className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-4 md:p-6">
 				<ProfileSection name={user?.name || ""} email={user?.email || ""} previewUrl={user?.image || null} />
 
 				<OrganizationSection organization={organization} />
 
-				<Card className="py-6">
+				<Card className="rounded-xl border-border/60 shadow-none">
 					<CardHeader>
-						<CardTitle>Organization storage</CardTitle>
+						<CardTitle className="text-base font-semibold">Organization storage</CardTitle>
 						<CardDescription>
 							{canManageStorage
 								? "Connect, rename or remove where your organization keeps its files."

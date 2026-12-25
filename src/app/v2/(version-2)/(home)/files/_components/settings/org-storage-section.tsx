@@ -1,15 +1,15 @@
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/app/v2/(version-2)/(home)/files/_components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/app/v2/(version-2)/(home)/files/_components/ui/table";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AlertCircle, Check, Edit, Loader2, Plus, X } from "lucide-react";
 import { nicknameSchema, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { Input } from "@/app/v2/(version-2)/(home)/files/_components/ui/input";
-import { Badge } from "@/app/v2/(version-2)/(home)/files/_components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
 
 interface OrgStorageSectionProps {
 	accounts: LimitedAccessAccount[] | null;
@@ -211,9 +211,9 @@ export function OrgStorageSection({
 	};
 
 	return (
-		<Card id="accounts" className="py-6">
+		<Card id="accounts" className="rounded-xl border-border/60 shadow-none">
 			<CardHeader>
-				<CardTitle>Organization storage</CardTitle>
+				<CardTitle className="text-base font-semibold">Organization storage</CardTitle>
 				<CardDescription>
 					{canManage
 						? "The S3-compatible buckets and Telegram chats your organization stores files in"
