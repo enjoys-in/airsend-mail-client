@@ -15,8 +15,11 @@ export interface ShareLink {
 	createdAt: string;
 	expiresAt: string | null;
 	downloadCount: number;
-	/** Absolute public download link. */
+	/** Absolute public link (a file's download, a folder's listing). */
 	url: string;
+	/** A newer service: what is shared, and whether the link asks for a password. */
+	type?: "file" | "folder";
+	passwordProtected?: boolean;
 }
 
 export interface ShareUser {
@@ -29,6 +32,19 @@ export interface ShareUser {
 	sharedBy: string;
 	sharedWith: string;
 	createdAt: string;
+	/** A newer service: Viewer or Editor (recorded and shown; org members reach the storage anyway). */
+	role?: ShareRole;
+	type?: "file" | "folder";
+}
+
+export type ShareRole = "viewer" | "editor";
+
+/** GET /api/shares/access (a newer service): who can open an item. */
+export interface ShareAccess {
+	general: "anyone_with_link" | "organization";
+	organization?: { id: string; name: string };
+	links: ShareLink[];
+	people: ShareUser[];
 }
 
 export type SharedWithMe = ShareUser & { providerId?: string; accountId?: string };
@@ -58,15 +74,24 @@ export function useShareLinks(fileId: string, enabled: boolean) {
 	const { clientPromise, target, ready } = useTarget(fileId);
 	const key = ["shareLinks", target.accountId, fileId];
 	const qc = useQueryClient();
+	const refreshAccess = () => void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
 	const list = useQuery({
 		queryKey: key,
 		queryFn: () => call<ShareLink[]>(clientPromise, c => c.api.shares.links.$get({ query: target })),
 		enabled: enabled && ready,
 	});
-	const refresh = () => void qc.invalidateQueries({ queryKey: key });
+	const refresh = () => {
+		void qc.invalidateQueries({ queryKey: key });
+		refreshAccess();
+	};
 	const create = useMutation({
-		mutationFn: (expiresInDays: number | null) =>
-			call<ShareLink>(clientPromise, c => c.api.shares.links.$post({ json: { ...target, expiresInDays } })),
+		/** Days until it expires (null: never), or (a newer service) an exact expiry and a password. */
+		mutationFn: (options: number | null | { expiresInDays?: number | null; expiresAt?: string | null; password?: string | null }) =>
+			call<ShareLink>(clientPromise, c =>
+				c.api.shares.links.$post({
+					json: { ...target, ...(options !== null && typeof options === "object" ? options : { expiresInDays: options }) },
+				})
+			),
 		onSuccess: refresh,
 		onError: fail,
 	});
@@ -82,15 +107,22 @@ export function useSharePeople(fileId: string, enabled: boolean) {
 	const { clientPromise, target, ready } = useTarget(fileId);
 	const key = ["shareUsers", target.accountId, fileId];
 	const qc = useQueryClient();
+	const refreshAccess = () => void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
 	const list = useQuery({
 		queryKey: key,
 		queryFn: () => call<ShareUser[]>(clientPromise, c => c.api.shares.users.$get({ query: target })),
 		enabled: enabled && ready,
 	});
-	const refresh = () => void qc.invalidateQueries({ queryKey: key });
+	const refresh = () => {
+		void qc.invalidateQueries({ queryKey: key });
+		refreshAccess();
+	};
 	const share = useMutation({
-		mutationFn: (emails: string[]) =>
-			call<ShareUser[]>(clientPromise, c => c.api.shares.users.$post({ json: { ...target, emails } })),
+		/** The emails, and (a newer service) the role they get. */
+		mutationFn: (people: string[] | { emails: string[]; role?: ShareRole }) =>
+			call<ShareUser[]>(clientPromise, c =>
+				c.api.shares.users.$post({ json: { ...target, ...(Array.isArray(people) ? { emails: people } : people) } })
+			),
 		onSuccess: refresh,
 		onError: fail,
 	});
@@ -142,4 +174,54 @@ export function saveBlob(blob: Blob, name: string) {
 	a.click();
 	a.remove();
 	URL.revokeObjectURL(url);
+}
+
+/** Not on this service (404): the share dialog falls back to the links and people lists. */
+export class AccessUnsupported extends Error {}
+
+/** Who can open an item: General access, the active links and the people. Null on an older service. */
+export function useShareAccess(fileId: string, enabled: boolean) {
+	const { clientPromise, target, ready } = useTarget(fileId);
+	return useQuery({
+		queryKey: ["shareAccess", target.accountId, fileId],
+		queryFn: async () => {
+			const client: Client = await clientPromise;
+			const res: Response = await client.api.shares.access.$get({ query: target });
+			if (res.status === 404 || res.status === 405) throw new AccessUnsupported();
+			if (!res.ok) throw new Error(`Request failed (${res.status})`);
+			return (await res.json()) as ShareAccess;
+		},
+		enabled: enabled && ready,
+		retry: (count, error) => !(error instanceof AccessUnsupported) && count < 2,
+	});
+}
+
+/** Changes a link: expiry and password (null removes it, left out keeps it). A newer service only. */
+export function useUpdateShareLink(fileId: string) {
+	const { clientPromise, target } = useTarget(fileId);
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: ({ id, ...json }: { id: string; expiresAt?: string | null; password?: string | null }) =>
+			call<ShareLink>(clientPromise, c => c.api.shares.links[":id"].$patch({ param: { id }, json })),
+		onSuccess: () => {
+			void qc.invalidateQueries({ queryKey: ["shareLinks", target.accountId, fileId] });
+			void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
+		},
+		onError: fail,
+	});
+}
+
+/** Changes a person's role. A newer service only. */
+export function useUpdateShareRole(fileId: string) {
+	const { clientPromise, target } = useTarget(fileId);
+	const qc = useQueryClient();
+	return useMutation({
+		mutationFn: ({ id, role }: { id: string; role: ShareRole }) =>
+			call<ShareUser>(clientPromise, c => c.api.shares.users[":id"].$patch({ param: { id }, json: { role } })),
+		onSuccess: () => {
+			void qc.invalidateQueries({ queryKey: ["shareUsers", target.accountId, fileId] });
+			void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
+		},
+		onError: fail,
+	});
 }

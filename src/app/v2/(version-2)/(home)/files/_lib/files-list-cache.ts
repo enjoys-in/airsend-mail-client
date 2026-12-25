@@ -21,6 +21,11 @@ configureNamespace("files:tags", { maxEntries: 50, maxBytes: 1024 * 1024 });
 configureNamespace("files:accounts", { maxEntries: 20, maxBytes: 256 * 1024 });
 configureNamespace("files:shared-with-me", { maxEntries: 20, maxBytes: 1024 * 1024 });
 configureNamespace("files:providers", { maxEntries: 10, maxBytes: 16 * 1024 });
+configureNamespace("files:trash", { maxEntries: 50, maxBytes: 1024 * 1024 });
+configureNamespace("files:recent", { maxEntries: 50, maxBytes: 1024 * 1024 });
+configureNamespace("files:opened", { maxEntries: 50, maxBytes: 512 * 1024 });
+configureNamespace("files:gallery", { maxEntries: 20, maxBytes: 2 * 1024 * 1024 });
+configureNamespace("files:starred", { maxEntries: 50, maxBytes: 512 * 1024 });
 
 export interface PersistTarget {
 	ns: FilesCacheNamespace;

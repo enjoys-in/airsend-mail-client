@@ -13,7 +13,12 @@ export type FilesCacheNamespace =
 	| "files:accounts"
 	| "files:shared-with-me"
 	| "files:providers"
-	| "files:tg-chats";
+	| "files:tg-chats"
+	| "files:trash"
+	| "files:recent"
+	| "files:opened"
+	| "files:gallery"
+	| "files:starred";
 
 /** Kinds whose parts start with the provider and storage account. */
 export const FILES_ACCOUNT_NAMESPACES: readonly FilesCacheNamespace[] = [
@@ -22,6 +27,11 @@ export const FILES_ACCOUNT_NAMESPACES: readonly FilesCacheNamespace[] = [
 	"files:drive-info",
 	"files:pinned",
 	"files:tags",
+	"files:trash",
+	"files:recent",
+	"files:opened",
+	"files:gallery",
+	"files:starred",
 ];
 
 export interface FilesScope {
