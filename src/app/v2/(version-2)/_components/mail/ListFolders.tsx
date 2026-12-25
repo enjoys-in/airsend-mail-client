@@ -22,6 +22,7 @@ import { useAppSelector } from "@/store/hooks";
 import { usePathname, useRouter } from "next/navigation";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
+import { sortById } from "@/lib/mail/mailbox-rows";
 
 export function ListFolders() {
     const [hoveredPath, setHoveredPath] = useState<string | null>(null);
@@ -77,9 +78,11 @@ export function ListFolders() {
         try {
             const result = await syncFolderLabels(accountEmail);
             if (!result) return;
-            setAllMailbox(result.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]);
-            setAllLabels(result.filter((item: any) => item.type === MailLablesType.LABEL) as any[]);
-            setAllFolders(result.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]);
+            // By id, as stored: the API answers by title
+            const rows = sortById(result);
+            setAllMailbox(rows.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]);
+            setAllLabels(rows.filter((item: any) => item.type === MailLablesType.LABEL) as any[]);
+            setAllFolders(rows.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]);
         } catch (error) { }
     };
     // Live view of the mailboxes table: counts written by the EventBridge
@@ -89,7 +92,7 @@ export function ListFolders() {
     const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email) ?? null;
     const cachedMailboxes = useLiveQuery(async () => {
         if (!accountEmail || !(await claimMailboxesFor(accountEmail))) return undefined;
-        return db.mailboxes.toArray();
+        return sortById(await db.mailboxes.toArray());
     }, [accountEmail]);
     const initialSyncRef = useRef(false);
     const collectionsLoadedRef = useRef(false);

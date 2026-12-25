@@ -5,6 +5,7 @@ import { useMailStore } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
 import { syncFolderLabels } from "@/db/mailbox-sync"
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface"
+import { sortById } from "@/lib/mail/mailbox-rows"
 import type { RuleActionType, RuleField } from "@/lib/types/mail-rules"
 
 /** The condition fields the mail server evaluates. */
@@ -51,8 +52,10 @@ export function useRuleTargets() {
     if (!email || (mailboxes?.length && userFolders && userLabels)) return
     let cancelled = false
     void syncFolderLabels(email)
-      .then((result) => {
-        if (cancelled || !result) return
+      .then((answer) => {
+        if (cancelled || !answer) return
+        // By id, as the sidebar shows them (the API answers by title)
+        const result = sortById(answer)
         const store = useMailStore.getState()
         store.setAllMailbox(result.filter((item) => item.type === MailLablesType.MAILBOX))
         store.setAllLabels(result.filter((item) => item.type === MailLablesType.LABEL))

@@ -45,6 +45,7 @@ import { claimMailboxesFor, syncFolderLabels } from "@/db/mailbox-sync";
 import { useAppSelector } from "@/store/hooks";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 import { NextMeetingCard } from "./NextMeetingCard";
+import { sortById } from "@/lib/mail/mailbox-rows";
 
 // Well-known folder icons
 const folderIconMap: Record<string, React.ElementType> = {
@@ -88,11 +89,14 @@ export function MobileMailSidebar() {
 
     if (!accountEmail) return;
     // Only the signed-in account's stored list; the API is asked only when there is none
-    claimMailboxesFor(accountEmail).then((ok) => (ok ? airsendDB.getAllItems("mailboxes") : [])).then((data) => {
+    claimMailboxesFor(accountEmail).then((ok) => (ok ? airsendDB.getAllItems("mailboxes") : [])).then((stored) => {
+      // By id, the order the folders were created in (the API answers by title)
+      const data = sortById(stored);
       if (!data || data.length === 0) {
         syncFolderLabels(accountEmail)
-          .then((result) => {
-            if (!result) return;
+          .then((answer) => {
+            if (!answer) return;
+            const result = sortById(answer);
             setAllMailbox(result.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]);
             setAllLabels(result.filter((item: any) => item.type === MailLablesType.LABEL) as any[]);
             setAllFolders(result.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]);
