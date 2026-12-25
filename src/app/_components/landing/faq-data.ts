@@ -7,7 +7,11 @@ export interface FAQItem {
 export const faqs: FAQItem[] = [
   {
     question: "Can I use Airsend with Claude, ChatGPT or other AI assistants?",
-    answer: "Yes. Add https://calender.airsend.in/mcp as a custom connector in Claude, ChatGPT or any MCP-compatible assistant, sign in to Airsend and click Allow. The assistant can then read your calendar, schedule and update events, and check when teammates are free. Tools like Claude Code or Cursor can use a personal API key from Settings → AI connectors instead. You can remove an assistant's access at any time.",
+    answer: "Yes. Add https://calender.airsend.in/mcp as a custom connector in Claude, ChatGPT or any MCP-compatible assistant, sign in to Airsend and click Allow. The assistant can then read your calendar, schedule and update events, and check when teammates are free. Your mail can be connected too, from Settings → AI connectors, with the permissions you choose (read-only by default). Tools like Claude Code or Cursor can use a personal API key from the same page instead. You can remove an assistant's access at any time.",
+  },
+  {
+    question: "Where are my files stored?",
+    answer: "In storage your organization connects: an Amazon S3 or S3-compatible bucket, Google Drive, or a Telegram group or channel, each with your organization's own credentials. Files lets you upload whole folders with resumable uploads, preview and search your files, share them with people or by link with an optional expiry date and password, and restore anything you delete from Trash for 30 days.",
   },
   {
     question: "How do disposable mailboxes work?",

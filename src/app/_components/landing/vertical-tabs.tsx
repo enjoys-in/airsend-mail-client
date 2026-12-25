@@ -24,7 +24,7 @@ const VerticalTabs = () => {
           <Link href="/v2/files" className="p-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
             <FileText className="w-5 h-5 text-amber-400 mb-2" />
             <h3 className="font-semibold text-sm">Cloud Files</h3>
-            <p className="text-xs text-neutral-400 mt-1">Upload and organize documents</p>
+            <p className="text-xs text-neutral-400 mt-1">Upload, share and organize documents</p>
           </Link>
           <Link href="/v2/workspace" className="p-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
             <Layers className="w-5 h-5 text-indigo-400 mb-2" />

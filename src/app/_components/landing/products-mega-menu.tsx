@@ -50,7 +50,7 @@ export const PRODUCTS: ProductItem[] = [
     title: "Files & Cloud Storage",
     tag: "STORAGE",
     description:
-      "Upload and organize files, instant media previews, tagging, and secure sharing.",
+      "Upload and organize files, instant media previews, tagging, secure sharing, and bring-your-own storage.",
     route: "/v2/files",
     icon: FolderSync,
     iconBg: "bg-amber-500/10 border-amber-500/20",

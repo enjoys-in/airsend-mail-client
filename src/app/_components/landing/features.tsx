@@ -40,7 +40,7 @@ const SUITE_TABS = [
     title: "Cloud Files",
     tag: "STORAGE",
     heading: "Upload, preview, and share assets",
-    desc: "Upload files securely with fast multi-file queues, in-browser document previews, organized directory hierarchies, and shareable links.",
+    desc: "Upload files securely with fast multi-file queues, in-browser document previews, organized directory hierarchies, password-protected share links, and your own S3, Google Drive or Telegram storage.",
     route: "/v2/files",
     icon: FileText,
     badgeColor: "bg-amber-500/15 text-amber-400 border-amber-500/30",

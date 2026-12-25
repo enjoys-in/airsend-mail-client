@@ -62,7 +62,8 @@ const CORE_SUITE_PILLARS = [
       "Fast multi-file drag-and-drop upload with status verification",
       "Instant in-browser document, image, audio, and PDF previews",
       "Hierarchical folder trees, search by tag, and storage quotas",
-      "Pluggable storage backends (S3-compatible, Telegram, Local)",
+      "Bring your own storage: S3-compatible buckets, Google Drive or Telegram, per organization",
+      "Share links with expiry and passwords, resumable uploads, and a 30-day Trash",
     ],
   },
   {
@@ -174,7 +175,7 @@ const PLATFORM_CAPABILITIES = [
       { title: "Custom SMTP & IMAP Relay", desc: "Plug any client or server directly into our high-deliverability cluster." },
       { title: "Webhooks & Event Bridge", desc: "Real-time socket and HTTP webhooks for message events, delivery, and sync." },
       { title: "Disposable Burner Inboxes", desc: "Create instant temporary inboxes via API or UI for test suites and privacy." },
-      { title: "MCP Server for AI Assistants", desc: "Connect Claude, ChatGPT, Claude Code or Cursor to your calendar with secure sign-in or personal API keys." },
+      { title: "MCP Server for AI Assistants", desc: "Connect Claude, ChatGPT, Claude Code or Cursor to your mail and calendar with secure sign-in or personal API keys." },
     ],
   },
 ];
