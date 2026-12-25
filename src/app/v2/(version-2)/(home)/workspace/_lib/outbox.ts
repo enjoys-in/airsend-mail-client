@@ -391,6 +391,8 @@ export function createOutbox(set: SetState, get: GetState) {
             signal: controller.signal,
             onProgress: (p) => progress(row, p),
             onNote: (note) => patchUpload(row.id, { note }),
+            // Cancel in the upload panel: the same as Discard here (the message and its upload go).
+            onUserCancel: () => void discard(row.id),
           });
         });
       } catch (err) {

@@ -10,15 +10,10 @@
 // ============================================================================
 
 import { authHeaders } from "./api"
-import {
-  IDEMPOTENCY_HEADER,
-  idempotencySupported,
-  newIdempotencyKey,
-  parseRetryAfter,
-  runIdempotentUpload,
-  type UploadFailureKind,
-} from "@/lib/upload/idempotent-upload"
+import { newIdempotencyKey, type UploadFailureKind } from "@/lib/upload/idempotent-upload"
+import { uploadManager, UploadCancelled, UploadFailure, type UploadFinisher } from "@/lib/upload/queue"
 import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache"
+import { openDirectDownload, readDirectAnswer, withAsUrl } from "@/lib/upload/direct-download"
 
 /** The files backend, from the runtime config the root layout injects (server env `FILES_API_URL`). */
 export function getFilesApiUrl(): string {
@@ -173,7 +168,7 @@ async function filesJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 const FILE_ID = /^[A-Za-z0-9_-]{1,128}$/
 
-function normalizeMeta(raw: any): WorkspaceFileMeta {
+export function normalizeMeta(raw: any): WorkspaceFileMeta {
   return {
     id: String(raw.id),
     name: String(raw.name ?? ""),
@@ -200,6 +195,12 @@ export interface UploadWorkspaceFileOptions {
   messageId?: string
   /** The key of this logical upload: pass the same one for every retry of it (a new one is made when omitted). */
   idempotencyKey?: string
+  /** Keep a copy on this device so the upload can continue after a reload (team files; the chat outbox keeps its own). */
+  persist?: boolean
+  /** After a reload, what to do once it is stored (list it in the team's Files). */
+  finisher?: UploadFinisher
+  /** The upload panel's Cancel: the page cancels it its own way (the outbox discards the message). */
+  onUserCancel?: () => void
 }
 
 const GATEWAY_STATUSES = new Set([502, 503, 504])
@@ -218,12 +219,12 @@ export function classifyUploadError(err: unknown): UploadFailureKind {
 const cancelled = () => new FilesApiError("Upload cancelled", 0, { code: "cancelled" })
 
 /**
- * Uploads one file to the organization's storage through the files service, with real upload progress.
+ * Uploads one file to the organization's storage through the app's upload queue (lib/upload/queue): resumable chunks
+ * (straight to S3 or Google where the storage allows it), retries and resume, the floating upload panel, and the
+ * single-request upload on an older files service. Resolves once the file is stored.
  *
- * Every try of this upload carries the same `Idempotency-Key` (when the service accepts the header), so an answer lost on
- * the way back is retried automatically and the file is still stored once; a 409 upload_in_progress waits for the earlier
- * try. With an older service (no header) the behaviour is the previous one: only chat attachments, which the service
- * already refuses to store twice for one message, are re-sent.
+ * Every try of this upload carries the same `Idempotency-Key`: an answer lost on the way back, a reload (the chat outbox
+ * runs it again with the key it kept) or a manual Retry continue the same session instead of storing the file twice.
  */
 export async function uploadWorkspaceFile(
   file: File,
@@ -233,115 +234,40 @@ export async function uploadWorkspaceFile(
 ): Promise<WorkspaceFileMeta> {
   if (opts.signal?.aborted) throw cancelled()
   const key = opts.idempotencyKey ?? newIdempotencyKey()
-  const useKey = await idempotencySupported(getFilesApiUrl())
-  const retrySafe = useKey || !!opts.messageId
+  const handle = uploadManager.enqueue({
+    file,
+    name: file.name,
+    mimeType: file.type,
+    target: { kind: "workspace", contextType, contextId, messageId: opts.messageId },
+    source: opts.messageId ? "chat" : "team",
+    idempotencyKey: key,
+    persist: !!opts.persist,
+    finisher: opts.finisher,
+    onProgress: (sent, total) => opts.onProgress?.(total > 0 ? Math.min(sent >= total ? 100 : 99, Math.round((sent / total) * 100)) : 0),
+    onNote: opts.onNote,
+    onUserCancel: opts.onUserCancel,
+  })
+  const onAbort = () => uploadManager.cancelFromOwner(handle.id)
+  opts.signal?.addEventListener("abort", onAbort, { once: true })
   try {
-    return await runIdempotentUpload({
-      key,
-      useKey,
-      safeWithoutKey: !!opts.messageId,
-      attempt: (k) => uploadOnce(file, contextType, contextId, opts, k),
-      classify: classifyUploadError,
-      retryAfterMs: (err) => (err instanceof FilesApiError ? err.retryAfterMs : undefined),
-      onState: (state) => opts.onNote?.(state === "waiting" ? "Still being saved…" : "Connection dropped, checking…"),
-      signal: opts.signal,
-    })
+    const body = (await handle.done) as any
+    return normalizeMeta(body?.data ?? body)
   } catch (err) {
-    if (opts.signal?.aborted) throw cancelled()
-    if (err instanceof FilesApiError) err.retrySafe = retrySafe
+    if (opts.signal?.aborted || err instanceof UploadCancelled) throw cancelled()
+    if (err instanceof UploadFailure) {
+      // Gave up on an unreachable service: the outbox tries again later, and the same key continues the same session.
+      const unreachable = err.kind === "gave_up" && (err.status === 0 || err.status === undefined)
+      const out = new FilesApiError(err.message, unreachable ? 0 : (err.status ?? 0), {
+        code: unreachable ? "unreachable" : err.code,
+        sent: unreachable ? false : err.sent,
+      })
+      out.retrySafe = true
+      throw out
+    }
     throw err
   } finally {
+    opts.signal?.removeEventListener("abort", onAbort)
     opts.onNote?.(undefined)
-  }
-}
-
-/** One try. Uses XMLHttpRequest so the UI can show real upload progress (fetch has none). */
-function uploadOnce(
-  file: File,
-  contextType: WorkspaceFileContext,
-  contextId: string,
-  opts: UploadWorkspaceFileOptions,
-  idempotencyKey: string | null,
-): Promise<WorkspaceFileMeta> {
-  return new Promise((resolve, reject) => {
-    // The service streams the body and must know the context BEFORE the file part arrives, so the fields go in the
-    // query string too (and first in the form below).
-    const params = new URLSearchParams({ contextType, contextId })
-    if (opts.messageId) params.set("messageId", opts.messageId)
-    const xhr = new XMLHttpRequest()
-    xhr.open("POST", `${getFilesApiUrl()}/api/workspace/files?${params}`)
-    xhr.withCredentials = true
-    for (const [k, v] of Object.entries(authHeaders())) xhr.setRequestHeader(k, v)
-    if (idempotencyKey) xhr.setRequestHeader(IDEMPOTENCY_HEADER, idempotencyKey)
-    xhr.responseType = "text"
-    // No client timeout: a large file to slow storage takes as long as it takes. A dead connection ends in onerror.
-    let sent = false
-
-    xhr.upload.onprogress = (e) => {
-      if (e.loaded > 0) sent = true
-      if (e.lengthComputable) opts.onProgress?.(Math.min(99, Math.round((e.loaded / e.total) * 100)))
-    }
-    // Every byte is out: the service is now storing it (Telegram can take a while for any size).
-    xhr.upload.onload = () => {
-      sent = true
-      opts.onNote?.("Saving to storage…")
-    }
-    xhr.onerror = () =>
-      reject(
-        sent
-          ? new FilesApiError("The connection dropped before the files service confirmed the upload", 0, { code: "response_lost", sent })
-          : new FilesApiError("Can't reach the files service", 0, { code: "unreachable", sent }),
-      )
-    xhr.onabort = () => reject(cancelled())
-    xhr.onload = () => {
-      let body: any = null
-      try {
-        body = JSON.parse(xhr.responseText)
-      } catch {
-        /* non-JSON error body */
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && body) {
-        opts.onNote?.(undefined)
-        opts.onProgress?.(100)
-        resolve(normalizeMeta(body.data ?? body))
-        return
-      }
-      const gateway = GATEWAY_STATUSES.has(xhr.status)
-      const retryAfterMs =
-        parseRetryAfter(safeHeader(xhr, "Retry-After")) ??
-        (typeof body?.retryAfter === "number" ? Math.round(body.retryAfter * 1000) : undefined)
-      reject(
-        new FilesApiError(
-          gateway
-            ? "The files service did not answer in time"
-            : (body?.message ?? body?.error ?? (xhr.responseText || xhr.statusText).slice(0, 200)),
-          xhr.status,
-          { code: gateway ? "response_lost" : body?.code, sent: true, retryAfterMs },
-        ),
-      )
-    }
-
-    if (opts.signal) {
-      if (opts.signal.aborted) return reject(cancelled())
-      opts.signal.addEventListener("abort", () => xhr.abort(), { once: true })
-    }
-
-    // Order matters: every field before `file`.
-    const form = new FormData()
-    form.append("contextType", contextType)
-    form.append("contextId", contextId)
-    if (opts.messageId) form.append("messageId", opts.messageId)
-    form.append("file", file)
-    xhr.send(form)
-  })
-}
-
-/** A response header, or null when CORS does not expose it. */
-function safeHeader(xhr: XMLHttpRequest, name: string): string | null {
-  try {
-    return xhr.getResponseHeader(name)
-  } catch {
-    return null
   }
 }
 
@@ -397,29 +323,64 @@ export async function fetchWorkspaceFileBlob(fileId: string): Promise<{ blob: Bl
   const scope = blobScope()
   const local = scope ? await getCachedBlob(scope, fileId) : null
   if (local) return { blob: local.blob, filename: local.name }
-  let res: Response
-  try {
-    res = await filesFetch(`/api/workspace/files/${encodeURIComponent(fileId)}/download`)
-  } catch (err) {
-    if (err instanceof FilesApiError && err.status === 404) void dropCachedBlob(scope, fileId)
-    throw err
-  }
-  const disposition = res.headers.get("content-disposition") ?? ""
-  const star = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
-  const plain = /filename="?([^";]+)"?/i.exec(disposition)
+  const path = `/api/workspace/files/${encodeURIComponent(fileId)}/download`
+  const answer = await readDirectAnswer(await downloadFetch(withAsUrl(path), scope, fileId))
+  let blob: Blob
   let filename: string | undefined
-  try {
-    filename = star ? decodeURIComponent(star[1]) : plain?.[1]
-  } catch {
-    filename = plain?.[1]
+  if (answer.kind === "direct") {
+    // S3: the bytes come straight from the bucket (presigned, short-lived, no cookies); only the bytes are kept.
+    let res: Response
+    try {
+      res = await fetch(answer.url)
+    } catch {
+      throw new FilesApiError("Can't reach the storage", 0)
+    }
+    if (!res.ok) throw new FilesApiError(res.statusText || `HTTP ${res.status}`, res.status)
+    blob = await res.blob()
+    filename = answer.name
+  } else {
+    const res = answer.kind === "bytes" ? answer.response : await downloadFetch(path, scope, fileId)
+    filename = filenameOf(res)
+    blob = await res.blob()
   }
-  const blob = await res.blob()
   if (scope) void putCachedBlob(scope, fileId, blob, { name: filename, mime: blob.type })
   return { blob, filename }
 }
 
+async function downloadFetch(path: string, scope: string, fileId: string): Promise<Response> {
+  try {
+    return await filesFetch(path)
+  } catch (err) {
+    if (err instanceof FilesApiError && err.status === 404) void dropCachedBlob(scope, fileId)
+    throw err
+  }
+}
+
+function filenameOf(res: Response): string | undefined {
+  const disposition = res.headers.get("content-disposition") ?? ""
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
+  const plain = /filename="?([^";]+)"?/i.exec(disposition)
+  try {
+    return star ? decodeURIComponent(star[1]) : plain?.[1]
+  } catch {
+    return plain?.[1]
+  }
+}
+
 /** Saves a workspace file to disk. Errors are thrown so the caller can toast them. */
 export async function downloadWorkspaceFile(fileId: string, fallbackName = "download"): Promise<void> {
+  const scope = blobScope()
+  if (FILE_ID.test(fileId) && !(scope && (await getCachedBlob(scope, fileId)))) {
+    // S3: a plain browser download from the bucket (nothing held in memory); other storage streams below.
+    const answer = await readDirectAnswer(await downloadFetch(withAsUrl(`/api/workspace/files/${encodeURIComponent(fileId)}/download`), scope, fileId))
+    if (answer.kind === "direct") return openDirectDownload(answer.url)
+    if (answer.kind === "bytes") {
+      const blob = await answer.response.blob()
+      const name = filenameOf(answer.response)
+      if (scope) void putCachedBlob(scope, fileId, blob, { name, mime: blob.type })
+      return saveBlob(blob, name || fallbackName)
+    }
+  }
   const { blob, filename } = await fetchWorkspaceFileBlob(fileId)
   saveBlob(blob, filename || fallbackName)
 }
@@ -648,6 +609,9 @@ export async function listSharedWithMe(): Promise<SharedWithMe[]> {
 /** Saves a file someone shared with me. Errors are thrown so the caller can toast them. */
 export async function downloadSharedWithMe(id: string, fallbackName = "download"): Promise<void> {
   checkId(id, "share id")
-  const res = await filesFetch(`/api/shares/with-me/${encodeURIComponent(id)}/download`)
-  saveBlob(await res.blob(), fallbackName)
+  const path = `/api/shares/with-me/${encodeURIComponent(id)}/download`
+  const answer = await readDirectAnswer(await filesFetch(withAsUrl(path)))
+  if (answer.kind === "direct") return openDirectDownload(answer.url)
+  const res = answer.kind === "bytes" ? answer.response : await filesFetch(path)
+  saveBlob(await res.blob(), filenameOf(res) || fallbackName)
 }

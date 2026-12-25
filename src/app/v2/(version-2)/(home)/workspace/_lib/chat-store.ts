@@ -1032,11 +1032,17 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     // The same file to the same team again after a failure is a retry of that upload: same Idempotency-Key.
     const fingerprint = uploadFingerprint(file, `team:${teamId}`);
     try {
+      const channelId = opts?.channelId && isValidUUID(opts.channelId) ? opts.channelId : undefined;
       const meta = await uploadWorkspaceFile(file, "team", teamId, {
         onProgress: (progress) => patch({ progress }),
         onNote: (note) => patch({ note }),
         signal: controller.signal,
         idempotencyKey: keyForUpload(fingerprint),
+        // Kept on this device: after a reload it can continue, and is then listed in the team by the upload queue.
+        persist: true,
+        finisher: { kind: "workspace-team", teamId, channelId, email: currentUserId },
+        // Cancel in the upload panel: the same as Cancel in the team's Files.
+        onUserCancel: () => get().cancelUpload(uploadId),
       });
       patch({ progress: 100, status: "sending" });
       const created = await workspaceApi.addTeamFileRef(
@@ -1048,7 +1054,7 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
           mime_type: meta.mimeType,
           extension: meta.extension,
           category: categoryFor(fileKind(meta.extension, meta.mimeType)),
-          channel_id: opts?.channelId && isValidUUID(opts.channelId) ? opts.channelId : undefined,
+          channel_id: channelId,
         },
         currentUserId,
       );
