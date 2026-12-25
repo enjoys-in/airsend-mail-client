@@ -319,7 +319,10 @@ export const caldavSamples: CodeSample[] = [
     code: `Account type : CalDAV (manual / "Other")
 Server       : {{BASE_URL}}/dav/
 Username     : you@yourdomain.com
-Password     : <app password>        ← not your mailbox password`,
+Password     : <app password>        ← not your mailbox password
+
+Apps that only ask for a host find /dav/ through {{BASE_URL}}/.well-known/caldav
+(and /.well-known/carddav). Contacts (CardDAV) use the same server and sign-in.`,
   },
   {
     label: "Create app password",

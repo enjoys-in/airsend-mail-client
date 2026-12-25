@@ -73,10 +73,13 @@ export function notifyAppPasswordsChanged() {
   }
 }
 
-/** The CalDAV server address to give calendar apps. */
+/**
+ * The CalDAV server address to give calendar apps: the server's /dav/ root, which answers a signed-in PROPFIND with
+ * the user's principal. Apps that discover the server from the bare host use /.well-known/caldav, which redirects there.
+ */
 export function calDavServerURL(): string {
   const base = getCalDevBaseURL().replace(/\/+$/, "");
-  return base ? `${base}/` : "";
+  return base ? `${base}/dav/` : "";
 }
 
 function errorMessage(err: unknown, fallback: string): string {
