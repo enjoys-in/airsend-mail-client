@@ -14,6 +14,25 @@ import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_uti
 import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
 import { toast } from "sonner";
 import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
+import {
+	IDEMPOTENCY_HEADER,
+	forgetUploadKey,
+	idempotencySupported,
+	keyForUpload,
+	parseRetryAfter,
+	runIdempotentUpload,
+	uploadFingerprint,
+} from "@/lib/upload/idempotent-upload";
+
+/** 409 upload_in_progress: an earlier try of this upload is still being stored. */
+class UploadInProgressError extends Error {
+	constructor(readonly retryAfterMs?: number) {
+		super("This file is still being saved");
+		this.name = "UploadInProgressError";
+	}
+}
 
 /**
  * A folder's files: the last known list from IndexedDB shows at once and the fresh one replaces it. Fetched only when
@@ -178,31 +197,39 @@ export const uploadMutationKey = ["uploadFile"];
 
 export function useUploadFile() {
 	const queryClient = useQueryClient();
-	const { clientPromise } = useAccountProvider();
+	const { clientPromise, providerId, accountId } = useAccountProvider();
 	return useMutation({
 		// mutationFn: async ({ file, parentId, onProgress }: UploadFileParams) => {
 		mutationKey: uploadMutationKey,
 		mutationFn: async ({ file, parentId }: UploadFileSchema) => {
 			const BASE_FILE_CLIENT = await getBaseFileClient(clientPromise);
-			const response = await handleUnauthorizedError(
-				() =>
-					BASE_FILE_CLIENT.upload.$post({
-						form: {
-							file,
-						},
-						query: {
-							parentId,
-						},
-						// onUploadProgress: progressEvent => {
-						// 	if (onProgress && progressEvent.total) {
-						// 		const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-						// 		onProgress(percentCompleted);
-						// 	}
-						// },
-					}),
-				"Failed to upload file"
-			);
-
+			// One Idempotency-Key per upload, reused when the same file goes to the same folder again after a failure, so a
+			// lost answer (a proxy that gave up on slow storage) is retried without storing the file twice. An older service
+			// (no header support) gets the request exactly as before.
+			const fingerprint = uploadFingerprint(file, `files:${providerId}:${accountId}:${parentId ?? "root"}`);
+			const key = keyForUpload(fingerprint);
+			const useKey = await idempotencySupported(env.VITE_BACKEND_URL);
+			const response = await runIdempotentUpload({
+				key,
+				useKey,
+				attempt: async k => {
+					const res: Response = await BASE_FILE_CLIENT.upload.$post(
+						{ form: { file }, query: { parentId } },
+						k ? { headers: { [IDEMPOTENCY_HEADER]: k } } : undefined
+					);
+					if (res.status === 409) {
+						const text = await res.clone().text().catch(() => "");
+						if (/upload_in_progress/.test(text)) {
+							throw new UploadInProgressError(parseRetryAfter(res.headers.get("Retry-After")));
+						}
+					}
+					return handleUnauthorizedError(() => Promise.resolve(res), "Failed to upload file");
+				},
+				classify: err =>
+					err instanceof UploadInProgressError ? "in_progress" : isServiceUnavailable(err) ? "lost" : "fatal",
+				retryAfterMs: err => (err instanceof UploadInProgressError ? err.retryAfterMs : undefined),
+			});
+			forgetUploadKey(fingerprint);
 			return await response.json();
 		},
 		onSuccess: async () => {

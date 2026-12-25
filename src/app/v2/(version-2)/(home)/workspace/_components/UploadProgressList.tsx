@@ -21,6 +21,8 @@ interface UploadProgressListProps {
 function statusText(u: PendingUpload): string {
   if (u.status === "queued") return u.error ?? "Waiting…";
   if (u.status === "sending") return "Sending…";
+  // The bytes are out but the files service is still storing them (slow storage), or a lost answer is being checked.
+  if (u.note) return u.note;
   return `${u.progress}%`;
 }
 

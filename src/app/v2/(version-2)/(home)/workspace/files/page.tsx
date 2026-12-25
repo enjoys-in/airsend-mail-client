@@ -486,7 +486,10 @@ function FilesHubContent() {
                 {u.status === "error" ? (
                   <p className="truncate text-[11px]">{u.error ?? "Upload failed"}</p>
                 ) : (
-                  <Progress value={u.progress} className="mt-1 h-1" />
+                  <>
+                    <Progress value={u.progress} className="mt-1 h-1" />
+                    {u.note && <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{u.note}</p>}
+                  </>
                 )}
               </div>
               <button

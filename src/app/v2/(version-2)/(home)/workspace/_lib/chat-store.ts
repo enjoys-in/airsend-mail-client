@@ -66,6 +66,7 @@ import {
   type ServerMessage,
 } from "./api";
 import { uploadWorkspaceFile, deleteWorkspaceFile, filesErrorMessage } from "./files-api";
+import { forgetUploadKey, keyForUpload, uploadFingerprint } from "@/lib/upload/idempotent-upload";
 import { categoryFor, fileKind } from "./file-utils";
 import { toast } from "sonner";
 import { createOutbox, keepQuote, type ForwardTarget, type OutgoingFile } from "./outbox";
@@ -1028,10 +1029,14 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
       ],
     }));
 
+    // The same file to the same team again after a failure is a retry of that upload: same Idempotency-Key.
+    const fingerprint = uploadFingerprint(file, `team:${teamId}`);
     try {
       const meta = await uploadWorkspaceFile(file, "team", teamId, {
         onProgress: (progress) => patch({ progress }),
+        onNote: (note) => patch({ note }),
         signal: controller.signal,
+        idempotencyKey: keyForUpload(fingerprint),
       });
       patch({ progress: 100, status: "sending" });
       const created = await workspaceApi.addTeamFileRef(
@@ -1053,9 +1058,13 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
         pendingUploads: s.pendingUploads.filter((u) => u.id !== uploadId),
       }));
       uploadControllers.delete(uploadId);
+      forgetUploadKey(fingerprint); // stored and listed: uploading the same file again is a new upload
       return true;
     } catch (err) {
-      if (!uploadControllers.has(uploadId)) return false; // cancelled
+      if (!uploadControllers.has(uploadId)) {
+        forgetUploadKey(fingerprint);
+        return false; // cancelled
+      }
       const message = err instanceof Error && err.name === "FilesApiError" ? filesErrorMessage(err, "Upload failed") : apiErrorMessage(err, "Upload failed");
       patch({ status: "error", error: message });
       toast.error(`${file.name}: ${message}`);

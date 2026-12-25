@@ -10,6 +10,14 @@
 // ============================================================================
 
 import { authHeaders } from "./api"
+import {
+  IDEMPOTENCY_HEADER,
+  idempotencySupported,
+  newIdempotencyKey,
+  parseRetryAfter,
+  runIdempotentUpload,
+  type UploadFailureKind,
+} from "@/lib/upload/idempotent-upload"
 
 /** The files backend, from the runtime config the root layout injects (server env `FILES_API_URL`). */
 export function getFilesApiUrl(): string {
@@ -52,13 +60,31 @@ export interface FilesOrganization {
   canManageStorage: boolean
 }
 
+/**
+ * Why an upload try ended without an answer (status 0), or the service's own `code`:
+ *  - unreachable    nothing reached the service (down, offline)
+ *  - response_lost  the file was sent but no answer came back (dropped connection, a proxy that gave up): it may be stored
+ *  - cancelled      the user cancelled
+ */
+export type FilesErrorCode = "unreachable" | "response_lost" | "cancelled" | (string & {})
+
 /** Error from the files service; `message` is the server's own text when it sent one. */
 export class FilesApiError extends Error {
   status: number
-  constructor(message: string, status: number) {
+  code?: FilesErrorCode
+  /** Upload tries: the request body (or part of it) went out. */
+  sent?: boolean
+  /** 409 upload_in_progress: how long the service asked to wait (Retry-After). */
+  retryAfterMs?: number
+  /** A lost upload answer: retrying can't store the file twice (idempotency key or message id). */
+  retrySafe?: boolean
+  constructor(message: string, status: number, extra?: { code?: FilesErrorCode; sent?: boolean; retryAfterMs?: number }) {
     super(message)
     this.name = "FilesApiError"
     this.status = status
+    this.code = extra?.code
+    this.sent = extra?.sent
+    this.retryAfterMs = extra?.retryAfterMs
   }
   /** The organization has not configured storage yet (409 from the files service). */
   get isNoStorage() {
@@ -71,6 +97,8 @@ export function filesErrorMessage(err: unknown, fallback = "Something went wrong
   if (err instanceof FilesApiError) {
     switch (err.status) {
       case 0:
+        if (err.code === "cancelled") return "Upload cancelled"
+        if (err.code === "response_lost") return lostUploadMessage(err)
         return "Can't reach the files service. Check your connection and try again."
       case 401:
         return "Your session has expired. Please sign in again."
@@ -84,11 +112,21 @@ export function filesErrorMessage(err: unknown, fallback = "Something went wrong
         return noStorageMessage()
       case 413:
         return err.message || "That file is too large for this storage."
+      case 502:
+      case 503:
+      case 504:
+        return err.code === "response_lost" ? lostUploadMessage(err) : "The files service is not available right now. Try again in a moment."
       default:
         return err.message || fallback
     }
   }
   return (err as Error)?.message || fallback
+}
+
+function lostUploadMessage(err: FilesApiError): string {
+  return err.retrySafe
+    ? "The connection dropped before the files service confirmed the upload. Retry is safe: the file won't be stored twice."
+    : "The connection dropped before the files service confirmed the upload. It may have been saved: check before uploading it again."
 }
 
 async function readError(res: Response): Promise<FilesApiError> {
@@ -149,35 +187,111 @@ function normalizeMeta(raw: any): WorkspaceFileMeta {
 
 // ── Upload ──
 
+export interface UploadWorkspaceFileOptions {
+  onProgress?: (percent: number) => void
+  /** What the upload is doing besides sending bytes ("Saving to storage…"); undefined clears it. */
+  onNote?: (note: string | undefined) => void
+  signal?: AbortSignal
+  /**
+   * Chat attachments: the workspace message created for this file; the files service stores the file under that same id,
+   * so the attachment's file_id equals the message id. Omit it for team Files uploads.
+   */
+  messageId?: string
+  /** The key of this logical upload: pass the same one for every retry of it (a new one is made when omitted). */
+  idempotencyKey?: string
+}
+
+const GATEWAY_STATUSES = new Set([502, 503, 504])
+
+/** How a failed try is retried (see lib/upload/idempotent-upload.ts). */
+export function classifyUploadError(err: unknown): UploadFailureKind {
+  if (!(err instanceof FilesApiError)) return "fatal"
+  if (err.status === 409 && (err.code === "upload_in_progress" || /still uploading/i.test(err.message))) return "in_progress"
+  if (err.code === "cancelled") return "fatal"
+  // A gateway that gave up (504) or a dropped connection after the file went out: the service may still store it.
+  if ((err.status === 0 || GATEWAY_STATUSES.has(err.status)) && err.sent) return "lost"
+  if (err.status === 0 || GATEWAY_STATUSES.has(err.status)) return "unreachable"
+  return "fatal"
+}
+
+const cancelled = () => new FilesApiError("Upload cancelled", 0, { code: "cancelled" })
+
 /**
- * Uploads one file to the organization's storage through the files service.
- * Uses XMLHttpRequest so the UI can show real upload progress (fetch has none).
+ * Uploads one file to the organization's storage through the files service, with real upload progress.
  *
- * `messageId` (chat attachments): the workspace message created for this file; the files service stores the file under
- * that same id, so the attachment's file_id equals the message id. Omit it for team Files uploads.
+ * Every try of this upload carries the same `Idempotency-Key` (when the service accepts the header), so an answer lost on
+ * the way back is retried automatically and the file is still stored once; a 409 upload_in_progress waits for the earlier
+ * try. With an older service (no header) the behaviour is the previous one: only chat attachments, which the service
+ * already refuses to store twice for one message, are re-sent.
  */
-export function uploadWorkspaceFile(
+export async function uploadWorkspaceFile(
   file: File,
   contextType: WorkspaceFileContext,
   contextId: string,
-  opts?: { onProgress?: (percent: number) => void; signal?: AbortSignal; messageId?: string },
+  opts: UploadWorkspaceFileOptions = {},
+): Promise<WorkspaceFileMeta> {
+  if (opts.signal?.aborted) throw cancelled()
+  const key = opts.idempotencyKey ?? newIdempotencyKey()
+  const useKey = await idempotencySupported(getFilesApiUrl())
+  const retrySafe = useKey || !!opts.messageId
+  try {
+    return await runIdempotentUpload({
+      key,
+      useKey,
+      safeWithoutKey: !!opts.messageId,
+      attempt: (k) => uploadOnce(file, contextType, contextId, opts, k),
+      classify: classifyUploadError,
+      retryAfterMs: (err) => (err instanceof FilesApiError ? err.retryAfterMs : undefined),
+      onState: (state) => opts.onNote?.(state === "waiting" ? "Still being saved…" : "Connection dropped, checking…"),
+      signal: opts.signal,
+    })
+  } catch (err) {
+    if (opts.signal?.aborted) throw cancelled()
+    if (err instanceof FilesApiError) err.retrySafe = retrySafe
+    throw err
+  } finally {
+    opts.onNote?.(undefined)
+  }
+}
+
+/** One try. Uses XMLHttpRequest so the UI can show real upload progress (fetch has none). */
+function uploadOnce(
+  file: File,
+  contextType: WorkspaceFileContext,
+  contextId: string,
+  opts: UploadWorkspaceFileOptions,
+  idempotencyKey: string | null,
 ): Promise<WorkspaceFileMeta> {
   return new Promise((resolve, reject) => {
     // The service streams the body and must know the context BEFORE the file part arrives, so the fields go in the
     // query string too (and first in the form below).
     const params = new URLSearchParams({ contextType, contextId })
-    if (opts?.messageId) params.set("messageId", opts.messageId)
+    if (opts.messageId) params.set("messageId", opts.messageId)
     const xhr = new XMLHttpRequest()
     xhr.open("POST", `${getFilesApiUrl()}/api/workspace/files?${params}`)
     xhr.withCredentials = true
     for (const [k, v] of Object.entries(authHeaders())) xhr.setRequestHeader(k, v)
+    if (idempotencyKey) xhr.setRequestHeader(IDEMPOTENCY_HEADER, idempotencyKey)
     xhr.responseType = "text"
+    // No client timeout: a large file to slow storage takes as long as it takes. A dead connection ends in onerror.
+    let sent = false
 
     xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) opts?.onProgress?.(Math.min(99, Math.round((e.loaded / e.total) * 100)))
+      if (e.loaded > 0) sent = true
+      if (e.lengthComputable) opts.onProgress?.(Math.min(99, Math.round((e.loaded / e.total) * 100)))
     }
-    xhr.onerror = () => reject(new FilesApiError("Can't reach the files service", 0))
-    xhr.onabort = () => reject(new FilesApiError("Upload cancelled", 0))
+    // Every byte is out: the service is now storing it (Telegram can take a while for any size).
+    xhr.upload.onload = () => {
+      sent = true
+      opts.onNote?.("Saving to storage…")
+    }
+    xhr.onerror = () =>
+      reject(
+        sent
+          ? new FilesApiError("The connection dropped before the files service confirmed the upload", 0, { code: "response_lost", sent })
+          : new FilesApiError("Can't reach the files service", 0, { code: "unreachable", sent }),
+      )
+    xhr.onabort = () => reject(cancelled())
     xhr.onload = () => {
       let body: any = null
       try {
@@ -186,15 +300,28 @@ export function uploadWorkspaceFile(
         /* non-JSON error body */
       }
       if (xhr.status >= 200 && xhr.status < 300 && body) {
-        opts?.onProgress?.(100)
+        opts.onNote?.(undefined)
+        opts.onProgress?.(100)
         resolve(normalizeMeta(body.data ?? body))
-      } else {
-        reject(new FilesApiError(body?.message ?? body?.error ?? (xhr.responseText || xhr.statusText).slice(0, 200), xhr.status))
+        return
       }
+      const gateway = GATEWAY_STATUSES.has(xhr.status)
+      const retryAfterMs =
+        parseRetryAfter(safeHeader(xhr, "Retry-After")) ??
+        (typeof body?.retryAfter === "number" ? Math.round(body.retryAfter * 1000) : undefined)
+      reject(
+        new FilesApiError(
+          gateway
+            ? "The files service did not answer in time"
+            : (body?.message ?? body?.error ?? (xhr.responseText || xhr.statusText).slice(0, 200)),
+          xhr.status,
+          { code: gateway ? "response_lost" : body?.code, sent: true, retryAfterMs },
+        ),
+      )
     }
 
-    if (opts?.signal) {
-      if (opts.signal.aborted) return reject(new FilesApiError("Upload cancelled", 0))
+    if (opts.signal) {
+      if (opts.signal.aborted) return reject(cancelled())
       opts.signal.addEventListener("abort", () => xhr.abort(), { once: true })
     }
 
@@ -202,10 +329,19 @@ export function uploadWorkspaceFile(
     const form = new FormData()
     form.append("contextType", contextType)
     form.append("contextId", contextId)
-    if (opts?.messageId) form.append("messageId", opts.messageId)
+    if (opts.messageId) form.append("messageId", opts.messageId)
     form.append("file", file)
     xhr.send(form)
   })
+}
+
+/** A response header, or null when CORS does not expose it. */
+function safeHeader(xhr: XMLHttpRequest, name: string): string | null {
+  try {
+    return xhr.getResponseHeader(name)
+  } catch {
+    return null
+  }
 }
 
 /**

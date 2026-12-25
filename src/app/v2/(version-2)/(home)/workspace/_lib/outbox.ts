@@ -36,7 +36,9 @@ import {
   getWorkspaceFileMeta,
   filesErrorMessage,
   FilesApiError,
+  classifyUploadError,
 } from "./files-api";
+import { newIdempotencyKey } from "@/lib/upload/idempotent-upload";
 import { enqueueOutbox, removeOutbox, loadOutbox, getOutboxRow, type OutboxEntry } from "./workspace-cache";
 import { uploadLimit } from "./limit";
 import {
@@ -241,7 +243,7 @@ export function createOutbox(set: SetState, get: GetState) {
     if (isFileRow(row)) {
       ensureUpload(row);
       const waiting = isOffline() ? "Waiting for connection…" : row.error ? `${row.error} · retrying…` : undefined;
-      patchUpload(row.id, row.failed ? { status: "error", error: row.error } : { status: "queued", error: waiting });
+      patchUpload(row.id, row.failed ? { status: "error", error: row.error, note: undefined } : { status: "queued", error: waiting, note: undefined });
       return;
     }
     if (listOf(row.kind, row.target).some((m) => m.id === row.id)) {
@@ -372,24 +374,30 @@ export function createOutbox(set: SetState, get: GetState) {
       await save(current);
     }
     if (!current.uploaded) {
-      current = { ...row, uploadTried: true };
+      // One key for every try of this upload, kept on the row: a lost answer is retried without storing the file twice.
+      current = { ...row, uploadTried: true, uploadKey: row.uploadKey ?? newIdempotencyKey() };
       await save(current);
+      const uploadKey = current.uploadKey;
       const controller = new AbortController();
       controllers.set(row.id, controller);
       try {
         await uploadLimit(async () => {
           if (discarded.has(row.id)) throw new FilesApiError("Upload cancelled", 0);
-          patchUpload(row.id, { status: "uploading", error: undefined });
+          patchUpload(row.id, { status: "uploading", error: undefined, note: undefined });
           if (row.reuseFileId) return shareWorkspaceFile(row.reuseFileId, row.kind, row.target, messageId);
           return uploadWorkspaceFile(asFile(row), row.kind, row.target, {
             messageId,
+            idempotencyKey: uploadKey,
             signal: controller.signal,
             onProgress: (p) => progress(row, p),
+            onNote: (note) => patchUpload(row.id, { note }),
           });
         });
       } catch (err) {
         // 409 "already has a file": an earlier try stored it. "Still uploading": wait for it, then ask again.
         if (isStillUploading(err) || discarded.has(row.id)) throw err;
+        // Nothing reached the files service: retried with backoff like any send ("Can't reach … · retrying…").
+        if (classifyUploadError(err) === "unreachable") throw err;
         if (!isAlreadyAttached(err)) throw new UploadFailedError(describe(err, "Upload failed"));
       }
       current = { ...current, uploaded: true };

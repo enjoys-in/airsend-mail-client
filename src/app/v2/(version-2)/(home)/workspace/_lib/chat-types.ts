@@ -280,6 +280,8 @@ export interface PendingUpload {
   /** queued: waiting for a free upload slot or for the next retry; error: gave up (Retry / Discard). */
   status: "queued" | "uploading" | "sending" | "error";
   error?: string;
+  /** While uploading: what is taking time besides sending bytes ("Saving to storage…", "Connection dropped, checking…"). */
+  note?: string;
 }
 
 export interface MessageAttachment {

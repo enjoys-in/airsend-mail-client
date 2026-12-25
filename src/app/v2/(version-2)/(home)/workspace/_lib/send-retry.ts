@@ -47,8 +47,14 @@ export function isTransient(err: unknown): boolean {
   return status === 408 || status === 425 || status === 429 || status >= 500;
 }
 
+/**
+ * 409 while an earlier upload of the same message (or with the same Idempotency-Key) whose response was lost is still
+ * running on the server: `{ code: "upload_in_progress" }`, or the older service's "still uploading" text.
+ */
+export const isStillUploading = (err: unknown) =>
+  statusOf(err) === 409 &&
+  ((err as { code?: unknown } | null)?.code === "upload_in_progress" || /still uploading/i.test(String(err)));
+
 /** The files service answers 409 when the message already has its file (an earlier try succeeded). */
-/** 409 while an earlier upload of the same message (whose response was lost) is still running on the server. */
-export const isStillUploading = (err: unknown) => statusOf(err) === 409 && /still uploading/i.test(String(err));
 
 export const isAlreadyAttached =(err: unknown) => statusOf(err) === 409 && /already has a file/i.test(String(err));

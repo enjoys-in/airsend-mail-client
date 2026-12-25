@@ -102,6 +102,8 @@ export interface OutboxEntry {
   uploaded?: boolean;
   /** Set when step 2 was first tried: a later try asks the files service before sending the bytes again. */
   uploadTried?: boolean;
+  /** The Idempotency-Key of step 2, the same for every try of it (automatic or Retry), across reloads. */
+  uploadKey?: string;
 }
 
 /** A composer draft: unsent text and files of one conversation. */
