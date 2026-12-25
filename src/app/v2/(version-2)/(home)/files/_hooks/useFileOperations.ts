@@ -15,6 +15,7 @@ import { handleUnauthorizedError } from "../_utils/client";
 import { toast } from "sonner";
 import { usePersistedQuery } from "../_lib/files-list-cache";
 import { filesCacheScope } from "../_lib/session";
+import { filesBlobScopePrefix } from "../_lib/files-cache-keys";
 import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
 import { ServiceUnavailableError } from "../_lib/service-unavailable";
 import { forgetUploadKey, keyForUpload, uploadFingerprint } from "@/lib/upload/idempotent-upload";
@@ -308,7 +309,7 @@ export function useUploadFolder() {}
 export function filesBlobScope(providerId: string | null | undefined, accountId: string | null | undefined): string {
 	const scope = filesCacheScope();
 	if (!scope || !providerId || !accountId) return "";
-	return `files:${scope.email.toLowerCase()}:${scope.orgId}:${providerId}:${accountId}`;
+	return `${filesBlobScopePrefix(scope)}${providerId}:${accountId}`;
 }
 
 export function saveBlobAs(blob: Blob, filename: string) {

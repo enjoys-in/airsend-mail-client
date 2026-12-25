@@ -36,6 +36,15 @@ export const FILES_ACCOUNT_NAMESPACES: readonly FilesCacheNamespace[] = [
 	"files:starred",
 ];
 
+/** Every kind of the files cache: what goes when an organization takes Files away from the account. */
+export const FILES_NAMESPACES: readonly FilesCacheNamespace[] = [
+	...FILES_ACCOUNT_NAMESPACES,
+	"files:accounts",
+	"files:shared-with-me",
+	"files:providers",
+	"files:tg-chats",
+];
+
 export interface FilesScope {
 	email: string;
 	orgId: string;
@@ -50,4 +59,9 @@ export function filesCacheKey(scope: FilesScope, ns: FilesCacheNamespace, parts:
 /** Prefix of every key whose parts start with `parts` (whole parts only: `acc1` never matches `acc10`). */
 export function filesCachePrefix(scope: FilesScope, ns: FilesCacheNamespace, parts: readonly string[]): string {
 	return `${keyPrefix(scope.email, ns)}${encode([scope.orgId, ...parts])}`;
+}
+
+/** Start of the local-copy (lib/blob-cache) scopes of one account in one organization: `files:<email>:<org>:`. */
+export function filesBlobScopePrefix(scope: FilesScope): string {
+	return `files:${scope.email.trim().toLowerCase()}:${scope.orgId}:`;
 }

@@ -153,6 +153,16 @@ export function dropCachedBlobById(id: string, scopePrefix: string): Promise<voi
   }).catch(() => undefined)
 }
 
+/** Forget every file of the scopes starting with `scopePrefix` (e.g. one account's organization after access is taken away). */
+export function dropCachedBlobScope(scopePrefix: string): Promise<void> {
+  const idx = index()
+  if (!idx || !scopePrefix) return Promise.resolve()
+  return serial(async () => {
+    const keys = (await idx.entries.where("scope").startsWith(scopePrefix).toArray()).map((e) => e.key)
+    await removeKeys(keys)
+  }).catch(() => undefined)
+}
+
 /** Delete every cached file on this device (both stores). */
 export async function clearBlobCache(): Promise<void> {
   try {
