@@ -1,9 +1,10 @@
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { LayoutGrid, List, RefreshCw, Rows3, Users } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-// View switch (grid / list / details, remembered per browser), Refresh and "Shared with me".
+// The bar under the header, like the mail list's toolbar: what is shown on the left; "Shared with me", Refresh and the
+// view switch (grid / list / details, remembered per browser) on the right.
 
 export type FileViewMode = "grid" | "list" | "details";
 
@@ -42,31 +43,50 @@ interface FileToolbarProps {
 	onRefresh: () => void;
 	refreshing: boolean;
 	onSharedWithMe: () => void;
+	/** Left side: the item count, or the offline hint. */
+	children?: ReactNode;
 }
 
-export function FileToolbar({ mode, onMode, onRefresh, refreshing, onSharedWithMe }: FileToolbarProps) {
+const TOOL = "h-7 gap-1.5 rounded-lg px-2 text-xs text-muted-foreground hover:text-foreground";
+
+export function FileToolbar({ mode, onMode, onRefresh, refreshing, onSharedWithMe, children }: FileToolbarProps) {
 	return (
-		<div className="flex items-center justify-end gap-1 px-2 pb-1">
-			<Button variant="ghost" size="sm" onClick={onSharedWithMe}>
-				<Users /> Shared with me
-			</Button>
-			<Button variant="ghost" size="icon" onClick={onRefresh} title="Refresh" disabled={refreshing}>
-				<RefreshCw className={cn(refreshing && "animate-spin")} />
-			</Button>
-			<div className="flex rounded-md border p-0.5">
-				{MODES.map(({ mode: m, label, icon: Icon }) => (
-					<Button
-						key={m}
-						variant={m === mode ? "secondary" : "ghost"}
-						size="icon"
-						className="size-7"
-						onClick={() => onMode(m)}
-						title={label}
-						aria-pressed={m === mode}
-					>
-						<Icon />
-					</Button>
-				))}
+		<div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border/40 bg-background px-3">
+			<div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">{children}</div>
+			<div className="flex shrink-0 items-center gap-0.5">
+				<Button variant="ghost" size="sm" className={TOOL} onClick={onSharedWithMe} title="Shared with me">
+					<Users className="h-3.5 w-3.5" />
+					<span className="hidden sm:inline">Shared with me</span>
+				</Button>
+				<Button
+					variant="ghost"
+					size="sm"
+					className={cn(TOOL, "w-7 px-0")}
+					onClick={onRefresh}
+					title="Refresh"
+					disabled={refreshing}
+				>
+					<RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
+					<span className="sr-only">Refresh</span>
+				</Button>
+				<div className="ml-1 flex rounded-lg border border-border/60 p-0.5" role="group" aria-label="View">
+					{MODES.map(({ mode: m, label, icon: Icon }) => (
+						<button
+							key={m}
+							type="button"
+							onClick={() => onMode(m)}
+							title={label}
+							aria-pressed={m === mode}
+							className={cn(
+								"flex size-6 items-center justify-center rounded-md transition-colors",
+								m === mode ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"
+							)}
+						>
+							<Icon className="h-3.5 w-3.5" />
+							<span className="sr-only">{label}</span>
+						</button>
+					))}
+				</div>
 			</div>
 		</div>
 	);

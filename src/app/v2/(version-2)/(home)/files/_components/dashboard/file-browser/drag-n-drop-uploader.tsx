@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useSearch } from "@tanstack/react-router";
 import { useDropzone } from "react-dropzone";
 import { getModernFileIcon } from "./";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -71,7 +71,7 @@ export default function DragNDropUploader({ children }: { children: React.ReactN
 			{...getRootProps({
 				className: cn(
 					"flex h-full items-start justify-center rounded-2xl transition-all",
-					isDragActive && "border-3 border-blue-500 bg-blue-500/20"
+					isDragActive && "border-2 border-dashed border-primary/60 bg-primary/5"
 				),
 			})}
 		>

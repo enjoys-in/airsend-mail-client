@@ -1,6 +1,6 @@
-import { TableCell, TableRow } from "@/app/v2/(version-2)/(home)/files/_components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { formatFileSize, type File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
 import { flexRender, type Row } from "@tanstack/react-table";
 import { useDraggable, useDroppable } from "@dnd-kit/react";
 import { pointerIntersection } from "@dnd-kit/collision";
@@ -11,9 +11,12 @@ import { FileActions } from "./file-actions";
 import { getModernFileIcon } from ".";
 
 // One file or folder in the grid, list and details views. Each item owns its actions (one set of dialogs), its
-// right-click menu and drag and drop (drag onto a folder to move it there).
+// right-click menu and drag and drop (drag onto a folder to move it there). Rows look like the mail list's: full width,
+// a hairline between rows, the accent on hover.
 
-const DROP_RING = "z-[100] rounded-md bg-blue-500/20 text-blue-500 ring-2 ring-blue-500";
+const DROP_RING = "z-[100] bg-primary/10 ring-2 ring-inset ring-primary/60";
+/** The "⋮" button: always there on touch screens, on hover from md up. */
+const HOVER_ACTIONS = "shrink-0 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:has-[[data-state=open]]:opacity-100";
 
 function useFileDnd(file: File) {
 	const { ref: dropRef, isDropTarget } = useDroppable({
@@ -64,7 +67,7 @@ function FileItem({
 }
 
 const PinMark = ({ on }: { on: boolean }) =>
-	on ? <Pin className="text-muted-foreground size-3 shrink-0" aria-label="Pinned" /> : null;
+	on ? <Pin className="size-3 shrink-0 text-muted-foreground" aria-label="Pinned" /> : null;
 
 export function FileGridItem({ file, refresh, modified }: ItemProps) {
 	return (
@@ -76,19 +79,19 @@ export function FileGridItem({ file, refresh, modified }: ItemProps) {
 					ref={dnd.ref}
 					onDoubleClick={a.open}
 					className={cn(
-						"group hover:bg-accent/50 relative flex cursor-default flex-col items-center gap-2 rounded-lg border p-3 text-center",
+						"group relative flex cursor-default flex-col items-center gap-2 rounded-xl border border-border/60 bg-card/40 p-3 text-center transition-colors duration-150 hover:bg-accent/50",
 						dnd.active && DROP_RING
 					)}
 				>
-					<div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100">
+					<div className={cn("absolute right-1 top-1", HOVER_ACTIONS)}>
 						<FileActions actions={a} />
 					</div>
 					<div className="flex h-14 items-center [&_svg]:!size-10">{getModernFileIcon(file.mimeType, file.name)}</div>
-					<p className="flex w-full items-center justify-center gap-1 text-sm">
+					<p className="flex w-full items-center justify-center gap-1 text-[13px] font-medium">
 						<PinMark on={a.isPinned} />
 						<span className="truncate">{file.name}</span>
 					</p>
-					<p className="text-muted-foreground text-xs">
+					<p className="text-[11px] text-muted-foreground">
 						{a.isFolder ? modified : `${formatFileSize(Number(file.size))} · ${modified}`}
 					</p>
 				</div>
@@ -106,16 +109,27 @@ export function FileListItem({ file, refresh, modified }: ItemProps) {
 				<div
 					ref={dnd.ref}
 					onDoubleClick={a.open}
-					className={cn("hover:bg-accent/50 flex h-9 items-center gap-2 rounded-md px-2", dnd.active && DROP_RING)}
+					className={cn(
+						"group flex h-12 items-center gap-3 border-b border-border/40 px-4 transition-colors duration-150 hover:bg-accent/50 sm:h-10",
+						dnd.active && DROP_RING
+					)}
 				>
-					{getModernFileIcon(file.mimeType, file.name)}
-					<span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
-					<PinMark on={a.isPinned} />
-					<span className="text-muted-foreground w-28 text-right text-xs">{modified}</span>
-					<span className="text-muted-foreground w-20 text-right text-xs">
+					<span className="shrink-0">{getModernFileIcon(file.mimeType, file.name)}</span>
+					<span className="flex min-w-0 flex-1 flex-col">
+						<span className="flex min-w-0 items-center gap-1.5">
+							<span className="truncate text-[13px]">{file.name}</span>
+							<PinMark on={a.isPinned} />
+						</span>
+						{/* Phones: the date and size go under the name. */}
+						<span className="truncate text-[11px] text-muted-foreground sm:hidden">
+							{a.isFolder ? modified : `${formatFileSize(Number(file.size))} · ${modified}`}
+						</span>
+					</span>
+					<span className="hidden w-28 shrink-0 text-right text-xs text-muted-foreground sm:block">{modified}</span>
+					<span className="hidden w-20 shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:block">
 						{a.isFolder ? "—" : formatFileSize(Number(file.size))}
 					</span>
-					<FileActions actions={a} />
+					<FileActions actions={a} className={HOVER_ACTIONS} />
 				</div>
 			)}
 		/>
@@ -134,16 +148,22 @@ export function FileDetailsRow({ row, refresh }: { row: Row<File>; refresh: () =
 				<TableRow
 					ref={dnd.ref}
 					onDoubleClick={a.open}
-					className={cn("h-8 rounded-md transition-all hover:bg-transparent", dnd.active && DROP_RING)}
+					className={cn(
+						"group border-b border-border/40 text-[13px] transition-colors duration-150 hover:bg-accent/50 data-[state=selected]:bg-accent",
+						dnd.active && DROP_RING
+					)}
 				>
 					{row.getVisibleCells().map(cell => (
 						<TableCell
 							key={cell.id}
-							className="h-10 py-0 whitespace-nowrap"
+							className={cn(
+								"h-10 whitespace-nowrap px-2 py-0 first:pl-4",
+								cell.column.id !== "name" && "hidden md:table-cell"
+							)}
 							style={{ width: FIXED_COLUMNS.has(cell.column.id) ? `${cell.column.getSize()}px` : undefined }}
 						>
 							{cell.column.id === "name" ? (
-								<div className="flex items-center gap-1.5">
+								<div className="flex min-w-0 items-center gap-1.5">
 									{flexRender(cell.column.columnDef.cell, cell.getContext())}
 									<PinMark on={a.isPinned} />
 								</div>
@@ -152,8 +172,8 @@ export function FileDetailsRow({ row, refresh }: { row: Row<File>; refresh: () =
 							)}
 						</TableCell>
 					))}
-					<TableCell className="h-10 w-[50px] py-0">
-						<FileActions actions={a} />
+					<TableCell className="h-10 w-[50px] px-2 py-0">
+						<FileActions actions={a} className={HOVER_ACTIONS} />
 					</TableCell>
 				</TableRow>
 			)}

@@ -1,13 +1,8 @@
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CreateTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/create-tag-dialog";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+import { cn } from "@/lib/utils";
+import { MENU_CONTENT, MENU_ITEM } from "./menu-styles";
 import type { File, Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { Badge } from "@/app/v2/(version-2)/(home)/files/_components/ui/badge";
 import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
@@ -88,49 +83,47 @@ export function FileTags({ file, availableTags, refetch }: FileTagsProps) {
 	const flattenedAvailableTags = flattenTags(availableTags).filter(tag => !fileTagIds.includes(tag.id));
 
 	return (
-		<div className="flex max-w-30 items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+		<div className="flex max-w-[9.5rem] items-center gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 			{updatedFileTags.map(tag => (
-				<div key={tag.id} className="group relative cursor-pointer">
-					<Badge
-						className="text-muted-foreground hover:bg-muted/80 group relative gap-1 overflow-hidden rounded-md border-0 px-2 py-1 text-xs font-medium transition-all duration-200 group-hover:pr-6"
-						style={{ backgroundColor: `${tag.color}20` }}
+				<span
+					key={tag.id}
+					className="group/tag relative inline-flex h-5 shrink-0 cursor-default items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-muted-foreground transition-all duration-200 hover:pr-5"
+					style={{ backgroundColor: `${tag.color}20` }}
+				>
+					<span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: tag.color }} />
+					<span className="max-w-[6rem] truncate">{tag.name}</span>
+					<button
+						type="button"
+						aria-label={`Remove ${tag.name}`}
+						className="absolute right-1 top-1/2 flex size-3.5 -translate-y-1/2 items-center justify-center rounded opacity-0 transition-opacity duration-200 hover:bg-background/60 group-hover/tag:opacity-70 hover:!opacity-100"
+						onClick={() => handleRemoveTag(tag.id)}
 					>
-						<div className="flex items-center gap-1.5">
-							<div className="h-2 w-2 rounded-full" style={{ backgroundColor: tag.color }} />
-							<span className="truncate">{tag.name}</span>
-						</div>
-						<div className="absolute top-1/2 right-1.5 h-3 w-3 -translate-y-1/2 transform">
-							<X
-								className={`h-3 w-3 rounded-xs opacity-0 transition-opacity duration-200 group-hover:opacity-70 hover:bg-neutral-100 hover:opacity-100 dark:hover:bg-neutral-700`}
-								onClick={() => handleRemoveTag(tag.id)}
-							/>
-						</div>
-					</Badge>
-				</div>
+						<X className="size-3" />
+					</button>
+				</span>
 			))}
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-6 w-6 rounded-full border-0 p-0 text-gray-400 ring-0 hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-0 focus-visible:ring-offset-0"
+					<button
+						type="button"
+						title="Add a tag"
+						className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground data-[state=open]:bg-accent"
 					>
-						<Plus className="h-4 w-4" />
-					</Button>
+						<Plus className="size-3.5" />
+						<span className="sr-only">Add a tag</span>
+					</button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="start">
+				<DropdownMenuContent align="start" className={cn(MENU_CONTENT, "w-48")}>
 					{flattenedAvailableTags.length > 0 ? (
 						flattenedAvailableTags.map(tag => (
-							<DropdownMenuItem key={tag.id} onClick={() => handleAddTag(tag.id)} className="cursor-pointer">
-								<div className="flex items-center gap-2">
-									<div className="h-3 w-3 rounded-full" style={{ backgroundColor: tag.color }} />
-									{tag.name}
-								</div>
+							<DropdownMenuItem key={tag.id} onClick={() => handleAddTag(tag.id)} className={cn(MENU_ITEM, "cursor-pointer")}>
+								<span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tag.color }} />
+								<span className="truncate">{tag.name}</span>
 							</DropdownMenuItem>
 						))
 					) : (
-						<DropdownMenuItem onClick={() => setIsCreateTagOpen(true)} className="cursor-pointer">
-							Create new tag
+						<DropdownMenuItem onClick={() => setIsCreateTagOpen(true)} className={cn(MENU_ITEM, "cursor-pointer")}>
+							<Plus /> Create new tag
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuContent>

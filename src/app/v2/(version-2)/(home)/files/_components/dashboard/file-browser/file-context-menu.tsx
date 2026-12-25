@@ -4,25 +4,29 @@ import {
 	ContextMenuItem,
 	ContextMenuSeparator,
 	ContextMenuTrigger,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/context-menu";
+} from "@/components/ui/context-menu";
 import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { FILE_MENU, type FileMenuEntry } from "./file-menu-items";
 import type { FileItemActions } from "./use-file-item-actions";
+import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "./menu-styles";
+
+const CONTENT = cn(MENU_CONTENT, "animate-in fade-in-0 zoom-in-95 duration-150");
 
 function MenuEntries({ entries }: { entries: FileMenuEntry[] }) {
 	return entries.map((entry, i) =>
 		entry === "separator" ? (
-			<ContextMenuSeparator key={i} />
+			<ContextMenuSeparator key={i} className={MENU_SEPARATOR} />
 		) : (
-			<ContextMenuItem key={entry.label} onSelect={entry.run} variant={entry.destructive ? "destructive" : "default"}>
+			<ContextMenuItem key={entry.label} onSelect={entry.run} className={cn(MENU_ITEM, entry.destructive && MENU_ITEM_DANGER)}>
 				<entry.icon /> {entry.label}
 			</ContextMenuItem>
 		)
 	);
 }
 
-/** Right-click menu of one file or folder (grid, list and details views). */
+/** Right-click menu of one file or folder (grid, list and details views), styled like the mail list's menu. */
 export function FileContextMenu({
 	actions,
 	refresh,
@@ -35,7 +39,7 @@ export function FileContextMenu({
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-			<ContextMenuContent>
+			<ContextMenuContent className={CONTENT}>
 				<MenuEntries entries={FILE_MENU(actions, refresh)} />
 			</ContextMenuContent>
 		</ContextMenu>
@@ -47,7 +51,7 @@ export function EmptyAreaContextMenu({ refresh, children }: { refresh: () => voi
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-			<ContextMenuContent>
+			<ContextMenuContent className={cn(CONTENT, "w-44")}>
 				<MenuEntries entries={[{ label: "Refresh", icon: RefreshCw, run: refresh }]} />
 			</ContextMenuContent>
 		</ContextMenu>

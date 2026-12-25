@@ -6,6 +6,7 @@ import {
 	ChevronUp,
 	CloudOff,
 	Code,
+	FolderOpen,
 	FileIcon,
 	FileSpreadsheet,
 	FileText,
@@ -23,12 +24,13 @@ import {
 	useReactTable,
 	type SortingState,
 } from "@tanstack/react-table";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/app/v2/(version-2)/(home)/files/_components/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DownloadProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
 import { useSearch } from "@tanstack/react-router";
 import DragNDropUploader from "./drag-n-drop-uploader";
 import { useMemo, useState, type JSX } from "react";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { PdfIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
 import { FileDetailsRow, FileGridItem, FileListItem } from "./file-items";
@@ -77,6 +79,9 @@ interface FileTableProps {
 }
 
 const columnHelper = createColumnHelper<File>();
+
+const SORT_HEADER =
+	"h-8 w-full justify-start gap-1 px-0 text-left text-xs font-medium text-muted-foreground hover:bg-transparent hover:text-foreground";
 
 export function FileTable({ files, isLoading, refetch, error, offline = false }: FileTableProps) {
 	const { tags } = useTags(files[0]?.parentId);
@@ -152,19 +157,19 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-						className="h-8 w-full justify-start px-1 text-left text-neutral-500 hover:text-neutral-900 has-[>svg]:px-0 dark:text-neutral-500 dark:hover:bg-transparent dark:hover:text-neutral-300"
+						className={SORT_HEADER}
 					>
 						Name
-						<div className="w-6">
-							{column.getIsSorted() === "asc" && <ChevronUp className="w-6" />}
-							{column.getIsSorted() === "desc" && <ChevronDown className="w-6" />}
-						</div>
+						<span className="w-4">
+							{column.getIsSorted() === "asc" && <ChevronUp className="size-3.5" />}
+							{column.getIsSorted() === "desc" && <ChevronDown className="size-3.5" />}
+						</span>
 					</Button>
 				),
 				cell: ({ getValue, row }) => (
-					<div className="flex items-center gap-2 pl-1">
+					<div className="flex min-w-0 items-center gap-2.5">
 						<div className="flex-shrink-0">{getModernFileIcon(row.original.mimeType, row.original.name)}</div>
-						<span>{getValue()}</span>
+						<span className="truncate">{getValue()}</span>
 					</div>
 				),
 			}),
@@ -174,16 +179,16 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-						className="h-8 w-full justify-start px-1 text-left text-neutral-500 hover:text-neutral-900 has-[>svg]:px-0 dark:text-neutral-500 dark:hover:bg-transparent dark:hover:text-neutral-300"
+						className={SORT_HEADER}
 					>
 						Date Modified
-						<div className="w-6">
-							{column.getIsSorted() === "asc" && <ChevronUp className="w-6" />}
-							{column.getIsSorted() === "desc" && <ChevronDown className="w-6" />}
-						</div>
+						<span className="w-4">
+							{column.getIsSorted() === "asc" && <ChevronUp className="size-3.5" />}
+							{column.getIsSorted() === "desc" && <ChevronDown className="size-3.5" />}
+						</span>
 					</Button>
 				),
-				cell: ({ getValue }) => <div className="pl-1">{formatDate(getValue())}</div>,
+				cell: ({ getValue }) => <div className="text-xs text-muted-foreground">{formatDate(getValue())}</div>,
 				sortingFn: (rowA, rowB) => {
 					const a = rowA.original.modifiedTime;
 					const b = rowB.original.modifiedTime;
@@ -220,16 +225,16 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-						className="h-8 w-full justify-start px-1 text-left text-neutral-500 hover:text-neutral-900 has-[>svg]:px-0 dark:text-neutral-500 dark:hover:bg-transparent dark:hover:text-neutral-300"
+						className={SORT_HEADER}
 					>
 						Size
-						<div className="w-6">
-							{column.getIsSorted() === "asc" && <ChevronUp className="w-6" />}
-							{column.getIsSorted() === "desc" && <ChevronDown className="w-6" />}
-						</div>
+						<span className="w-4">
+							{column.getIsSorted() === "asc" && <ChevronUp className="size-3.5" />}
+							{column.getIsSorted() === "desc" && <ChevronDown className="size-3.5" />}
+						</span>
 					</Button>
 				),
-				cell: ({ getValue }) => <div className="pl-1">{formatFileSize(Number(getValue()))}</div>,
+				cell: ({ getValue }) => <div className="text-xs tabular-nums text-muted-foreground">{formatFileSize(Number(getValue()))}</div>,
 				size: 125,
 				maxSize: 125,
 				minSize: 125,
@@ -240,13 +245,13 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-						className="h-8 w-full justify-start px-1 text-left text-neutral-500 hover:text-neutral-900 has-[>svg]:px-0 dark:text-neutral-500 dark:hover:bg-transparent dark:hover:text-neutral-300"
+						className={SORT_HEADER}
 					>
 						Tags
-						<div className="w-6">
-							{column.getIsSorted() === "asc" && <ChevronUp className="w-6" />}
-							{column.getIsSorted() === "desc" && <ChevronDown className="w-6" />}
-						</div>
+						<span className="w-4">
+							{column.getIsSorted() === "asc" && <ChevronUp className="size-3.5" />}
+							{column.getIsSorted() === "desc" && <ChevronDown className="size-3.5" />}
+						</span>
 					</Button>
 				),
 				cell: ({ row }) => <FileTags file={row.original} availableTags={tags} refetch={refetch} />,
@@ -282,19 +287,24 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					onRefresh={() => void refresh()}
 					refreshing={refreshing}
 					onSharedWithMe={() => setSharedOpen(true)}
-				/>
-				{offline && !error && (
-					<div
-						role="status"
-						className="text-muted-foreground bg-muted/60 mx-2 mb-1 flex items-center gap-2 rounded-md px-3 py-1.5 text-xs"
-					>
-						<CloudOff className="h-3.5 w-3.5 shrink-0" />
-						<span className="min-w-0 flex-1">Offline: showing saved data. Changes may not be up to date.</span>
-						<button type="button" className="text-foreground font-medium hover:underline" onClick={() => void refresh()}>
-							Try again
-						</button>
-					</div>
-				)}
+				>
+					{offline && !error ? (
+						<span role="status" className="flex min-w-0 items-center gap-1.5 text-amber-600 dark:text-amber-400">
+							<CloudOff className="h-3.5 w-3.5 shrink-0" />
+							<span className="truncate">Offline: showing saved data</span>
+							<button type="button" className="shrink-0 font-medium text-foreground hover:underline" onClick={() => void refresh()}>
+								Try again
+							</button>
+						</span>
+					) : (
+						!isLoading &&
+						!error && (
+							<span className="truncate">
+								{rows.length} {rows.length === 1 ? "item" : "items"}
+							</span>
+						)
+					)}
+				</FileToolbar>
 				{error ? (
 					<ServiceUnavailable
 						onRetry={refetch}
@@ -304,30 +314,35 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					<DragNDropUploader>
 						<EmptyAreaContextMenu refresh={() => void refresh()}>
 							{/* h-0 is required to make the view scrollable */}
-							<div className="scrollbar-thumb-rounded-full scrollbar-track-rounded-full scrollbar scrollbar-thumb-accent/70 scrollbar-track-transparent scrollbar-hover:scrollbar-thumb-accent scrollbar-w-2 scrollbar-h-2 h-0 min-h-full w-full overflow-auto overflow-y-scroll pb-5">
-								{mode === "grid" && (
-									<div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2 p-2">
+							<div className="h-0 min-h-full w-full overflow-auto pb-5">
+								{isLoading && <FileListSkeleton />}
+								{!isLoading && rows.length === 0 && <EmptyFolder filtered={!!searchParams.type} />}
+								{mode === "grid" && rows.length > 0 && (
+									<div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2 p-3 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
 										{rows.map(r => (
 											<FileGridItem key={r.id} file={r.original} refresh={() => void refresh()} modified={when(r.original)} />
 										))}
 									</div>
 								)}
-								{mode === "list" && (
-									<div className="flex flex-col p-1">
+								{mode === "list" && rows.length > 0 && (
+									<div className="flex flex-col">
 										{rows.map(r => (
 											<FileListItem key={r.id} file={r.original} refresh={() => void refresh()} modified={when(r.original)} />
 										))}
 									</div>
 								)}
-								{mode === "details" && (
+								{mode === "details" && rows.length > 0 && (
 									<Table>
-										<TableHeader className="select-none hover:bg-transparent">
+										<TableHeader className="sticky top-0 z-10 select-none bg-background">
 											{table.getHeaderGroups().map(headerGroup => (
-												<TableRow key={headerGroup.id} className="h-6 select-none hover:bg-transparent">
+												<TableRow key={headerGroup.id} className="border-b border-border/40 select-none hover:bg-transparent">
 													{headerGroup.headers.map(header => (
 														<TableHead
 															key={header.id}
-															className="whitespace-nowrap select-none"
+															className={cn(
+																"h-9 whitespace-nowrap px-2 select-none first:pl-4",
+																header.id !== "name" && "hidden md:table-cell"
+															)}
 															style={{ width: FIXED_HEADERS.has(header.id) ? `${header.getSize()}px` : undefined }}
 														>
 															{header.isPlaceholder
@@ -335,7 +350,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 																: flexRender(header.column.columnDef.header, header.getContext())}
 														</TableHead>
 													))}
-													<TableHead className="w-[50px]" />
+													<TableHead className="h-9 w-[50px] px-2" />
 												</TableRow>
 											))}
 										</TableHeader>
@@ -357,6 +372,35 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 }
 
 const FIXED_HEADERS = new Set(["tags", "size", "modifiedTime"]);
+
+/** While a folder with nothing saved loads: rows shaped like the list, as the mail list does. */
+function FileListSkeleton() {
+	return (
+		<div className="flex flex-col" aria-busy="true" aria-label="Loading files">
+			{Array.from({ length: 8 }, (_, i) => (
+				<div key={i} className="flex h-10 items-center gap-3 border-b border-border/40 px-4">
+					<div className="size-4 shrink-0 animate-pulse rounded bg-muted" />
+					<div className="h-3 animate-pulse rounded bg-muted" style={{ width: `${30 + ((i * 17) % 40)}%` }} />
+					<div className="ml-auto hidden h-3 w-16 animate-pulse rounded bg-muted sm:block" />
+				</div>
+			))}
+		</div>
+	);
+}
+
+function EmptyFolder({ filtered }: { filtered: boolean }) {
+	return (
+		<div className="flex h-full flex-col items-center justify-center py-24 text-center">
+			<div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-muted/50">
+				<FolderOpen className="size-6 text-muted-foreground/40" strokeWidth={1.5} />
+			</div>
+			<p className="text-sm font-medium text-muted-foreground">
+				{filtered ? "Nothing of this type here" : "This folder is empty"}
+			</p>
+			<p className="mt-1 text-xs text-muted-foreground/50">Drop files here, or use New to upload or create a folder</p>
+		</div>
+	);
+}
 
 
 /**
@@ -413,11 +457,11 @@ export function getModernFileIcon(mimeType?: string, filename?: string) {
 
 	// Text files
 	if (mimeType.startsWith("text/")) {
-		return <FileText className="h-4 w-4 text-gray-600" />;
+		return <FileText className="h-4 w-4 text-muted-foreground" />;
 	}
 
 	// Default
-	return <FileIcon className="h-4 w-4 text-gray-500" />;
+	return <FileIcon className="h-4 w-4 text-muted-foreground" />;
 }
 
 /**
@@ -447,7 +491,7 @@ function getIconByExtension(extension: string) {
 		pdf: <PdfIcon className="h-4 w-4" />,
 		doc: <FileText className="h-4 w-4 text-blue-500" />,
 		docx: <FileText className="h-4 w-4 text-blue-500" />,
-		txt: <FileText className="h-4 w-4 text-gray-600" />,
+		txt: <FileText className="h-4 w-4 text-muted-foreground" />,
 		// Spreadsheets
 		xls: <FileSpreadsheet className="h-4 w-4 text-green-600" />,
 		xlsx: <FileSpreadsheet className="h-4 w-4 text-green-600" />,
@@ -474,7 +518,7 @@ function getIconByExtension(extension: string) {
 		gz: <Archive className="h-4 w-4 text-yellow-600" />,
 	};
 
-	return iconMap[extension] || <FileIcon className="h-4 w-4 text-gray-500" />;
+	return iconMap[extension] || <FileIcon className="h-4 w-4 text-muted-foreground" />;
 }
 
 // Helper functions for file type detection
