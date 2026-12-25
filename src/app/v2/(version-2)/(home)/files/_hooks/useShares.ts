@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import { toast } from "sonner";
 import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { openDirectDownload, readDirectAnswer } from "@/lib/upload/direct-download";
 
 // Sharing a file of the open storage account: public links and sharing with people (files server /api/shares).
 
@@ -113,8 +114,18 @@ export function useSharedWithMe(enabled: boolean) {
 	const download = useMutation({
 		mutationFn: async (item: SharedWithMe) => {
 			const client: Client = await clientPromise;
-			const res: Response = await client.api.shares["with-me"][":id"].download.$get({ param: { id: item.id } });
-			if (!res.ok) throw new Error(res.status === 404 ? "This file is no longer shared" : "Download failed");
+			const get = async (asUrl: boolean) => {
+				const res: Response = await client.api.shares["with-me"][":id"].download.$get({
+					param: { id: item.id },
+					...(asUrl ? { query: { as: "url" } } : {}),
+				});
+				if (!res.ok) throw new Error(res.status === 404 ? "This file is no longer shared" : "Download failed");
+				return res;
+			};
+			// S3: straight from the bucket (a short-lived link, never stored); other storage streams through the service.
+			const answer = await readDirectAnswer(await get(true));
+			if (answer.kind === "direct") return openDirectDownload(answer.url);
+			const res = answer.kind === "bytes" ? answer.response : await get(false);
 			saveBlob(await res.blob(), item.name);
 		},
 		onError: fail,

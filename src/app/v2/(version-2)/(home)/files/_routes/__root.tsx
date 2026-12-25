@@ -8,6 +8,13 @@ import { Suspense, useEffect } from "react";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import { setFilesSidebarReady } from "../_lib/sidebar-slot";
+import { useUploadsRefreshFiles } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
+
+/** Inside the Files query client: folder lists refresh when an upload into them finishes. */
+function UploadsRefresh() {
+	useUploadsRefreshFiles();
+	return null;
+}
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -47,6 +54,7 @@ function RootComponent() {
 	// inside the AirSend shell. `h-full`, not `min-h-screen`: the app lives in a box below the AirSend header.
 	return (
 		<ReactQueryProvider>
+			<UploadsRefresh />
 			<div
 				className={`bg-background text-foreground relative h-full ${geistSans.variable} ${geistMono.variable} ${manrope.variable}`}
 			>

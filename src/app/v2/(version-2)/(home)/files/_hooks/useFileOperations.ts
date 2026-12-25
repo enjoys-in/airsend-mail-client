@@ -16,17 +16,11 @@ import { toast } from "sonner";
 import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 import { filesCacheScope } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
-import { isServiceUnavailable, ServiceUnavailableError } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
-import {
-	IDEMPOTENCY_HEADER,
-	forgetUploadKey,
-	idempotencySupported,
-	keyForUpload,
-	parseRetryAfter,
-	runIdempotentUpload,
-	uploadFingerprint,
-} from "@/lib/upload/idempotent-upload";
+import { ServiceUnavailableError } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import { forgetUploadKey, keyForUpload, uploadFingerprint } from "@/lib/upload/idempotent-upload";
+import { uploadManager, UploadCancelled } from "@/lib/upload/queue";
+import { useEffect } from "react";
+import { openDirectDownload, readDirectAnswer } from "@/lib/upload/direct-download";
 
 /**
  * DELETE /api/files answers 200 with `leftBehind` when the file is gone from Files but Telegram refused to delete its
@@ -55,13 +49,6 @@ const deleteFetch = (input: RequestInfo | URL, init?: RequestInit) =>
 		throw new ServiceUnavailableError();
 	});
 
-/** 409 upload_in_progress: an earlier try of this upload is still being stored. */
-class UploadInProgressError extends Error {
-	constructor(readonly retryAfterMs?: number) {
-		super("This file is still being saved");
-		this.name = "UploadInProgressError";
-	}
-}
 
 /**
  * A folder's files: the last known list from IndexedDB shows at once and the fresh one replaces it. Fetched only when
@@ -227,53 +214,64 @@ export function useCreateFolder() {
 
 export const uploadMutationKey = ["uploadFile"];
 
+/**
+ * Uploads a file into a folder through the app's upload queue (lib/upload/queue): resumable chunks (straight to S3 or
+ * Google Drive where the storage allows it, through the service for Telegram), retries and resume, the floating upload
+ * panel, a copy on this device so it can continue after a reload, and the single-request upload on an older service.
+ * The upload keeps going when the user leaves Files.
+ */
 export function useUploadFile() {
 	const queryClient = useQueryClient();
-	const { clientPromise, providerId, accountId } = useAccountProvider();
+	const { providerId, accountId } = useAccountProvider();
 	return useMutation({
-		// mutationFn: async ({ file, parentId, onProgress }: UploadFileParams) => {
 		mutationKey: uploadMutationKey,
 		mutationFn: async ({ file, parentId }: UploadFileSchema) => {
-			const BASE_FILE_CLIENT = await getBaseFileClient(clientPromise);
-			// One Idempotency-Key per upload, reused when the same file goes to the same folder again after a failure, so a
-			// lost answer (a proxy that gave up on slow storage) is retried without storing the file twice. An older service
-			// (no header support) gets the request exactly as before.
+			if (!providerId || !accountId) throw new Error("No storage account is open");
+			// One Idempotency-Key per upload, reused when the same file goes to the same folder again after a failure: the
+			// service answers the session already open, so nothing is stored twice.
 			const fingerprint = uploadFingerprint(file, `files:${providerId}:${accountId}:${parentId ?? "root"}`);
-			const key = keyForUpload(fingerprint);
-			const useKey = await idempotencySupported(env.VITE_BACKEND_URL);
-			const response = await runIdempotentUpload({
-				key,
-				useKey,
-				attempt: async k => {
-					const res: Response = await BASE_FILE_CLIENT.upload.$post(
-						{ form: { file }, query: { parentId } },
-						k ? { headers: { [IDEMPOTENCY_HEADER]: k } } : undefined
-					);
-					if (res.status === 409) {
-						const text = await res.clone().text().catch(() => "");
-						if (/upload_in_progress/.test(text)) {
-							throw new UploadInProgressError(parseRetryAfter(res.headers.get("Retry-After")));
-						}
-					}
-					return handleUnauthorizedError(() => Promise.resolve(res), "Failed to upload file");
-				},
-				classify: err =>
-					err instanceof UploadInProgressError ? "in_progress" : isServiceUnavailable(err) ? "lost" : "fatal",
-				retryAfterMs: err => (err instanceof UploadInProgressError ? err.retryAfterMs : undefined),
+			const { done } = uploadManager.enqueue({
+				file,
+				target: { kind: "drive", providerId, accountId, parentId: parentId ?? "root" },
+				source: "files",
+				idempotencyKey: keyForUpload(fingerprint),
+				persist: true,
 			});
-			forgetUploadKey(fingerprint);
-			return await response.json();
+			try {
+				const result = await done;
+				forgetUploadKey(fingerprint);
+				return result;
+			} catch (err) {
+				if (err instanceof UploadCancelled) forgetUploadKey(fingerprint);
+				throw err;
+			}
 		},
 		onSuccess: async () => {
 			// Invalidate the files query to refetch the updated list
 			await queryClient.invalidateQueries({ queryKey: ["files"] });
 		},
 		onError: error => {
+			if (error instanceof UploadCancelled) return;
 			console.error("Error uploading file:", error);
-			const errorMessage = error.message || "Failed to upload file";
-			toast.error(errorMessage);
+			toast.error(error.message || "Failed to upload file");
 		},
 	});
+}
+
+/**
+ * Folder lists refresh when an upload into them finishes, also one that continued after a reload or was retried from
+ * the upload panel (no Files page was waiting for it). Mounted once in the Files app.
+ */
+export function useUploadsRefreshFiles() {
+	const queryClient = useQueryClient();
+	useEffect(
+		() =>
+			uploadManager.onCompleted(e => {
+				if (e.target.kind !== "drive") return;
+				void queryClient.invalidateQueries({ queryKey: ["files", e.target.providerId, e.target.accountId] });
+			}),
+		[queryClient]
+	);
 }
 
 // DO NOT REMOVE: this will be needed for future features
@@ -332,16 +330,23 @@ export function useDownloadFile() {
 			};
 
 			const BASE_FILE_CLIENT = await getBaseFileClient(clientPromise);
-			const response = await handleUnauthorizedError(
-				() =>
-					BASE_FILE_CLIENT.download.$get({
-						query: {
-							fileId,
-							exportMimeType,
-						},
-					}),
-				"Failed to download file"
-			);
+			const request = (asUrl: boolean) =>
+				handleUnauthorizedError(
+					() =>
+						BASE_FILE_CLIENT.download.$get({
+							query: { fileId, exportMimeType, ...(asUrl ? { as: "url" } : {}) },
+						}),
+					"Failed to download file"
+				);
+			// S3: a short-lived link straight to the bucket, opened as a plain browser download (never stored). Telegram and
+			// Google Drive: the service streams the file, read below with progress. An older service sends the file at once.
+			const answer = await readDirectAnswer(await request(!exportMimeType));
+			if (answer.kind === "direct") {
+				openDirectDownload(answer.url);
+				onProgress?.(100);
+				return { success: true, filename: fileName || answer.name || "download" };
+			}
+			const response: Response = answer.kind === "bytes" ? answer.response : await request(false);
 
 			if (!response.ok) {
 				const errorData = (await response.json().catch(() => ({}))) as { message?: string };
