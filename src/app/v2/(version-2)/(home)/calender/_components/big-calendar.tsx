@@ -25,6 +25,7 @@ import {
   userTimeZone,
 } from "../_lib/recurrence";
 import { CalendarX2 } from "lucide-react";
+import { CalendarEventsLoading } from "./calendar-loading";
 
 /** Visible/fetched window: the current month ± 1 month. */
 function windowFor(date: Date) {
@@ -49,6 +50,7 @@ export default function Component() {
   const rawEvents = useCalDevStore((s) => s.rawEvents);
   const sessionLoading = useCalDevStore((s) => s.sessionLoading);
   const sessionError = useCalDevStore((s) => s.sessionError);
+  const eventsLoading = useCalDevStore((s) => s.eventsLoading);
   const bootstrap = useCalDevStore((s) => s.bootstrap);
   const fetchEvents = useCalDevStore((s) => s.fetchEvents);
   const syncEventChanges = useCalDevStore((s) => s.syncEventChanges);
@@ -219,13 +221,19 @@ export default function Component() {
     );
   }
 
+  // Stored events show at once; the indicator is only for when there is nothing stored to show yet.
+  const showEventsLoading = (sessionLoading || eventsLoading) && rawEvents.length === 0;
+
   return (
-    <EventCalendar
-      events={visibleEvents}
-      onEventAdd={handleEventAdd}
-      onEventUpdate={handleEventUpdate}
-      onEventDelete={handleEventDelete}
-      initialView="week"
-    />
+    <div className="relative flex flex-1 flex-col overflow-hidden">
+      <EventCalendar
+        events={visibleEvents}
+        onEventAdd={handleEventAdd}
+        onEventUpdate={handleEventUpdate}
+        onEventDelete={handleEventDelete}
+        initialView="week"
+      />
+      {showEventsLoading && <CalendarEventsLoading />}
+    </div>
   );
 }

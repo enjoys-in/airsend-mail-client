@@ -5,15 +5,16 @@ import { useFeatureAccess } from '@/hooks/use-feature-access';
 import { CalendarX2, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { CalendarLoading } from './_components/calendar-loading';
 
-const BigCalendar = dynamic(() => import('./_components/big-calendar'), { ssr: false })
+const BigCalendar = dynamic(() => import('./_components/big-calendar'), { ssr: false, loading: () => <CalendarLoading /> })
 
 const CalendarPage = () => {
   const { canAccessCalendar, isLoaded } = useFeatureAccess();
 
-  // Still loading settings — show nothing to avoid flash
+  // Still loading settings: "Loading calendar…" where the events go (no flash of the "not enabled" screen)
   if (!isLoaded) {
-    return null;
+    return <CalendarLoading />;
   }
 
   // Calendar not enabled — show setup prompt
