@@ -1,66 +1,82 @@
-import { type ComponentProps } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { HardDrive, Users } from "lucide-react";
 
-import { Sidebar, SidebarContent, SidebarHeader } from "@/app/v2/(version-2)/(home)/files/_components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import SidebarPinnedFiles from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/sidebar-folders";
 import StorageFooter from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/sidebar-footer";
 import UserAccount from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/user-account";
-// import { SearchBar } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/search-bar";
 import TagMenu from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/tag-menu";
+import { SourceSelector } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
+import { SharedWithMeDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/shared-with-me-dialog";
 import { useIsMobile } from "@/app/v2/(version-2)/(home)/files/_hooks/use-mobile";
 import { useFilesSidebarSlot } from "../../../_lib/sidebar-slot";
+import { SidebarRow } from "./sidebar-ui";
 
-function SidebarSections() {
+/**
+ * The Files sidebar, laid out like the mail sidebar: the storage switcher on top (where mail has the account switcher),
+ * "My files" and "Shared with me", then Favorites and Tags, and at the bottom the storage used, Settings, Storage, the
+ * theme switch and the signed-in user. `onNavigate` closes the mobile sheet after a choice.
+ */
+export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
+	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
+	const [sharedOpen, setSharedOpen] = useState(false);
+
+	const openRoot = () => {
+		const { folderId: _folderId, ...rest } = search;
+		navigate({ search: rest });
+		onNavigate?.();
+	};
+
 	return (
-		<>
-			<SidebarHeader className="gap-4 p-2 pt-0">
-				<UserAccount />
-				{/* <SearchBar /> */}
-			</SidebarHeader>
+		<div className="flex h-full min-h-0 w-full flex-col bg-background text-foreground">
+			<div className="shrink-0 border-b border-border/40">
+				<SourceSelector onNavigate={onNavigate} />
+			</div>
 
-			<SidebarContent>
-				{/* Notification button
-				Starred Button */}
-
-				{/* Pinned files */}
-				<SidebarPinnedFiles />
-
-				{/* Tags */}
+			<div className="min-h-0 flex-1 space-y-1 overflow-y-auto py-2">
+				<nav className="flex flex-col gap-0.5 px-2" aria-label="Files">
+					<SidebarRow active={!search.folderId} onClick={openRoot}>
+						<HardDrive className="size-4 shrink-0" />
+						<span className="truncate">My files</span>
+					</SidebarRow>
+					<SidebarRow onClick={() => setSharedOpen(true)}>
+						<Users className="size-4 shrink-0" />
+						<span className="truncate">Shared with me</span>
+					</SidebarRow>
+				</nav>
+				<div className="mx-4 my-1">
+					<Separator className="bg-border/30" />
+				</div>
+				<SidebarPinnedFiles onNavigate={onNavigate} />
+				<div className="mx-4 my-1">
+					<Separator className="bg-border/30" />
+				</div>
 				<TagMenu />
-			</SidebarContent>
+			</div>
 
-			<StorageFooter />
-		</>
+			<StorageFooter onNavigate={onNavigate} />
+			<UserAccount />
+			<SharedWithMeDialog isOpen={sharedOpen} onClose={() => setSharedOpen(false)} />
+		</div>
 	);
 }
 
-export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
+/**
+ * Desktop: the sidebar lives in the AirSend sidebar's panel (a portal keeps the app's router and query context); without
+ * that panel it sits on the left of the page.
+ */
+export function AppSidebar() {
 	const hostSlot = useFilesSidebarSlot();
 	const isMobile = useIsMobile();
 
-	// Desktop, inside the AirSend shell: the sections live in the AirSend sidebar's panel. The wrapper
-	// carries the attributes Nimbus's `Sidebar` would have put on its own root, because the menu
-	// components style themselves from them. A portal keeps the app's router and query context.
-	if (hostSlot && !isMobile) {
-		return createPortal(
-			<div
-				className="group flex h-full min-h-0 w-full flex-col py-2 text-sidebar-foreground"
-				data-collapsible=""
-				data-side="left"
-				data-slot="sidebar"
-				data-state="expanded"
-				data-variant="sidebar"
-			>
-				<SidebarSections />
-			</div>,
-			hostSlot,
-		);
-	}
-
-	// Mobile drawer, or no AirSend panel to render into: Nimbus's own sidebar.
+	if (isMobile) return null;
+	if (hostSlot) return createPortal(<FilesSidebarContent />, hostSlot);
 	return (
-		<Sidebar {...props} className="px-0 py-2 dark:bg-neutral-800">
-			<SidebarSections />
-		</Sidebar>
+		<aside className="hidden w-64 shrink-0 border-r border-border/40 md:flex">
+			<FilesSidebarContent />
+		</aside>
 	);
 }

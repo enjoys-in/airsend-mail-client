@@ -1,21 +1,12 @@
 import { UploadButton } from "@/app/v2/(version-2)/(home)/files/_components/upload-button";
-// import { SidebarTrigger } from "@/app/v2/(version-2)/(home)/files/_components/ui/sidebar";
 import { FileBreadcrumb } from "./file-path";
 
+/** The Files page header, like the mail and calendar headers: where you are, and "New". */
 export function Header() {
 	return (
-		<header className="bg-background">
-			<div className="flex items-center justify-center gap-2.5 self-stretch py-1 pr-2 pl-6">
-				{/* <SidebarTrigger className="block size-9 cursor-pointer md:hidden" /> */}
-				{/* Bread Crumb */}
-				<FileBreadcrumb />
-				{/* Filter Button */}
-
-				{/* Share button */}
-
-				{/* Upload files button */}
-				<UploadButton name="New" />
-			</div>
+		<header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/40 bg-background px-3 md:px-4">
+			<FileBreadcrumb />
+			<UploadButton name="New" />
 		</header>
 	);
 }

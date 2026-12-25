@@ -1,5 +1,4 @@
 import { AccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { SidebarInset, SidebarProvider } from "@/app/v2/(version-2)/(home)/files/_components/ui/sidebar";
 import { createFileRoute } from "@tanstack/react-router";
 import DndKitProvider from "@/app/v2/(version-2)/(home)/files/_components/providers/dnd-kit-provider";
 import { FileTable } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
@@ -43,21 +42,24 @@ function DrivePage() {
 	return (
 		<AccountProvider>
 			<Suspense fallback={null}>
-				<SidebarProvider>
+				{/* Desktop: the sidebar renders into the AirSend sidebar panel; phones open it from the header. */}
+				<div className="flex h-full min-h-0 w-full">
 					<AppSidebar />
-					<SidebarInset className="p-1 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0">
+					<main className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
 						<DndKitProvider parentId={currentFolderId}>
 							<Header />
-							<FileTable
-								files={data || []}
-								isLoading={isLoading}
-								refetch={refetch}
-								error={offline ? null : error}
-								offline={offline}
-							/>
+							<div className="min-h-0 flex-1">
+								<FileTable
+									files={data || []}
+									isLoading={isLoading}
+									refetch={refetch}
+									error={offline ? null : error}
+									offline={offline}
+								/>
+							</div>
 						</DndKitProvider>
-					</SidebarInset>
-				</SidebarProvider>
+					</main>
+				</div>
 			</Suspense>
 		</AccountProvider>
 	);

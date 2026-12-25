@@ -1,13 +1,11 @@
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList } from "@/app/v2/(version-2)/(home)/files/_components/ui/breadcrumb";
 import { type BreadcrumbItem as BreadcrumbItemType } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
 import { pointerIntersection } from "@dnd-kit/collision";
-import { SourceSelector } from "./source-selector";
 import { useDroppable } from "@dnd-kit/react";
-import { HomeIcon } from "lucide-react";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { ChevronRight, HardDrive } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // Define animation variants for slide-in/slide-out
 const variants: Variants = {
@@ -31,6 +29,11 @@ const variants: Variants = {
 	},
 };
 
+const DROP_TARGET = "bg-primary/10 text-primary ring-2 ring-primary/60";
+const CRUMB =
+	"flex h-7 items-center gap-1.5 rounded-md px-1.5 text-sm transition-colors hover:bg-accent/60 hover:text-foreground";
+
+/** Where you are: "My files", then each folder down to the open one. Every crumb is also a drop target for a move. */
 export function FileBreadcrumb() {
 	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
 	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
@@ -61,71 +64,50 @@ export function FileBreadcrumb() {
 		collisionDetector: pointerIntersection,
 	});
 
+	const atRoot = !data || data.length === 0;
+
 	return (
-		<>
-			<div className="flex flex-[1_0_0] items-center gap-1">
-				<div className="flex items-center gap-0.5">
-					{/* Source Dropdown */}
-					<SourceSelector />
-					<Breadcrumb>
-						<AnimatePresence mode="popLayout">
-							<BreadcrumbList className="flex items-center px-1">
-								<div ref={droppableRef}>
-									<BreadcrumbItem
-										className={cn(
-											"flex items-center justify-center",
-											isDropTarget && "rounded-md bg-blue-500/20 text-blue-500 ring-2 ring-blue-500"
-										)}
-									>
-										<BreadcrumbLink
-											onClick={handleHomeClick}
-											className="flex items-center gap-2 rounded-md p-1 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.04)]"
-										>
-											<HomeIcon className="h-4 w-4" />
-										</BreadcrumbLink>
-									</BreadcrumbItem>
-								</div>
+		<nav aria-label="Folder path" className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+			<ol className="flex items-center gap-0.5 whitespace-nowrap">
+				<AnimatePresence mode="popLayout">
+					<li key="root" ref={droppableRef} className="flex items-center">
+						<button
+							type="button"
+							onClick={handleHomeClick}
+							className={cn(
+								CRUMB,
+								atRoot ? "font-semibold text-foreground" : "text-muted-foreground",
+								isDropTarget && DROP_TARGET
+							)}
+						>
+							<HardDrive className="size-4 shrink-0" />
+							<span>My files</span>
+						</button>
+					</li>
 
-								{/* Separator after home if there are breadcrumb items */}
-								{data && data.length > 0 && (
-									<motion.span
-										key="home-separator"
-										initial={{ opacity: 0 }}
-										animate={{ opacity: 1 }}
-										exit={{ opacity: 0 }}
-										transition={{ duration: 0.2 }}
-										className="text-neutral-200"
-									>
-										/
-									</motion.span>
-								)}
-
-								{/* Breadcrumb items */}
-								{data?.map((item, index) => (
-									<FileBreadcrumbItem
-										key={`${item.id}-${index < data.length - 1}`} // (index < data.length - 1) to make sure the last two item re-render on changes - this also affect the animation
-										item={item}
-										handleFolderClick={handleFolderClick}
-										showSeparator={index < data.length - 1}
-									/>
-								))}
-							</BreadcrumbList>
-						</AnimatePresence>
-					</Breadcrumb>
-				</div>
-			</div>
-		</>
+					{/* Breadcrumb items */}
+					{data?.map((item, index) => (
+						<FileBreadcrumbItem
+							key={`${item.id}-${index < data.length - 1}`} // (index < data.length - 1) to make sure the last two item re-render on changes - this also affect the animation
+							item={item}
+							handleFolderClick={handleFolderClick}
+							isLast={index === data.length - 1}
+						/>
+					))}
+				</AnimatePresence>
+			</ol>
+		</nav>
 	);
 }
 
 function FileBreadcrumbItem({
 	item,
 	handleFolderClick,
-	showSeparator,
+	isLast,
 }: {
 	item: BreadcrumbItemType;
 	handleFolderClick: (id: string) => void;
-	showSeparator: boolean;
+	isLast: boolean;
 }) {
 	const { ref: droppableRef, isDropTarget } = useDroppable({
 		id: `droppable-${item.id}`,
@@ -135,62 +117,30 @@ function FileBreadcrumbItem({
 	});
 
 	return (
-		<div>
-			{showSeparator ? (
-				<FileBreadcrumbItemLink
-					isDropTarget={isDropTarget}
-					item={item}
-					handleFolderClick={handleFolderClick}
-					ref={droppableRef}
-				/>
-			) : (
-				<FileBreadcrumbItemLink item={item} handleFolderClick={handleFolderClick} />
-			)}
-			{showSeparator && (
-				<motion.span
-					key={`separator-${item.id}`}
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					exit={{ opacity: 0 }}
-					transition={{ duration: 0.2 }}
-					className="pl-3 text-neutral-200"
-				>
-					/
-				</motion.span>
-			)}
-		</div>
-	);
-}
-
-type FileBreadcrumbItemProps = {
-	isDropTarget?: boolean;
-	item: BreadcrumbItemType;
-	handleFolderClick: (id: string) => void;
-	ref?: React.Ref<HTMLDivElement>;
-};
-
-function FileBreadcrumbItemLink({ isDropTarget, item, handleFolderClick, ref }: FileBreadcrumbItemProps) {
-	return (
-		<motion.div
+		<motion.li
 			variants={variants}
 			initial="hidden"
 			animate="visible"
 			exit="exit"
 			layout
-			className={cn(
-				"inline-flex items-center",
-				isDropTarget && "rounded-md bg-blue-500/20 text-blue-500 ring-2 ring-blue-500"
-			)}
-			ref={ref}
+			className="flex items-center gap-0.5"
+			// The open folder is not a drop target (a file is already in it).
+			ref={isLast ? undefined : droppableRef}
 		>
-			<BreadcrumbItem>
-				<BreadcrumbLink
-					onClick={() => handleFolderClick(item.id)}
-					className="flex items-center gap-2 rounded-md p-1 text-nowrap"
-				>
-					<span>{item.name}</span>
-				</BreadcrumbLink>
-			</BreadcrumbItem>
-		</motion.div>
+			<ChevronRight className="size-3.5 shrink-0 text-muted-foreground/50" aria-hidden />
+			<button
+				type="button"
+				onClick={() => handleFolderClick(item.id)}
+				aria-current={isLast ? "page" : undefined}
+				className={cn(
+					CRUMB,
+					"max-w-[12rem]",
+					isLast ? "font-semibold text-foreground" : "text-muted-foreground",
+					!isLast && isDropTarget && DROP_TARGET
+				)}
+			>
+				<span className="truncate">{item.name}</span>
+			</button>
+		</motion.li>
 	);
 }

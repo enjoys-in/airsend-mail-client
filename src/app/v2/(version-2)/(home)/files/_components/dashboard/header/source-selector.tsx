@@ -2,22 +2,22 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 import { LogoIcon, S3Icon, TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { ScrollArea } from "@/app/v2/(version-2)/(home)/files/_components/ui/scroll-area";
 import { useNavigate } from "@tanstack/react-router";
-import { Skeleton } from "@/app/v2/(version-2)/(home)/files/_components/ui/skeleton";
-import { ChevronsUpDown, Plus, Settings2 } from "lucide-react";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Check, ChevronsUpDown, Plus, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { cn } from "@/app/v2/(version-2)/(home)/files/_lib/utils";
+import { cn } from "@/lib/utils";
+import { MENU_ITEM, MENU_SEPARATOR } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
 
 export function providerToIcon(providerId: string) {
 	switch (providerId) {
@@ -30,7 +30,11 @@ export function providerToIcon(providerId: string) {
 	}
 }
 
-export function SourceSelector() {
+/**
+ * The open storage account, at the top of the Files sidebar like the mail account switcher: switch to another of the
+ * organization's storages, add one (owners and admins) or manage them.
+ */
+export function SourceSelector({ onNavigate }: { onNavigate?: () => void }) {
 	const { accounts, isLoading } = useUserInfoProvider();
 	const { canManageStorage } = useOrganization();
 	const { providerId, accountId, setDriveProviderById } = useAccountProvider();
@@ -54,81 +58,97 @@ export function SourceSelector() {
 
 	const handleSourceSelect = (account: LimitedAccessAccount) => {
 		setDriveProviderById(account.providerId, account.accountId);
+		onNavigate?.();
 	};
 
 	// Loading state
 	if (isLoading || !accounts?.length) {
 		return (
-			<div className="w-[150px]">
-				<Skeleton className="h-9 w-full rounded-lg" />
+			<div className="flex items-center gap-2 p-2">
+				<Skeleton className="size-8 rounded-lg" />
+				<div className="flex flex-1 flex-col gap-1.5">
+					<Skeleton className="h-3 w-24" />
+					<Skeleton className="h-2.5 w-16" />
+				</div>
 			</div>
 		);
 	}
 
 	return (
-		<>
+		<div className="w-full p-1">
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button
-						variant="ghost"
-						className="flex items-center gap-2 rounded-lg border-0 p-1 ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 has-[>svg]:px-2"
-						// disabled={isLoading}
+					<button
+						type="button"
+						className="flex w-full items-center gap-2 rounded-lg p-2 text-left transition-colors hover:bg-accent/50 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
 					>
-						<div className="flex items-center gap-2">
+						<span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
 							{selectedIcon}
-							<span className={cn("truncate")}>
+						</span>
+						<span className="flex min-w-0 flex-1 flex-col">
+							<span className="truncate text-sm font-medium text-foreground">
 								{selectedAccountNickname || (providerId ? providerLabel(providerId) : "Select a source")}
 							</span>
-						</div>
-						<ChevronsUpDown className="h-4 w-4 opacity-50" />
-					</Button>
+							<span className="truncate text-xs text-muted-foreground">
+								{providerId ? providerLabel(providerId) : "Storage"}
+							</span>
+						</span>
+						<ChevronsUpDown className="ml-auto size-4 shrink-0 text-muted-foreground" />
+					</button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="start" className="w-38">
-					<ScrollArea className="max-h-60 w-full">
-						<div className="space-y-1 p-1">
-							{accounts?.length ? (
-								accounts?.map(account => (
+				<DropdownMenuContent align="start" className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg">
+					<DropdownMenuLabel className="text-xs text-muted-foreground">Storage</DropdownMenuLabel>
+					<div className="max-h-60 overflow-y-auto">
+						{accounts?.length ? (
+							accounts?.map(account => {
+								const active = account.providerId === providerId && account.accountId === accountId;
+								return (
 									<DropdownMenuItem
 										key={account.accountId}
 										onClick={() => handleSourceSelect(account)}
-										className="flex cursor-pointer items-center gap-2 font-medium"
+										className="cursor-pointer gap-2 p-2"
 									>
-										<div className="flex h-6 w-6 items-center justify-center rounded-md bg-white">
+										<span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background">
 											{providerToIcon(account.providerId)}
-										</div>
-										{account.nickname ? (
-											<span className="truncate overflow-x-clip">{account.nickname}</span>
-										) : (
-											<span className="truncate overflow-x-clip">{providerLabel(account.providerId)}</span>
-										)}
+										</span>
+										<span className="min-w-0 flex-1 truncate text-sm">
+											{account.nickname || providerLabel(account.providerId)}
+										</span>
+										{active && <Check className="size-4 shrink-0 text-primary" />}
 									</DropdownMenuItem>
-								))
-							) : (
-								<DropdownMenuItem disabled>
-									<span className="text-neutral-500">Sources</span>
-								</DropdownMenuItem>
-							)}
-						</div>
-					</ScrollArea>
-					<DropdownMenuSeparator />
+								);
+							})
+						) : (
+							<DropdownMenuItem disabled>
+								<span className="text-muted-foreground">Sources</span>
+							</DropdownMenuItem>
+						)}
+					</div>
+					<DropdownMenuSeparator className={MENU_SEPARATOR} />
 					{canManageStorage && (
 						<DropdownMenuItem
-							onClick={() => navigate({ to: "/configure/storage/new" })}
-							className="flex cursor-pointer items-center gap-2 font-medium"
+							onClick={() => {
+								navigate({ to: "/configure/storage/new" });
+								onNavigate?.();
+							}}
+							className={cn(MENU_ITEM, "cursor-pointer")}
 						>
-							<Plus className="h-4 w-4" />
+							<Plus />
 							<span>Add storage</span>
 						</DropdownMenuItem>
 					)}
 					<DropdownMenuItem
-						onClick={() => navigate({ to: "/configure/storage" })}
-						className="flex cursor-pointer items-center gap-2 font-medium"
+						onClick={() => {
+							navigate({ to: "/configure/storage" });
+							onNavigate?.();
+						}}
+						className={cn(MENU_ITEM, "cursor-pointer")}
 					>
-						<Settings2 className="h-4 w-4" />
+						<Settings2 />
 						<span>{canManageStorage ? "Manage storage" : "Storage details"}</span>
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
-		</>
+		</div>
 	);
 }

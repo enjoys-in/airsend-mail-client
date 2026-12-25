@@ -1,28 +1,21 @@
 import {
-	SidebarGroup,
-	SidebarGroupContent,
-	SidebarGroupLabel,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/sidebar";
-import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@/app/v2/(version-2)/(home)/files/_components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 import { UpdateTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/update-tag-dialog";
 import { DeleteTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/delete-tag-dialog";
 import { CreateTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/create-tag-dialog";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { Skeleton } from "@/app/v2/(version-2)/(home)/files/_components/ui/skeleton";
-import { ChevronDown, Plus } from "lucide-react";
-import { Button } from "@/app/v2/(version-2)/(home)/files/_components/ui/button";
+import { ChevronDown, Pencil, Plus, Tag as TagIcon, Trash2 } from "lucide-react";
 import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import type { Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { SidebarEmpty, SidebarSection, SidebarSkeletonRows, sidebarRowClass } from "./sidebar-ui";
+import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
 
 const containerVariants: Variants = {
 	open: {
@@ -50,6 +43,7 @@ const containerVariants: Variants = {
 // TODO: add keyboard shortcuts
 export default function TagMenu() {
 	const { tags, isLoading, error, createTag, updateTag, deleteTag } = useTags();
+	const [isOpen, setIsOpen] = useState(true);
 	const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
 	const [isUpdateDialogOpen, setUpdateDialogOpen] = useState(false);
 	const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -72,39 +66,39 @@ export default function TagMenu() {
 	};
 
 	return (
-		<SidebarGroup>
-			<SidebarGroupLabel>
-				Tags
-				<Button
-					variant="ghost"
-					size="icon"
-					className="ml-auto h-6 w-6 hover:bg-neutral-200 dark:hover:bg-neutral-700"
-					onClick={() => openCreateDialog()}
-				>
-					<Plus className="size-3" />
-					<span className="sr-only">Add Tag</span>
-				</Button>
-			</SidebarGroupLabel>
-			<SidebarGroupContent>
-				<SidebarMenu>
-					{error ? (
-						<div className="text-muted-foreground px-3 py-2 text-xs">Your tags seem empty.</div>
-					) : isLoading ? (
-						<>
-							<Skeleton className="mb-2 h-6 w-full bg-neutral-200 dark:bg-neutral-700" />
-							<Skeleton className="mb-2 h-6 w-full bg-neutral-200 dark:bg-neutral-700" />
-							<Skeleton className="mb-2 h-6 w-full bg-neutral-200 dark:bg-neutral-700" />
-						</>
-					) : (
-						<TagTree
-							tags={tags}
-							openUpdateDialog={openUpdateDialog}
-							openDeleteDialog={openDeleteDialog}
-							openCreateDialog={openCreateDialog}
-						/>
-					)}
-				</SidebarMenu>
-			</SidebarGroupContent>
+		<>
+			<SidebarSection
+				icon={<TagIcon />}
+				title="Tags"
+				open={isOpen}
+				onToggle={() => setIsOpen(!isOpen)}
+				action={
+					<button
+						type="button"
+						title="Add Tag"
+						className="rounded p-1 text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground"
+						onClick={() => openCreateDialog()}
+					>
+						<Plus className="size-3.5" />
+						<span className="sr-only">Add Tag</span>
+					</button>
+				}
+			>
+				{error ? (
+					<SidebarEmpty>Your tags seem empty.</SidebarEmpty>
+				) : isLoading ? (
+					<SidebarSkeletonRows />
+				) : tags.length ? (
+					<TagTree
+						tags={tags}
+						openUpdateDialog={openUpdateDialog}
+						openDeleteDialog={openDeleteDialog}
+						openCreateDialog={openCreateDialog}
+					/>
+				) : (
+					<SidebarEmpty>No tags yet.</SidebarEmpty>
+				)}
+			</SidebarSection>
 			<CreateTagDialog
 				isOpen={isCreateDialogOpen}
 				onClose={() => setCreateDialogOpen(false)}
@@ -125,7 +119,7 @@ export default function TagMenu() {
 				onDelete={deleteTag}
 				tag={selectedTag}
 			/>
-		</SidebarGroup>
+		</>
 	);
 }
 
@@ -149,47 +143,51 @@ function TagTree({ tags, openUpdateDialog, openDeleteDialog, openCreateDialog }:
 	return (
 		<>
 			{tags.map(tag => (
-				<SidebarMenuItem key={tag.id} className="group/item">
-					<div className="flex w-full items-center rounded-lg transition-all duration-300 hover:bg-neutral-100 dark:hover:bg-neutral-700">
-						<SidebarMenuButton
-							className="peer flex flex-1 cursor-pointer items-center justify-between !bg-transparent pl-3"
-							tooltip={`${tag.name} (${tag._count})`}
-						>
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<div className="flex flex-1 items-center gap-1 bg-transparent">
-										<span className="size-3 rounded-full" style={{ backgroundColor: tag.color }} />
-										<span className="ml-2 group-data-[state=collapsed]:hidden">{tag.name}</span>
-										<span className="text-sidebar-foreground/70 ml-2 text-xs group-data-[state=collapsed]:hidden">
-											{tag._count}
-										</span>
-									</div>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end">
-									<DropdownMenuItem onClick={() => openUpdateDialog(tag)}>Edit Tag</DropdownMenuItem>
-									<DropdownMenuItem onClick={() => openCreateDialog(tag.id)}>Add nested Tag</DropdownMenuItem>
-									<DropdownMenuSeparator />
-									<DropdownMenuItem className="text-destructive" onClick={() => openDeleteDialog(tag)}>
-										Delete Tag
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
-						</SidebarMenuButton>
+				<div key={tag.id}>
+					<div className={sidebarRowClass(false, "pr-1")}>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<button
+									type="button"
+									title={`${tag.name} (${tag._count})`}
+									className="flex min-w-0 flex-1 items-center gap-2 text-left outline-none"
+								>
+									<span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tag.color }} />
+									<span className="truncate">{tag.name}</span>
+									<span className="ml-auto pr-1 text-[11px] tabular-nums text-muted-foreground/50">{tag._count}</span>
+								</button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end" className={cn(MENU_CONTENT, "w-48")}>
+								<DropdownMenuItem className={MENU_ITEM} onClick={() => openUpdateDialog(tag)}>
+									<Pencil /> Edit Tag
+								</DropdownMenuItem>
+								<DropdownMenuItem className={MENU_ITEM} onClick={() => openCreateDialog(tag.id)}>
+									<Plus /> Add nested Tag
+								</DropdownMenuItem>
+								<DropdownMenuSeparator className={MENU_SEPARATOR} />
+								<DropdownMenuItem
+									className={cn(MENU_ITEM, MENU_ITEM_DANGER)}
+									onClick={() => openDeleteDialog(tag)}
+								>
+									<Trash2 /> Delete Tag
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
 
 						{tag.children && tag.children.length > 0 && (
-							<Button
+							<button
+								type="button"
 								onClick={e => {
 									e.stopPropagation();
 									toggleTag(tag.id);
 								}}
-								variant="ghost"
-								size="icon"
-								className="mr-2 h-6 w-6 shrink-0 cursor-pointer !bg-transparent group-data-[state=collapsed]:hidden hover:!bg-neutral-200 dark:hover:!bg-neutral-700"
+								aria-label={openTags[tag.id] ? "Collapse" : "Expand"}
+								className="rounded p-1 text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground"
 							>
 								<ChevronDown
-									className={`size-4 transition-transform duration-300 ${openTags[tag.id] ? "rotate-180" : ""}`}
+									className={`size-3.5 transition-transform duration-300 ${openTags[tag.id] ? "rotate-180" : ""}`}
 								/>
-							</Button>
+							</button>
 						)}
 					</div>
 
@@ -203,21 +201,19 @@ function TagTree({ tags, openUpdateDialog, openDeleteDialog, openCreateDialog }:
 									exit="closed"
 									variants={containerVariants}
 									style={{ overflow: "hidden" }}
-									className="border-muted-foreground/20 ml-5 border-l pl-2"
+									className="ml-3.5 flex flex-col gap-0.5 border-l border-border/60 pl-1.5"
 								>
-									<ul>
-										<TagTree
-											tags={tag.children}
-											openUpdateDialog={openUpdateDialog}
-											openDeleteDialog={openDeleteDialog}
-											openCreateDialog={openCreateDialog}
-										/>
-									</ul>
+									<TagTree
+										tags={tag.children}
+										openUpdateDialog={openUpdateDialog}
+										openDeleteDialog={openDeleteDialog}
+										openCreateDialog={openCreateDialog}
+									/>
 								</motion.div>
 							)}
 						</AnimatePresence>
 					)}
-				</SidebarMenuItem>
+				</div>
 			))}
 		</>
 	);
