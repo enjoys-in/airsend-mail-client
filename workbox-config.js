@@ -65,9 +65,8 @@ module.exports = {
       },
     },
     {
-      // The tasks / files stylesheets are loaded as ?v=<content hash>, so each build is its own entry (old ones are evicted).
-      urlPattern: ({ url, sameOrigin }) =>
-        sameOrigin && (url.pathname === "/tasks/tasks.css" || url.pathname === "/files/files.css"),
+      // The tasks stylesheet is loaded as ?v=<content hash>, so each build is its own entry (old ones are evicted).
+      urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === "/tasks/tasks.css",
       handler: "CacheFirst",
       options: {
         cacheName: "app-css",

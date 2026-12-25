@@ -28,7 +28,7 @@ const nextConfig = {
   },
   // Browser caching for the static files in /public. Next serves them with `max-age=0` by default, so every visit re-asks the
   // server for each logo, icon and font (a 304 at best). /_next/static already gets its own immutable header from Next.
-  // The two app stylesheets (tasks.css, files.css) are loaded as `?v=<content hash>` (see tasks/files `[[...slug]]/page.tsx`),
+  // The tasks app stylesheet (tasks.css) is loaded as `?v=<content hash>` (see tasks `[[...slug]]/page.tsx`),
   // so a new build is a new URL and a year-long immutable cache is safe. A hard reload (Ctrl+Shift+R) bypasses the cache and
   // refetches them.
   async headers() {
@@ -41,10 +41,6 @@ const nextConfig = {
       },
       {
         source: "/tasks/tasks.css",
-        headers: [{ key: "Cache-Control", value: `public, max-age=${365 * day}, immutable` }],
-      },
-      {
-        source: "/files/files.css",
         headers: [{ key: "Cache-Control", value: `public, max-age=${365 * day}, immutable` }],
       },
       {
