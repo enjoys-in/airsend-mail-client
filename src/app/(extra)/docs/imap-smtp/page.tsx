@@ -144,7 +144,12 @@ export default function ImapSmtpDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Authentication</TableCell>
-                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">Normal password</code></TableCell>
+                  <TableCell>
+                    <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">Normal password</code>, after
+                    STARTTLS: the server refuses sign-in on a connection that isn&apos;t encrypted. Apps that sign in with AirSend
+                    can use <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">OAuth2</code> (XOAUTH2)
+                    once you allow them to send mail over SMTP.
+                  </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Username</TableCell>

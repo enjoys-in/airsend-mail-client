@@ -35,7 +35,7 @@ const DEFAULT_SERVERS: { scope: string; url: string }[] = [
 ];
 const SCOPE_NAMES: Record<string, string> = { mail: "Mail", calendar: "Calendar", api: "AirSend account" };
 /** Airsend API scopes a "Sign in with AirSend" grant (scope "api") holds, as apiv2's apiScopes.ts names them. */
-const API_SCOPE_LABELS: Record<string, string> = { "meet.rooms": "AirSend Meet meetings" };
+const API_SCOPE_LABELS: Record<string, string> = { "meet.rooms": "AirSend Meet meetings", "mail.send": "Send mail over SMTP" };
 const scopeName = (scope: string) => SCOPE_NAMES[scope] ?? scope;
 const OUTCOME_LABELS: Record<McpActivityItem["outcome"], string> = { ok: "ok", denied: "denied", error: "error", rate_limited: "rate limited" };
 const EXPIRY_OPTIONS = [
