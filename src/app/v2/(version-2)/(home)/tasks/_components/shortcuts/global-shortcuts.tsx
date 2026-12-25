@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import { toastManager } from "@tasks/_components/ui/toast";
 import useGetProjects from "@tasks/_hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";

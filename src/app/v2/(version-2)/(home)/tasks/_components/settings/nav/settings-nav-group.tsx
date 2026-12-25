@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import type { SettingsNavGroup as SettingsNavGroupModel } from "@tasks/_components/settings/nav/types";
 import {
   SidebarGroup,

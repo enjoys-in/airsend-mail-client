@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { FolderXIcon, LockIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import PageTitle from "@tasks/_components/page-title";

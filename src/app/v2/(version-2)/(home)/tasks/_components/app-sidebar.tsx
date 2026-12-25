@@ -1,4 +1,4 @@
-import { useLocation } from "@tanstack/react-router";
+import { useLocation } from "@tasks/_lib/navigation";
 import type * as React from "react";
 import { useEffect } from "react";
 

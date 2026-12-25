@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import {
   useCallback,
   useDeferredValue,

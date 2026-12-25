@@ -1,6 +1,6 @@
 // Public surface of the tasks (Kaneo) module for the rest of AirSend.
-// The Kaneo SPA itself is mounted by ./[[...slug]]/page.tsx and must not be
-// imported from here: it needs `window` and is loaded client-side only.
+// The Tasks pages themselves are the Next routes in this folder (layout.tsx, (app)/...) and must
+// not be imported from here: they run in the browser only.
 export * from "./_lib/base-path";
 export * from "./_lib/tasks-types";
 export * from "./_lib/tasks-api";

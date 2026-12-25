@@ -1,8 +1,7 @@
 /**
- * The Kaneo app is mounted inside the AirSend Next.js app under this path
- * (see `../page.tsx`). TanStack Router is created with it as `basepath`, so
- * router-aware links already include it; code that reads `window.location`
- * directly goes through these helpers instead.
+ * The Tasks pages are the Next.js routes under this path (see `../layout.tsx`).
+ * Links and navigation (`./navigation.tsx`) take paths relative to it; code
+ * that reads `window.location` directly goes through these helpers instead.
  */
 export const TASKS_BASE_PATH = "/v2/tasks";
 

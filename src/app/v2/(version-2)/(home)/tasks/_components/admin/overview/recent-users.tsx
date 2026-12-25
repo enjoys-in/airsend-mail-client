@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { useTranslation } from "react-i18next";
 import { DirectoryAvatar } from "@tasks/_components/admin/directory/directory-avatar";
 import { SettingsCard } from "@tasks/_components/settings/settings-card";

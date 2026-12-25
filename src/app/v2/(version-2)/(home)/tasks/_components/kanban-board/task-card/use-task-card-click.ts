@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";
 import { isOwnDomEvent } from "@tasks/_lib/is-own-dom-event";
 import useBulkSelectionStore from "@tasks/_store/bulk-selection";

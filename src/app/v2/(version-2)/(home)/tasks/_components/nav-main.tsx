@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tasks/_lib/navigation";
 import {
   CircleCheck,
   House,

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import { useTranslation } from "react-i18next";
 import { Button } from "@tasks/_components/ui/button";
 import useActiveWorkspace from "@tasks/_hooks/queries/workspace/use-active-workspace";

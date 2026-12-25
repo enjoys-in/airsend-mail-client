@@ -1,4 +1,4 @@
-import { useParams } from "@tanstack/react-router";
+import { useParams } from "@tasks/_lib/navigation";
 import { authClient } from "@tasks/_lib/auth-client";
 
 function useActiveWorkspace() {

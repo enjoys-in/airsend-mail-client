@@ -1,5 +1,5 @@
 import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tasks/_lib/navigation";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import MobileProjectNav from "@tasks/_components/common/header/mobile-project-nav";

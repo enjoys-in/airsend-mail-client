@@ -1,5 +1,5 @@
 import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@tasks/_components/common/layout";

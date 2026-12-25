@@ -1,9 +1,7 @@
-import {
-  type ErrorComponentProps,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
+"use client";
+
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { TasksSkeleton } from "@/components/common/tasks-skeleton";
 import { Button } from "@tasks/_components/ui/button";
@@ -17,15 +15,17 @@ import {
 import { ErrorDisplay } from "@tasks/_components/ui/error-display";
 import { stripTasksBasePath } from "@tasks/_lib/base-path";
 import { isSessionBootstrapError } from "@tasks/_lib/ensure-session";
+import { useNavigate } from "@tasks/_lib/navigation";
 import { BootFrame, isShellPath } from "./boot-frame";
 
-// Shared router fallbacks (`defaultPendingComponent`, `defaultErrorComponent` and
-// `defaultNotFoundComponent` in kaneo-app.tsx). Every route that suspends or throws ends up here
+// Shared page states for the Tasks routes: `loading.tsx` / page guards (pending), `error.tsx` /
+// page guards (error) and unknown URLs (not found). Every page that waits or throws ends up here
 // instead of rendering a blank pane.
 
 /** Shown while a route loads: the app-shell skeleton on the dashboard, a content skeleton elsewhere. */
 export function RoutePending() {
-  if (isShellPath(stripTasksBasePath(window.location.pathname))) {
+  const pathname = usePathname() ?? "";
+  if (isShellPath(stripTasksBasePath(pathname))) {
     return <BootFrame />;
   }
   return <TasksSkeleton variant="content" className="delayed-reveal" />;
@@ -85,13 +85,15 @@ function SessionError({
   );
 }
 
-/** Route-level error boundary: a retry re-runs the route's loaders instead of reloading the page. */
-export function RouteError({ error, reset }: ErrorComponentProps) {
-  const router = useRouter();
-  const retry = () => {
-    reset();
-    void router.invalidate();
-  };
+/** Page-level error state: a retry re-runs the page's checks instead of reloading the page. */
+export function RouteError({
+  error,
+  reset,
+}: {
+  error: Error;
+  reset: () => void;
+}) {
+  const retry = () => reset();
 
   if (isSessionBootstrapError(error)) {
     return <SessionError error={error} onRetry={retry} />;

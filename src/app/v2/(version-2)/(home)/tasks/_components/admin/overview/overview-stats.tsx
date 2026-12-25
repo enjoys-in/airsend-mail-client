@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { useTranslation } from "react-i18next";
 import type { AdminOverview } from "@tasks/_fetchers/admin/overview-types";
 

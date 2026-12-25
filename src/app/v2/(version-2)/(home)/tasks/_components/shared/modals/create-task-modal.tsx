@@ -1,4 +1,4 @@
-import { useLocation, useParams } from "@tanstack/react-router";
+import { useLocation, useParams } from "@tasks/_lib/navigation";
 import { produce } from "immer";
 import {
   CalendarIcon,

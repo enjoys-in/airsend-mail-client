@@ -1,5 +1,5 @@
 import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCrumbSelect from "@tasks/_components/common/header/task-crumb-select";

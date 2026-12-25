@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import type { AssignedTask } from "@tasks/_fetchers/task/get-assigned-tasks";
 import { getColumnIcon } from "@tasks/_lib/column";
 import { getStatusDisplayLabel } from "@tasks/_lib/i18n/domain";

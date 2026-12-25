@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SettingsNavProject as SettingsNavProjectModel } from "@tasks/_components/settings/nav/types";

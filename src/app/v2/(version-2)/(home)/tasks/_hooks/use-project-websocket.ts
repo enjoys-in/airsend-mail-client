@@ -5,7 +5,7 @@ import {
 } from "@tasks/_lib/board-cache-version";
 import { windowId } from "@tasks/_packages/libs";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import { useEffect } from "react";
 import { getApiUrl } from "@tasks/_fetchers/get-api-url";
 import { authClient } from "@tasks/_lib/auth-client";

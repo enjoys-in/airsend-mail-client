@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ImportRunStatusBadge } from "@tasks/_components/import/import-run-status-badge";

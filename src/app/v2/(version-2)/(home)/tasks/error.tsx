@@ -4,9 +4,9 @@ import { useEffect } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// Next-level boundary for the tasks segment. It only catches what the Kaneo app can't catch
-// itself: the lazy chunk failing to load, or its stylesheet/host wrapper throwing. Everything
-// inside the app is handled by the router's pending/error/not-found components.
+// Boundary for the Tasks pages outside the signed-in area (device, invitation, MCP and public
+// project pages) and for a page's code failing to load. Signed-in pages have their own error
+// state inside the Tasks shell (`(app)/error.tsx`).
 export default function TasksError({
   error,
   reset,

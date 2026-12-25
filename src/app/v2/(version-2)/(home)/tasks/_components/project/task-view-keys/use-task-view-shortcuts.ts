@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, usePrefetch } from "@tasks/_lib/navigation";
 import { LinkIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -50,7 +50,7 @@ export function useTaskViewShortcuts({
 }: TaskViewShortcutsOptions) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const router = useRouter();
+  const prefetch = usePrefetch();
   const queryClient = useQueryClient();
   const focused = () => selection.getState().focusedTaskId;
 
@@ -71,7 +71,7 @@ export function useTaskViewShortcuts({
     selection.getState().setFocusedTask(taskId, rowId);
     void prefetchTask(queryClient, taskId);
     const route = taskRoute(taskId);
-    if (route) void router.preloadRoute(route).catch(() => undefined);
+    if (route) prefetch(route);
     const peeked = peekedTaskId();
     if (peeked && peeked !== taskId) {
       navigate({ to: ".", search: { taskId }, replace: true });

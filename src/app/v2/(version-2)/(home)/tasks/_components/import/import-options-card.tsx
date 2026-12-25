@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ImportSourceId } from "@tasks/_components/import/import-source-definitions";

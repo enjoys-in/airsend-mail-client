@@ -1,4 +1,4 @@
-import { useLocation } from "@tanstack/react-router";
+import { useLocation } from "@tasks/_lib/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { getSettingsBreadcrumb } from "@tasks/_components/settings/nav/get-settings-breadcrumb";
 import { SettingsSidebar } from "@tasks/_components/settings/nav/settings-sidebar";

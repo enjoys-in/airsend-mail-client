@@ -1,4 +1,4 @@
-import { useParams } from "@tanstack/react-router";
+import { useParams } from "@tasks/_lib/navigation";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import PageTitle from "@tasks/_components/page-title";

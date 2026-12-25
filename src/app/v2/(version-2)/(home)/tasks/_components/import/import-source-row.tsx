@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { useTranslation } from "react-i18next";
 import type { ImportSourceDefinition } from "@tasks/_components/import/import-source-definitions";
 import { ImportSourceLogoTile } from "@tasks/_components/import/import-source-logo-tile";

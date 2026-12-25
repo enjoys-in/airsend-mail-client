@@ -1,6 +1,6 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle2, User } from "lucide-react";
 import { useMemo, useState } from "react";

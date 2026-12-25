@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
+import { usePrefetch } from "@tasks/_lib/navigation";
 import { type PointerEvent, useEffect, useRef } from "react";
 import { prefetchBoard } from "@tasks/_hooks/queries/task/prefetch-board";
 
@@ -7,7 +7,7 @@ const HOVER_DELAY_MS = 120;
 
 export function useBoardHoverPrefetch(workspaceId: string) {
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const prefetch = usePrefetch();
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -17,12 +17,10 @@ export function useBoardHoverPrefetch(workspaceId: string) {
       if (event.pointerType !== "mouse" || !workspaceId) return;
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
-        void router
-          .preloadRoute({
-            to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
-            params: { workspaceId, projectId },
-          })
-          .catch(() => undefined);
+        prefetch({
+          to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+          params: { workspaceId, projectId },
+        });
         void prefetchBoard(queryClient, projectId);
       }, HOVER_DELAY_MS);
     },

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import { UserRoundIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";

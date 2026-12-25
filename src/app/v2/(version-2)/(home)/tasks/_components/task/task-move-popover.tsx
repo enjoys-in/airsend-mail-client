@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tasks/_lib/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionMenu } from "@tasks/_components/common/option-menu/option-menu";

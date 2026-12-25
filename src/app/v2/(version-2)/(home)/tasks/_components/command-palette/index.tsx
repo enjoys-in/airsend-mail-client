@@ -1,6 +1,6 @@
 import { ShortcutKeys } from "@tasks/_components/shortcuts/shortcut-keys";
 import { useShortcutsPanelStore } from "@tasks/_components/shortcuts/shortcuts-panel-store";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tasks/_lib/navigation";
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon } from "lucide-react";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

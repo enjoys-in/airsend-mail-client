@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, usePrefetch } from "@tasks/_lib/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import useAuth from "@tasks/_components/providers/auth-provider/hooks/use-auth";
@@ -51,7 +51,7 @@ type CreatedWorkspace = { workspaceId: string; projectId: string | null };
 export function OnboardingFlow() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const router = useRouter();
+  const prefetch = usePrefetch();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { mutateAsync: createWorkspace } = useCreateWorkspace();
@@ -131,12 +131,10 @@ export function OnboardingFlow() {
         tasks: starterTasks(t, usage),
       }).catch(() => null);
       if (projectId) {
-        void router
-          .preloadRoute({
-            to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
-            params: { workspaceId: workspace.id, projectId },
-          })
-          .catch(() => undefined);
+        prefetch({
+          to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+          params: { workspaceId: workspace.id, projectId },
+        });
         void prefetchBoard(queryClient, projectId);
       }
       await queryClient.invalidateQueries({ queryKey: ["projects"] });

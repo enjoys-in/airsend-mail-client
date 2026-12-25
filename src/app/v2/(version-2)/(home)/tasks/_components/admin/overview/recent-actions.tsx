@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tasks/_lib/navigation";
 import { useTranslation } from "react-i18next";
 import { getAuditActionLabel } from "@tasks/_components/admin/audit-log/get-audit-action-label";
 import { SettingsCard } from "@tasks/_components/settings/settings-card";

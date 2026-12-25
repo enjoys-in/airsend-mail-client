@@ -1,4 +1,4 @@
-import { useLocation } from "@tanstack/react-router";
+import { useLocation } from "@tasks/_lib/navigation";
 import { useEffect } from "react";
 import {
   HostedSidebar,
