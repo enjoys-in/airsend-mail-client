@@ -23,6 +23,8 @@ import { useRouter } from "next/navigation";
 import { handleServerlogout } from "./layout/actions/logout";
 import { useToast } from "./ui/use-toast";
 import { broadcastLogout } from "@/lib/auth-sync";
+import { uploadManager } from "@/lib/upload/queue";
+import { LeaveDialog } from "./uploads/UploadCenter";
 
 function AccountMenu({ currAccount }: { currAccount: IUser }) {
   const { socket } = useSockets()
@@ -31,6 +33,11 @@ function AccountMenu({ currAccount }: { currAccount: IUser }) {
   const dispatch = useAppDispatch();
   const handleLogout = async () => {
     try {
+      // Uploads still running: Continue in background (kept on this device, offered again after signing in) / Discard / Stay,
+      // as the mailbox menu asks (nav-user).
+      const choice = await uploadManager.confirmLeave("signout")
+      if (choice === "stay") return
+      if (choice === "discard") await uploadManager.wipe()
       const data = await handleServerlogout()
       if (data.success) {
         // The device keeps this account's data (scoped per account) for the next sign-in
@@ -137,6 +144,8 @@ function AccountMenu({ currAccount }: { currAccount: IUser }) {
           </Button>
         </div>
       </PopoverContent>
+      {/* This menu lives outside the app layout's UploadCenter, so it brings the question itself */}
+      <LeaveDialog />
     </Popover>
   );
 }

@@ -61,7 +61,8 @@ function RestoreDialog() {
   );
 }
 
-function LeaveDialog() {
+/** The question before sign-out / clear data while uploads run. Also mounted by sign-out menus outside the app layout. */
+export function LeaveDialog() {
   const { leave } = useUploads();
   if (!leave) return null;
   const n = leave.active;
