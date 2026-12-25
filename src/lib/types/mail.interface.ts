@@ -94,12 +94,25 @@ export type CustomMailOptions = Omit<MailOptions, "text"> & {
 // }
 export type DNSRecords = Answer
 
+/** What Verify found for one record (the API's DnsVerification rules). */
+export interface DnsRecordCheck {
+    ok: boolean;
+    /** Why the record does not pass. */
+    reason?: string;
+    /** It passes, but something is risky or unusual. */
+    warnings?: string[];
+}
+
 interface Answer {
     ttl: number;
     data: string;
     name: string;
     type: number;
     status: boolean;
+    /** MX, SPF, DKIM and DMARC: the check behind status. */
+    check?: DnsRecordCheck;
+    /** Not needed for verification. */
+    optional?: boolean;
 }
 export interface GetAllMailsPayload {
     id: number|string;

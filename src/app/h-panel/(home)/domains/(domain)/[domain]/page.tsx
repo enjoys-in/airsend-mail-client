@@ -53,7 +53,7 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
         {result?.records && (
           <Section
             title="DNS records"
-            description="DKIM and SPF records to publish at your DNS provider."
+            description="The records to publish at your DNS provider. Verify needs MX, SPF, DKIM and DMARC; the optional ones help mail apps and mail in transit."
             actions={<Pill tone="amber">Required</Pill>}
             flush
           >

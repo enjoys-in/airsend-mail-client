@@ -31,13 +31,9 @@ const RecordsTable = ({ records }: { records: DNSRecords[] }) => {
                     {records?.map((record, index) => (
                         <React.Fragment key={index}>
                             {Array.isArray(record) ? record.length > 0 && record.map((record, index) => (
-                                <TableRow key={index}>
-                                    <CustomTableCell record={record} />
-                                </TableRow>
+                                <RecordRows key={index} record={record} />
                             )) :
-                                <TableRow>
-                                    <CustomTableCell record={record} />
-                                </TableRow>}
+                                <RecordRows record={record} />}
                         </React.Fragment>
                     ))
                     }
@@ -49,6 +45,32 @@ const RecordsTable = ({ records }: { records: DNSRecords[] }) => {
 }
 
 export default RecordsTable
+
+/** The record, then what Verify found (why it fails, or what is risky) on a row of its own. */
+const RecordRows = ({ record }: { record: DNSRecords }) => {
+    const reason = record?.check && !record.check.ok ? record.check.reason : undefined
+    const warnings = record?.check?.warnings ?? []
+    return (
+        <>
+            <TableRow className={reason || warnings.length ? "border-b-0" : undefined}>
+                <CustomTableCell record={record} />
+            </TableRow>
+            {(reason || warnings.length > 0) && (
+                <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={6} className="pl-5 pt-0 pb-3">
+                        <ul className="space-y-1 text-xs">
+                            {reason && <li className="text-red-700 dark:text-red-400">{reason}</li>}
+                            {warnings.map((w) => (
+                                <li key={w} className="text-amber-700 dark:text-amber-400">Warning: {w}</li>
+                            ))}
+                        </ul>
+                    </TableCell>
+                </TableRow>
+            )}
+        </>
+    )
+}
+
 const CustomTableCell = ({ record }: { record: DNSRecords }) => {
     const value = record?.type === 15 ? record?.data.split(" ")[1] : record?.data
     return (
@@ -67,6 +89,7 @@ const CustomTableCell = ({ record }: { record: DNSRecords }) => {
             <TableCell className="text-sm text-muted-foreground">{record?.type === 15 ? record?.data.split(" ")[0] : "-"}</TableCell>
             <TableCell className="pr-5">
                 <Pill tone={record.status ? "green" : "amber"}>{record.status ? "Verified" : "Not verified"}</Pill>
+                {record.optional && <span className="ml-2 text-xs text-muted-foreground">Optional</span>}
             </TableCell>
         </>
     )

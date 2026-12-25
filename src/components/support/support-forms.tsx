@@ -604,9 +604,9 @@ function dnsRecords(domain: string): DnsRecord[] {
   // What the mail server generates for a domain (apiv2 DnsRecords); the domain page shows the exact values.
   return [
     { issue: "mx", type: "MX", host: "@", value: "mail.enjoys.in, priority 5", check: `nslookup -type=MX ${domain}` },
-    { issue: "spf", type: "TXT", host: "@", value: "v=spf1 include:spf.enjoys.in ~all, exactly (Verify compares the whole record, so extra include:s show as not verified)", check: `nslookup -type=TXT ${domain}` },
+    { issue: "spf", type: "TXT", host: "@", value: "v=spf1 include:spf.enjoys.in ~all, or add include:spf.enjoys.in to your one SPF record, before the all (other include:s are fine)", check: `nslookup -type=TXT ${domain}` },
     { issue: "dkim", type: "TXT", host: "default._domainkey", value: "v=DKIM1; k=rsa; p=… (copy it whole from the domain page)", check: `nslookup -type=TXT default._domainkey.${domain}` },
-    { issue: "dmarc", type: "TXT", host: "_dmarc", value: `v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@${domain}; ruf=mailto:dmarc-failures@${domain}`, check: `nslookup -type=TXT _dmarc.${domain}` },
+    { issue: "dmarc", type: "TXT", host: "_dmarc", value: `v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@${domain}; ruf=mailto:dmarc-failures@${domain} (or your own single v=DMARC1 record with p=none, quarantine or reject)`, check: `nslookup -type=TXT _dmarc.${domain}` },
   ];
 }
 
@@ -646,8 +646,8 @@ function DnsRecordsStep({ data, onComplete }: StepComponentProps) {
       </ul>
       {issue === "verify" && (
         <p className="m-0">
-          Won&apos;t verify? Every record must show <strong>Verified</strong>; DNS changes can take a few hours. Then press{" "}
-          <strong>Verify DNS records</strong> again.
+          Won&apos;t verify? MX, SPF, DKIM and DMARC must show <strong>Verified</strong>; under each one that doesn&apos;t,
+          the domain page says why. DNS changes can take a few hours. Then press <strong>Verify DNS records</strong> again.
         </p>
       )}
       <p className={`m-0 ${muted}`}>

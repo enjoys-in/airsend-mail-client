@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { pageMetadata } from "@/lib/meta/MetaTags";
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -116,6 +117,21 @@ export default function DomainDocs() {
             </Table>
           </CardContent>
         </Card>
+
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertTitle>What Verify Checks</AlertTitle>
+          <AlertDescription>
+            Verify reads each record by its rules rather than comparing it with the generated text, so a domain that also
+            sends through other services verifies. SPF needs exactly one <code className="text-sm">v=spf1</code> record
+            with <code className="text-sm">include:spf.enjoys.in</code>; DMARC exactly one <code className="text-sm">v=DMARC1</code> record
+            with <code className="text-sm">p=none</code>, <code className="text-sm">quarantine</code> or{" "}
+            <code className="text-sm">reject</code>; DKIM your domain&apos;s key, however the record is split; MX{" "}
+            <code className="text-sm">mail.enjoys.in</code> at any priority. Under each record that doesn&apos;t pass, the
+            domain page says why, and it warns about risky values such as <code className="text-sm">+all</code> or{" "}
+            <code className="text-sm">p=none</code>. Details: <Link href="/docs/dns-records" className="text-blue-600 dark:text-blue-400 underline">DNS records</Link>.
+          </AlertDescription>
+        </Alert>
 
         <Alert>
           <Info className="h-4 w-4" />

@@ -27,7 +27,9 @@ export default function DnsRecordsDocs() {
         <p className="text-neutral-600 dark:text-neutral-400">
           Your domain&apos;s page in <strong>Admin › Domains</strong> lists the exact records for that domain, with a
           copy button for each value. The records below are what AirSend generates; the domain is verified once the MX,
-          SPF, DKIM and DMARC records are all found.
+          SPF, DKIM and DMARC records all pass. Verify reads each record by its rules rather than comparing text, so your
+          own additions (other senders, your own DMARC reports) are fine. Under a record that doesn&apos;t pass, the domain
+          page says why, and it adds a warning under one that passes but is risky.
         </p>
       </div>
 
@@ -77,7 +79,9 @@ export default function DnsRecordsDocs() {
           <AlertTitle>Important</AlertTitle>
           <AlertDescription>
             MX records must point to a hostname, not an IP address. Ensure the hostname has a valid A record.
-            Without MX records, your domain cannot receive email.
+            Without MX records, your domain cannot receive email. Verify passes when <code className="text-sm">mail.enjoys.in</code> is
+            among your MX records, at any priority; if another host has the same or a better (lower) priority, the domain
+            page warns that mail can go there instead.
           </AlertDescription>
         </Alert>
       </section>
@@ -133,17 +137,22 @@ export default function DnsRecordsDocs() {
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">~all</code></TableCell>
                   <TableCell>Soft fail — accept but mark as suspicious</TableCell>
-                  <TableCell>Use this: it&apos;s the value AirSend generates and checks</TableCell>
+                  <TableCell>Yes: the value AirSend generates</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">-all</code></TableCell>
                   <TableCell>Hard fail — reject unauthorized senders</TableCell>
-                  <TableCell>Not with AirSend: the domain check expects <code className="text-sm">~all</code></TableCell>
+                  <TableCell>Also fine: stricter, once all your senders are listed</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">?all</code></TableCell>
                   <TableCell>Neutral — no policy enforced</TableCell>
-                  <TableCell>Not recommended</TableCell>
+                  <TableCell>Not recommended: verifies, with a warning</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium"><code className="text-sm">+all</code></TableCell>
+                  <TableCell>Pass — any server on the internet may send as your domain</TableCell>
+                  <TableCell>Never: verifies, with a warning</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -161,12 +170,24 @@ export default function DnsRecordsDocs() {
 
         <Alert>
           <Info className="h-4 w-4" />
-          <AlertTitle>Verification Compares the Whole Record</AlertTitle>
+          <AlertTitle>What Verify Checks</AlertTitle>
           <AlertDescription>
-            When you press <strong>Verify DNS records</strong>, AirSend compares your SPF record with{" "}
-            <code className="text-sm">v=spf1 include:spf.enjoys.in ~all</code> exactly (spaces are ignored). A record that also
-            includes other providers, such as <code className="text-sm">v=spf1 include:spf.enjoys.in include:_spf.google.com ~all</code>,
-            still authorizes AirSend, but the domain page shows SPF as not verified.
+            <p>
+              SPF passes when your domain has exactly one TXT record starting with <code className="text-sm">v=spf1</code> and
+              it contains <code className="text-sm">include:spf.enjoys.in</code> before the <code className="text-sm">all</code>.
+              Other senders are fine, for example{" "}
+              <code className="text-sm">v=spf1 include:spf.enjoys.in include:_spf.google.com ~all</code>.
+            </p>
+            <p className="mt-2">
+              It fails, with the reason on the domain page, when there are two or more SPF records, when the include is missing,
+              has a <code className="text-sm">-</code>, <code className="text-sm">~</code> or <code className="text-sm">?</code> in front
+              of it or comes after <code className="text-sm">all</code>, or when the record itself has more than 10 terms that
+              need a DNS lookup (<code className="text-sm">include</code>, <code className="text-sm">a</code>,{" "}
+              <code className="text-sm">mx</code>, <code className="text-sm">ptr</code>, <code className="text-sm">exists</code>,{" "}
+              <code className="text-sm">redirect</code>). Includes inside your includes aren&apos;t counted, so keep the total
+              in mind. It warns about <code className="text-sm">+all</code>, <code className="text-sm">?all</code> and a record
+              without <code className="text-sm">all</code>.
+            </p>
           </AlertDescription>
         </Alert>
       </section>
@@ -228,7 +249,9 @@ export default function DnsRecordsDocs() {
           <AlertTitle>Long TXT Records</AlertTitle>
           <AlertDescription>
             If your DKIM public key is longer than 255 characters, some DNS providers require you to split it into
-            multiple quoted strings. Ensure there are no extra spaces or line breaks in the key value.
+            multiple quoted strings. That&apos;s fine: Verify joins the strings and ignores spaces and line breaks, then
+            compares the <code className="text-sm">p=</code> key with your domain&apos;s key. The other tags and their order
+            don&apos;t matter, but the key must be complete.
           </AlertDescription>
         </Alert>
       </section>
@@ -315,13 +338,20 @@ export default function DnsRecordsDocs() {
 
         <Card className="border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50">
           <CardContent className="pt-6 space-y-3">
-            <h3 className="font-semibold text-blue-800 dark:text-blue-300">Use the Value as Shown</h3>
+            <h3 className="font-semibold text-blue-800 dark:text-blue-300">What Verify Checks</h3>
             <p className="text-blue-700 dark:text-blue-400 text-sm">
               AirSend generates a <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=quarantine</code> policy,
               with aggregate reports to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">dmarc-reports@</code> and
               failure reports to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">dmarc-failures@</code> your
-              domain. Verification compares the whole DMARC record with that value (spaces are ignored), so a different policy
-              or report address shows DMARC as not verified.
+              domain. You can keep your own record instead: DMARC passes when <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">_dmarc</code> has
+              exactly one TXT record starting with <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">v=DMARC1</code> and
+              its <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=</code> is{" "}
+              <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">none</code>,{" "}
+              <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">quarantine</code> or{" "}
+              <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">reject</code>. Any report addresses,{" "}
+              <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">pct</code> and alignment settings are fine.{" "}
+              <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=none</code> passes with a warning: it only
+              monitors, and failing mail is still delivered. Two DMARC records fail, because receivers then ignore DMARC.
             </p>
           </CardContent>
         </Card>
