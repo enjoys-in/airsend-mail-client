@@ -1,4 +1,4 @@
-import { Archive, Clock, File, Inbox, Send, Trash, Folder, Mailbox } from "lucide-react";
+import { Archive, CalendarClock, Clock, File, Inbox, Send, Trash, Folder, Mailbox } from "lucide-react";
 
 export const MailBoxIcon = ({name}:{name: string}) => {
     let Icon = Folder
@@ -24,6 +24,10 @@ export const MailBoxIcon = ({name}:{name: string}) => {
             break;
         case "snoozed":
             Icon = Clock
+            break;
+        // The Scheduled view (not a mailbox), drawn like the rows around it
+        case "scheduled":
+            Icon = CalendarClock
             break;
         case "trash":
         case "deleted":

@@ -109,34 +109,16 @@ export function MobileMailSidebar() {
                   currentFolder === mailbox.path;
                 const hasUnread = (mailbox.unread_count ?? 0) > 0;
                 return (
-                  <Link
+                  <MobileMailboxRow
                     key={mailbox.path}
                     href={`/v2/u/mail/${mailbox.path.toLowerCase()}`}
-                    onClick={() => setSheetOpen(false)}
-                    className={cn(
-                      "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors",
-                      isActive
-                        ? "bg-accent text-accent-foreground font-medium"
-                        : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0" />
-                    <span className="truncate text-xs capitalize">
-                      {mailbox.title}
-                    </span>
-                    {(hasUnread ? (mailbox.unread_count ?? 0) : (mailbox.total_count ?? 0)) > 0 && (
-                      <span
-                        className={cn(
-                          "ml-auto text-[10px] font-medium tabular-nums",
-                          hasUnread
-                            ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
-                            : "text-muted-foreground",
-                        )}
-                      >
-                        {hasUnread ? mailbox.unread_count : mailbox.total_count}
-                      </span>
-                    )}
-                  </Link>
+                    icon={Icon}
+                    label={mailbox.title}
+                    selected={isActive}
+                    count={hasUnread ? (mailbox.unread_count ?? 0) : (mailbox.total_count ?? 0)}
+                    unread={hasUnread}
+                    onNavigate={() => setSheetOpen(false)}
+                  />
                 );
               })}
               <MobileScheduledEntry selected={onScheduled} onNavigate={() => setSheetOpen(false)} />
@@ -382,13 +364,31 @@ export function MobileMailSidebar() {
   );
 }
 
-/** "Scheduled" (mail waiting for its send time), as on desktop: hidden where the API has no scheduled send. */
-function MobileScheduledEntry({ selected, onNavigate }: { selected: boolean; onNavigate: () => void }) {
-  const { available, pending } = useScheduledMails();
-  if (!available) return null;
+/**
+ * One row of the mailbox list. The mailboxes and Scheduled are all this one, so they share padding,
+ * icon size and count badge and line up.
+ */
+function MobileMailboxRow({
+  href,
+  icon: Icon,
+  label,
+  selected,
+  count,
+  unread = false,
+  onNavigate,
+}: {
+  href: string;
+  icon: React.ElementType;
+  label: string;
+  selected: boolean;
+  count: number;
+  /** The count is unread mail: shown as a badge. */
+  unread?: boolean;
+  onNavigate: () => void;
+}) {
   return (
     <Link
-      href="/v2/u/scheduled"
+      href={href}
       onClick={onNavigate}
       aria-current={selected ? "page" : undefined}
       className={cn(
@@ -398,11 +398,36 @@ function MobileScheduledEntry({ selected, onNavigate }: { selected: boolean; onN
           : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
       )}
     >
-      <CalendarClock className="size-4 shrink-0" />
-      <span className="truncate text-xs">Scheduled</span>
-      {pending > 0 && (
-        <span className="ml-auto text-[10px] font-medium tabular-nums text-muted-foreground">{pending}</span>
+      <Icon className="size-4 shrink-0" />
+      <span className="truncate text-xs capitalize">{label}</span>
+      {count > 0 && (
+        <span
+          className={cn(
+            "ml-auto text-[10px] font-medium tabular-nums",
+            unread
+              ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
+              : "text-muted-foreground",
+          )}
+        >
+          {count}
+        </span>
       )}
     </Link>
+  );
+}
+
+/** "Scheduled" (mail waiting for its send time), as on desktop: hidden where the API has no scheduled send. */
+function MobileScheduledEntry({ selected, onNavigate }: { selected: boolean; onNavigate: () => void }) {
+  const { available, pending } = useScheduledMails();
+  if (!available) return null;
+  return (
+    <MobileMailboxRow
+      href="/v2/u/scheduled"
+      icon={CalendarClock}
+      label="Scheduled"
+      selected={selected}
+      count={pending}
+      onNavigate={onNavigate}
+    />
   );
 }

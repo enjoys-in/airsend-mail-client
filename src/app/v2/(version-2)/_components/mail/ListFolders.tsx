@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 
 import Badge from "@/components/common/badges";
-import { CalendarClock, RefreshCcw } from "lucide-react";
+import { RefreshCcw } from "lucide-react";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 
 import { useMailStore } from "@/store/mails";
@@ -62,68 +62,33 @@ export function ListFolders() {
         <Suspense fallback={<SkeletonMenuItem />}>
             <nav className="flex flex-col gap-0.5 px-2">
                 {all_mailbox?.map((folder) => {
-                    const isSelected = !activeSharedMailbox && (selected_mailbox === folder?.path || pathname.includes(folder?.path?.toLowerCase()));
-                    const isHovered = hoveredPath === folder?.path;
+                    const path = folder.path.toLowerCase();
+                    const isSelected = !activeSharedMailbox && (selected_mailbox === folder?.path || pathname.includes(path));
                     const hasUnread = folder.unread_count > 0;
-
                     return (
-                        <div
-                            onClick={() => {
+                        <MailboxRow
+                            key={folder?.title}
+                            href={`/v2/u/mail/${path}`}
+                            icon={folder?.path}
+                            label={sentenceCase(folder?.title)}
+                            selected={isSelected}
+                            count={hasUnread ? folder.unread_count : folder?.total_count}
+                            unread={hasUnread}
+                            onSelect={() => {
                                 setActiveMailbox(null);
                                 setActiveSharedMailbox(null, null);
-                                setSelectedMailbox(folder.path.toLowerCase());
-                                router.push(`/v2/u/mail/${folder.path.toLowerCase()}`);
+                                setSelectedMailbox(path);
+                                router.push(`/v2/u/mail/${path}`);
                             }}
-                            key={folder?.title}
-                            className={cn(
-                                "group flex items-center justify-between h-8 px-2 rounded-lg cursor-pointer",
-                                "transition-colors duration-150 ease-out",
-                                isSelected
-                                    ? "bg-accent text-accent-foreground font-medium"
-                                    : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                            )}
-                            onMouseEnter={() => setHoveredPath(folder?.path)}
-                            onMouseLeave={() => setHoveredPath(null)}
-                        >
-                            <Link
-                                prefetch
-                                href={`/v2/u/mail/${folder.path.toLowerCase()}`}
-                                className="flex items-center gap-2 min-w-0 flex-1"
-                            >
-                                <MailBoxIcon name={folder?.path} key={folder?.path} />
-                                <span className="text-[13px] truncate">
-                                    {sentenceCase(folder?.title)}
-                                </span>
-                            </Link>
-
-                            <div className="flex items-center gap-1">
-                                {isHovered && (
-                                    <button
-                                        className="text-muted-foreground/50 hover:text-foreground p-0.5 rounded transition-colors duration-150"
-                                        disabled={syncingPath === folder?.path}
-                                        onClick={async (e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            setSyncingPath(folder?.path);
-                                            await fetchMailboxData(folder?.path);
-                                            setSyncingPath(null);
-                                        }}
-                                    >
-                                        <RefreshCcw size={12} className={syncingPath === folder?.path ? "animate-spin" : ""} />
-                                    </button>
-                                )}
-                                {(hasUnread ? folder.unread_count : folder?.total_count) > 0 && (
-                                    <span className={cn(
-                                        "text-[11px] tabular-nums min-w-[1.25rem] text-center",
-                                        hasUnread
-                                            ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
-                                            : "text-muted-foreground/50"
-                                    )}>
-                                        {hasUnread ? folder.unread_count : folder.total_count}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
+                            hovered={hoveredPath === folder?.path}
+                            onHover={(on) => setHoveredPath(on ? folder?.path : null)}
+                            syncing={syncingPath === folder?.path}
+                            onSync={async () => {
+                                setSyncingPath(folder?.path);
+                                await fetchMailboxData(folder?.path);
+                                setSyncingPath(null);
+                            }}
+                        />
                     );
                 })}
                 <ScheduledEntry selected={pathname.startsWith("/v2/u/scheduled")} />
@@ -132,26 +97,104 @@ export function ListFolders() {
     );
 }
 
+/**
+ * One row of the list: icon, label and count. Every row (the mailboxes and Scheduled) is this one,
+ * so they share padding, icon size and count badge and line up.
+ */
+function MailboxRow({
+    href,
+    icon,
+    label,
+    selected,
+    count,
+    unread = false,
+    onSelect,
+    hovered = false,
+    onHover,
+    syncing = false,
+    onSync,
+}: {
+    href: string;
+    /** Mailbox path, or "scheduled": picks the icon (MailBoxIcon). */
+    icon: string;
+    label: string;
+    selected: boolean;
+    count: number | null | undefined;
+    /** The count is unread mail: shown as a badge. */
+    unread?: boolean;
+    onSelect: () => void;
+    hovered?: boolean;
+    onHover?: (on: boolean) => void;
+    syncing?: boolean;
+    /** Refresh this row's counts (shown on hover). */
+    onSync?: () => void;
+}) {
+    return (
+        <div
+            onClick={onSelect}
+            className={cn(
+                "group flex items-center justify-between h-8 px-2 rounded-lg cursor-pointer",
+                "transition-colors duration-150 ease-out",
+                selected
+                    ? "bg-accent text-accent-foreground font-medium"
+                    : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+            )}
+            onMouseEnter={onHover ? () => onHover(true) : undefined}
+            onMouseLeave={onHover ? () => onHover(false) : undefined}
+        >
+            <Link
+                prefetch
+                href={href}
+                aria-current={selected ? "page" : undefined}
+                className="flex items-center gap-2 min-w-0 flex-1"
+            >
+                <MailBoxIcon name={icon} />
+                <span className="text-[13px] truncate">{label}</span>
+            </Link>
+
+            <div className="flex items-center gap-1">
+                {hovered && onSync && (
+                    <button
+                        className="text-muted-foreground/50 hover:text-foreground p-0.5 rounded transition-colors duration-150"
+                        disabled={syncing}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onSync();
+                        }}
+                    >
+                        <RefreshCcw size={12} className={syncing ? "animate-spin" : ""} />
+                    </button>
+                )}
+                {(count ?? 0) > 0 && (
+                    <span className={cn(
+                        "text-[11px] tabular-nums min-w-[1.25rem] text-center",
+                        unread
+                            ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
+                            : "text-muted-foreground/50"
+                    )}>
+                        {count}
+                    </span>
+                )}
+            </div>
+        </div>
+    );
+}
+
 /** "Scheduled": mail waiting for its send time. Shown only where the API supports scheduled send. */
 function ScheduledEntry({ selected }: { selected: boolean }) {
+    const router = useRouter();
     const { available, pending } = useScheduledMails();
     if (!available) return null;
     return (
-        <Link
-            prefetch
+        <MailboxRow
             href="/v2/u/scheduled"
-            className={cn(
-                "group flex items-center justify-between h-8 px-2 rounded-lg",
-                "transition-colors duration-150 ease-out",
-                selected ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-            )}
-        >
-            <span className="flex items-center gap-2 min-w-0 flex-1">
-                <CalendarClock size={16} className="shrink-0" />
-                <span className="text-[13px] truncate">Scheduled</span>
-            </span>
-            {pending > 0 && <span className="text-[11px] tabular-nums min-w-[1.25rem] text-center text-muted-foreground/70">{pending}</span>}
-        </Link>
+            icon="scheduled"
+            label="Scheduled"
+            selected={selected}
+            count={pending}
+            onSelect={() => router.push("/v2/u/scheduled")}
+        />
     );
 }
 
