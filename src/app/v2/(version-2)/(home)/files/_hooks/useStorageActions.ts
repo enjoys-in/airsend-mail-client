@@ -1,4 +1,5 @@
-import type { ApiResponse, DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { ApiResponse, DriveProvider, LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { useSetDefaultAccount } from "@/app/v2/(version-2)/(home)/files/_hooks/useSetDefaultAccount";
 import { useUnlinkAccount } from "@/app/v2/(version-2)/(home)/files/_hooks/useUnlinkAccount";
@@ -16,6 +17,10 @@ export function useStorageActions() {
 	const { unlinkAccount } = useUnlinkAccount();
 	const setDefault = useSetDefaultAccount();
 	const [isSettingDefault, setIsSettingDefault] = useState<string | null>(null);
+	const queryClient = useQueryClient();
+	// The list changes at once (and so does its stored copy, files:accounts), before the refetch confirms it.
+	const patchAccounts = (fn: (list: LimitedAccessAccount[]) => LimitedAccessAccount[]) =>
+		queryClient.setQueryData<LimitedAccessAccount[]>(["accounts"], old => (old ? fn(old) : old));
 
 	const disconnect = async (provider: DriveProvider, accountId: string, tableAccountId: string) => {
 		const fallback = `Failed to remove the storage account. Account ID: ${accountId}`;
@@ -25,6 +30,7 @@ export function useStorageActions() {
 			if (response) {
 				// Its folders, quota, pins and tags are gone with it: drop their stored copies too.
 				await forgetStorageAccount(provider, accountId);
+				patchAccounts(list => list.filter(a => a.id !== tableAccountId));
 				await refreshAccounts();
 				toast.success("Storage removed");
 			}
@@ -38,6 +44,7 @@ export function useStorageActions() {
 		setIsSettingDefault(tableAccountId);
 		try {
 			await setDefault.mutateAsync(tableAccountId);
+			patchAccounts(list => list.map(a => ({ ...a, isDefault: a.id === tableAccountId })));
 			toast.success("Default storage changed");
 		} catch (error) {
 			console.error("Failed to change the default storage:", error);
@@ -56,6 +63,7 @@ export function useStorageActions() {
 				const data = (await response.json()) as unknown as ApiResponse;
 				throw new Error(data.message || fallback);
 			}
+			patchAccounts(list => list.map(a => (a.id === tableAccountId ? { ...a, nickname } : a)));
 			await refreshAccounts();
 			toast.success("Storage updated");
 		} catch (error) {

@@ -6,6 +6,7 @@ import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-una
 import { withFilesBasePath } from "@/app/v2/(version-2)/(home)/files/_lib/base-path";
 import { SESSION_QUERY_KEY } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
+import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 import type { DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 
 // Google Drive storage (files server): which providers this server offers, the OAuth connect / reconnect, and the
@@ -16,6 +17,8 @@ type ProviderAvailability = { id: DriveProvider; available: boolean };
 
 /** GET /api/providers. `null` when the server doesn't have the endpoint (404) or the answer can't be read. */
 export function useStorageProviders() {
+	// Which kinds the server offers changes rarely: the stored answer shows at once (files:providers).
+	usePersistedQuery(["storageProviders"], { ns: "files:providers" });
 	return useQuery({
 		queryKey: ["storageProviders"],
 		queryFn: async (): Promise<ProviderAvailability[] | null> => {

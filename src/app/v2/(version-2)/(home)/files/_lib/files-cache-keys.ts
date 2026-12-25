@@ -11,7 +11,8 @@ export type FilesCacheNamespace =
 	| "files:pinned"
 	| "files:tags"
 	| "files:accounts"
-	| "files:shared-with-me";
+	| "files:shared-with-me"
+	| "files:providers";
 
 /** Kinds whose parts start with the provider and storage account. */
 export const FILES_ACCOUNT_NAMESPACES: readonly FilesCacheNamespace[] = [

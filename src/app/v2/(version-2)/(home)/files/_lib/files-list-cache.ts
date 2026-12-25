@@ -20,6 +20,7 @@ configureNamespace("files:pinned", { maxEntries: 50, maxBytes: 1024 * 1024 });
 configureNamespace("files:tags", { maxEntries: 50, maxBytes: 1024 * 1024 });
 configureNamespace("files:accounts", { maxEntries: 20, maxBytes: 256 * 1024 });
 configureNamespace("files:shared-with-me", { maxEntries: 20, maxBytes: 1024 * 1024 });
+configureNamespace("files:providers", { maxEntries: 10, maxBytes: 16 * 1024 });
 
 export interface PersistTarget {
 	ns: FilesCacheNamespace;

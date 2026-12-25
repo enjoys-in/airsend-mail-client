@@ -70,6 +70,8 @@ export function reasonForCode(code: string | undefined): FilesAccessReason {
 export type FilesCacheScope = { email: string; orgId: string };
 
 let cacheScope: FilesCacheScope | null = null;
+/** The last live answer in this tab (memory only, never stored): useSession starts from it instead of a second wait. */
+let liveSession: { session: Session; at: number } | null = null;
 
 /**
  * Set only by a live `get-session` answer (never from the cache) and cleared by a refusal, so cached listings are stored
@@ -81,6 +83,7 @@ export function filesCacheScope(): FilesCacheScope | null {
 }
 
 function setCacheScope(session: Session | null) {
+	liveSession = session ? { session, at: Date.now() } : null;
 	const email = session?.user?.email?.trim();
 	const orgId = session?.organization?.id;
 	cacheScope = email && orgId ? { email, orgId } : null;
@@ -112,6 +115,10 @@ export function useSession() {
 	const { data, isPending, error, refetch } = useQuery({
 		queryKey: SESSION_QUERY_KEY,
 		queryFn: getSession,
+		// The access check (beforeLoad) has just fetched it live: start from that answer, so the role and organization show
+		// at once; it is refetched as before (15s / focus).
+		initialData: () => liveSession?.session,
+		initialDataUpdatedAt: () => liveSession?.at,
 		// Short on purpose: a role change (published by airsend-api) is picked up on the next focus or within 15s.
 		staleTime: 15_000,
 		refetchOnWindowFocus: true,
