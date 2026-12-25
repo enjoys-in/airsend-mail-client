@@ -12,7 +12,6 @@
  * Keys and decrypted mails live in memory only, so a new page starts without them anyway.
  */
 import { removeSqliteBodyFiles } from "./mail-body/opfs-files"
-import { BLOB_CACHE_NAME } from "../lib/blob-cache/names"
 import { removeUploadStaging } from "../lib/upload/queue/staging-dir"
 
 export const WIPE_PENDING_KEY = "airsend:wipe-pending"
@@ -20,6 +19,14 @@ export const WIPE_PENDING_KEY = "airsend:wipe-pending"
 export const USER_MAIL_DATABASES = ["airsend", "airsend-mailbody", "airsend-api-cache"] as const
 /** Per-account databases of the other apps (workspace, tasks, files). */
 export const USER_DATABASE_PREFIXES = ["airsend-workspace:", "airsend-files-"] as const
+
+/**
+ * An earlier version kept the bytes of recently opened files on the device: a Cache Storage cache and its IndexedDB
+ * index. Files now keeps metadata only (folder lists, storage settings); the names stay so every page start deletes
+ * what that version left behind (legacyFileCopiesPurged), and so does every wipe.
+ */
+export const LEGACY_FILE_COPIES_CACHE = "airsend-files-blobs"
+export const LEGACY_FILE_COPIES_DATABASE = "airsend-files-blob-index"
 
 export function markWipePending(): void {
   try {
@@ -52,7 +59,7 @@ export function isUserDatabase(name: string): boolean {
 
 /** This device's user databases: the exact names, plus prefixed ones where the browser can list them. */
 async function userDatabaseNames(): Promise<string[]> {
-  const names = new Set<string>(USER_MAIL_DATABASES)
+  const names = new Set<string>([...USER_MAIL_DATABASES, LEGACY_FILE_COPIES_DATABASE])
   try {
     const listed = typeof indexedDB.databases === "function" ? await indexedDB.databases() : []
     for (const { name } of listed) if (name && isUserDatabase(name)) names.add(name)
@@ -82,8 +89,8 @@ export async function deleteUserDatabases(skip: readonly string[] = []): Promise
   return (await Promise.all(names.map(deleteDatabase))).every(Boolean)
 }
 
-/** Cache Storage caches holding user data: the bytes of recently opened files (lib/blob-cache). */
-export const USER_CACHES = [BLOB_CACHE_NAME] as const
+/** Cache Storage caches holding user data: only the legacy copies of opened files. */
+export const USER_CACHES = [LEGACY_FILE_COPIES_CACHE] as const
 
 /** Delete the user data kept in Cache Storage; true when it is gone (or there is no Cache API). */
 export async function deleteUserCaches(): Promise<boolean> {
@@ -126,9 +133,9 @@ export function deleteUserStorage(): boolean {
 }
 
 /**
- * Also the mail bodies' SQLite files and the staged copies of unfinished uploads (OPFS), the cached file bytes (Cache
- * Storage) and the support chat's history (Web Storage), which are not IndexedDB. The upload queue itself is
- * `airsend-files-uploads` (an "airsend-files-" database).
+ * Also the mail bodies' SQLite files and the staged copies of unfinished uploads (OPFS), the legacy copies of opened
+ * files (Cache Storage) and the support chat's history (Web Storage), which are not IndexedDB. The upload queue itself
+ * is `airsend-files-uploads` (an "airsend-files-" database).
  */
 export async function deleteUserData(skip: readonly string[] = []): Promise<boolean> {
   const stored = deleteUserStorage()
@@ -157,3 +164,15 @@ function resumePendingWipe(): Promise<void> {
  * waits for it before starting its worker (which would hold the files).
  */
 export const pendingWipeResumed: Promise<void> = resumePendingWipe()
+
+/** The legacy copies of opened files (cache and index) go, quietly; nothing waits for it. */
+function purgeLegacyFileCopies(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve()
+  return Promise.allSettled([
+    deleteUserCaches(),
+    typeof indexedDB === "undefined" ? Promise.resolve(true) : deleteDatabase(LEGACY_FILE_COPIES_DATABASE),
+  ]).then(() => undefined)
+}
+
+/** Runs once per page start, with this module (loaded on every page through lib/auth-sync). */
+export const legacyFileCopiesPurged: Promise<void> = purgeLegacyFileCopies()

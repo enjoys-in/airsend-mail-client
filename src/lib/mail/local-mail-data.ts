@@ -7,9 +7,8 @@
 
 import { db } from "@/db";
 import { wipeMailBodies } from "@/db/mail-body-cache";
-import { clearWipePending, deleteUserDatabases, deleteUserStorage, markWipePending } from "@/db/wipe-pending";
+import { clearWipePending, deleteUserCaches, deleteUserDatabases, deleteUserStorage, markWipePending } from "@/db/wipe-pending";
 import { clearQueryCache } from "@/lib/cache/query-cache";
-import { clearBlobCache } from "@/lib/blob-cache";
 import { clearPlaintextCache } from "./load-raw-mail";
 import { dropAllMailboxKeys } from "./mail-keys";
 
@@ -34,8 +33,9 @@ export async function wipeLocalMailData(): Promise<void> {
     wipeMailBodies(),
     db.delete({ disableAutoOpen: false }),
     clearQueryCache(),
-    // Recently opened files: their bytes (Cache Storage) and index
-    clearBlobCache(),
+    // Copies of opened files left by an earlier version (Cache Storage, best effort; their index is an
+    // "airsend-files-" database, deleted below)
+    deleteUserCaches(),
     // Unfinished uploads: running ones stop, their sessions are aborted, their copies (OPFS) and queue go
     import("@/lib/upload/queue").then((m) => m.uploadManager.wipe()),
     // The support chat's conversations and form drafts (Web Storage)
