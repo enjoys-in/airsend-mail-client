@@ -25,11 +25,7 @@ instance.defaults.headers["common"] = {
     'X-App-Name': 'AirSend',
 }
 
-/** h-panel admin routes: sent to the Next server, which adds the API key (src/app/api/v1/admin). */
-const ADMIN_PREFIX = '/api/v1/admin/';
-
 instance.interceptors.request.use(async (config) => {
-    if ((config.url as string)?.startsWith(ADMIN_PREFIX)) config.baseURL = '';
     const isAdminRoute = (config.url as string)?.includes('/admin');
     const adminToken = Cookies.get('admin_access_token') || (typeof window !== 'undefined' ? localStorage.getItem('admin_access_token') : null);
     const userToken = Cookies.get('access_token') || (typeof window !== 'undefined' ? localStorage.getItem('access_token') : null);

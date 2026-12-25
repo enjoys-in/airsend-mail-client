@@ -6,8 +6,7 @@
  *
  * Server-only settings (APP_SECRET, API_KEY) are never sent to the browser:
  * - HMAC request signing runs server-side (serverAxios, route handlers).
- * - h-panel admin calls go through the Next server (src/app/api/v1/admin/[...path]),
- *   which adds the API key.
+ * - h-panel admin calls go straight to the API with the admin token; the API asks no API key there.
  */
 
 // Nothing to export — all config is accessed via constants/config.ts.
