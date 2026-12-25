@@ -115,6 +115,17 @@ export class API {
     static setCorsOriginActive(id: string, is_active: boolean) { return instance.patch(adminRoutes(`/cors-origins/${encodeURIComponent(id)}`), { is_active }) }
     static removeCorsOrigin(id: string) { return instance.delete(adminRoutes(`/cors-origins/${encodeURIComponent(id)}`)) }
 
+    // SUPPORT TICKETS (support chat; super admin only). Attachments are never cached in the browser.
+    static supportTickets(params: { status?: string; q?: string; page?: number } = {}) {
+        return instance.get(adminRoutes('/support/tickets'), { params, cachePolicy: 'reload' })
+    }
+    static supportTicket(id: string) { return instance.get(adminRoutes(`/support/tickets/${encodeURIComponent(id)}`), { cachePolicy: 'reload' }) }
+    static replySupportTicket(id: string, message: string) { return instance.post(adminRoutes(`/support/tickets/${encodeURIComponent(id)}/reply`), { message }) }
+    static closeSupportTicket(id: string) { return instance.post(adminRoutes(`/support/tickets/${encodeURIComponent(id)}/close`)) }
+    static supportTicketAttachment(id: string, attachmentId: string) {
+        return instance.get<Blob>(adminRoutes(`/support/tickets/${encodeURIComponent(id)}/attachments/${encodeURIComponent(attachmentId)}`), { responseType: 'blob', cachePolicy: 'no-store' })
+    }
+
     // ACCOUNTS
     static handleGetAllAccounts(domain: string) {
         return instance.get(adminRoutes(`/accounts?domain=${domain}`))

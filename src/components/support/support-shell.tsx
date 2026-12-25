@@ -26,15 +26,18 @@ import {
   Newspaper,
   Server,
   ShieldCheck,
+  Ticket,
   Users,
   Video,
 } from "lucide-react";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { ANNOUNCEMENT, NewsPage, NewsTab } from "./support-news";
 import { recentConversations } from "./support-storage";
+import { ticketsTab } from "./support-tickets";
 
 // The messenger shell around the support chat: a Home screen (greeting, announcement, recent conversations and a
-// card per AirSend area), a bottom tab bar (Home / Messages / News), slash commands and a popup above the launcher.
+// card per AirSend area), a bottom tab bar (Home / Messages / My tickets / News), slash commands and a popup above the
+// launcher.
 
 export const BOT_NAME = "AirSend Support";
 export const REPLY_TIME = "We usually reply within a day";
@@ -139,14 +142,18 @@ export function supportHomeScreen({ firstName, email, dark }: SupportHomeOptions
   };
 }
 
-export const supportNavigation: NavigationConfig = {
-  defaultTab: "home",
-  tabs: [
-    { id: "home", label: "Home", icon: icon(<House />) },
-    { id: "messages", label: "Messages", icon: icon(<MessageCircle />) },
-    { id: "news", label: "News", icon: icon(<Newspaper />), badge: true, component: NewsTab },
-  ],
-};
+/** The tab bar; My tickets lists the tickets of the signed-in account (support-tickets.tsx). */
+export function supportNavigation(signedIn: boolean): NavigationConfig {
+  return {
+    defaultTab: "home",
+    tabs: [
+      { id: "home", label: "Home", icon: icon(<House />) },
+      { id: "messages", label: "Messages", icon: icon(<MessageCircle />) },
+      { id: "tickets", label: "My tickets", icon: icon(<Ticket />), component: ticketsTab(signedIn) },
+      { id: "news", label: "News", icon: icon(<Newspaper />), badge: true, component: NewsTab },
+    ],
+  };
+}
 
 /** Shortcuts on top of the built-in /help, /back, /cancel and /restart. */
 export const supportSlashCommands: SlashCommand[] = [

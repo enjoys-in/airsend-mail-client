@@ -74,6 +74,7 @@ function SupportChatWidget() {
     () => supportHomeScreen({ firstName: name.split(" ")[0] || undefined, email, dark }),
     [name, email, dark],
   );
+  const navigation = useMemo(() => supportNavigation(Boolean(email)), [email]);
   const theme = useMemo(() => supportTheme(dark), [dark]);
   const style = useMemo(() => supportStyle(dark), [dark]);
   // Past conversations, listed on the Messages tab and kept per account (a different sign-in gets its own list).
@@ -103,7 +104,7 @@ function SupportChatWidget() {
       key={email || "guest"}
       flow={flow}
       homeScreen={home}
-      navigation={supportNavigation}
+      navigation={navigation}
       actionHandlers={actions}
       components={components}
       conversations={conversations}

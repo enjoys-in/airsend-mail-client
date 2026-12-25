@@ -1,15 +1,16 @@
 "use client";
 
-import type {
-  FlowActionResult,
-  FlowQuickReply,
-  FlowStep,
-  FormFieldConfig,
-  FormFieldOption,
-  StepComponentProps,
+import {
+  filesFromValue,
+  type FlowActionResult,
+  type FlowQuickReply,
+  type FlowStep,
+  type FormFieldConfig,
+  type FormFieldOption,
+  type StepComponentProps,
 } from "@enjoys/react-chatbot-plugin";
 import { useState, type ComponentType } from "react";
-import { SUPPORT_EMAIL, submitSupportRequest, type SupportRequestType } from "@/lib/support";
+import { SUPPORT_EMAIL, TICKET_FILES, createSupportTicket, ticketFilesProblem, type TicketContext } from "@/lib/support";
 import { contextLines, supportContext, type SupportUser } from "./support-context";
 import { link } from "./support-knowledge";
 
@@ -17,9 +18,12 @@ import { link } from "./support-knowledge";
 // has no multi-step form of its own, so each step is a flow step with its own form; the answers add up in the chat's
 // collected data): report a bug, domain & DNS help, talk to a human, and the storage setup helper.
 //
-// Everything is sent to the support service (lib/support.ts), which takes a type, a name, an email and a description;
-// the description carries the answers and the context from support-context.ts. Field names are unique per form,
-// because every form's answers land in the same collected data.
+// Signed in, every form becomes a ticket on the API (lib/support.ts): the answers as its description, the context
+// from support-context.ts, and in "Report a bug" up to 3 screenshots or short recordings. The chat then shows the
+// ticket's ref ("Ticket AS-1234 created"), and My tickets its status. Signed out, or on an API without tickets, the
+// request goes to the old support service (type, name, email and a description; files can't go there, so a signed-out
+// bug report asks for a link instead). Field names are unique per form: every form's answers land in the same
+// collected data.
 
 export type SupportFormKind = "contact" | "billing" | "feature" | "bug" | "dns" | "human";
 
@@ -217,19 +221,31 @@ export function supportFormSteps(user: SupportUser): FlowStep[] {
     },
     {
       id: "bug-3",
-      form: {
-        id: "bug-3",
-        title: "Step 3 of 4 · Screenshot (optional)",
-        description:
-          "Paste a link to a screenshot or recording, for example a share link from Files. " +
-          "Files can't be uploaded through this chat.",
-        fields: [
-          { name: "bug_screenshot", type: "url", label: "Screenshot or recording link", placeholder: "https://…" },
-          emailField("bug_email", user),
-          nameField("bug_name", user),
-        ],
-        submitLabel: "Review",
-      },
+      form: user.email
+        ? {
+            id: "bug-3",
+            title: "Step 3 of 4 · Screenshot or recording (optional)",
+            description: `Up to ${TICKET_FILES.max} files: screenshots (PNG, JPEG, GIF, WebP, 10 MB each) or short recordings (MP4, WebM, MOV, 25 MB).`,
+            fields: [
+              { name: "bug_files", type: "file", label: "Screenshots or recordings", accept: TICKET_FILES.accept, multiple: true },
+              emailField("bug_email", user),
+              nameField("bug_name", user),
+            ],
+            submitLabel: "Review",
+          }
+        : {
+            id: "bug-3",
+            title: "Step 3 of 4 · Screenshot (optional)",
+            description:
+              "Paste a link to a screenshot or recording, for example a share link from Files. " +
+              "Sign in to attach files to your report.",
+            fields: [
+              { name: "bug_screenshot", type: "url", label: "Screenshot or recording link", placeholder: "https://…" },
+              emailField("bug_email", user),
+              nameField("bug_name", user),
+            ],
+            submitLabel: "Review",
+          },
       next: "bug-review",
     },
     { id: "bug-review", message: "Step 4 of 4 · Check your report", component: "bug-review" },
@@ -430,7 +446,7 @@ const str = (data: Record<string, unknown>, key: string) => String(data[key] ?? 
 const label = (opts: FormFieldOption[], value: string) => opts.find((o) => o.value === value)?.label ?? value;
 
 interface Composed {
-  type: SupportRequestType;
+  category: string;
   subject: string;
   rows: [string, string][];
   replyTo: string;
@@ -442,56 +458,83 @@ function compose(kind: SupportFormKind, data: Record<string, unknown>, user: Sup
   const base = { replyTo: d("email") || user.email || "", name: d("name") || user.name || "" };
   switch (kind) {
     case "contact":
-      return { ...base, type: "other", subject: d("subject"), rows: [["Category", label(CATEGORIES, d("category"))], ["Message", d("message")]] };
+      return { ...base, category: d("category"), subject: d("subject"), rows: [["Category", label(CATEGORIES, d("category"))], ["Message", d("message")]] };
     case "billing":
-      return { ...base, type: "other", subject: `Billing: ${label(BILLING_TOPICS, d("topic"))}`, rows: [["Question", d("message")]] };
+      return { ...base, category: d("topic"), subject: `Billing: ${label(BILLING_TOPICS, d("topic"))}`, rows: [["Question", d("message")]] };
     case "feature":
-      return { ...base, type: "feature", subject: d("title"), rows: [["Area", label(AREAS, d("area"))], ["What it would help with", d("problem")]] };
-    case "bug":
+      return { ...base, category: d("area"), subject: d("title"), rows: [["Area", label(AREAS, d("area"))], ["What it would help with", d("problem")]] };
+    case "bug": {
+      const files = bugFiles(data);
       return {
         ...base,
-        type: "bugs-issue",
+        category: d("area"),
         subject: d("summary"),
         rows: [
           ["Area", label(AREAS, d("area"))],
           ["Severity", label(SEVERITIES, d("severity"))],
           ["Steps to reproduce", d("steps")],
-          ["Screenshot", d("screenshot") || "none"],
+          files.length ? ["Attached", files.map((f) => `${f.name} (${size(f.size)})`).join(", ")] : ["Screenshot", d("screenshot") || "none"],
         ],
       };
+    }
     case "dns":
       return {
         ...base,
-        type: "other",
+        category: "dns",
         subject: `DNS help for ${d("domain")}`,
         rows: [["Domain", d("domain")], ["Issue", label(DNS_ISSUES, d("issue"))], ["Details", d("details")]],
       };
     case "human":
       return {
         ...base,
-        type: "other",
+        category: d("category"),
         subject: d("subject"),
         rows: [["Category", label(CATEGORIES, d("category"))], ["Needed", label(URGENCY, d("urgency"))], ["Message", d("message")]],
       };
   }
 }
 
+/** The bug report's files (signed in): whatever the file field holds. */
+const bugFiles = (data: Record<string, unknown>): File[] => filesFromValue(data.bug_files);
+
+function size(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** The ticket's context: the harmless facts of support-context.ts, without the address (the API knows who asks). */
+function ticketContext(user: SupportUser): TicketContext {
+  const { version, route, browser, os, language, org } = supportContext(user);
+  return { version, route, browser, os, language, ...(org && org !== "none" ? { org } : {}) };
+}
+
 async function send(kind: SupportFormKind, data: Record<string, unknown>, user: SupportUser): Promise<FlowActionResult> {
   const c = compose(kind, data, user);
-  const context = contextLines(supportContext(user))
-    .map(([k, v]) => `${k}: ${v}`)
-    .join("\n");
-  const description = [
-    `[${kind}] ${c.subject}`,
-    "",
-    ...c.rows.map(([k, v]) => (v.includes("\n") ? `${k}:\n${v}` : `${k}: ${v}`)),
-    "",
-    "— Sent from the support chat —",
-    context,
-  ].join("\n");
+  const files = kind === "bug" ? bugFiles(data) : [];
+  const problem = ticketFilesProblem(files);
+  if (problem) return { status: "error", message: `❌ ${problem}` };
+  const description = c.rows.map(([k, v]) => (v.includes("\n") ? `${k}:\n${v}` : `${k}: ${v}`)).join("\n");
   try {
-    await submitSupportRequest({ type: c.type, name: c.name || c.replyTo.split("@")[0], email: c.replyTo, description });
-    return { status: "success", message: `✅ **Sent!** Our team will reply to **${c.replyTo}**, usually within a day.` };
+    const ticket = await createSupportTicket(
+      {
+        type: kind,
+        category: c.category,
+        subject: c.subject,
+        description,
+        replyTo: c.replyTo,
+        name: c.name,
+        context: ticketContext(user),
+        signedIn: Boolean(user.email),
+      },
+      files,
+    );
+    if (!ticket) return { status: "success", message: `✅ **Sent!** Our team will reply to **${c.replyTo}**, usually within a day.` };
+    return {
+      status: "success",
+      message:
+        `✅ **Ticket ${ticket.ref} created.** Our team will reply to **${c.replyTo}**, usually within a day. ` +
+        "You can follow it under **My tickets**.",
+    };
   } catch (err) {
     return { status: "error", message: err instanceof Error ? `❌ ${err.message}` : undefined };
   }
@@ -550,6 +593,7 @@ function makeBugReview(user: SupportUser): ComponentType<StepComponentProps> {
   return function BugReview({ data, onComplete }) {
     const report = compose("bug", data, user);
     const ctx = contextLines(supportContext(user));
+    const problem = ticketFilesProblem(bugFiles(data));
     return (
       <div className="grid gap-2.5">
         <dl className={card} aria-label="Your report">
@@ -579,13 +623,14 @@ function makeBugReview(user: SupportUser): ComponentType<StepComponentProps> {
             </div>
           ))}
         </dl>
+        {problem && (
+          <p className="m-0 text-[13px] text-red-600" role="alert">
+            {problem} Choose <strong>Edit</strong> to change the files.
+          </p>
+        )}
         <Choices
           onComplete={onComplete}
-          choices={[
-            ["Send report", "bug-send", true],
-            ["Edit", "bug"],
-            ["Cancel", "menu"],
-          ]}
+          choices={problem ? [["Edit", "bug", true], ["Cancel", "menu"]] : [["Send report", "bug-send", true], ["Edit", "bug"], ["Cancel", "menu"]]}
         />
       </div>
     );

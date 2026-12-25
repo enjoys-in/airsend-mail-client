@@ -21,6 +21,7 @@ const LABELS: Record<string, string> = {
     "emails-events": "Email events",
     "manage-ip": "IP management",
     "cors-origins": "Allowed origins",
+    support: "Support tickets",
     api: "API",
     webhook: "Webhooks",
     add: "Invite member",

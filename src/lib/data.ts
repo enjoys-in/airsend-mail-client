@@ -15,6 +15,7 @@ import {
     Users,
     FolderKey,
     Inbox,
+    LifeBuoy,
     Webhook,
 } from "lucide-react"
 export const ABOUT_US = [
@@ -318,6 +319,15 @@ export const MenuList = {
             title: "Allowed Origins",
             url: "/h-panel/cors-origins",
             icon: Globe,
+            isActive: true,
+            enabled: true,
+            superAdminOnly: true,
+            items: [],
+        },
+        {
+            title: "Support Tickets",
+            url: "/h-panel/support",
+            icon: LifeBuoy,
             isActive: true,
             enabled: true,
             superAdminOnly: true,
