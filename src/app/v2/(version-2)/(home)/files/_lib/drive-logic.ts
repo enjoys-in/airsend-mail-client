@@ -5,6 +5,18 @@ import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 
 export type SearchModified = "" | "today" | "7d" | "30d" | "year";
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * The search's `owner=` from the Owner filter: "me", an email (lowercased), or undefined (anyone; also for a half-typed
+ * address, so a search never goes out with one).
+ */
+export function ownerQuery(owner: string | undefined): string | undefined {
+	const value = owner?.trim().toLowerCase() ?? "";
+	if (value === "me") return "me";
+	return EMAIL.test(value) && value.length <= 254 ? value : undefined;
+}
+
 /** The ISO time a "modified" choice starts at. */
 export function modifiedAfter(modified: SearchModified, now = new Date()): string | undefined {
 	const day = 24 * 60 * 60 * 1000;

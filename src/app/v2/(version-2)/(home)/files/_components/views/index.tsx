@@ -10,6 +10,7 @@ import { usePinnedFiles } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriv
 import { NotSupported, useFileSearch, useRecentFiles, useSharedByMe, type SearchModified } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
 import { FILTER_GROUPS } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
 import type { DashboardSearch, DriveView } from "@/app/v2/(version-2)/(home)/files/_lib/views";
+import { ownerQuery } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
 import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { TrashView } from "./trash-view";
 import { PhotosView } from "./photos-view";
@@ -138,10 +139,22 @@ const PAGE = 200;
 function SearchView() {
 	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" }) as DashboardSearch;
 	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
-	const filters = { q: search.q ?? "", type: search.stype ?? "", modified: (search.mod ?? "") as SearchModified };
+	const filters = {
+		q: search.q ?? "",
+		type: search.stype ?? "",
+		modified: (search.mod ?? "") as SearchModified,
+		owner: ownerQuery(search.owner) ?? "",
+	};
 	const [limit, setLimit] = useState(PAGE);
-	const { data, isLoading, isFetching, error, refetch, more, active } = useFileSearch(filters, limit);
+	const { data, isLoading, isFetching, error, refetch, more, limited, active } = useFileSearch(filters, limit);
 	const set = (next: Partial<DashboardSearch>) => void navigate({ search: { ...search, ...next } });
+	// Owner: anyone, me, or someone else (an org email, typed, applied on Enter or when the field is left).
+	const [ownerPick, setOwnerPick] = useState<"" | "me" | "other">(filters.owner === "me" ? "me" : filters.owner ? "other" : "");
+	const [ownerText, setOwnerText] = useState(filters.owner && filters.owner !== "me" ? filters.owner : "");
+	const applyOwner = (text: string) => {
+		const owner = ownerQuery(text);
+		if (owner !== (filters.owner || undefined)) set({ owner });
+	};
 
 	const chips = (
 		<div className="flex flex-wrap items-center gap-1.5 border-b border-border/40 px-3 py-2" role="group" aria-label="Search filters">
@@ -170,6 +183,33 @@ function SearchView() {
 					</option>
 				))}
 			</select>
+			<select
+				aria-label="Owner"
+				value={ownerPick}
+				onChange={e => {
+					const pick = e.target.value as "" | "me" | "other";
+					setOwnerPick(pick);
+					if (pick === "other") applyOwner(ownerText);
+					else set({ owner: pick || undefined });
+				}}
+				className={cn(CHIP, filters.owner && CHIP_ON)}
+			>
+				<option value="">Owner: anyone</option>
+				<option value="me">Owner: me</option>
+				<option value="other">Owner: someone else…</option>
+			</select>
+			{ownerPick === "other" && (
+				<input
+					type="email"
+					aria-label="Owner's email"
+					placeholder="name@company.com"
+					value={ownerText}
+					onChange={e => setOwnerText(e.target.value)}
+					onBlur={() => applyOwner(ownerText)}
+					onKeyDown={e => e.key === "Enter" && applyOwner(ownerText)}
+					className={cn(CHIP, "w-48 cursor-text text-foreground", filters.owner && filters.owner !== "me" && CHIP_ON)}
+				/>
+			)}
 			{isFetching && <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-label="Searching" />}
 		</div>
 	);
@@ -178,7 +218,7 @@ function SearchView() {
 	if (!active) {
 		body = (
 			<ViewEmpty icon={<Search />} title="Search this storage">
-				Type a name in the search box, or pick a type or a date above.
+				Type a name in the search box, or pick a type, a date or an owner above.
 			</ViewEmpty>
 		);
 	} else if (error instanceof NotSupported) {
@@ -195,7 +235,7 @@ function SearchView() {
 						refetch={() => void refetch()}
 						error={null}
 						list={{
-							key: `@search:${filters.q}:${filters.type}:${filters.modified}`,
+							key: `@search:${filters.q}:${filters.type}:${filters.modified}:${filters.owner}`,
 							label: filters.q ? `Results for "${filters.q}"` : "Results",
 							empty: (
 								<ViewEmpty icon={<Search />} title="No matching files">
@@ -205,6 +245,13 @@ function SearchView() {
 						}}
 					/>
 				</div>
+				{limited && !more && (
+					<p className="shrink-0 border-t border-border/40 px-4 py-2 text-center text-[11px] text-muted-foreground">
+						{filters.owner
+							? "Some files may be missing: who uploaded a file is known for uploads through AirSend (for some storage, the last 90 days only)."
+							: "Not the whole storage was searched: some matches may be missing."}
+					</p>
+				)}
 				{more && (
 					<div className="flex shrink-0 justify-center border-t border-border/40 py-2">
 						<Button variant="outline" size="sm" className="h-8 rounded-lg text-xs" disabled={isFetching} onClick={() => setLimit(l => l + PAGE)}>

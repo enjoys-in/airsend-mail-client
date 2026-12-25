@@ -10,7 +10,7 @@ import { dropCachedBlob } from "@/lib/blob-cache";
 import { load, setCached } from "@/lib/cache";
 import type { File, FileSharing } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { filesBlobScope } from "./useFileOperations";
-import { mergeRecent, modifiedAfter, type OpenedFile, type RecentFile } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
+import { mergeRecent, modifiedAfter, ownerQuery, type OpenedFile, type RecentFile } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
 
 export { mergeRecent, modifiedAfter, type OpenedFile, type RecentFile };
 
@@ -191,6 +191,8 @@ export interface SearchFilters {
 	/** A service search group (folder, image, video, audio, pdf, spreadsheet, presentation, document, archive). */
 	type: string;
 	modified: SearchModified;
+	/** Owner filter: "" (anyone), "me" or an email. */
+	owner?: string;
 }
 
 interface SearchPage {
@@ -205,7 +207,7 @@ async function searchAll(
 	query: Record<string, string>,
 	max: number,
 	signal?: AbortSignal
-): Promise<{ items: File[]; more: boolean }> {
+): Promise<{ items: File[]; more: boolean; limited: boolean }> {
 	const api = await filesApi(clientPromise as never);
 	const items: File[] = [];
 	const seen = new Set<string>();
@@ -220,31 +222,37 @@ async function searchAll(
 			seen.add(item.id);
 			items.push(item);
 		}
-		if (!body.nextPageToken || body.nextPageToken === pageToken) return { items, more: false };
+		// Partial without a next page: the service could not look everywhere (an S3 scan's limit, or the owner filter
+		// matching through the 90-day activity log), so some matches may be missing.
+		if (!body.nextPageToken || body.nextPageToken === pageToken) return { items, more: false, limited: !!body.partial };
 		pageToken = body.nextPageToken;
 	}
-	return { items, more: true };
+	return { items, more: true, limited: false };
 }
 
 /** Name search over the whole account, with type and date filters. Results: the first `limit` matches. */
 export function useFileSearch(filters: SearchFilters, limit: number) {
 	const { clientPromise, providerId, accountId, ready } = useAccount();
-	const active = !!(filters.q.trim() || filters.type || filters.modified);
+	const owner = ownerQuery(filters.owner);
+	const active = !!(filters.q.trim() || filters.type || filters.modified || owner);
+	const searchKey = JSON.stringify([filters.q.trim(), filters.type, filters.modified, owner ?? "", limit]);
 	const query = useQuery({
-		queryKey: ["files", providerId, accountId, "@search", filters.q.trim(), filters.type, filters.modified, limit],
+		queryKey: ["files", providerId, accountId, "@search", filters.q.trim(), filters.type, filters.modified, owner ?? "", limit],
 		queryFn: async ({ signal }) => {
 			const after = modifiedAfter(filters.modified);
-			const { items, more } = await searchAll(
+			const { items, more, limited } = await searchAll(
 				clientPromise,
 				{
 					q: filters.q.trim(),
 					...(filters.type ? { type: filters.type } : {}),
 					...(after ? { modifiedAfter: after } : {}),
+					...(owner ? { owner } : {}),
 				},
 				limit,
 				signal
 			);
-			moreBySearch.set(JSON.stringify([filters, limit]), more);
+			moreBySearch.set(searchKey, more);
+			limitedBySearch.set(searchKey, limited);
 			return items;
 		},
 		enabled: ready && active,
@@ -252,9 +260,16 @@ export function useFileSearch(filters: SearchFilters, limit: number) {
 		staleTime: 30_000,
 		placeholderData: prev => prev,
 	});
-	return { ...query, more: moreBySearch.get(JSON.stringify([filters, limit])) ?? false, active };
+	return {
+		...query,
+		more: moreBySearch.get(searchKey) ?? false,
+		/** Some matches may be missing (see searchAll). */
+		limited: limitedBySearch.get(searchKey) ?? false,
+		active,
+	};
 }
 const moreBySearch = new Map<string, boolean>();
+const limitedBySearch = new Map<string, boolean>();
 
 // ---------------------------------------------------------------- Recent searches (this device)
 

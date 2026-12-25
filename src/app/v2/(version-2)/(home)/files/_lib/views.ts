@@ -1,5 +1,5 @@
 // The storage page's views besides a folder, chosen in the URL (?view=) so each is a link, Back works and a reload
-// stays there: Recent, Starred, Photos & videos, Shared by me, Trash and search results (?view=search&q=&stype=&mod=). ?id= opens
+// stays there: Recent, Starred, Photos & videos, Shared by me, Trash and search results (?view=search&q=&stype=&mod=&owner=). ?id= opens
 // a file in the viewer on any of them.
 
 export type DriveView = "recent" | "starred" | "photos" | "shared-by-me" | "trash" | "search";
@@ -17,6 +17,8 @@ export type DashboardSearch = {
 	q?: string;
 	stype?: string;
 	mod?: string;
+	/** Search: the Owner filter ("me" or an email). */
+	owner?: string;
 };
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
@@ -31,6 +33,7 @@ export function parseDashboardSearch(search: Record<string, unknown>): Dashboard
 		q: typeof search.q === "string" ? search.q : typeof search.q === "number" ? String(search.q) : undefined,
 		stype: str(search.stype),
 		mod: str(search.mod),
+		owner: str(search.owner),
 	};
 }
 

@@ -1,6 +1,6 @@
 // Run: node_modules/.bin/jiti "src/app/v2/(version-2)/(home)/files/_lib/drive-logic.test.ts"
 import assert from "node:assert/strict";
-import { mergeRecent, modifiedAfter, purgeLabel, type OpenedFile } from "./drive-logic";
+import { mergeRecent, modifiedAfter, ownerQuery, purgeLabel, type OpenedFile } from "./drive-logic";
 import { folderSearch, parseDashboardSearch } from "./views";
 
 // search dates
@@ -24,6 +24,14 @@ assert.deepEqual(
 assert.equal(merged[0].openedAt, Date.parse("2026-12-24T00:00:00Z"));
 assert.equal(merged[2].type, "file");
 
+// the Owner filter's query value
+assert.equal(ownerQuery(undefined), undefined);
+assert.equal(ownerQuery(""), undefined);
+assert.equal(ownerQuery(" Me "), "me");
+assert.equal(ownerQuery("Ana@Example.COM "), "ana@example.com");
+assert.equal(ownerQuery("ana@exam"), undefined, "a half-typed address is not sent");
+assert.equal(ownerQuery("not an email"), undefined);
+
 // Trash retention text
 assert.equal(purgeLabel("2026-12-25T23:00:00", now), "Deleted for good today");
 assert.equal(purgeLabel("2026-12-26T01:00:00", now), "Deleted for good tomorrow");
@@ -39,7 +47,9 @@ assert.deepEqual(parseDashboardSearch({ view: "trash", folderId: "f1", q: 12 }),
 	q: "12",
 	stype: undefined,
 	mod: undefined,
+	owner: undefined,
 });
+assert.equal(parseDashboardSearch({ view: "search", owner: "me" }).owner, "me");
 assert.equal(parseDashboardSearch({ view: "nope" }).view, undefined, "an unknown view is a folder");
 assert.equal(parseDashboardSearch({ q: "" }).q, "", "an empty search stays a search");
 assert.deepEqual(folderSearch("root"), {});

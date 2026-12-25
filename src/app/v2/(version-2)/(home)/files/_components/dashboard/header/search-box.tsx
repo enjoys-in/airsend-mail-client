@@ -34,6 +34,7 @@ export function SearchBox() {
 				// The filters stay while the text changes.
 				stype: onSearch ? search.stype : undefined,
 				mod: onSearch ? search.mod : undefined,
+				owner: onSearch ? search.owner : undefined,
 			},
 		});
 	};
@@ -43,7 +44,7 @@ export function SearchBox() {
 	};
 	const clear = () => {
 		setText("");
-		if (onSearch) void navigate({ search: { view: "search", stype: search.stype, mod: search.mod } });
+		if (onSearch) void navigate({ search: { view: "search", stype: search.stype, mod: search.mod, owner: search.owner } });
 		input.current?.focus();
 	};
 	const close = () => {
