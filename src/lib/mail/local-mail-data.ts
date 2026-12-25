@@ -36,6 +36,8 @@ export async function wipeLocalMailData(): Promise<void> {
     clearQueryCache(),
     // Recently opened files: their bytes (Cache Storage) and index
     clearBlobCache(),
+    // Unfinished uploads: running ones stop, their sessions are aborted, their copies (OPFS) and queue go
+    import("@/lib/upload/queue").then((m) => m.uploadManager.wipe()),
     // The workspace, tasks and files databases (and the API cache file itself)
     deleteUserDatabases(["airsend", "airsend-mailbody"]).then((ok) => {
       if (!ok) throw new Error("some databases were not deleted");
