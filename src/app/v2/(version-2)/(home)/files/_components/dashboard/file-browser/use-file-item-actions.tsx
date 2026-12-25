@@ -23,7 +23,7 @@ export function useFileItemActions(file: File) {
 	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
 	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
 	const { providerId, accountId } = useAccountProvider();
-	const { mutate: deleteFile } = useDeleteFile();
+	const { mutateAsync: deleteFile } = useDeleteFile();
 	const { mutate: renameFile } = useUpdateFile();
 	const { mutate: downloadFile } = useDownloadFile();
 	const { mutate: pinFile } = usePinFile();
@@ -85,7 +85,11 @@ export function useFileItemActions(file: File) {
 			<DeleteFileDialog
 				isOpen={dialog === "delete"}
 				onClose={close}
-				onDelete={async () => deleteFile({ fileId: file.id })}
+				onDelete={async () => {
+					// Telegram may keep the file's messages (no "Delete messages" right, older than 48 h): say so.
+					const result = await deleteFile({ fileId: file.id });
+					return { warning: result?.leftBehind?.message };
+				}}
 				fileName={file.name}
 				fileType={kind}
 			/>

@@ -14,7 +14,8 @@ import { toast } from "sonner";
 interface DeleteFileDialogProps {
 	isOpen: boolean;
 	onClose: () => void;
-	onDelete: () => Promise<void>;
+	/** Resolves with a warning when the delete went through only partly (shown instead of "deleted"). */
+	onDelete: () => Promise<{ warning?: string } | void>;
 	fileName: string;
 	fileType: "file" | "folder";
 }
@@ -25,12 +26,13 @@ export function DeleteFileDialog({ isOpen, onClose, onDelete, fileName, fileType
 	const handleDelete = async () => {
 		setIsDeleting(true);
 		try {
-			await onDelete();
-			toast.success(`${fileType === "folder" ? "Folder" : "File"} deleted successfully`);
+			const result = await onDelete();
+			if (result?.warning) toast.warning(result.warning);
+			else toast.success(`${fileType === "folder" ? "Folder" : "File"} deleted successfully`);
 			onClose();
 		} catch (error) {
+			// The delete itself already said why (and kept the item).
 			console.error("Error deleting file:", error);
-			toast.error(`Failed to delete ${fileType}`);
 		} finally {
 			setIsDeleting(false);
 		}

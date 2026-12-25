@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 import { filesCacheScope } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import { isServiceUnavailable, ServiceUnavailableError } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
 import {
 	IDEMPOTENCY_HEADER,
@@ -27,6 +27,33 @@ import {
 	runIdempotentUpload,
 	uploadFingerprint,
 } from "@/lib/upload/idempotent-upload";
+
+/**
+ * DELETE /api/files answers 200 with `leftBehind` when the file is gone from Files but Telegram refused to delete its
+ * messages (the bot lacks "Delete messages", or they are older than 48 h): `leftBehind.message` says so.
+ */
+export interface DeleteFileResult {
+	success?: boolean;
+	message?: string;
+	leftBehind?: { message?: string; chatId?: string | number; messageIds?: number[]; reason?: string };
+}
+
+/** The service refused the delete with its own message (e.g. 502 "Telegram can't be reached, try again"). */
+class DeleteFileError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "DeleteFileError";
+	}
+}
+
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+/** Plain fetch for the delete (statuses as they are); a request that never reached the service is still "unavailable". */
+const deleteFetch = (input: RequestInfo | URL, init?: RequestInit) =>
+	fetch(input, init).catch(error => {
+		if (error instanceof DOMException && error.name === "AbortError") throw error;
+		throw new ServiceUnavailableError();
+	});
 
 /** 409 upload_in_progress: an earlier try of this upload is still being stored. */
 class UploadInProgressError extends Error {
@@ -92,17 +119,19 @@ export function useDeleteFile() {
 	const queryClient = useQueryClient();
 	const { clientPromise, providerId, accountId } = useAccountProvider();
 	return useMutation({
-		mutationFn: async ({ fileId }: DeleteFileSchema) => {
+		mutationFn: async ({ fileId }: DeleteFileSchema): Promise<DeleteFileResult> => {
 			const BASE_FILE_CLIENT = await getBaseFileClient(clientPromise);
-			const response = await handleUnauthorizedError(
-				() =>
-					BASE_FILE_CLIENT.$delete({
-						query: { fileId },
-					}),
-				"Failed to delete file"
-			);
+			// Its own fetch: the service's 502 "Telegram can't be reached, try again" must reach the user (the shared one
+			// turns every 502 into "service not available").
+			const res: Response = await BASE_FILE_CLIENT.$delete({ query: { fileId } }, { fetch: deleteFetch });
+			if (GATEWAY_STATUSES.has(res.status)) {
+				const body = (await res.json().catch(() => null)) as { message?: string } | null;
+				// Nothing was deleted: the rollback keeps the item.
+				throw body?.message ? new DeleteFileError(body.message) : new ServiceUnavailableError();
+			}
+			const response = await handleUnauthorizedError(() => Promise.resolve(res), "Failed to delete file");
 			void dropCachedBlob(filesBlobScope(providerId, accountId), fileId); // the local copy of a deleted file goes too
-			return await response.json();
+			return (await response.json().catch(() => ({}))) as DeleteFileResult;
 		},
 		// Optimistic: the file leaves every loaded folder list of this storage account (and their stored copies) at once.
 		onMutate: async deletedFile => {
@@ -116,9 +145,9 @@ export function useDeleteFile() {
 			return { previousFiles };
 		},
 		// Handles rollback on error
-		onError: (_, __, context) => {
+		onError: (error, __, context) => {
 			context?.previousFiles.forEach(([key, files]) => queryClient.setQueryData(key, files));
-			toast.error("Failed to delete file");
+			toast.error(error instanceof DeleteFileError ? error.message : "Failed to delete file");
 		},
 		onSettled: async () => {
 			await queryClient.invalidateQueries({ queryKey: ["files"] });
