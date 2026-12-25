@@ -113,6 +113,11 @@ interface Answer {
     check?: DnsRecordCheck;
     /** Not needed for verification. */
     optional?: boolean;
+    /** SRV (type 33): the fields DNS providers ask for; data is "priority weight port target". */
+    priority?: number;
+    weight?: number;
+    port?: number;
+    target?: string;
 }
 export interface GetAllMailsPayload {
     id: number|string;

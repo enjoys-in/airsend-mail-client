@@ -71,8 +71,23 @@ const RecordRows = ({ record }: { record: DNSRecords }) => {
     )
 }
 
+const MX = 15
+const SRV = 33
+
+/** An SRV record's fields: given by the API, else read from data ("priority weight port target"). */
+function srvFields(record: DNSRecords) {
+    const [priority, weight, port, target] = (record?.data || "").split(/\s+/)
+    return {
+        priority: record.priority ?? Number(priority),
+        weight: record.weight ?? Number(weight),
+        port: record.port ?? Number(port),
+        target: record.target ?? target,
+    }
+}
+
 const CustomTableCell = ({ record }: { record: DNSRecords }) => {
-    const value = record?.type === 15 ? record?.data.split(" ")[1] : record?.data
+    const srv = record?.type === SRV ? srvFields(record) : null
+    const value = record?.type === MX ? record?.data.split(" ")[1] : srv ? srv.target : record?.data
     return (
         <>
             <TableCell className="pl-5">
@@ -84,9 +99,15 @@ const CustomTableCell = ({ record }: { record: DNSRecords }) => {
                     <code className="max-w-[420px] break-all whitespace-pre-wrap font-mono text-sm">{value}</code>
                     <CopyToClipboard text={value} />
                 </div>
+                {srv && (
+                    <div className="mt-1 text-xs text-muted-foreground">
+                        Port <span className="font-mono">{srv.port}</span> · Weight <span className="font-mono">{srv.weight}</span> · as one
+                        value: <span className="font-mono">{record.data}</span>
+                    </div>
+                )}
             </TableCell>
             <TableCell className="text-sm text-muted-foreground">{record?.ttl}</TableCell>
-            <TableCell className="text-sm text-muted-foreground">{record?.type === 15 ? record?.data.split(" ")[0] : "-"}</TableCell>
+            <TableCell className="text-sm text-muted-foreground">{record?.type === MX ? record?.data.split(" ")[0] : srv ? srv.priority : "-"}</TableCell>
             <TableCell className="pr-5">
                 <Pill tone={record.status ? "green" : "amber"}>{record.status ? "Verified" : "Not verified"}</Pill>
                 {record.optional && <span className="ml-2 text-xs text-muted-foreground">Optional</span>}

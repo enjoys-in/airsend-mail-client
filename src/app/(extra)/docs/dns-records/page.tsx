@@ -399,13 +399,21 @@ export default function DnsRecordsDocs() {
                 <TableRow>
                   <TableCell>SRV</TableCell>
                   <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">_submission._tcp</code></TableCell>
-                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">10 10 587 mail.enjoys.in</code> (priority, weight, port, target)</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">0 1 587 mail.enjoys.in</code> (priority, weight, port, target): sending, STARTTLS</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>SRV</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">_imaps._tcp</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">0 1 993 mail.enjoys.in</code> (priority, weight, port, target): IMAP over SSL/TLS</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
             <p className="text-sm text-neutral-500 dark:text-neutral-400">
-              The domain page currently labels the <code className="text-sm">_submission._tcp</code> record as TXT. Publish it as
-              an SRV record with the four values above, so mail apps can find the SMTP server.
+              The two SRV records (RFC 6186 and RFC 8314) let mail apps find the servers from your address. Most DNS providers
+              ask for the fields one by one: priority <code className="text-sm">0</code>, weight <code className="text-sm">1</code>,
+              the port and the target <code className="text-sm">mail.enjoys.in</code>; the domain page lists each. There are no
+              <code className="text-sm"> _submissions._tcp</code> or <code className="text-sm">_imap._tcp</code> records:
+              ports 465 and 143 aren&apos;t offered.
             </p>
           </CardContent>
         </Card>
