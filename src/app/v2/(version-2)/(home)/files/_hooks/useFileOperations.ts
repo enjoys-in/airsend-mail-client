@@ -22,7 +22,7 @@ import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-
 export function useGetFiles({ parentId, pageSize, pageToken, returnedValues }: GetFilesSchema) {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
 	const queryKey = ["files", providerId, accountId, parentId];
-	usePersistedQuery(queryKey, !!providerId && !!accountId);
+	usePersistedQuery(queryKey, { ns: "files:list", parts: [providerId, accountId, parentId] }, !!providerId && !!accountId);
 
 	return useQuery({
 		queryKey,

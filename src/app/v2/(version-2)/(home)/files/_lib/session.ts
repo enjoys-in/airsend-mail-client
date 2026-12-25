@@ -66,12 +66,33 @@ export function reasonForCode(code: string | undefined): FilesAccessReason {
 	return "denied";
 }
 
+/** Whose files the local cache holds: the signed-in address and organization, from the files backend's last answer. */
+export type FilesCacheScope = { email: string; orgId: string };
+
+let cacheScope: FilesCacheScope | null = null;
+
+/**
+ * Set only by a live `get-session` answer (never from the cache) and cleared by a refusal, so cached listings are stored
+ * and read under the account and organization the backend just confirmed. A backend that can't be reached leaves it as
+ * it was: the access check itself still fails and shows "Service is not available".
+ */
+export function filesCacheScope(): FilesCacheScope | null {
+	return cacheScope;
+}
+
+function setCacheScope(session: Session | null) {
+	const email = session?.user?.email?.trim();
+	const orgId = session?.organization?.id;
+	cacheScope = email && orgId ? { email, orgId } : null;
+}
+
 /**
  * Fetches the session. Resolves `null` when signed out (401); throws `FilesForbiddenError` on 403, `ServiceUnavailableError`
  * when the backend cannot be reached, and a plain Error for any other failure.
  */
 export async function getSession(): Promise<Session | null> {
 	const response = await serviceFetch(`${env.VITE_BACKEND_URL}/api/auth/get-session`, { credentials: "include" });
+	if (!response.ok) setCacheScope(null);
 	if (response.status === 401) return null;
 	if (response.status === 403) {
 		const body = (await response.json().catch(() => null)) as { message?: string; code?: string } | null;
@@ -82,7 +103,9 @@ export async function getSession(): Promise<Session | null> {
 	}
 	if (!response.ok) throw new Error(`Failed to load the session (${response.status})`);
 	const data = (await response.json().catch(() => null)) as Session | null;
-	return data?.user ? data : null;
+	const session = data?.user ? data : null;
+	setCacheScope(session);
+	return session;
 }
 
 export function useSession() {

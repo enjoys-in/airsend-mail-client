@@ -19,7 +19,7 @@ export function useTags(parentId?: string) {
 
 	const tagsQueryKey = [TAGS_QUERY_KEY, providerId, accountId];
 	const filesQueryKey = [FILES_QUERY_KEY, providerId, accountId, parentId];
-	usePersistedQuery(tagsQueryKey, !!providerId && !!accountId);
+	usePersistedQuery(tagsQueryKey, { ns: "files:tags", parts: [providerId, accountId] }, !!providerId && !!accountId);
 
 	const {
 		data: tags,

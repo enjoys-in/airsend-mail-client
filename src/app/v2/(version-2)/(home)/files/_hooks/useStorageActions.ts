@@ -3,6 +3,7 @@ import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_componen
 import { useSetDefaultAccount } from "@/app/v2/(version-2)/(home)/files/_hooks/useSetDefaultAccount";
 import { useUnlinkAccount } from "@/app/v2/(version-2)/(home)/files/_hooks/useUnlinkAccount";
 import { protectedClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
+import { forgetStorageAccount } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +23,8 @@ export function useStorageActions() {
 			const response = await unlinkAccount(provider, accountId, tableAccountId);
 			if (response?.error) throw new Error(response.error.message || fallback);
 			if (response) {
+				// Its folders, quota, pins and tags are gone with it: drop their stored copies too.
+				await forgetStorageAccount(provider, accountId);
 				await refreshAccounts();
 				toast.success("Storage removed");
 			}

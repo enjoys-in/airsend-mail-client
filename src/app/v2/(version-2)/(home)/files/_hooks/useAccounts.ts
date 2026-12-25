@@ -22,7 +22,7 @@ const fetchAccounts = async (): Promise<LimitedAccessAccount[]> => {
 
 export function useAccounts() {
 	// Storage accounts as listed (id, provider, nickname, default flag): no credentials.
-	usePersistedQuery(["accounts"]);
+	usePersistedQuery(["accounts"], { ns: "files:accounts" });
 	return useQuery({
 		queryKey: ["accounts"],
 		queryFn: fetchAccounts,

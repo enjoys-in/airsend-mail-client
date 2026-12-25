@@ -104,7 +104,7 @@ export function useSharePeople(fileId: string, enabled: boolean) {
 export function useSharedWithMe(enabled: boolean) {
 	const { clientPromise } = useAccountProvider();
 	// Names, sizes and who shared them; downloads always go through the API.
-	usePersistedQuery(["sharedWithMe"], enabled);
+	usePersistedQuery(["sharedWithMe"], { ns: "files:shared-with-me" }, enabled);
 	const list = useQuery({
 		queryKey: ["sharedWithMe"],
 		queryFn: () => call<SharedWithMe[]>(clientPromise, c => c.api.shares["with-me"].$get()),

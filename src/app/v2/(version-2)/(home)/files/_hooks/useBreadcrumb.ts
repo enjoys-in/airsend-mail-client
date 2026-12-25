@@ -12,9 +12,13 @@ export interface BreadcrumbItem {
 }
 
 export function useBreadcrumbPath(fileId?: string) {
-	const { clientPromise } = useAccountProvider();
+	const { clientPromise, providerId, accountId } = useAccountProvider();
 	// Walking up to the root costs one request per level: the stored path shows at once.
-	usePersistedQuery(["breadcrumbs", fileId], !!fileId && fileId !== "root");
+	usePersistedQuery(
+		["breadcrumbs", fileId],
+		{ ns: "files:breadcrumbs", parts: [providerId, accountId, fileId] },
+		!!providerId && !!accountId && !!fileId && fileId !== "root"
+	);
 
 	return useQuery({
 		queryKey: ["breadcrumbs", fileId],

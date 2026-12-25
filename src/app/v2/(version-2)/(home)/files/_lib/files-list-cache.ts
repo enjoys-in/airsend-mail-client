@@ -1,115 +1,129 @@
-import Dexie, { type Table } from "dexie";
 import { useEffect } from "react";
-import { hashKey, useQueryClient, type QueryKey } from "@tanstack/react-query";
-import { useAppSelector } from "@/store/hooks";
+import { hashKey, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
+import { configureNamespace, load, removeCached, setCached } from "@/lib/cache";
+import { filesCacheScope } from "./session";
 import { stripExpiringLinks } from "./files-cache-sanitize";
+import { filesCacheKey, filesCachePrefix, FILES_ACCOUNT_NAMESPACES, type FilesCacheNamespace } from "./files-cache-keys";
 
-// Last known answers of the files app's reads (folder lists, quota, pins, tags, breadcrumbs, shared with me), in
-// IndexedDB, so a screen opens instantly from the stored copy while the fresh answer loads. One database per signed-in
-// AirSend account ("airsend-files-lists:<email>"), so another account on this browser never sees it; the security wipe
-// deletes every "airsend-files-" database. Best effort: any IndexedDB failure (private mode, blocked storage) just means
-// no cache. Download/preview links and share links are never stored (see files-cache-sanitize.ts).
+// Last known answers of the files app's reads (folder lists, quota, pins, tags, breadcrumbs, storage accounts, shared with
+// me), kept in the shared API cache (lib/cache, IndexedDB `airsend-api-cache`) so a screen opens at once from the stored
+// copy while React Query fetches the fresh answer. Keys are `<email>::files:<kind>::<org>/<provider>/<account>/...`, built
+// from the files backend's live session answer (session.ts), so accounts, organizations and storages never mix. "Clear data
+// on this device" empties the shared cache, and with it this one. Download/preview links and share links are never stored
+// (files-cache-sanitize.ts); share-link lists are not cached at all.
 
-const MAX_ROWS = 300;
-const LEGACY_DB = "airsend-files-lists";
-const DB_PREFIX = "airsend-files-lists:";
+// Least recently used entries go first once a kind is over its cap (all accounts on this browser together).
+configureNamespace("files:list", { maxEntries: 300, maxBytes: 8 * 1024 * 1024 });
+configureNamespace("files:breadcrumbs", { maxEntries: 300, maxBytes: 1024 * 1024 });
+configureNamespace("files:drive-info", { maxEntries: 50, maxBytes: 256 * 1024 });
+configureNamespace("files:pinned", { maxEntries: 50, maxBytes: 1024 * 1024 });
+configureNamespace("files:tags", { maxEntries: 50, maxBytes: 1024 * 1024 });
+configureNamespace("files:accounts", { maxEntries: 20, maxBytes: 256 * 1024 });
+configureNamespace("files:shared-with-me", { maxEntries: 20, maxBytes: 1024 * 1024 });
 
-interface CachedRow {
-	key: string;
-	data: unknown;
-	at: number;
+export interface PersistTarget {
+	ns: FilesCacheNamespace;
+	/** What the answer depends on besides the account and organization: provider, storage account, folder... */
+	parts?: readonly (string | null | undefined)[];
 }
 
-class FilesCacheDB extends Dexie {
-	lists!: Table<CachedRow, string>;
-	constructor(name: string) {
-		super(name);
-		this.version(1).stores({ lists: "key, at" });
-	}
+/** React Query key hash → where its answer is stored. Kept after unmount, so a mutation of a hidden list is stored too. */
+const targets = new Map<string, PersistTarget>();
+/** The value last read from or written to each stored key: putting it back into the query is not a new answer. */
+const lastStored = new Map<string, unknown>();
+const attached = new WeakSet<QueryClient>();
+
+function storedKey(target: PersistTarget): string | null {
+	const scope = filesCacheScope();
+	return scope ? filesCacheKey(scope, target.ns, target.parts ?? []) : null;
 }
 
-const dbs = new Map<string, FilesCacheDB>();
+/** Stores every answer of a registered query: fetched, set by a mutation (optimistic update) or rolled back. */
+function attachWriter(queryClient: QueryClient) {
+	if (attached.has(queryClient)) return;
+	attached.add(queryClient);
+	queryClient.getQueryCache().subscribe(event => {
+		if (event.type !== "updated" || event.action.type !== "success") return;
+		const target = targets.get(event.query.queryHash);
+		if (!target) return;
+		const key = storedKey(target);
+		const data = event.query.state.data;
+		if (!key || data === undefined) return;
+		if (event.action.manual && lastStored.get(key) === data) return;
+		lastStored.set(key, data);
+		// A value that still looks unsafe is refused by the shared cache (it throws in development): it just isn't stored.
+		void setCached(key, stripExpiringLinks(data)).catch(() => undefined);
+	});
+	dropLegacyDatabases();
+}
+
 let legacyDropped = false;
 
-function open(account: string): FilesCacheDB | null {
-	if (typeof indexedDB === "undefined" || !account) return null;
-	if (!legacyDropped) {
-		// The old cache was shared by every account on the browser: drop it once.
-		legacyDropped = true;
-		void Dexie.delete(LEGACY_DB).catch(() => undefined);
-	}
-	let db = dbs.get(account);
-	if (!db) {
-		db = new FilesCacheDB(`${DB_PREFIX}${account}`);
-		dbs.set(account, db);
-	}
-	return db;
-}
-
-export const accountKey = (email: string | null | undefined) => (email ?? "").trim().toLowerCase();
-
-export async function readCached<T>(account: string, key: string): Promise<{ data: T; at: number } | null> {
-	try {
-		const row = await open(account)?.lists.get(key);
-		return row ? { data: row.data as T, at: row.at } : null;
-	} catch {
-		return null;
-	}
-}
-
-export async function writeCached(account: string, key: string, data: unknown): Promise<void> {
-	try {
-		const db = open(account);
-		if (!db) return;
-		await db.lists.put({ key, data: stripExpiringLinks(data), at: Date.now() });
-		const extra = (await db.lists.count()) - MAX_ROWS;
-		if (extra > 0) await db.lists.orderBy("at").limit(extra).delete();
-	} catch {
-		return;
-	}
-}
-
-/** Forget this account's cached files data. */
-export async function clearCachedLists(account: string): Promise<void> {
-	try {
-		await open(account)?.lists.clear();
-	} catch {
-		return;
-	}
+/** The files cache used to have its own databases (`airsend-files-lists`, `airsend-files-lists:<email>`): delete them once. */
+function dropLegacyDatabases() {
+	if (legacyDropped || typeof indexedDB === "undefined") return;
+	legacyDropped = true;
+	const drop = (name: string) => {
+		try {
+			indexedDB.deleteDatabase(name);
+		} catch {
+			// blocked storage: nothing to drop
+		}
+	};
+	drop("airsend-files-lists");
+	const scope = filesCacheScope();
+	if (scope) drop(`airsend-files-lists:${scope.email.toLowerCase()}`);
+	if (typeof indexedDB.databases !== "function") return;
+	indexedDB
+		.databases()
+		.then(list => list.forEach(db => db.name?.startsWith("airsend-files-lists") && drop(db.name)))
+		.catch(() => undefined);
 }
 
 /**
- * Keeps one query in IndexedDB: shows the stored copy while the query has no data (kept stale, so the query still
- * fetches), and stores every new answer, fetched or set by a mutation. Server truth wins: a fetch that finishes
- * before the stored copy is read is never overwritten.
+ * Keeps one query in the local cache: shows the stored copy while the query has no data (React Query still fetches, as the
+ * query had nothing when it mounted), and stores every new answer, fetched or set by a mutation. Server truth wins: a
+ * fetch that finishes before the stored copy is read is never overwritten. Nothing is read or stored until the files
+ * backend has confirmed the session (see filesCacheScope).
  */
-export function usePersistedQuery(queryKey: QueryKey, enabled = true): void {
+export function usePersistedQuery(queryKey: QueryKey, target: PersistTarget, enabled = true): void {
 	const queryClient = useQueryClient();
-	const account = accountKey(useAppSelector(s => s.accounts?.currAccount?.email));
 	const hash = hashKey(queryKey);
+	const parts = target.parts ?? [];
+	const partsHash = JSON.stringify(parts);
 
 	useEffect(() => {
-		if (!enabled || !account) return;
+		if (!enabled) return;
+		const current: PersistTarget = { ns: target.ns, parts };
+		const key = storedKey(current);
+		if (!key) return;
+		targets.set(hash, current);
+		attachWriter(queryClient);
+
 		let live = true;
-		let seeded: unknown;
-
-		void readCached(account, hash).then(cached => {
-			if (!live || !cached || queryClient.getQueryData(queryKey) !== undefined) return;
-			seeded = cached.data;
-			queryClient.setQueryData(queryKey, cached.data, { updatedAt: cached.at });
-		});
-
-		const unsubscribe = queryClient.getQueryCache().subscribe(event => {
-			if (event.type !== "updated" || event.query.queryHash !== hash || event.action.type !== "success") return;
-			const data = event.query.state.data;
-			if (data === undefined || data === seeded) return;
-			void writeCached(account, hash, data);
-		});
+		load(key)
+			.then(stored => {
+				if (!live || !stored.has || stored.data === undefined) return;
+				if (queryClient.getQueryData(queryKey) !== undefined) return;
+				lastStored.set(key, stored.data);
+				queryClient.setQueryData(queryKey, stored.data, { updatedAt: stored.checkedAt || stored.updatedAt || 1 });
+			})
+			.catch(() => undefined);
 
 		return () => {
 			live = false;
-			unsubscribe();
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- `hash` stands for `queryKey`
-	}, [account, hash, enabled, queryClient]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- `hash` stands for `queryKey`, `partsHash` for `parts`
+	}, [hash, partsHash, target.ns, enabled, queryClient]);
+}
+
+/** Forget a removed storage account's stored folders, quota, pins, tags and breadcrumbs. */
+export async function forgetStorageAccount(providerId: string, accountId: string): Promise<void> {
+	const scope = filesCacheScope();
+	if (!scope) return;
+	await Promise.all(
+		FILES_ACCOUNT_NAMESPACES.map(ns =>
+			removeCached(filesCachePrefix(scope, ns, [providerId, accountId])).catch(() => undefined)
+		)
+	);
 }

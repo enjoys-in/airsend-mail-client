@@ -6,7 +6,11 @@ import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-
 
 export const useDriveInfo = () => {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
-	usePersistedQuery(["driveInfo", providerId, accountId], !!providerId && !!accountId);
+	usePersistedQuery(
+		["driveInfo", providerId, accountId],
+		{ ns: "files:drive-info", parts: [providerId, accountId] },
+		!!providerId && !!accountId
+	);
 
 	return useQuery<DriveInfo>({
 		queryKey: ["driveInfo", providerId, accountId],
@@ -28,7 +32,11 @@ const PINNED_FILES_QUERY_KEY = "pinnedFiles";
 
 export const usePinnedFiles = () => {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
-	usePersistedQuery([PINNED_FILES_QUERY_KEY], !!providerId && !!accountId);
+	usePersistedQuery(
+		[PINNED_FILES_QUERY_KEY],
+		{ ns: "files:pinned", parts: [providerId, accountId] },
+		!!providerId && !!accountId
+	);
 
 	return useQuery<PinnedFile[]>({
 		queryKey: [PINNED_FILES_QUERY_KEY],
