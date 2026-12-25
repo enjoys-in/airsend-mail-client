@@ -56,6 +56,16 @@ export interface File extends FileMetadata {
 
 	/** Whether the file has been trashed */
 	trashed?: boolean;
+
+	/** Who it is shared with: present only while it has an active public link or at least one person (files service). */
+	sharing?: FileSharing;
+}
+
+export interface FileSharing {
+	/** An active public link exists. */
+	link: boolean;
+	/** People (members of the organization) it is shared with. */
+	people: number;
 }
 
 export interface Tag {

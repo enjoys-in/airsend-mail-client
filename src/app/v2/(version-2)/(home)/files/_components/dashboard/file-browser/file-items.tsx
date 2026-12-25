@@ -10,6 +10,7 @@ import { FileContextMenu } from "./file-context-menu";
 import { FileActions } from "./file-actions";
 import { getModernFileIcon } from ".";
 import { FileThumb } from "@/app/v2/(version-2)/(home)/files/_components/common/file-thumb";
+import { SharedMark } from "@/app/v2/(version-2)/(home)/files/_components/common/shared-mark";
 import { SELECTED_ROW, SelectableIcon, selectionClick, useFileSelection } from "./selection";
 import type { FileMenuEntry } from "./file-menu-items";
 
@@ -116,6 +117,7 @@ export function FileGridItem({ file, refresh, modified }: ItemProps) {
 					<p className="flex w-full items-center justify-center gap-1 text-[13px] font-medium">
 						<PinMark on={a.isPinned} />
 						<span className="truncate">{file.name}</span>
+						<SharedMark item={file} />
 					</p>
 					<p className="text-[11px] text-muted-foreground">
 						{a.isFolder ? modified : `${formatFileSize(Number(file.size))} · ${modified}`}
@@ -148,6 +150,7 @@ export function FileListItem({ file, refresh, modified }: ItemProps) {
 						<span className="flex min-w-0 items-center gap-1.5">
 							<span className="truncate text-[13px]">{file.name}</span>
 							<PinMark on={a.isPinned} />
+							<SharedMark item={file} />
 						</span>
 						{/* Phones: the date and size go under the name. */}
 						<span className="truncate text-[11px] text-muted-foreground sm:hidden">
@@ -199,6 +202,7 @@ export function FileDetailsRow({ row, refresh }: { row: Row<File>; refresh: () =
 								<div className="flex min-w-0 items-center gap-1.5">
 									{flexRender(cell.column.columnDef.cell, cell.getContext())}
 									<PinMark on={a.isPinned} />
+									<SharedMark item={row.original} />
 								</div>
 							) : (
 								flexRender(cell.column.columnDef.cell, cell.getContext())

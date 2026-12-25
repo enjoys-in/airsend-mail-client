@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from "@/lib/utils";
 import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
+import { SharedMark } from "@/app/v2/(version-2)/(home)/files/_components/common/shared-mark";
 import { getModernFileIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
 import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
 import {
@@ -87,7 +88,10 @@ export function TrashView() {
 								{getModernFileIcon(entry.type === "folder" ? "folder" : (entry.mimeType ?? undefined), entry.name)}
 							</span>
 							<span className="flex min-w-0 flex-1 flex-col">
-								<span className="truncate text-[13px]">{entry.name}</span>
+								<span className="flex min-w-0 items-center gap-1.5">
+									<span className="truncate text-[13px]">{entry.name}</span>
+									<SharedMark item={entry} />
+								</span>
 								<span className="truncate text-[11px] text-muted-foreground">
 									Deleted {format(new Date(entry.trashedAt), "MMM d, yyyy")}
 									{entry.trashedBy ? ` by ${entry.trashedBy}` : ""} · {purgeLabel(entry.purgeAt)}

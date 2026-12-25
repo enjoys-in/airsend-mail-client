@@ -1,10 +1,10 @@
 // The storage page's views besides a folder, chosen in the URL (?view=) so each is a link, Back works and a reload
-// stays there: Recent, Starred, Photos & videos, Trash and search results (?view=search&q=&stype=&mod=). ?id= opens
+// stays there: Recent, Starred, Photos & videos, Shared by me, Trash and search results (?view=search&q=&stype=&mod=). ?id= opens
 // a file in the viewer on any of them.
 
-export type DriveView = "recent" | "starred" | "photos" | "trash" | "search";
+export type DriveView = "recent" | "starred" | "photos" | "shared-by-me" | "trash" | "search";
 
-export const DRIVE_VIEWS: readonly DriveView[] = ["recent", "starred", "photos", "trash", "search"];
+export const DRIVE_VIEWS: readonly DriveView[] = ["recent", "starred", "photos", "shared-by-me", "trash", "search"];
 
 export type DashboardSearch = {
 	folderId?: string;
@@ -43,6 +43,7 @@ export const VIEW_TITLE: Record<DriveView, string> = {
 	recent: "Recent",
 	starred: "Starred",
 	photos: "Photos & videos",
+	"shared-by-me": "Shared by me",
 	trash: "Trash",
 	search: "Search results",
 };

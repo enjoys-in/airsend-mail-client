@@ -1,13 +1,13 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Clock, Loader2, Search, Star } from "lucide-react";
+import { Clock, Loader2, Search, Share2, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FileTable } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import { usePinnedFiles } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveOps";
-import { NotSupported, useFileSearch, useRecentFiles, type SearchModified } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
+import { NotSupported, useFileSearch, useRecentFiles, useSharedByMe, type SearchModified } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
 import { FILTER_GROUPS } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
 import type { DashboardSearch, DriveView } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
@@ -24,6 +24,8 @@ export function DriveViewBody({ view }: { view: DriveView }) {
 			return <StarredView />;
 		case "photos":
 			return <PhotosView />;
+		case "shared-by-me":
+			return <SharedByMeView />;
 		case "trash":
 			return <TrashView />;
 		case "search":
@@ -91,6 +93,31 @@ function StarredView() {
 				empty: (
 					<ViewEmpty icon={<Star />} title="Nothing starred yet">
 						Use &quot;Add to Starred&quot; in a file&apos;s menu to keep it here.
+					</ViewEmpty>
+				),
+			}}
+		/>
+	);
+}
+
+function SharedByMeView() {
+	const { data, isLoading, error, refetch, supported } = useSharedByMe();
+	const files = data ?? [];
+	if (!supported) return <NotSupportedHere what="Shared by me" />;
+	if (error && files.length === 0) return <ServiceUnavailable onRetry={() => void refetch()} />;
+	return (
+		<FileTable
+			files={files}
+			isLoading={isLoading && files.length === 0}
+			refetch={() => void refetch()}
+			error={null}
+			list={{
+				key: "@shared-by-me",
+				keepOrder: true,
+				label: "Shared with people or with a link, newest first",
+				empty: (
+					<ViewEmpty icon={<Share2 />} title="Nothing shared yet">
+						Use Share in a file&apos;s or folder&apos;s menu to give people or a link access. It shows up here.
 					</ViewEmpty>
 				),
 			}}

@@ -74,7 +74,11 @@ export function useShareLinks(fileId: string, enabled: boolean) {
 	const { clientPromise, target, ready } = useTarget(fileId);
 	const key = ["shareLinks", target.accountId, fileId];
 	const qc = useQueryClient();
-	const refreshAccess = () => void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
+	const refreshAccess = () => {
+		void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
+		// The account's lists carry each item's `sharing` (the Shared mark, Shared by me).
+		void qc.invalidateQueries({ queryKey: ["files", target.providerId, target.accountId] });
+	};
 	const list = useQuery({
 		queryKey: key,
 		queryFn: () => call<ShareLink[]>(clientPromise, c => c.api.shares.links.$get({ query: target })),
@@ -107,7 +111,11 @@ export function useSharePeople(fileId: string, enabled: boolean) {
 	const { clientPromise, target, ready } = useTarget(fileId);
 	const key = ["shareUsers", target.accountId, fileId];
 	const qc = useQueryClient();
-	const refreshAccess = () => void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
+	const refreshAccess = () => {
+		void qc.invalidateQueries({ queryKey: ["shareAccess", target.accountId, fileId] });
+		// The account's lists carry each item's `sharing` (the Shared mark, Shared by me).
+		void qc.invalidateQueries({ queryKey: ["files", target.providerId, target.accountId] });
+	};
 	const list = useQuery({
 		queryKey: key,
 		queryFn: () => call<ShareUser[]>(clientPromise, c => c.api.shares.users.$get({ query: target })),

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { DownloadProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
+import { SharedMark } from "@/app/v2/(version-2)/(home)/files/_components/common/shared-mark";
 import { FileThumb } from "@/app/v2/(version-2)/(home)/files/_components/common/file-thumb";
 import { getModernFileIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
 import { FileViewer } from "@/app/v2/(version-2)/(home)/files/_components/viewer/file-viewer";
@@ -90,7 +91,7 @@ export function PhotosView() {
 											type="button"
 											onClick={() => void navigate({ search: { ...search, id: file.id } })}
 											title={file.name}
-											className="group block aspect-square w-full overflow-hidden rounded-lg bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+											className="group relative block aspect-square w-full overflow-hidden rounded-lg bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 										>
 											<FileThumb
 												file={file}
@@ -104,6 +105,7 @@ export function PhotosView() {
 													</span>
 												}
 											/>
+											<SharedMark item={file} className="absolute right-1.5 top-1.5 rounded-full bg-black/50 p-1 text-white" />
 										</button>
 									</li>
 								))}

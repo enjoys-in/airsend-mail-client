@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useMatchRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { Clock, HardDrive, ImageIcon, Menu, Star, Trash2, Users } from "lucide-react";
+import { Clock, HardDrive, ImageIcon, Menu, Share2, Star, Trash2, Users } from "lucide-react";
 import { useTrash } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
 import type { DriveView } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 
@@ -97,6 +97,7 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 						<Users className="size-4 shrink-0" />
 						<span className="truncate">Shared with me</span>
 					</SidebarRow>
+					{viewRow("shared-by-me", "Shared by me", <Share2 className="size-4 shrink-0" />)}
 					{trash.supported && trash.data !== undefined && viewRow("trash", "Trash", <Trash2 className="size-4 shrink-0" />)}
 				</nav>
 				<div className="mx-4 my-1">

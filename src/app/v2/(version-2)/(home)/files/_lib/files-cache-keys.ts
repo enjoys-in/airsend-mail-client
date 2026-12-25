@@ -18,6 +18,7 @@ export type FilesCacheNamespace =
 	| "files:recent"
 	| "files:opened"
 	| "files:gallery"
+	| "files:shared-by-me"
 	| "files:starred";
 
 /** Kinds whose parts start with the provider and storage account. */
@@ -31,6 +32,7 @@ export const FILES_ACCOUNT_NAMESPACES: readonly FilesCacheNamespace[] = [
 	"files:recent",
 	"files:opened",
 	"files:gallery",
+	"files:shared-by-me",
 	"files:starred",
 ];
 

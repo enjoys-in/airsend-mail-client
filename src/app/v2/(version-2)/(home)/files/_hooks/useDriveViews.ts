@@ -8,7 +8,7 @@ import { filesCacheKey } from "@/app/v2/(version-2)/(home)/files/_lib/files-cach
 import { filesCacheScope } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { dropCachedBlob } from "@/lib/blob-cache";
 import { load, setCached } from "@/lib/cache";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { File, FileSharing } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { filesBlobScope } from "./useFileOperations";
 import { mergeRecent, modifiedAfter, type OpenedFile, type RecentFile } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
 
@@ -60,6 +60,8 @@ export interface TrashEntry {
 	trashedBy: string;
 	trashedAt: string;
 	purgeAt: string;
+	/** Its links and people, kept while it is in the trash (absent when not shared). */
+	sharing?: FileSharing;
 }
 
 export const TRASH_RETENTION_DAYS = 30;
@@ -387,4 +389,46 @@ export function useGallery() {
 		retry: noRetryOnMissing,
 		staleTime: 60_000,
 	});
+}
+
+// ---------------------------------------------------------------- Shared by me
+
+const SHARED_BY_ME_PAGES = 20;
+
+/**
+ * The items of this account the caller shared (a public link or people), newest share first, from
+ * GET /api/files/shared-by-me (up to 20 pages of 100). Each carries `sharing`; an item deleted since may still be listed
+ * until its shares go: opening it says it is gone.
+ */
+export function useSharedByMe() {
+	const { clientPromise, providerId, accountId, ready } = useAccount();
+	const queryKey = ["files", providerId, accountId, "@shared-by-me"];
+	usePersistedQuery(queryKey, { ns: "files:shared-by-me", parts: [providerId, accountId] }, ready);
+	const query = useQuery({
+		queryKey,
+		queryFn: async ({ signal }) => {
+			const api = await filesApi(clientPromise);
+			const items: File[] = [];
+			const seen = new Set<string>();
+			let pageToken: string | undefined;
+			for (let page = 0; page < SHARED_BY_ME_PAGES; page++) {
+				const body = await json<{ items?: File[]; nextPageToken?: string | null }>(
+					await api["shared-by-me"].$get({ query: { pageSize: "100", ...(pageToken ? { pageToken } : {}) } }, { init: { signal } }),
+					"Shared by me"
+				);
+				for (const item of body.items ?? []) {
+					if (!item?.id || seen.has(item.id)) continue;
+					seen.add(item.id);
+					items.push(item);
+				}
+				if (!body.nextPageToken || body.nextPageToken === pageToken) break;
+				pageToken = body.nextPageToken;
+			}
+			return items;
+		},
+		enabled: ready,
+		retry: noRetryOnMissing,
+		staleTime: 30_000,
+	});
+	return { ...query, supported: !(query.error instanceof NotSupported) };
 }
