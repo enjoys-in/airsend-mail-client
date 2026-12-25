@@ -10,7 +10,8 @@ export type Session = NonNullable<
   Awaited<ReturnType<typeof authClient.getSession>>["data"]
 >;
 
-export type SessionBootstrapReason = "unreachable" | "rejected";
+// `forbidden`: the backend answered 403, the account no longer has access to Tasks.
+export type SessionBootstrapReason = "unreachable" | "rejected" | "forbidden";
 
 export class SessionBootstrapError extends Error {
   readonly reason: SessionBootstrapReason;
@@ -51,6 +52,12 @@ async function bootstrap(): Promise<Session> {
     );
   }
   if (existing.data) return existing.data;
+  if (existing.error?.status === 403) {
+    throw new SessionBootstrapError(
+      "forbidden",
+      existing.error.message || "Your account does not have access to Tasks.",
+    );
+  }
   if (isUnreachable(existing.error)) {
     throw new SessionBootstrapError(
       "unreachable",

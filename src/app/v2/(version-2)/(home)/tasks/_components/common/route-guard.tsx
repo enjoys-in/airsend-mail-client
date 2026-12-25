@@ -72,16 +72,23 @@ export function usePendingSettled() {
 export function RouteGuard({
   check,
   runKey = "",
+  waitForSession = true,
   children,
 }: {
   check: (context: RouteGuardContext) => Promise<unknown> | unknown;
   /** Re-runs the check when it changes (e.g. the pathname, for a layout that guards its children). */
   runKey?: string;
+  /**
+   * While the pages show the stored identity (the session check is still out), the check waits for the session.
+   * False for a check that needs no session (it gets `session: null` then).
+   */
+  waitForSession?: boolean;
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
   const session = useTasksSession();
-  const { user } = useAuth();
+  const { user, provisional } = useAuth();
+  const held = waitForSession && provisional;
   const location = useLocation();
   const navigate = useNavigate();
   const [status, setStatus] = useState<Status>("pending");
@@ -92,6 +99,7 @@ export function RouteGuard({
   latest.current = { check, queryClient, session, user, location };
 
   useEffect(() => {
+    if (held) return;
     let cancelled = false;
     const { check: run, ...context } = latest.current;
     Promise.resolve()
@@ -115,7 +123,7 @@ export function RouteGuard({
     return () => {
       cancelled = true;
     };
-  }, [runKey, attempt, navigate]);
+  }, [runKey, attempt, navigate, held]);
 
   useHoldPending(status === "pending" || status === "redirecting");
 

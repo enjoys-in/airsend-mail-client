@@ -3,7 +3,7 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePendingSettled } from "../common/route-guard";
 import { InstanceNameSync } from "../instance-name/instance-name-sync";
@@ -14,33 +14,38 @@ import { ErrorBoundary } from "../ui/error-boundary";
 import { ToastProvider } from "../ui/toast";
 import { captureCheckoutIntent } from "../../_lib/checkout-intent";
 import { AppI18nProvider } from "../../_lib/i18n/provider";
-import { restoreQueryCache, startQueryPersistence } from "../../_lib/query-persist";
+import {
+  isRestoreStarted,
+  restoreQueryCacheOnce,
+  startQueryPersistence,
+} from "../../_lib/query-persist";
 import { ShortcutListener } from "../../_lib/shortcuts/shortcut-listener";
 import { setTasksSidebarReady } from "../../_lib/sidebar-slot";
 import queryClient from "../../_query-client";
 import AuthProvider from "./auth-provider";
+import { StoredScopeContext, type useLoadStoredScope } from "./stored-scope";
 import { ThemeProvider } from "./theme-provider";
 
 // Capture a pricing-page `?checkout=<plan>-<interval>` deep link before the first page redirects
 // and drops it (sign-up → onboarding → workspace).
 captureCheckoutIntent();
 
-// Seeds the query cache from IndexedDB before the pages mount, so lists and boards paint from the last visit and
-// refresh in the background (restored queries refetch once on mount, see the query client). The user id keys the
-// snapshot, and it is cleared with the other workspace data on sign-out.
+// Lists and boards paint from the last visit. On a return visit the stored identity provider has already started
+// restoring them from IndexedDB (while the stylesheet loaded), and the pages don't wait for it: whatever the API
+// answers first wins, restored queries refetch once on mount (see the query client). Without a stored identity (first
+// visit since it was introduced, or another user) the restore is awaited here as before, so the pages still open from
+// the snapshot instead of skeletons. The user id keys the snapshot; another user's is never read.
 function RestoredCache({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const [restored, setRestored] = useState(false);
+  const startedEarly = useMemo(() => !userId || isRestoreStarted(userId), [userId]);
+  const [settled, setSettled] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!userId) {
-      setRestored(true);
-      return;
-    }
+    if (!userId) return;
     let cancelled = false;
-    void restoreQueryCache(queryClient, userId).finally(() => {
-      if (!cancelled) setRestored(true);
+    void restoreQueryCacheOnce(queryClient, userId).finally(() => {
+      if (!cancelled) setSettled(userId);
     });
     const stop = startQueryPersistence(queryClient, userId);
     return () => {
@@ -49,7 +54,7 @@ function RestoredCache({ children }: { children: ReactNode }) {
     };
   }, [userId]);
 
-  return restored ? children : null;
+  return startedEarly || settled === userId ? children : null;
 }
 
 // Tells the AirSend sidebar panel the first page has settled, so its skeleton can go away (an empty
@@ -94,10 +99,18 @@ function RootCrashFallback({
   );
 }
 
-/** Everything the Tasks pages share: query cache, session, theme, translations, shortcuts, toasts. */
-export default function TasksApp({ children }: { children: ReactNode }) {
+/** Everything the Tasks pages share: stored identity, query cache, session, theme, translations, shortcuts, toasts. */
+export default function TasksApp({
+  stored,
+  children,
+}: {
+  /** The stored identity read by the layout (see `useLoadStoredScope`). */
+  stored: ReturnType<typeof useLoadStoredScope>;
+  children: ReactNode;
+}) {
   return (
     <ErrorBoundary fallback={RootCrashFallback}>
+      <StoredScopeContext.Provider value={stored}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <AuthProvider>
@@ -118,6 +131,7 @@ export default function TasksApp({ children }: { children: ReactNode }) {
           </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>
+      </StoredScopeContext.Provider>
     </ErrorBoundary>
   );
 }
