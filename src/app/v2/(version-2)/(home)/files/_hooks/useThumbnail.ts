@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import { filesApi } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
 import { fileGroupOf } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
 import { getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { DriveInfo, File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { THUMBNAIL_READY_EVENT } from "@/lib/upload/queue/thumbnail-maker";
 import { filesBlobScope } from "./useFileOperations";
 
 // Thumbnails for the grid and the gallery, from GET /api/files/thumbnail?fileId=&size=&as=url ({ url }: a presigned GET
 // on S3, a short-lived stream URL on Telegram and Google Drive). The bytes are kept in the blob cache (under
 // "thumb@<size>:<id>" and the file's version), the URL never: a thumbnail seen once shows at once and offline. Asked
 // only when the item scrolls into view, four at a time. No thumbnail (404, an older service, a failed image): the
-// file-type icon stays.
+// file-type icon stays, and the file isn't asked again in this tab, until the upload queue says it made one (S3).
+// A Telegram account without MTProto (Bot API only) has none at all: nothing is asked there.
 
 const THUMB_GROUPS = new Set(["image", "video", "pdf", "document", "presentation", "spreadsheet"]);
 const MAX_PARALLEL = 4;
@@ -48,6 +51,17 @@ export function wantsThumbnail(file: Pick<File, "name" | "mimeType" | "type">): 
 	return THUMB_GROUPS.has(fileGroupOf(file));
 }
 
+/** A Telegram account on the Bot API only (its drive info says so): Telegram's thumbnails need MTProto. */
+export function noThumbnailsHere(providerId: string | null, info: DriveInfo | undefined): boolean {
+	return providerId === "telegram" && (info?.providerMetadata as { mtproto?: unknown } | undefined)?.mtproto === false;
+}
+
+/** Forgets that this file had no thumbnail (one was just made). */
+function forgetMissing(scope: string | null, fileId: string) {
+	const mark = `:${fileId}|`;
+	for (const key of [...missing]) if (key.startsWith(`${scope}|thumb@`) && key.includes(mark)) missing.delete(key);
+}
+
 /**
  * The thumbnail of `file` as an image URL (an object URL of the cached bytes, or the short-lived URL itself when its
  * bytes can't be read here), or null. `visible`: only then is it asked for.
@@ -58,9 +72,24 @@ export function useThumbnail(file: File, size: number, visible: boolean): string
 	const cacheId = `thumb@${size}:${file.id}`;
 	const key = `${scope}|${cacheId}|${file.modifiedTime ?? ""}`;
 	const [fetched, setFetched] = useState<{ key: string; url: string } | null>(null);
+	const [generation, setGeneration] = useState(0);
+	const queryClient = useQueryClient();
+	const off = noThumbnailsHere(providerId, queryClient.getQueryData<DriveInfo>(["driveInfo", providerId, accountId]));
+
+	// A thumbnail made by the upload queue after this file was found without one: ask again.
+	useEffect(() => {
+		const onReady = (e: Event) => {
+			const d = (e as CustomEvent<{ providerId: string; accountId: string; fileId: string }>).detail;
+			if (d?.providerId !== providerId || d?.accountId !== accountId || d?.fileId !== file.id) return;
+			forgetMissing(scope, file.id);
+			setGeneration(g => g + 1);
+		};
+		window.addEventListener(THUMBNAIL_READY_EVENT, onReady);
+		return () => window.removeEventListener(THUMBNAIL_READY_EVENT, onReady);
+	}, [providerId, accountId, file.id, scope]);
 
 	useEffect(() => {
-		if (!visible || !providerId || !accountId || !wantsThumbnail(file) || missing.has(key)) return;
+		if (!visible || off || !providerId || !accountId || !wantsThumbnail(file) || missing.has(key)) return;
 		if (loaded.has(key)) return;
 		let live = true;
 		const controller = new AbortController();
@@ -114,7 +143,7 @@ export function useThumbnail(file: File, size: number, visible: boolean): string
 			controller.abort();
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for the file's id, version and size
-	}, [visible, key, providerId, accountId, clientPromise]);
+	}, [visible, off, key, providerId, accountId, clientPromise, generation]);
 
 	return loaded.get(key) ?? (fetched?.key === key ? fetched.url : null);
 }

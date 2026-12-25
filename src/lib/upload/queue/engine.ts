@@ -68,6 +68,13 @@ export interface EngineDeps {
   /** S3 part URLs asked per call (the server allows 100). */
   partBatch?: number;
   /**
+   * Telegram (MTProto) attaches a thumbnail to the document it sends: the JPEG to upload for this file, or null. Asked
+   * only when the session answer says `acceptsThumbnail`, once, before the first chunk; best effort (see sendThumbnail).
+   */
+  thumbnail?: (input: EngineInput, signal: AbortSignal) => Promise<Blob | null>;
+  /** How long the thumbnail may take before the upload goes on without it (ms). */
+  thumbnailTimeoutMs?: number;
+  /**
    * When the bucket refuses direct uploads (its CORS rules), files up to this size go through the service in one
    * request instead (the legacy upload); bigger ones fail with the CORS message.
    */
@@ -183,6 +190,8 @@ export async function runUpload(
   let restarts = 0;
   let corsSuspect = 0;
   let lastMark = session?.received ?? 0;
+  /** The session answer offered a thumbnail upload (Telegram MTProto); cleared once tried. Never persisted. */
+  let thumbnailWanted = false;
 
   const setSession = (s: UploadSession | undefined) => {
     session = s;
@@ -239,6 +248,8 @@ export async function runUpload(
     if (raw?.status === "complete") return { result: raw.result, mode: (raw.mode as UploadMode) ?? "proxy" };
     if (!raw?.uploadId || !raw?.mode) throw new UploadFailure("fatal", "The files service sent an unexpected answer.");
     singleUrl = typeof raw.url === "string" ? raw.url : undefined;
+    // Only for a fresh session: an answer that already holds bytes (the same Idempotency-Key) is past its first chunk.
+    thumbnailWanted = raw.acceptsThumbnail === true && !!deps.thumbnail && (num(raw.received) ?? 0) === 0;
     setSession(sessionFromAnswer(raw));
     return null;
   }
@@ -262,8 +273,50 @@ export async function runUpload(
     return parseJson(res.text);
   }
 
+  /**
+   * PUT /api/uploads/:id/thumbnail: the document's thumbnail, before its first byte goes (Telegram sends it with the
+   * document). Never fails the upload: no thumbnail in time, a refusal (409 too late, 413, 415, 501) or a dropped
+   * connection all simply go on without one.
+   */
+  async function sendThumbnail(s: UploadSession): Promise<void> {
+    thumbnailWanted = false;
+    if (!deps.thumbnail) return;
+    const limit = deps.thumbnailTimeoutMs ?? 5000;
+    const local = new AbortController();
+    const stop = () => local.abort();
+    signal.addEventListener("abort", stop, { once: true });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeout = new Promise<null>((resolve) => {
+        timer = setTimeout(() => {
+          local.abort();
+          resolve(null);
+        }, limit);
+      });
+      const work = (async () => {
+        const blob = await deps.thumbnail!(input, local.signal);
+        if (!blob || local.signal.aborted) return null;
+        await deps.transport({
+          method: "PUT",
+          url: sessionUrl(s, "/thumbnail"),
+          headers: { "Content-Type": "image/jpeg" },
+          body: blob,
+          credentials: true,
+          signal: local.signal,
+        });
+        return null;
+      })().catch(() => null);
+      await Promise.race([work, timeout]);
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+    if (signal.aborted) throw abortError(signal);
+  }
+
   // ── proxy (Telegram) ──
   async function proxy(s: UploadSession): Promise<unknown> {
+    if (thumbnailWanted && session!.received === 0) await sendThumbnail(s);
     if (needSync) {
       const head = await call("status", { method: "HEAD", url: sessionUrl(s), credentials: true });
       const offset = Number(head.header("Upload-Offset"));

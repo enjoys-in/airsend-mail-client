@@ -5,7 +5,7 @@ import {
 	ContextMenuSeparator,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { FileArchive, RefreshCw } from "lucide-react";
+import { FileArchive, ImagePlus, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { FILE_MENU, type FileMenuEntry } from "./file-menu-items";
@@ -57,10 +57,13 @@ export function FileContextMenu({
 export function EmptyAreaContextMenu({
 	refresh,
 	onZipFolder,
+	onMakeThumbnails,
 	newEntries = true,
 	children,
 }: {
 	refresh: () => void;
+	/** S3: draw the thumbnails this folder's images and videos are missing. */
+	onMakeThumbnails?: () => void;
 	/** New folder / Upload: only where the list is one folder. */
 	newEntries?: boolean;
 	/** Download this folder as ZIP (left out for an empty folder). */
@@ -78,6 +81,7 @@ export function EmptyAreaContextMenu({
 		entries.push("separator");
 	}
 	if (onZipFolder) entries.push({ label: "Download folder as ZIP", icon: FileArchive, run: onZipFolder }, "separator");
+	if (onMakeThumbnails) entries.push({ label: "Generate missing thumbnails", icon: ImagePlus, run: onMakeThumbnails }, "separator");
 	entries.push({ label: "Refresh", icon: RefreshCw, run: refresh });
 	return (
 		<ContextMenu>

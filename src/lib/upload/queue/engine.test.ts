@@ -546,6 +546,55 @@ async function main() {
     assert.deepEqual(s.log.filter((r) => r.method === "PUT").map(startOf), [0, 8 * MB, 8 * MB]);
   }
 
+  // ── Telegram thumbnail: offered by the session answer, PUT once before the first chunk; any refusal goes on ──
+  {
+    const size = 10;
+    for (const thumbStatus of [200, 409, 501]) {
+      const s = server((req) => {
+        if (isCreate(req)) return res(201, { uploadId: "u1", mode: "proxy", size, chunkSize: 8 * MB, received: 0, status: "uploading", acceptsThumbnail: true });
+        if (req.method === "PUT" && req.url.endsWith("/thumbnail")) return res(thumbStatus, thumbStatus === 200 ? { attached: true } : { code: "thumbnail_too_late" });
+        if (req.method === "PUT") return res(200, { received: size });
+        return res(201, completeBody);
+      });
+      const asked: string[] = [];
+      const out = await runUpload(
+        input(size, { mimeType: "image/png", name: "a.png" }),
+        deps(s.transport, { thumbnail: async (i) => (asked.push(i.name), new Blob([new Uint8Array(3)], { type: "image/jpeg" })) }),
+        {},
+        sig(),
+      );
+      assert.deepEqual(out, { result: completeBody, mode: "proxy" });
+      assert.deepEqual(asked, ["a.png"]);
+      const urls = s.log.map((r) => `${r.method} ${r.url.replace(BASE, "")}`);
+      assert.deepEqual(urls, ["POST /api/uploads", "PUT /api/uploads/u1/thumbnail", "PUT /api/uploads/u1", "POST /api/uploads/u1/complete"]);
+      const thumb = s.log[1];
+      assert.equal(thumb.headers?.["Content-Type"], "image/jpeg");
+      assert.equal(thumb.credentials, true);
+    }
+  }
+
+  // ── Telegram thumbnail: not offered, or no thumbnail made, or too slow: no PUT, the upload goes on ──
+  {
+    const size = 10;
+    const run = async (accepts: boolean, thumbnail: EngineDeps["thumbnail"], timeout?: number) => {
+      const s = server((req) => {
+        if (isCreate(req)) return res(201, { uploadId: "u1", mode: "proxy", size, chunkSize: 8 * MB, received: 0, status: "uploading", acceptsThumbnail: accepts });
+        if (req.method === "PUT" && req.url.endsWith("/thumbnail")) return res(200, { attached: true });
+        if (req.method === "PUT") return res(200, { received: size });
+        return res(201, completeBody);
+      });
+      await runUpload(input(size), deps(s.transport, { thumbnail, thumbnailTimeoutMs: timeout }), {}, sig());
+      return s.log.filter((r) => r.url.endsWith("/thumbnail")).length;
+    };
+    let called = 0;
+    assert.equal(await run(false, async () => (called++, new Blob(["x"]))), 0);
+    assert.equal(called, 0, "not offered: nothing is drawn");
+    assert.equal(await run(true, async () => null), 0);
+    assert.equal(await run(true, (_i, signal) => new Promise((resolve) => signal.addEventListener("abort", () => resolve(null))), 20), 0, "too slow: given up");
+    // a thumbnail that throws doesn't fail the upload
+    assert.equal(await run(true, async () => { throw new Error("decode"); }), 0);
+  }
+
   console.log("engine.test: ok");
 }
 

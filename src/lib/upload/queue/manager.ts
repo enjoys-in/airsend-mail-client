@@ -22,6 +22,8 @@ import { canStage, listStaged, newStagedId, openStaged, removeStaged, stageFile 
 import { removeUploadStaging } from "./staging-dir";
 import { clearRecords, deleteRecord, loadRecords, saveRecord } from "./store";
 import { isAbortError, xhrTransport, type Transport } from "./transport";
+import { announceThumbnail, makeThumbnail, uploadS3Thumbnail } from "./thumbnail-maker";
+import { S3_THUMB, TELEGRAM_THUMB, thumbKind, thumbWorthIt } from "./thumbnail-plan";
 import type { UploadFinisher, UploadRecord, UploadSource, UploadStatus, UploadTarget, UploadView } from "./types";
 
 /** What the single-request upload takes (Files' former limit): the fallback when a bucket refuses direct uploads. */
@@ -147,6 +149,8 @@ export class UploadManager {
   private notifyTimer: ReturnType<typeof setTimeout> | null = null;
   private legacyServices = new Set<string>();
   private lockTaken = false;
+  /** Thumbnails made after uploads, one at a time (decoding is heavy), never blocking the queue. */
+  private thumbnails: Promise<void> = Promise.resolve();
   /** Set once the user chose to leave: the page's "leave site?" prompt is not shown. */
   unloadAllowed = false;
 
@@ -425,6 +429,11 @@ export class UploadManager {
         return legacyUpload(input, ctx, { baseUrl, transport: this.transport, useKey });
       },
       hash: sha256Hex,
+      // Telegram (MTProto) sends a JPEG thumbnail with the document, when the session asks for one.
+      thumbnail: (input, signal) => {
+        const kind = thumbKind(input.mimeType, input.name);
+        return thumbWorthIt(kind, input.size) ? makeThumbnail(input.file, kind, TELEGRAM_THUMB, signal) : Promise.resolve(null);
+      },
       // A bucket without CORS rules for this site: files the older single request takes still get through.
       corsFallbackMaxBytes: LEGACY_MAX_BYTES,
       isOffline: () => typeof navigator !== "undefined" && navigator.onLine === false,
@@ -519,6 +528,33 @@ export class UploadManager {
     this.changed();
   }
 
+  /**
+   * S3 keeps no thumbnails of its own: after an image or video lands in a Files folder, a small WebP of the local file
+   * goes straight to the bucket (presigned PUT). Best effort, in the background, one at a time.
+   */
+  private thumbnailAfter(r: UploadRecord, file: Blob, result: unknown) {
+    const target = r.target;
+    if (target.kind !== "drive" || target.providerId !== "s3") return;
+    const kind = thumbKind(r.mimeType, r.name);
+    const fileId = (result as { file?: { id?: unknown } } | null)?.file?.id;
+    if (!thumbWorthIt(kind, r.size) || typeof fileId !== "string" || !fileId) return;
+    this.thumbnails = this.thumbnails
+      .then(async () => {
+        const blob = await makeThumbnail(file, kind, S3_THUMB);
+        if (!blob) return;
+        const outcome = await uploadS3Thumbnail({
+          transport: this.transport,
+          baseUrl: filesServiceUrl(),
+          providerId: target.providerId,
+          accountId: target.accountId,
+          fileId,
+          blob,
+        });
+        if (outcome === "ok") announceThumbnail(target.providerId, target.accountId, fileId);
+      })
+      .catch(() => undefined);
+  }
+
   private async finish(job: Job, result: unknown) {
     const r = job.record;
     job.status = "done";
@@ -538,6 +574,7 @@ export class UploadManager {
         // the file is stored; listing it can be done from the app
       }
     }
+    if (job.file) this.thumbnailAfter(r, job.file, result);
     const event: CompletedUpload = { id: r.id, target: r.target, source: r.source, name: r.name, result, unattended };
     for (const fn of this.completed) {
       try {

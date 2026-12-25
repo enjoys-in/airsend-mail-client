@@ -50,6 +50,7 @@ import { useListPrefs } from "@/app/v2/(version-2)/(home)/files/_lib/list-prefs"
 import { isFolderItem } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
 import { FileViewer } from "@/app/v2/(version-2)/(home)/files/_components/viewer/file-viewer";
 import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
+import { useMissingThumbnails } from "@/app/v2/(version-2)/(home)/files/_hooks/useMissingThumbnails";
 import { format } from "date-fns";
 
 // Utility function for date formatting
@@ -410,7 +411,7 @@ function ZipSelectionProvider({ rows, folderId, where, children }: { rows: File[
 	);
 }
 
-/** Right-click on empty space, with this folder's Download as ZIP. */
+/** Right-click on empty space, with this folder's Download as ZIP (and, on S3, Generate missing thumbnails). */
 function FolderContextMenu({
 	refresh,
 	folder,
@@ -423,8 +424,14 @@ function FolderContextMenu({
 	children: React.ReactNode;
 }) {
 	const zip = useFileSelection()?.zip;
+	const thumbnails = useMissingThumbnails();
 	return (
-		<EmptyAreaContextMenu refresh={refresh} newEntries={newEntries} onZipFolder={zip && folder ? () => zip([folder]) : undefined}>
+		<EmptyAreaContextMenu
+			refresh={refresh}
+			newEntries={newEntries}
+			onZipFolder={zip && folder ? () => zip([folder]) : undefined}
+			onMakeThumbnails={thumbnails.available && folder ? () => void thumbnails.run(folder.id) : undefined}
+		>
 			{children}
 		</EmptyAreaContextMenu>
 	);
