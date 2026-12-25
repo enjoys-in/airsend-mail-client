@@ -1,21 +1,22 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { FolderPlus, FolderUp, Plus, Upload, type LucideIcon } from "lucide-react";
+import { FileArchive, FolderPlus, FolderUp, Plus, Upload, type LucideIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { UploadFolderDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/upload-folder-dialog";
 import { CreateFolderDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/create-folder-dialog";
 import { UploadFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/upload-files-dialog";
+import { ExtractZipDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/extract-zip-dialog";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { MENU_CONTENT, MENU_ITEM } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
 
-// "New" in Files: upload files, upload a folder, create a folder. One provider per open folder owns the dialogs; the
+// "New" in Files: upload files, upload a folder, create a folder, upload a ZIP and extract it. One provider per open folder owns the dialogs; the
 // header's New button, the sidebar's New button, the empty folder and the right-click menu on empty space all open them.
 // The uploads go through the app's upload queue (useUploadFile); the service decides who may upload.
 
-export type NewAction = "upload-files" | "upload-folder" | "create-folder";
+export type NewAction = "upload-files" | "upload-folder" | "create-folder" | "extract-zip";
 
 interface NewActions {
 	folderId: string;
@@ -42,6 +43,7 @@ export function NewActionsProvider({ folderId, children }: { folderId: string; c
 			<UploadFileDialog open={dialog === "upload-files"} onOpenChange={onOpenChange("upload-files")} parentId={folderId} />
 			<UploadFolderDialog open={dialog === "upload-folder"} onOpenChange={onOpenChange("upload-folder")} parentId={folderId} />
 			<CreateFolderDialog open={dialog === "create-folder"} onOpenChange={onOpenChange("create-folder")} parentId={folderId} />
+			<ExtractZipDialog open={dialog === "extract-zip"} onOpenChange={onOpenChange("extract-zip")} parentId={folderId} />
 		</NewActionsContext.Provider>
 	);
 }
@@ -61,6 +63,7 @@ export const NEW_ENTRIES: NewEntry[] = [
 	{ action: "upload-files", label: "Upload files", icon: Upload },
 	{ action: "upload-folder", label: "Upload folder", icon: FolderUp },
 	{ action: "create-folder", label: "New folder", icon: FolderPlus },
+	{ action: "extract-zip", label: "Upload ZIP and extract", icon: FileArchive },
 ];
 
 /**

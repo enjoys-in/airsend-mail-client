@@ -1,7 +1,7 @@
 // Run: node_modules/.bin/jiti "src/app/v2/(version-2)/(home)/files/_lib/zip/extract-plan.test.ts"
 import assert from "node:assert/strict";
 import { browserRelativePath, parseTreePath, planTree, type TreeInput } from "./extract-plan";
-import { fitName, uniqueName, zipSegment } from "./names";
+import { fitName, typeFromName, uniqueName, zipSegment } from "./names";
 
 const f = (path: string, size = 1): TreeInput<string> => ({ path, dir: false, size, ref: path });
 const d = (path: string): TreeInput<string> => ({ path, dir: true, size: 0, ref: path });
@@ -88,5 +88,10 @@ assert.equal(zipSegment("nul.txt"), "_nul.txt");
 assert.equal(zipSegment("trailing. . "), "trailing");
 assert.equal(zipSegment(".."), "untitled");
 assert.equal(zipSegment("a/b\\c"), "a_b_c");
+
+// types of extracted files
+assert.equal(typeFromName("Photo.JPG"), "image/jpeg");
+assert.equal(typeFromName("notes"), "");
+assert.equal(typeFromName(".bashrc"), "");
 
 console.log("extract-plan: ok");

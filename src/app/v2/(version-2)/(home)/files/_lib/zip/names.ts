@@ -58,3 +58,43 @@ export function uniqueName(name: string, used: Set<string>, folder: boolean): st
 		if (!used.has(candidate.toLowerCase())) return take(candidate);
 	}
 }
+
+const TYPES: Record<string, string> = {
+	txt: "text/plain",
+	md: "text/markdown",
+	csv: "text/csv",
+	html: "text/html",
+	htm: "text/html",
+	css: "text/css",
+	js: "text/javascript",
+	json: "application/json",
+	xml: "application/xml",
+	pdf: "application/pdf",
+	zip: "application/zip",
+	jpg: "image/jpeg",
+	jpeg: "image/jpeg",
+	png: "image/png",
+	gif: "image/gif",
+	webp: "image/webp",
+	svg: "image/svg+xml",
+	heic: "image/heic",
+	mp3: "audio/mpeg",
+	wav: "audio/wav",
+	ogg: "audio/ogg",
+	m4a: "audio/mp4",
+	mp4: "video/mp4",
+	mov: "video/quicktime",
+	webm: "video/webm",
+	doc: "application/msword",
+	docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	xls: "application/vnd.ms-excel",
+	xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	ppt: "application/vnd.ms-powerpoint",
+	pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+
+/** The MIME type of a file extracted from a ZIP (which keeps none), from its extension; "" when unknown. */
+export function typeFromName(name: string): string {
+	const [, ext] = splitExt(name);
+	return TYPES[ext.slice(1).toLowerCase()] ?? "";
+}
