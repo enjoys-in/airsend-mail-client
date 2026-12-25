@@ -30,3 +30,14 @@ self.addEventListener("message", (event) => {
     });
   }
 });
+
+// The browser replaced or dropped the push subscription (it expired, or the server's VAPID key changed and the push
+// service refused the old one). An open tab subscribes again with the server's current key (lib/web-push.ts); with no
+// tab open, the next visit does it.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      for (const w of windows) w.postMessage({ type: "push-subscription-change" });
+    }),
+  );
+});

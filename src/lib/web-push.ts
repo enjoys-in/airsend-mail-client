@@ -6,15 +6,7 @@
 
 import { API } from "@/lib/api/handler";
 import { registerAppServiceWorker } from "@/lib/sw-url";
-
-function urlBase64ToUint8Array(base64String: string) {
-    const padding = "=".repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-    const rawData = atob(base64);
-    return new Uint8Array([...rawData].map((char) => char.charCodeAt(0)));
-}
-
-const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
+import { subscriptionKeyChanged, urlBase64ToUint8Array } from "@/lib/push-key";
 
 export const pushSupported = () =>
     typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
@@ -33,9 +25,10 @@ export async function subscribeToPush(): Promise<boolean> {
     const serverKey = urlBase64ToUint8Array(publicKey);
 
     let subscription = await registration.pushManager.getSubscription();
-    const currentKey = subscription?.options.applicationServerKey;
-    if (subscription && !(currentKey && sameBytes(new Uint8Array(currentKey), serverKey))) {
-        await subscription.unsubscribe();
+    if (subscription && subscriptionKeyChanged(subscription.options.applicationServerKey, serverKey)) {
+        // the server's key was rotated: drop the old subscription here and on the server, then subscribe again
+        await API.unsubscribeWebPush(subscription.endpoint).catch(() => undefined);
+        await subscription.unsubscribe().catch(() => false);
         subscription = null;
     }
     subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey });
@@ -59,4 +52,34 @@ export async function disablePush(): Promise<void> {
     if (!subscription) return;
     await API.unsubscribeWebPush(subscription.endpoint).catch(() => undefined);
     await subscription.unsubscribe().catch(() => false);
+}
+
+const RECHECK_MS = 6 * 60 * 60 * 1000;
+let lastCheck = 0;
+let watching = false;
+
+/**
+ * Keeps the subscription on the server's current key while the app stays open: checks again when the tab comes back
+ * into view (at most every 6 hours) and right away when the service worker reports a pushsubscriptionchange.
+ * `enabled` is read on every check (push may be turned off meanwhile). Call once; returns a function that stops it.
+ */
+export function watchPushKey(enabled: () => boolean): () => void {
+    if (!pushSupported() || watching) return () => undefined;
+    watching = true;
+    lastCheck = Date.now();
+    const refresh = (force: boolean) => {
+        if (!enabled() || Notification.permission !== "granted") return;
+        if (!force && Date.now() - lastCheck < RECHECK_MS) return;
+        lastCheck = Date.now();
+        subscribeToPush().catch((err) => console.error("Push subscription refresh failed", err));
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(false); };
+    const onMessage = (event: MessageEvent) => { if (event.data?.type === "push-subscription-change") refresh(true); };
+    document.addEventListener("visibilitychange", onVisible);
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => {
+        watching = false;
+        document.removeEventListener("visibilitychange", onVisible);
+        navigator.serviceWorker.removeEventListener("message", onMessage);
+    };
 }

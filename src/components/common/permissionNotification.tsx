@@ -8,7 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { useAppSelector } from '@/store/hooks'
 import { useSettingsStore } from '@/store/settings'
 import { airsendDB } from '@/db'
-import { enablePush, pushSupported, subscribeToPush } from '@/lib/web-push'
+import { enablePush, pushSupported, subscribeToPush, watchPushKey } from '@/lib/web-push'
 import { toast } from 'sonner'
 
 /**
@@ -32,6 +32,12 @@ export default function NotificationRequest() {
             }
         }, 2000)
         return () => clearTimeout(timer)
+    }, [currAcc, pushOn])
+
+    // a VAPID key rotated on the server while the app is open: subscribe again with the new key
+    useEffect(() => {
+        if (!pushSupported() || !currAcc || currAcc.role !== "USER" || !pushOn) return
+        return watchPushKey(() => useSettingsStore.getState().settings?.notifications?.push_notification === true)
     }, [currAcc, pushOn])
 
     const handleAllow = async () => {
