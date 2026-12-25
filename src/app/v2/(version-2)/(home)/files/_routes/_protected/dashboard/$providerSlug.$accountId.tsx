@@ -7,6 +7,7 @@ import { AppSidebar } from "@/app/v2/(version-2)/(home)/files/_components/dashbo
 import { useGetFiles } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
 import { Header } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header";
 import { Suspense } from "react";
+import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 
 type DashboardSearch = {
 	folderId?: string;
@@ -29,13 +30,15 @@ function DrivePage() {
 	const { folderId } = Route.useSearch();
 	const currentFolderId = folderId ?? "root";
 
-	const { data, isLoading, refetch, error } = useGetFiles({
+	const { data, isLoading, refetch, error, failureReason } = useGetFiles({
 		parentId: currentFolderId,
 		pageSize: 30,
 		pageToken: undefined,
 		// TODO: implement sorting, filtering, pagination, and a generalized web content/view interfaces
 		returnedValues: ["id", "name", "mimeType", "size", "modifiedTime", "webContentLink", "webViewLink"],
 	});
+	// The files service went away but this folder's saved list is here: keep showing it, with a hint, instead of the error.
+	const offline = data !== undefined && isServiceUnavailable(error ?? failureReason);
 
 	return (
 		<AccountProvider>
@@ -45,7 +48,13 @@ function DrivePage() {
 					<SidebarInset className="p-1 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0">
 						<DndKitProvider parentId={currentFolderId}>
 							<Header />
-							<FileTable files={data || []} isLoading={isLoading} refetch={refetch} error={error} />
+							<FileTable
+								files={data || []}
+								isLoading={isLoading}
+								refetch={refetch}
+								error={offline ? null : error}
+								offline={offline}
+							/>
 						</DndKitProvider>
 					</SidebarInset>
 				</SidebarProvider>

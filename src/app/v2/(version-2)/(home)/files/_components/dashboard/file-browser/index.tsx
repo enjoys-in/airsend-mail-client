@@ -4,6 +4,7 @@ import {
 	Archive,
 	ChevronDown,
 	ChevronUp,
+	CloudOff,
 	Code,
 	FileIcon,
 	FileSpreadsheet,
@@ -71,11 +72,13 @@ interface FileTableProps {
 	isLoading: boolean;
 	refetch: () => void;
 	error: Error | null;
+	/** The files service can't be reached, but the folder's saved list is on screen. */
+	offline?: boolean;
 }
 
 const columnHelper = createColumnHelper<File>();
 
-export function FileTable({ files, isLoading, refetch, error }: FileTableProps) {
+export function FileTable({ files, isLoading, refetch, error, offline = false }: FileTableProps) {
 	const { tags } = useTags(files[0]?.parentId);
 	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
 	const [sorting, setSorting] = useState<SortingState>([]);
@@ -280,6 +283,18 @@ export function FileTable({ files, isLoading, refetch, error }: FileTableProps) 
 					refreshing={refreshing}
 					onSharedWithMe={() => setSharedOpen(true)}
 				/>
+				{offline && !error && (
+					<div
+						role="status"
+						className="text-muted-foreground bg-muted/60 mx-2 mb-1 flex items-center gap-2 rounded-md px-3 py-1.5 text-xs"
+					>
+						<CloudOff className="h-3.5 w-3.5 shrink-0" />
+						<span className="min-w-0 flex-1">Offline: showing saved data. Changes may not be up to date.</span>
+						<button type="button" className="text-foreground font-medium hover:underline" onClick={() => void refresh()}>
+							Try again
+						</button>
+					</div>
+				)}
 				{error ? (
 					<ServiceUnavailable
 						onRetry={refetch}
