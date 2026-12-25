@@ -14,9 +14,6 @@ import type { DriveProviderClient } from "../_utils/client";
 import { handleUnauthorizedError } from "../_utils/client";
 import { toast } from "sonner";
 import { usePersistedQuery } from "../_lib/files-list-cache";
-import { filesCacheScope } from "../_lib/session";
-import { filesBlobScopePrefix } from "../_lib/files-cache-keys";
-import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
 import { ServiceUnavailableError } from "../_lib/service-unavailable";
 import { forgetUploadKey, keyForUpload, uploadFingerprint } from "@/lib/upload/idempotent-upload";
 import { uploadManager, UploadCancelled } from "@/lib/upload/queue";
@@ -142,7 +139,6 @@ export function useDeleteFile() {
 				throw body?.message ? new DeleteFileError(body.message) : new ServiceUnavailableError();
 			}
 			const response = await handleUnauthorizedError(() => Promise.resolve(res), "Failed to delete file");
-			void dropCachedBlob(filesBlobScope(providerId, accountId), fileId); // the local copy of a deleted file goes too
 			return (await response.json().catch(() => ({}))) as DeleteFileResult;
 		},
 		// Optimistic: the file leaves every loaded folder list of this storage account (and their stored copies) at once.
@@ -302,16 +298,6 @@ export function useUploadsRefreshFiles() {
 // DO NOT REMOVE: this will be needed for future features
 export function useUploadFolder() {}
 
-/**
- * Where local copies of Files downloads live (lib/blob-cache): the account and organization the files backend confirmed
- * (session.ts) plus the storage account, since file ids are only unique within one. Empty (no cache) until all are known.
- */
-export function filesBlobScope(providerId: string | null | undefined, accountId: string | null | undefined): string {
-	const scope = filesCacheScope();
-	if (!scope || !providerId || !accountId) return "";
-	return `${filesBlobScopePrefix(scope)}${providerId}:${accountId}`;
-}
-
 export function saveBlobAs(blob: Blob, filename: string) {
 	const url = window.URL.createObjectURL(blob);
 	const a = document.createElement("a");
@@ -324,36 +310,19 @@ export function saveBlobAs(blob: Blob, filename: string) {
 }
 
 export function useDownloadFile() {
-	const { clientPromise, providerId, accountId } = useAccountProvider();
+	const { clientPromise } = useAccountProvider();
 	return useMutation({
 		mutationFn: async ({
 			fileId,
 			exportMimeType,
 			fileName,
-			version,
 			onProgress,
 		}: {
 			fileId: string;
 			exportMimeType?: string;
 			fileName?: string;
-			/** The file's modifiedTime (or etag): a local copy of another version is not used. */
-			version?: string;
 			onProgress?: (progress: number) => void;
 		}) => {
-			// Opened before on this device: the local copy, at once (an export is its own copy).
-			const blobScope = filesBlobScope(providerId, accountId);
-			const cacheId = exportMimeType ? `${fileId}@${exportMimeType}` : fileId;
-			const local = blobScope ? await getCachedBlob(blobScope, cacheId, version) : null;
-			if (local) {
-				const filename = fileName || local.name || "download";
-				saveBlobAs(local.blob, filename);
-				onProgress?.(100);
-				return { success: true, filename };
-			}
-			const keep = (blob: Blob, filename: string) => {
-				if (blobScope) void putCachedBlob(blobScope, cacheId, blob, { name: filename, version });
-			};
-
 			const BASE_FILE_CLIENT = await getBaseFileClient(clientPromise);
 			const request = (asUrl: boolean) =>
 				handleUnauthorizedError(
@@ -415,12 +384,10 @@ export function useDownloadFile() {
 				// Combine chunks into blob
 				const blob = new Blob(chunks, { type: response.headers.get("Content-Type") ?? undefined });
 				saveBlobAs(blob, filename);
-				keep(blob, filename);
 			} else {
 				// Fallback for responses without progress tracking
 				const blob = await response.blob();
 				saveBlobAs(blob, filename);
-				keep(blob, filename);
 			}
 
 			return { success: true, filename };

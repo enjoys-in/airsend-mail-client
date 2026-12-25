@@ -3,24 +3,22 @@ import { makeZip } from "client-zip";
 import { toast } from "sonner";
 import { useAccountProvider } from "../_components/providers/account-provider";
 import { useDownloadContext } from "../_components/providers/download-provider";
-import { filesBlobScope, saveBlobAs } from "./useFileOperations";
+import { saveBlobAs } from "./useFileOperations";
 import { filesApi, isFolderItem, listSubtree } from "../_lib/drive-walk";
 import { nodesFromPaths, planZipEntries, zipFileName, zipTotals, type ZipNode } from "../_lib/zip/zip-plan";
 import { drainZip, MEMORY_ZIP_LIMIT, openZipSink, ZipTooBig, type ZipSink } from "../_lib/zip/zip-sink";
 import { formatFileSize, type File } from "../_packages/shared";
 import { handleUnauthorizedError } from "../_utils/client";
-import { getCachedBlob } from "@/lib/blob-cache";
 import { readDirectAnswer } from "@/lib/upload/direct-download";
 
 /**
  * "Download as ZIP" for folders and selections, made entirely in this browser (client-zip, stored, Zip64 when
- * needed). Each file comes the way a single download does: this device's copy (blob cache) when it has one, else
- * S3's presigned URL fetched straight from the bucket, else the files service's stream (Telegram, Google Drive). The
- * presigned URLs are used at once and never kept. The ZIP streams into the file the user picks (Chrome, Edge) or is
+ * needed). Each file comes the way a single download does: S3's presigned URL fetched straight from the bucket, else
+ * the files service's stream (Telegram, Google Drive). The presigned URLs are used at once and never kept. The ZIP streams into the file the user picks (Chrome, Edge) or is
  * built in memory up to 2 GB. Progress and Cancel are in the Files download panel.
  */
 export function useZipDownload() {
-	const { clientPromise, providerId, accountId } = useAccountProvider();
+	const { clientPromise } = useAccountProvider();
 	const downloads = useDownloadContext();
 
 	return useCallback(
@@ -65,7 +63,6 @@ export function useZipDownload() {
 				if (totals.files === 0 && entries.length === 0) throw new Error("Nothing to download");
 				if (sink.kind === "memory" && totals.bytes > MEMORY_ZIP_LIMIT) throw new ZipTooBig();
 
-				const blobScope = filesBlobScope(providerId, accountId);
 				let written = 0;
 				let done = 0;
 				const skipped: string[] = [];
@@ -97,9 +94,6 @@ export function useZipDownload() {
 					);
 
 				const openFile = async (file: File): Promise<ReadableStream<Uint8Array> | null> => {
-					const version = file.modifiedTime ? `${file.modifiedTime}:${file.size ?? ""}` : undefined;
-					const local = blobScope ? await getCachedBlob(blobScope, file.id, version) : null;
-					if (local) return local.blob.stream();
 					const ask = (asUrl: boolean) =>
 						handleUnauthorizedError(
 							() => api.download.$get({ query: { fileId: file.id, ...(asUrl ? { as: "url" } : {}) } }, { init: { signal } }),
@@ -177,7 +171,7 @@ export function useZipDownload() {
 				toast.error(message);
 			}
 		},
-		[clientPromise, providerId, accountId, downloads]
+		[clientPromise, downloads]
 	);
 }
 

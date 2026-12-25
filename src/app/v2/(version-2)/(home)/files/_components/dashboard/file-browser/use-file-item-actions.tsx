@@ -43,12 +43,7 @@ export function useFileItemActions(file: File) {
 		if (file.webContentLink) return void window.open(file.webContentLink, "_blank");
 		downloads.startDownload?.(file.id, file.name);
 		downloadFile(
-			{
-				fileId: file.id,
-				fileName: file.name,
-				version: file.modifiedTime ? `${file.modifiedTime}:${file.size ?? ""}` : undefined,
-				onProgress: p => downloads.updateProgress?.(file.id, p),
-			},
+			{ fileId: file.id, fileName: file.name, onProgress: p => downloads.updateProgress?.(file.id, p) },
 			{
 				onSuccess: () => downloads.completeDownload?.(file.id),
 				onError: e => downloads.errorDownload?.(file.id, e instanceof Error ? e.message : "Download failed"),

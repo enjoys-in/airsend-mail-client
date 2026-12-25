@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import { useAccountProvider } from "../providers/account-provider";
-import { filesBlobScope } from "../../_hooks/useFileOperations";
 import { filesApi } from "../../_lib/drive-walk";
 import { extensionOf, fileGroupOf, type FileGroup } from "../../_lib/file-types";
-import { getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
 import type { File } from "../../_packages/shared";
 
-// What the viewer shows for a file, and from where:
-// - this device's copy (blob cache) when it has one;
+// What the viewer shows for a file, and from where (always the network; nothing of the file is kept on the device):
 // - images, video, audio and PDFs: the link from GET /api/files/download?as=url&inline=1, S3's presigned URL or the
 //   service's short-lived stream URL (Range, so a video plays without downloading it whole). Used at once, never kept.
 //   An older service has no stream URL for Telegram / Google Drive: files up to 50 MB are fetched whole instead.
@@ -74,8 +71,6 @@ export function useFileSource(file: File | null, attempt: number): Source {
 			objectUrls.push(url);
 			return url;
 		};
-		const scope = filesBlobScope(providerId, accountId);
-		const version = file.modifiedTime ? `${file.modifiedTime}:${file.size ?? ""}` : undefined;
 		const size = Number(file.size) || 0;
 
 		const fromBlob = async (blob: Blob): Promise<Source> => {
@@ -85,16 +80,10 @@ export function useFileSource(file: File | null, attempt: number): Source {
 		};
 
 		void (async () => {
-			// 1. This device's copy.
-			const local = scope ? await getCachedBlob(scope, file.id, version) : null;
-			if (local) return done(await fromBlob(local.blob));
-
 			const api = await filesApi(clientPromise);
 			const download = (query: Record<string, string>) =>
 				api.download.$get({ query: { fileId: file.id, ...query } }, { init: { signal } }) as Promise<Response>;
-			const keep = (blob: Blob) => scope && void putCachedBlob(scope, file.id, blob, { name: file.name, version });
-
-			// 2. A link the media element / frame loads itself.
+			// 1. A link the media element / frame loads itself.
 			if (kind !== "text" || size > TEXT_PREVIEW_LIMIT) {
 				const res = await download({ as: "url", inline: "1" });
 				if (res.ok && /application\/json/i.test(res.headers.get("content-type") ?? "") && !res.headers.get("content-disposition")) {
@@ -102,13 +91,11 @@ export function useFileSource(file: File | null, attempt: number): Source {
 					// A stream URL, or S3's link (inline on a newer service; an older one's attachment link still plays media).
 					const usable = answer?.url && (answer.inline || (answer.direct && kind !== "pdf"));
 					if (usable && kind !== "text") {
-						// A small image or PDF is kept on this device (blob cache), so it opens at once next time.
+						// A small image or PDF is read into memory and shown from there (for this page only).
 						if ((kind === "image" || kind === "pdf") && size > 0 && size <= SMALL_FILE_LIMIT) {
 							const bytes = await fetch(answer!.url!, { signal, credentials: "omit" }).catch(() => null);
 							if (bytes?.ok) {
-								const blob = await bytes.blob();
-								keep(blob);
-								return done({ state: "url", url: asUrl(blob) });
+								return done({ state: "url", url: asUrl(await bytes.blob()) });
 							}
 						}
 						return done({ state: "url", url: answer!.url! });
@@ -123,13 +110,11 @@ export function useFileSource(file: File | null, attempt: number): Source {
 					}
 				} else if (res.ok) {
 					// An older service sent the file itself.
-					const blob = await res.blob();
-					keep(blob);
-					return done(await fromBlob(blob));
+					return done(await fromBlob(await res.blob()));
 				}
 			}
 
-			// 3. The whole file (small enough), as a download does.
+			// 2. The whole file (small enough), as a download does.
 			if (size > WHOLE_FILE_LIMIT) return done({ state: "none", reason: "too-large" });
 			const first = await download({ as: "url" });
 			let res = first;
@@ -138,9 +123,7 @@ export function useFileSource(file: File | null, attempt: number): Source {
 				res = answer?.direct && answer.url ? await fetch(answer.url, { signal, credentials: "omit" }) : await download({});
 			}
 			if (!res.ok) return done({ state: "error", message: `The file couldn't be loaded (${res.status})` });
-			const blob = await res.blob();
-			keep(blob);
-			done(await fromBlob(blob));
+			done(await fromBlob(await res.blob()));
 		})().catch(error => {
 			if (signal.aborted) return;
 			done({ state: "error", message: error instanceof Error ? error.message : "The file couldn't be loaded" });

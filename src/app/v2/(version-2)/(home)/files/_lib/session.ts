@@ -245,7 +245,7 @@ function signedOut() {
 	setStart({ stored: null });
 }
 
-/** Files was taken away (403, or no organization): the scope's stored lists, local copies and identity go. */
+/** Files was taken away (403, or no organization): the scope's stored lists and identity go. */
 function refused() {
 	answered = "refused";
 	const prev = cacheScope;

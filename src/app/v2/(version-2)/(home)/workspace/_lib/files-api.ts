@@ -12,7 +12,6 @@
 import { authHeaders } from "./api"
 import { newIdempotencyKey, type UploadFailureKind } from "@/lib/upload/idempotent-upload"
 import { uploadManager, UploadCancelled, UploadFailure, type UploadFinisher } from "@/lib/upload/queue"
-import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache"
 import { openDirectDownload, readDirectAnswer, withAsUrl } from "@/lib/upload/direct-download"
 
 /** The files backend, from the runtime config the root layout injects (server env `FILES_API_URL`). */
@@ -297,38 +296,15 @@ export async function getWorkspaceFileMeta(fileId: string): Promise<WorkspaceFil
   return normalizeMeta(await filesJson<any>(`/api/workspace/files/${encodeURIComponent(fileId)}`))
 }
 
-// ── Local copies of opened files ──
-//
-// Workspace file ids never change bytes (a chat attachment's id is its message id), so a copy kept on this device
-// (lib/blob-cache, scoped to the signed-in account) serves later opens and previews at once. Deleting the file or its
-// message drops the copy, and so does a 404.
-
-let filesAccount = ""
-
-/** The signed-in account, which scopes the local copies (the chat store keeps it current). */
-export function setWorkspaceFilesAccount(email: string | null | undefined) {
-  filesAccount = (email ?? "").trim().toLowerCase()
-}
-
-const blobScope = () => (filesAccount ? `ws:${filesAccount}` : "")
-
-/** Forget the local copy of a workspace file (its message or the file was deleted). */
-export function dropLocalWorkspaceFile(fileId: string): Promise<void> {
-  return dropCachedBlob(blobScope(), fileId)
-}
-
-/** The raw bytes of a workspace file (used for downloads and image previews); from the local copy when there is one. */
+/** The raw bytes of a workspace file (used for downloads and image previews), from the network; nothing is kept. */
 export async function fetchWorkspaceFileBlob(fileId: string): Promise<{ blob: Blob; filename?: string }> {
   if (!FILE_ID.test(fileId)) throw new FilesApiError("Invalid file id", 400)
-  const scope = blobScope()
-  const local = scope ? await getCachedBlob(scope, fileId) : null
-  if (local) return { blob: local.blob, filename: local.name }
   const path = `/api/workspace/files/${encodeURIComponent(fileId)}/download`
-  const answer = await readDirectAnswer(await downloadFetch(withAsUrl(path), scope, fileId))
+  const answer = await readDirectAnswer(await filesFetch(withAsUrl(path)))
   let blob: Blob
   let filename: string | undefined
   if (answer.kind === "direct") {
-    // S3: the bytes come straight from the bucket (presigned, short-lived, no cookies); only the bytes are kept.
+    // S3: the bytes come straight from the bucket (presigned, short-lived, no cookies); the URL is used at once.
     let res: Response
     try {
       res = await fetch(answer.url)
@@ -339,21 +315,11 @@ export async function fetchWorkspaceFileBlob(fileId: string): Promise<{ blob: Bl
     blob = await res.blob()
     filename = answer.name
   } else {
-    const res = answer.kind === "bytes" ? answer.response : await downloadFetch(path, scope, fileId)
+    const res = answer.kind === "bytes" ? answer.response : await filesFetch(path)
     filename = filenameOf(res)
     blob = await res.blob()
   }
-  if (scope) void putCachedBlob(scope, fileId, blob, { name: filename, mime: blob.type })
   return { blob, filename }
-}
-
-async function downloadFetch(path: string, scope: string, fileId: string): Promise<Response> {
-  try {
-    return await filesFetch(path)
-  } catch (err) {
-    if (err instanceof FilesApiError && err.status === 404) void dropCachedBlob(scope, fileId)
-    throw err
-  }
 }
 
 function filenameOf(res: Response): string | undefined {
@@ -369,15 +335,13 @@ function filenameOf(res: Response): string | undefined {
 
 /** Saves a workspace file to disk. Errors are thrown so the caller can toast them. */
 export async function downloadWorkspaceFile(fileId: string, fallbackName = "download"): Promise<void> {
-  const scope = blobScope()
-  if (FILE_ID.test(fileId) && !(scope && (await getCachedBlob(scope, fileId)))) {
+  if (FILE_ID.test(fileId)) {
     // S3: a plain browser download from the bucket (nothing held in memory); other storage streams below.
-    const answer = await readDirectAnswer(await downloadFetch(withAsUrl(`/api/workspace/files/${encodeURIComponent(fileId)}/download`), scope, fileId))
+    const answer = await readDirectAnswer(await filesFetch(withAsUrl(`/api/workspace/files/${encodeURIComponent(fileId)}/download`)))
     if (answer.kind === "direct") return openDirectDownload(answer.url)
     if (answer.kind === "bytes") {
       const blob = await answer.response.blob()
       const name = filenameOf(answer.response)
-      if (scope) void putCachedBlob(scope, fileId, blob, { name, mime: blob.type })
       return saveBlob(blob, name || fallbackName)
     }
   }
@@ -399,7 +363,6 @@ export function saveBlob(blob: Blob, filename: string) {
 /** Removes the stored bytes of a workspace file (best effort; the workspace record is deleted separately). */
 export async function deleteWorkspaceFile(fileId: string): Promise<void> {
   if (!FILE_ID.test(fileId)) return
-  void dropLocalWorkspaceFile(fileId)
   await filesFetch(`/api/workspace/files/${encodeURIComponent(fileId)}`, { method: "DELETE" })
 }
 

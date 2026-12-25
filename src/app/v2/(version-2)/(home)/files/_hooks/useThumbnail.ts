@@ -3,16 +3,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAccountProvider } from "../_components/providers/account-provider";
 import { filesApi } from "../_lib/drive-walk";
 import { fileGroupOf } from "../_lib/file-types";
-import { getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
 import type { DriveInfo, File } from "../_packages/shared";
 import { THUMBNAIL_READY_EVENT } from "@/lib/upload/queue/thumbnail-maker";
-import { filesBlobScope } from "./useFileOperations";
+import { filesCacheScope } from "../_lib/session";
 
 // Thumbnails for the grid and the gallery, from GET /api/files/thumbnail?fileId=&size=&as=url ({ url }: a presigned GET
-// on S3, a short-lived stream URL on Telegram and Google Drive). The bytes are kept in the blob cache (under
-// "thumb@<size>:<id>" and the file's version), the URL never: a thumbnail seen once shows at once and offline. Asked
-// only when the item scrolls into view, four at a time. No thumbnail (404, an older service, a failed image): the
-// file-type icon stays, and the file isn't asked again in this tab, until the upload queue says it made one (S3).
+// on S3, a short-lived stream URL on Telegram and Google Drive). The bytes are held in memory for this tab only (an
+// object URL per thumbnail), the URL never; nothing is kept on the device. Asked only when the item scrolls into view,
+// four at a time. No thumbnail (404, an older service, a failed image): the file-type icon stays, and the file isn't
+// asked again in this tab, until the upload queue says it made one (S3).
 // A Telegram account without MTProto (Bot API only) has none at all: nothing is asked there.
 
 const THUMB_GROUPS = new Set(["image", "video", "pdf", "document", "presentation", "spreadsheet"]);
@@ -56,6 +55,16 @@ export function noThumbnailsHere(providerId: string | null, info: DriveInfo | un
 	return providerId === "telegram" && (info?.providerMetadata as { mtproto?: unknown } | undefined)?.mtproto === false;
 }
 
+/**
+ * Whose thumbnails the in-memory maps hold: the account and organization (session.ts) and the storage account, since
+ * file ids are only unique within one. Empty until all are known.
+ */
+function thumbScope(providerId: string | null | undefined, accountId: string | null | undefined): string {
+	const scope = filesCacheScope();
+	if (!scope || !providerId || !accountId) return "";
+	return `${scope.email.toLowerCase()}:${scope.orgId}:${providerId}:${accountId}`;
+}
+
 /** Forgets that this file had no thumbnail (one was just made). */
 function forgetMissing(scope: string | null, fileId: string) {
 	const mark = `:${fileId}|`;
@@ -63,14 +72,14 @@ function forgetMissing(scope: string | null, fileId: string) {
 }
 
 /**
- * The thumbnail of `file` as an image URL (an object URL of the cached bytes, or the short-lived URL itself when its
+ * The thumbnail of `file` as an image URL (an object URL of its bytes, or the short-lived URL itself when its
  * bytes can't be read here), or null. `visible`: only then is it asked for.
  */
 export function useThumbnail(file: File, size: number, visible: boolean): string | null {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
-	const scope = filesBlobScope(providerId, accountId);
-	const cacheId = `thumb@${size}:${file.id}`;
-	const key = `${scope}|${cacheId}|${file.modifiedTime ?? ""}`;
+	const scope = thumbScope(providerId, accountId);
+	const thumbId = `thumb@${size}:${file.id}`;
+	const key = `${scope}|${thumbId}|${file.modifiedTime ?? ""}`;
 	const [fetched, setFetched] = useState<{ key: string; url: string } | null>(null);
 	const [generation, setGeneration] = useState(0);
 	const queryClient = useQueryClient();
@@ -93,13 +102,8 @@ export function useThumbnail(file: File, size: number, visible: boolean): string
 		if (loaded.has(key)) return;
 		let live = true;
 		const controller = new AbortController();
-		const version = file.modifiedTime ? `${file.modifiedTime}:${file.size ?? ""}` : undefined;
 		void limited(async () => {
 			if (!live) return null;
-			if (scope) {
-				const local = await getCachedBlob(scope, cacheId, version);
-				if (local) return remember(key, local.blob);
-			}
 			const api = await filesApi(clientPromise);
 			if (!api.thumbnail?.$get) return null;
 			const res: Response = await api.thumbnail.$get(
@@ -129,10 +133,7 @@ export function useThumbnail(file: File, size: number, visible: boolean): string
 				}
 				if (image?.ok && (image.headers.get("content-type") ?? "").startsWith("image/")) blob = await image.blob();
 			}
-			if (blob) {
-				if (scope) void putCachedBlob(scope, cacheId, blob, { name: `${file.name}.thumb`, version });
-				return remember(key, blob);
-			}
+			if (blob) return remember(key, blob);
 			// The bytes couldn't be read here (the storage's CORS): the image element loads the URL itself, this once.
 			return direct;
 		})
@@ -149,6 +150,6 @@ export function useThumbnail(file: File, size: number, visible: boolean): string
 }
 
 /** An image that failed to load: no thumbnail for this file in this tab. */
-export function markThumbnailMissing(file: File, size: number, scope: string) {
-	missing.add(`${scope}|thumb@${size}:${file.id}|${file.modifiedTime ?? ""}`);
+export function markThumbnailMissing(file: File, size: number, providerId: string | null, accountId: string | null) {
+	missing.add(`${thumbScope(providerId, accountId)}|thumb@${size}:${file.id}|${file.modifiedTime ?? ""}`);
 }

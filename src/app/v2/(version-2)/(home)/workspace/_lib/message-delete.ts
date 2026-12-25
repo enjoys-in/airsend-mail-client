@@ -10,7 +10,6 @@ import type { ChatMessage } from "./chat-types";
 import { workspaceApi, toMessage, toDMMessage, WorkspaceApiError } from "./api";
 import { keepForUndo, takeUndo, forgetUndo, purgeNow } from "./trash";
 import type { TrashEntry } from "./workspace-cache";
-import { dropLocalWorkspaceFile } from "./files-api";
 
 type SetState = StoreApi<ChatStore>["setState"];
 type GetState = StoreApi<ChatStore>["getState"];
@@ -49,11 +48,7 @@ export function createDeletes(set: SetState, get: GetState) {
     );
   };
 
-  const applyDeleted = (id: string, by?: Deleter) => {
-    // Its files are hidden from everyone now: forget the local copies of them too (Undo downloads them again).
-    for (const a of locate(id)?.msg.attachments ?? []) if (a.fileId) void dropLocalWorkspaceFile(a.fileId);
-    patch(id, (m) => asDeleted(m, by));
-  };
+  const applyDeleted = (id: string, by?: Deleter) => patch(id, (m) => asDeleted(m, by));
 
   const applyRestored = (msg: ChatMessage) => {
     forgetUndo(msg.id);

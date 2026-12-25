@@ -6,10 +6,8 @@ import { filesApi } from "../_lib/drive-walk";
 import { usePersistedQuery } from "../_lib/files-list-cache";
 import { filesCacheKey } from "../_lib/files-cache-keys";
 import { filesCacheScope } from "../_lib/session";
-import { dropCachedBlob } from "@/lib/blob-cache";
 import { load, setCached } from "@/lib/cache";
 import type { File, FileSharing } from "../_packages/shared";
-import { filesBlobScope } from "./useFileOperations";
 import { mergeRecent, modifiedAfter, ownerQuery, type OpenedFile, type RecentFile } from "../_lib/drive-logic";
 
 export { mergeRecent, modifiedAfter, type OpenedFile, type RecentFile };
@@ -136,7 +134,6 @@ export function useTrashActions() {
 				await api.trash[":id"].$delete({ param: { id: entry.id } }),
 				"Deleting"
 			);
-			void dropCachedBlob(filesBlobScope(providerId, accountId), entry.fileId);
 			return answer;
 		},
 		onMutate: entry => removeFromTrash([entry.id]),

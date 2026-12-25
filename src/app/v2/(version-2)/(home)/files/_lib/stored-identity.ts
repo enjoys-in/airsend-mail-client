@@ -1,8 +1,7 @@
 import { cacheKey, configureNamespace, getCached, removeCached, updateCached } from "@/lib/cache";
 import { getLastAccount } from "@/lib/api/last-account";
-import { dropCachedBlobScope } from "@/lib/blob-cache";
 import type { OrganizationRole, Session } from "./session";
-import { FILES_NAMESPACES, filesBlobScopePrefix, filesCachePrefix, type FilesScope } from "./files-cache-keys";
+import { FILES_NAMESPACES, filesCachePrefix, type FilesScope } from "./files-cache-keys";
 
 // Who Files is open for, kept on this device so Files can open from its stored lists before the files backend answers
 // `get-session` (as Mail starts from its stored profile). Only what the screens show and the cache keys need: the address,
@@ -117,13 +116,12 @@ export function forgetIdentity(email: string): Promise<void> {
 }
 
 /**
- * Everything Files keeps for one account in one organization: the stored lists (every files kind), the local copies of
- * opened files and the identity. For when the organization takes Files away (403, no organization any more).
+ * Everything Files keeps for one account in one organization: the stored lists (every files kind) and the identity.
+ * For when the organization takes Files away (403, no organization any more).
  */
 export async function dropFilesScopeData(scope: FilesScope): Promise<void> {
 	await Promise.allSettled([
 		...FILES_NAMESPACES.map(ns => removeCached(filesCachePrefix(scope, ns, []))),
-		dropCachedBlobScope(filesBlobScopePrefix(scope)),
 		forgetIdentity(scope.email),
 	]);
 }

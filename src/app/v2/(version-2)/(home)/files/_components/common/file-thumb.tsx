@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAccountProvider } from "../providers/account-provider";
-import { filesBlobScope } from "../../_hooks/useFileOperations";
 import { markThumbnailMissing, useThumbnail, wantsThumbnail } from "../../_hooks/useThumbnail";
 import { fileGroupOf } from "../../_lib/file-types";
 import type { File } from "../../_packages/shared";
@@ -57,7 +56,7 @@ export function FileThumb({
 					className={cn("size-full object-cover", imgClassName)}
 					onError={() => {
 						setFailed(url);
-						markThumbnailMissing(file, size, filesBlobScope(providerId, accountId));
+						markThumbnailMissing(file, size, providerId, accountId);
 					}}
 				/>
 			) : (

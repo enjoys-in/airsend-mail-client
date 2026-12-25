@@ -60,8 +60,3 @@ export function filesCacheKey(scope: FilesScope, ns: FilesCacheNamespace, parts:
 export function filesCachePrefix(scope: FilesScope, ns: FilesCacheNamespace, parts: readonly string[]): string {
 	return `${keyPrefix(scope.email, ns)}${encode([scope.orgId, ...parts])}`;
 }
-
-/** Start of the local-copy (lib/blob-cache) scopes of one account in one organization: `files:<email>:<org>:`. */
-export function filesBlobScopePrefix(scope: FilesScope): string {
-	return `files:${scope.email.trim().toLowerCase()}:${scope.orgId}:`;
-}
