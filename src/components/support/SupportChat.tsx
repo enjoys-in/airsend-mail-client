@@ -1,7 +1,7 @@
 "use client";
 
 import { ChatBot, type ConversationsConfig, type MarkdownOptions } from "@enjoys/react-chatbot-plugin";
-import { Component, useEffect, useMemo, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useAppSelector } from "@/store/hooks";
@@ -9,6 +9,7 @@ import type { SupportUser } from "./support-context";
 import { buildSupportFlow, supportFallback, SUPPORT_GREETING } from "./support-flow";
 import { supportActions, supportComponents } from "./support-forms";
 import { supportKeywords } from "./support-knowledge";
+import { aiShouldAnswer, supportAiAvailable, supportAiPlugin } from "./support-ai";
 import {
   BOT_NAME,
   botAvatar,
@@ -23,7 +24,11 @@ import { supportStyle, supportTheme } from "./support-theme";
 
 // Help & support chat on every page: public site and signed-in app. The launcher sits bottom right with a popup; the
 // window has a Home screen, the conversation list (Messages) and News (support-shell.tsx), topic answers
-// (support-knowledge.ts) and forms (support-forms.tsx), themed with AirSend's tokens (support-theme.ts).
+// (support-knowledge.ts) and forms (support-forms.tsx), themed with AirSend's tokens (support-theme.ts). Signed in, with
+// the server's AI on, typed questions that no topic or form picks up are answered by the support assistant
+// (support-ai.ts), grounded in the same knowledge.
+
+const AI_LOOKING = "✨ Let me look that up…";
 
 /** Pages where it would get in the way: calls and meetings, the admin panel (it has its own help), guest calls. */
 const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/workspace/calls"];
@@ -68,7 +73,26 @@ function SupportChatWidget() {
   // Forms send through these; the bug report's review step and the DNS records are step components.
   const actions = useMemo(() => supportActions(user), [user]);
   const components = useMemo(() => supportComponents(user), [user]);
-  const keywords = useMemo(() => supportKeywords(), []);
+  const allKeywords = useMemo(() => supportKeywords(), []);
+  // The support assistant: only when the server says it is on for this account (hidden when AI is off)
+  const [aiOn, setAiOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (email) supportAiAvailable().then((on) => live && setAiOn(on));
+    return () => {
+      live = false;
+      setAiOn(false);
+    };
+  }, [email]);
+  // With the assistant, the catch-all routes ("help", "how to", "docs", "email address") give way to it
+  const keywords = useMemo(() => (aiOn ? allKeywords.filter((r) => (r.priority ?? 0) >= 0) : allKeywords), [aiOn, allKeywords]);
+  const plugins = useMemo(() => (aiOn ? [supportAiPlugin(keywords)] : []), [aiOn, keywords]);
+  // With the assistant on, what it answers gets a short "looking it up" instead of "I'm not sure" (a reply is needed:
+  // without one, a step waiting for a button would answer "I didn't quite get that")
+  const fallback = useMemo(
+    () => (aiOn ? (text: string) => (aiShouldAnswer({ sender: "user", text }, keywords) ? AI_LOOKING : supportFallback()) : supportFallback),
+    [aiOn, keywords],
+  );
   const dark = resolvedTheme === "dark";
   const home = useMemo(
     () => supportHomeScreen({ firstName: name.split(" ")[0] || undefined, email, dark }),
@@ -101,7 +125,7 @@ function SupportChatWidget() {
   return (
     <ChatBot
       // A new sign-in starts a fresh conversation with that user's details filled in.
-      key={email || "guest"}
+      key={`${email || "guest"}:${aiOn ? "ai" : "flow"}`}
       flow={flow}
       homeScreen={home}
       navigation={navigation}
@@ -110,7 +134,8 @@ function SupportChatWidget() {
       conversations={conversations}
       keywords={keywords}
       greetingResponse={SUPPORT_GREETING}
-      fallbackMessage={supportFallback}
+      fallbackMessage={fallback}
+      plugins={plugins}
       botAvatar={botAvatar}
       markdown={MARKDOWN}
       slashCommands={supportSlashCommands}
