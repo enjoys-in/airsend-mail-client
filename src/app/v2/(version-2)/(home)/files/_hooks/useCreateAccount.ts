@@ -5,8 +5,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
 import { SESSION_QUERY_KEY } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { useNavigate } from "@tanstack/react-router";
+import { showWarnings, StorageApiError, type StorageWarning } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
 
-type CreatedAccount = { id: string; accountId: string; providerId: DriveProvider; nickname?: string | null };
+type CreatedAccount = {
+	id: string;
+	accountId: string;
+	providerId: DriveProvider;
+	nickname?: string | null;
+	warnings?: StorageWarning[];
+};
 
 async function postAccount(path: "s3" | "telegram", body: unknown, fallbackMessage: string): Promise<CreatedAccount> {
 	const response = await serviceFetch(`${env.VITE_BACKEND_URL}/api/account/${path}`, {
@@ -16,9 +23,11 @@ async function postAccount(path: "s3" | "telegram", body: unknown, fallbackMessa
 		body: JSON.stringify(body),
 	});
 	const payload = (await response.json().catch(() => null)) as
-		| (Partial<CreatedAccount> & { message?: string; data?: CreatedAccount })
+		| (Partial<CreatedAccount> & { message?: string; code?: string; field?: string; data?: CreatedAccount })
 		| null;
-	if (!response.ok) throw new Error(payload?.message || fallbackMessage);
+	// The server names the field the error is about (botToken, chatId, chatType...), so the form shows it there.
+	if (!response.ok)
+		throw new StorageApiError(payload?.message || fallbackMessage, response.status, payload?.code, payload?.field);
 	// The backend answers with the account itself (some responses wrap it in `data`).
 	const account = (payload?.data ?? payload) as CreatedAccount | null;
 	if (!account?.accountId || !account.providerId) throw new Error(fallbackMessage);
@@ -30,6 +39,8 @@ function useAfterConnect() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	return async (account: CreatedAccount) => {
+		// e.g. a basic Telegram group: the bot may delete its files there only within 48 hours.
+		showWarnings(account.warnings);
 		await Promise.all([
 			queryClient.invalidateQueries({ queryKey: ["accounts"] }),
 			queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY }),

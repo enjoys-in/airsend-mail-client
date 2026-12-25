@@ -12,7 +12,8 @@ export type FilesCacheNamespace =
 	| "files:tags"
 	| "files:accounts"
 	| "files:shared-with-me"
-	| "files:providers";
+	| "files:providers"
+	| "files:tg-chats";
 
 /** Kinds whose parts start with the provider and storage account. */
 export const FILES_ACCOUNT_NAMESPACES: readonly FilesCacheNamespace[] = [
