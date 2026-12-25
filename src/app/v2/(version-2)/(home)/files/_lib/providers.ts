@@ -4,6 +4,7 @@ import type { DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/
 export const PROVIDER_LABELS: Record<DriveProvider, string> = {
 	s3: "S3-compatible",
 	telegram: "Telegram",
+	google: "Google Drive",
 };
 
 export function providerLabel(providerId: string): string {

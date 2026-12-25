@@ -1,8 +1,9 @@
 import z from "zod";
 
-// Storage the files app can connect: any S3-compatible bucket, or a Telegram chat used through a bot.
-const providers = ["s3", "telegram"] as const;
-const providerSlugs = ["s3", "tg"] as const;
+// Storage the files app can connect: any S3-compatible bucket, a Telegram chat used through a bot, or a Google Drive
+// (OAuth). Which ones this server offers comes from GET /api/providers (see _hooks/useStorageProviders.ts).
+const providers = ["s3", "telegram", "google"] as const;
+const providerSlugs = ["s3", "tg", "gdrive"] as const;
 
 export const driveProviderSchema = z.enum(providers);
 export const driveProviderSlugSchema = z.enum(providerSlugs);

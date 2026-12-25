@@ -11,6 +11,7 @@ import { OrgStorageSection } from "@/app/v2/(version-2)/(home)/files/_components
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { useStorageActions } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageActions";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { useGoogleConnectReturn } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 
 export const Route = createFileRoute("/_protected/configure/storage/")({
 	component: StoragePage,
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/_protected/configure/storage/")({
 const CAPABILITIES: { label: string; managers: boolean }[] = [
 	{ label: "Browse and upload files in the default storage", managers: false },
 	{ label: "See which storage the organization uses", managers: false },
-	{ label: "Connect S3-compatible or Telegram storage", managers: true },
+	{ label: "Connect storage", managers: true },
 	{ label: "Rename storage and choose the default", managers: true },
 	{ label: "Remove storage", managers: true },
 ];
@@ -29,6 +30,8 @@ function StoragePage() {
 	const { accounts, error, isLoading, refreshAccounts } = useUserInfoProvider();
 	const { canManageStorage, organization } = useOrganization();
 	const { isSettingDefault, disconnect, makeDefault, rename } = useStorageActions();
+	// A reconnect from this page comes back here.
+	useGoogleConnectReturn();
 
 	if (error) {
 		if (isServiceUnavailable(error)) return <ServiceUnavailable onRetry={() => void refreshAccounts()} />;

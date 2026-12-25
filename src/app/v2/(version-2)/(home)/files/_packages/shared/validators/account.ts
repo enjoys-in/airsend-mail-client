@@ -11,6 +11,8 @@ export const limitedAccessAccountSchema = z.object({
 	nickname: nicknameSchema.optional(),
 	// The organization's default storage (set by an owner or admin).
 	isDefault: z.boolean().optional(),
+	// Google Drive: the grant was revoked or expired, so an owner or admin has to connect it again.
+	needsReconnect: z.boolean().optional(),
 	createdAt: z.date(),
 	updatedAt: z.date(),
 });

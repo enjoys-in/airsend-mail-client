@@ -6,7 +6,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogoIcon, S3Icon, TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
+import { GoogleDriveIcon, LogoIcon, S3Icon, TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
@@ -25,6 +25,8 @@ export function providerToIcon(providerId: string) {
 			return <S3Icon className="h-5 w-5" />;
 		case "telegram":
 			return <TelegramIcon className="h-5 w-5" />;
+		case "google":
+			return <GoogleDriveIcon className="h-5 w-5" />;
 		default:
 			return <LogoIcon className="h-5 w-5" />;
 	}

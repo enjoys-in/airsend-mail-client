@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AlertCircle, Check, Edit, Loader2, Plus, X } from "lucide-react";
+import { AlertCircle, Check, Edit, Loader2, Plus, RefreshCw, X } from "lucide-react";
 import { nicknameSchema, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers";
 import { cn } from "@/lib/utils";
+import { providerToIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
+import { useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 
 interface OrgStorageSectionProps {
 	accounts: LimitedAccessAccount[] | null;
@@ -234,11 +236,19 @@ export function OrgStorageSection({
 						{accounts?.map(account => (
 							<TableRow key={`${account.providerId}-${account.accountId}`} className="group">
 								<TableCell className="font-medium">
-									<div className="flex items-center gap-2">
+									<div className="flex flex-wrap items-center gap-2">
+										<span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+											{providerToIcon(account.providerId)}
+										</span>
 										{providerLabel(account.providerId)}
 										{account.isDefault && (
 											<Badge variant="default" className="text-xs">
 												<Check className="mr-1 h-3 w-3" /> Default
+											</Badge>
+										)}
+										{account.needsReconnect && (
+											<Badge variant="outline" className="border-amber-500/40 text-xs text-amber-600 dark:text-amber-400">
+												Reconnect needed
 											</Badge>
 										)}
 									</div>
@@ -275,6 +285,9 @@ export function OrgStorageSection({
 								{canManage && (
 									<TableCell className="text-right">
 										<div className="flex justify-end gap-2">
+											{account.needsReconnect && account.providerId === "google" && (
+												<ReconnectButton accountRowId={account.id} label={account.nickname || "Google Drive"} />
+											)}
 											{!account.isDefault && (
 												<Button
 													variant="outline"
@@ -325,5 +338,22 @@ export function OrgStorageSection({
 				</CardFooter>
 			)}
 		</Card>
+	);
+}
+
+/** Google Drive whose grant was revoked: connect it again (Google comes back to the storage page). */
+function ReconnectButton({ accountRowId, label }: { accountRowId: string; label: string }) {
+	const connect = useConnectGoogle();
+	return (
+		<Button
+			variant="outline"
+			size="sm"
+			disabled={connect.isPending}
+			onClick={() => connect.mutate({ returnPath: "/configure/storage", accountId: accountRowId })}
+		>
+			{connect.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+			Reconnect
+			<span className="sr-only">{label}</span>
+		</Button>
 	);
 }

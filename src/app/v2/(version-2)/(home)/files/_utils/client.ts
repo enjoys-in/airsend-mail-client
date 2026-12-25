@@ -42,7 +42,8 @@ export async function handleUnauthorizedError<T extends () => Promise<Response>>
 
 	if (!response.ok) {
 		const errorDetails = await response.text().catch(() => response.statusText);
-		if (response.status === 401) {
+		// A revoked Google Drive grant answers 401 `reconnect_required`: the storage needs reconnecting, the user stays signed in.
+		if (response.status === 401 && !errorDetails.includes("reconnect_required")) {
 			// Check if this is a provider switching related error
 			if (errorDetails.includes("re-authenticate") || errorDetails.includes("Authentication expired")) {
 				authContext?.openSignIn();
