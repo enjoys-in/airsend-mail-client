@@ -50,6 +50,9 @@ const deleteFetch = (input: RequestInfo | URL, init?: RequestInit) =>
 	});
 
 
+/** A folder of up to 100 pages (10,000 items at 100 a page) is listed whole. */
+const MAX_LIST_PAGES = 100;
+
 /**
  * A folder's files: the last known list from IndexedDB shows at once and the fresh one replaces it. Fetched only when
  * the folder opens and on Refresh (uploads, renames, deletes and moves refetch it too).
@@ -63,14 +66,27 @@ export function useGetFiles({ parentId, pageSize, pageToken, returnedValues }: G
 		queryKey,
 		queryFn: async () => {
 			const BASE_FILE_CLIENT = await getBaseFileClient(clientPromise);
-			const response = await handleUnauthorizedError(
-				() =>
-					BASE_FILE_CLIENT.$get({
-						query: { parentId, pageSize: pageSize.toString(), pageToken, returnedValues },
-					}),
-				"Failed to fetch files"
-			);
-			return (await response.json()) as File[];
+			// A newer service names the next page in X-Next-Page-Token: the whole folder is loaded (up to MAX_LIST_PAGES
+			// pages). An older one sends no header: its one page, as before.
+			const files: File[] = [];
+			const seen = new Set<string>();
+			let token = pageToken;
+			for (let page = 0; page < MAX_LIST_PAGES; page++) {
+				const response = await handleUnauthorizedError(
+					() =>
+						BASE_FILE_CLIENT.$get({
+							query: { parentId, pageSize: pageSize.toString(), pageToken: token, returnedValues },
+						}),
+					"Failed to fetch files"
+				);
+				const items = (await response.json()) as File[];
+				if (Array.isArray(items)) files.push(...items);
+				const next = response.headers.get("X-Next-Page-Token");
+				if (!next || seen.has(next)) break;
+				seen.add(next);
+				token = next;
+			}
+			return files;
 		},
 		enabled: !!providerId && !!accountId,
 		retry: 2,

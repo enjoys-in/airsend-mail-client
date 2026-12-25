@@ -1,6 +1,16 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { LayoutGrid, List, RefreshCw, Rows3, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Filter, LayoutGrid, List, RefreshCw, Rows3, Users } from "lucide-react";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { FILTER_GROUPS, SORT_LABEL, type SortBy, type SortOrder } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
+import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "./menu-styles";
 import { useState, type ReactNode } from "react";
 
 // The bar under the header, like the mail list's toolbar: what is shown on the left; "Shared with me", Refresh and the
@@ -46,15 +56,33 @@ interface FileToolbarProps {
 	onSharedWithMe?: () => void;
 	/** Left side: the item count, or the offline hint. */
 	children?: ReactNode;
+	/** Sort and type filter (left out where the list has its own order). */
+	sort?: SortOrder;
+	onSort?: (sort: SortOrder) => void;
+	typeFilter?: string;
+	onTypeFilter?: (type: string) => void;
 }
 
 const TOOL = "h-7 gap-1.5 rounded-lg px-2 text-xs text-muted-foreground hover:text-foreground";
 
-export function FileToolbar({ mode, onMode, onRefresh, refreshing, onSharedWithMe, children }: FileToolbarProps) {
+export function FileToolbar({
+	mode,
+	onMode,
+	onRefresh,
+	refreshing,
+	onSharedWithMe,
+	children,
+	sort,
+	onSort,
+	typeFilter,
+	onTypeFilter,
+}: FileToolbarProps) {
 	return (
 		<div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border/40 bg-background px-3">
 			<div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">{children}</div>
 			<div className="flex shrink-0 items-center gap-0.5">
+				{onTypeFilter && <TypeFilterMenu value={typeFilter ?? ""} onChange={onTypeFilter} />}
+				{sort && onSort && <SortMenu sort={sort} onSort={onSort} />}
 				{onSharedWithMe && (
 					<Button variant="ghost" size="sm" className={TOOL} onClick={onSharedWithMe} title="Shared with me">
 						<Users className="h-3.5 w-3.5" />
@@ -92,5 +120,78 @@ export function FileToolbar({ mode, onMode, onRefresh, refreshing, onSharedWithM
 				</div>
 			</div>
 		</div>
+	);
+}
+
+const SORTS: SortBy[] = ["name", "modified", "size", "type"];
+
+/** Sort by name, last modified, size or type; the same choice again flips the direction. Folders stay first. */
+function SortMenu({ sort, onSort }: { sort: SortOrder; onSort: (sort: SortOrder) => void }) {
+	const Arrow = sort.desc ? ArrowDown : ArrowUp;
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button variant="ghost" size="sm" className={TOOL} title={`Sorted by ${SORT_LABEL[sort.by].toLowerCase()}`}>
+					<ArrowUpDown className="h-3.5 w-3.5" />
+					<span className="hidden md:inline">{SORT_LABEL[sort.by]}</span>
+					<span className="sr-only md:hidden">Sort</span>
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className={cn(MENU_CONTENT, "w-48")}>
+				<DropdownMenuLabel className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">Sort by</DropdownMenuLabel>
+				{SORTS.map(by => (
+					<DropdownMenuItem
+						key={by}
+						className={cn(MENU_ITEM, "cursor-pointer")}
+						onClick={() => onSort({ by, desc: by === sort.by ? !sort.desc : by === "modified" || by === "size" })}
+					>
+						{by === sort.by ? <Arrow /> : <span className="size-4" />}
+						{SORT_LABEL[by]}
+					</DropdownMenuItem>
+				))}
+				<DropdownMenuSeparator className={MENU_SEPARATOR} />
+				<DropdownMenuItem className={cn(MENU_ITEM, "cursor-pointer")} onClick={() => onSort({ ...sort, desc: false })}>
+					{!sort.desc ? <Check /> : <span className="size-4" />}
+					Ascending
+				</DropdownMenuItem>
+				<DropdownMenuItem className={cn(MENU_ITEM, "cursor-pointer")} onClick={() => onSort({ ...sort, desc: true })}>
+					{sort.desc ? <Check /> : <span className="size-4" />}
+					Descending
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
+
+function TypeFilterMenu({ value, onChange }: { value: string; onChange: (type: string) => void }) {
+	const current = FILTER_GROUPS.find(g => g.group === value)?.label ?? (value === "media" ? "Media" : "");
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="sm"
+					className={cn(TOOL, value && "bg-accent text-foreground")}
+					title={current ? `Showing ${current.toLowerCase()}` : "Filter by type"}
+				>
+					<Filter className="h-3.5 w-3.5" />
+					<span className="hidden md:inline">{current || "Type"}</span>
+					<span className="sr-only md:hidden">Type</span>
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className={cn(MENU_CONTENT, "w-48")}>
+				<DropdownMenuItem className={cn(MENU_ITEM, "cursor-pointer")} onClick={() => onChange("")}>
+					{!value ? <Check /> : <span className="size-4" />}
+					All types
+				</DropdownMenuItem>
+				<DropdownMenuSeparator className={MENU_SEPARATOR} />
+				{FILTER_GROUPS.map(({ group, label }) => (
+					<DropdownMenuItem key={group} className={cn(MENU_ITEM, "cursor-pointer")} onClick={() => onChange(group)}>
+						{value === group ? <Check /> : <span className="size-4" />}
+						{label}
+					</DropdownMenuItem>
+				))}
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 }

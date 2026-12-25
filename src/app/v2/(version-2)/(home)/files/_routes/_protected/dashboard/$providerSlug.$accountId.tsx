@@ -40,7 +40,7 @@ function DrivePage() {
 
 	const { data, isLoading, refetch, error, failureReason } = useGetFiles({
 		parentId: currentFolderId,
-		pageSize: 30,
+		pageSize: 100,
 		pageToken: undefined,
 		// TODO: implement sorting, filtering, pagination, and a generalized web content/view interfaces
 		returnedValues: ["id", "name", "mimeType", "size", "modifiedTime", "webContentLink", "webViewLink"],

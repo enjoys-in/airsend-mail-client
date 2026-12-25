@@ -24,7 +24,6 @@ import {
 	createColumnHelper,
 	flexRender,
 	getCoreRowModel,
-	getSortedRowModel,
 	useReactTable,
 	type SortingState,
 } from "@tanstack/react-table";
@@ -46,6 +45,8 @@ import { FileTags } from "./file-tags";
 import { useNewActions } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
 import { FileSelectionProvider, SelectableIcon, SelectionBar, useFileSelection } from "./selection";
 import { useZipDownload } from "@/app/v2/(version-2)/(home)/files/_hooks/useZipDownload";
+import { matchesGroup, sortFiles, type SortBy } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
+import { useListPrefs } from "@/app/v2/(version-2)/(home)/files/_lib/list-prefs";
 import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
 import { format } from "date-fns";
 
@@ -93,7 +94,6 @@ const SORT_HEADER =
 export function FileTable({ files, isLoading, refetch, error, offline = false }: FileTableProps) {
 	const { tags } = useTags(files[0]?.parentId);
 	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
-	const [sorting, setSorting] = useState<SortingState>([]);
 	const [mode, setMode] = useFileViewMode();
 	const [refreshing, setRefreshing] = useState(false);
 	const navigate = useNavigate();
@@ -115,47 +115,26 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 		return files;
 	}, [files, isLoading]);
 
-	const filteredFiles = useMemo(() => {
-		if (!safeFiles.length) return [];
-
-		const searchType = searchParams.type;
-		if (!searchType) return safeFiles;
-
-		return safeFiles.filter(file => {
-			const mimeType = file.mimeType?.toLowerCase() ?? "";
-			const fileName = file.name?.toLowerCase() ?? "";
-
-			switch (searchType) {
-				case "folder":
-					return mimeType === "folder";
-				case "document":
-					return (
-						// Microsoft Office
-						mimeType.includes("officedocument") ||
-						mimeType.includes("msword") ||
-						// PDFs
-						mimeType.includes("pdf") ||
-						// Text files
-						mimeType.includes("text/") ||
-						// Common document extensions
-						/\.(doc|docx|xls|xlsx|ppt|pptx|pdf|txt|rtf|odt|ods|odp)$/i.test(fileName)
-					);
-				case "media":
-					return (
-						// Images
-						mimeType.includes("image/") ||
-						// Videos
-						mimeType.includes("video/") ||
-						// Audio
-						mimeType.includes("audio/") ||
-						// Common media extensions
-						/\.(jpg|jpeg|png|gif|bmp|webp|mp4|webm|mov|mp3|wav|ogg)$/i.test(fileName)
-					);
-				default:
-					return true;
-			}
-		});
-	}, [safeFiles, searchParams.type]);
+	// The type filter: a link's ?type= wins, else the remembered choice. Then the remembered sort, folders first.
+	const [prefs, setPrefs] = useListPrefs();
+	const typeFilter = searchParams.type ?? prefs.type;
+	const visibleFiles = useMemo(
+		() => sortFiles(safeFiles.filter(file => matchesGroup(file, typeFilter || undefined)), prefs.sort),
+		[safeFiles, typeFilter, prefs.sort]
+	);
+	const setTypeFilter = (type: string) => {
+		setPrefs({ type });
+		if (searchParams.type !== undefined) void navigate({ to: ".", search: { ...searchParams, type: undefined } });
+	};
+	// The details table's headers sort too: its state is the remembered order.
+	const sortColumn = COLUMN_OF[prefs.sort.by];
+	const sorting: SortingState = sortColumn ? [{ id: sortColumn, desc: prefs.sort.desc }] : [];
+	const setSorting = (updater: SortingState | ((old: SortingState) => SortingState)) => {
+		const next = typeof updater === "function" ? updater(sorting) : updater;
+		const first = next[0];
+		const by = first ? SORT_OF[first.id] : undefined;
+		setPrefs({ sort: by ? { by, desc: first.desc } : { by: "name", desc: false } });
+	};
 
 	const columns = useMemo(
 		() => [
@@ -272,14 +251,15 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 	);
 
 	const table = useReactTable({
-		data: searchParams.type ? filteredFiles : safeFiles,
+		data: visibleFiles,
 		columns,
 		state: {
 			sorting,
 		},
+		// Sorted above (sortFiles: folders first, the remembered order).
+		manualSorting: true,
 		onSortingChange: setSorting,
 		getCoreRowModel: getCoreRowModel(),
-		getSortedRowModel: getSortedRowModel(),
 	});
 
 	const rows = table.getRowModel().rows;
@@ -302,6 +282,10 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 							onRefresh={() => void refresh()}
 							refreshing={refreshing}
 							onSharedWithMe={() => navigate({ to: "/shared" })}
+							sort={prefs.sort}
+							onSort={sort => setPrefs({ sort })}
+							typeFilter={typeFilter}
+							onTypeFilter={setTypeFilter}
 						>
 							{offline && !error ? (
 								<span role="status" className="flex min-w-0 items-center gap-1.5 text-amber-600 dark:text-amber-400">
@@ -337,7 +321,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 								{/* h-0 is required to make the view scrollable */}
 								<div className="h-0 min-h-full w-full overflow-auto pb-5">
 									{isLoading && <FileListSkeleton />}
-									{!isLoading && rows.length === 0 && <EmptyFolder filtered={!!searchParams.type} />}
+									{!isLoading && rows.length === 0 && <EmptyFolder filtered={!!typeFilter} onClearFilter={() => setTypeFilter("")} />}
 									{mode === "grid" && rows.length > 0 && (
 										<div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2 p-3 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
 											{rows.map(r => (
@@ -421,6 +405,8 @@ function ToolbarOrSelection({ children }: { children: React.ReactNode }) {
 }
 
 const FIXED_HEADERS = new Set(["tags", "size", "modifiedTime"]);
+const COLUMN_OF: Partial<Record<SortBy, string>> = { name: "name", modified: "modifiedTime", size: "size" };
+const SORT_OF: Record<string, SortBy | undefined> = { name: "name", modifiedTime: "modified", size: "size" };
 
 /** While a folder with nothing saved loads: rows shaped like the list, as the mail list does. */
 function FileListSkeleton() {
@@ -437,7 +423,7 @@ function FileListSkeleton() {
 	);
 }
 
-function EmptyFolder({ filtered }: { filtered: boolean }) {
+function EmptyFolder({ filtered, onClearFilter }: { filtered: boolean; onClearFilter: () => void }) {
 	const newActions = useNewActions();
 	return (
 		<div className="flex h-full flex-col items-center justify-center px-4 py-24 text-center">
@@ -447,7 +433,13 @@ function EmptyFolder({ filtered }: { filtered: boolean }) {
 			<p className="text-sm font-medium text-muted-foreground">
 				{filtered ? "Nothing of this type here" : "This folder is empty"}
 			</p>
-			<p className="mt-1 text-xs text-muted-foreground/50">Drop files here, or upload files or create a folder</p>
+			{filtered ? (
+				<button type="button" className="mt-1 text-xs font-medium text-foreground hover:underline" onClick={onClearFilter}>
+					Show all types
+				</button>
+			) : (
+				<p className="mt-1 text-xs text-muted-foreground/50">Drop files here, or upload files or create a folder</p>
+			)}
 			{newActions && !filtered && (
 				<div className="mt-4 flex flex-wrap items-center justify-center gap-2">
 					<Button size="sm" className="h-8 gap-1.5 rounded-lg text-xs" onClick={() => newActions.open("upload-files")}>
