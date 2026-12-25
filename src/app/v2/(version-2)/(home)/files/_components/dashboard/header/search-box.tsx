@@ -1,10 +1,9 @@
 import { useRef, useState, type FormEvent } from "react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { ArrowLeft, Clock, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { forgetRecentSearches, readRecentSearches, rememberSearch } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
-import type { DashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 
 /**
  * Search in the Files header: names across the whole storage (the service's search), with the type and date filters
@@ -12,8 +11,8 @@ import type { DashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/vie
  * header.
  */
 export function SearchBox() {
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" }) as DashboardSearch;
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
+	const search = useDashboardSearch();
+	const navigate = useFilesNavigate();
 	const onSearch = search.view === "search";
 	const [text, setText] = useState(onSearch ? (search.q ?? "") : "");
 	const [focused, setFocused] = useState(false);

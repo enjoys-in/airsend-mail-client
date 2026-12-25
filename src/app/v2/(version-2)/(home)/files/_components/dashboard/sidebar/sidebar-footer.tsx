@@ -1,7 +1,7 @@
 import { useDriveInfo } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveOps";
 import { HardDrive, Moon, Plus, Settings, Sun } from "lucide-react";
 import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { Link, useMatchRoute } from "@tanstack/react-router";
+import { FilesLink, useIsFilesPath } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -19,8 +19,7 @@ export default function StorageFooter({ onNavigate }: { onNavigate?: () => void 
 	const [totalSpace, setTotalSpace] = useState<number>(0);
 	const [usagePercent, setUsagePercent] = useState<number>(0);
 	const [isMounted, setIsMounted] = useState(false);
-	const matchRoute = useMatchRoute();
-	const on = (to: string, fuzzy = false) => !!matchRoute({ to, fuzzy });
+	const on = useIsFilesPath();
 	const { canManageStorage } = useOrganization();
 
 	// Theme belongs to AirSend (next-themes, set up by the host layout); this only reads and flips it. Nimbus used to
@@ -89,24 +88,24 @@ export default function StorageFooter({ onNavigate }: { onNavigate?: () => void 
 					/>
 				</div>
 			</div>
-			<Link to="/configure/storage" className={sidebarRowClass(on("/configure/storage"))} onClick={onNavigate}>
+			<FilesLink to="/configure/storage" className={sidebarRowClass(on("/configure/storage"))} onClick={onNavigate}>
 				<HardDrive className="size-4 shrink-0" />
 				<span>Storage</span>
-			</Link>
+			</FilesLink>
 			{canManageStorage && (
-				<Link
+				<FilesLink
 					to="/configure/storage/new"
 					className={sidebarRowClass(on("/configure/storage/new", true))}
 					onClick={onNavigate}
 				>
 					<Plus className="size-4 shrink-0" />
 					<span>Add storage</span>
-				</Link>
+				</FilesLink>
 			)}
-			<Link to="/dashboard/settings" className={sidebarRowClass(on("/dashboard/settings"))} onClick={onNavigate}>
+			<FilesLink to="/dashboard/settings" className={sidebarRowClass(on("/dashboard/settings"))} onClick={onNavigate}>
 				<Settings className="size-4 shrink-0" />
 				<span>Settings</span>
-			</Link>
+			</FilesLink>
 			<SidebarRow onClick={toggleTheme}>
 				{isMounted && (theme === "dark" ? <Sun className="size-4 shrink-0" /> : <Moon className="size-4 shrink-0" />)}
 				<span>Theme</span>

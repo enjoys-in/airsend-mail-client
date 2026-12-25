@@ -7,7 +7,7 @@ import { DeleteFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/
 import { ShareFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/share-file-dialog";
 import { FileDetailsPanel } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/file-details-panel";
 import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { useState } from "react";
 import { toast } from "sonner";
 import { folderSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
@@ -22,8 +22,8 @@ export const isFolderFile = (file: File) => file.type === "folder" || file.mimeT
 
 export function useFileItemActions(file: File) {
 	const isFolder = isFolderFile(file);
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
+	const navigate = useFilesNavigate();
+	const search = useDashboardSearch();
 	const { providerId, accountId } = useAccountProvider();
 	const { mutateAsync: deleteFile } = useDeleteFile();
 	const { mutate: renameFile } = useUpdateFile();

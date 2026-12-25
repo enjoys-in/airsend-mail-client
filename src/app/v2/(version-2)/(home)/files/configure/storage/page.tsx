@@ -1,4 +1,6 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+"use client";
+
+import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { Check, HardDrive, Minus, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
@@ -14,10 +16,6 @@ import { useStorageActions } from "@/app/v2/(version-2)/(home)/files/_hooks/useS
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { useGoogleConnectReturn } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 
-export const Route = createFileRoute("/_protected/configure/storage/")({
-	component: StoragePage,
-});
-
 /** What each kind of member can do with the organization's storage. Mirrors the backend's rules. */
 const CAPABILITIES: { label: string; managers: boolean }[] = [
 	{ label: "Browse and upload files in the default storage", managers: false },
@@ -27,7 +25,7 @@ const CAPABILITIES: { label: string; managers: boolean }[] = [
 	{ label: "Remove storage", managers: true },
 ];
 
-function StoragePage() {
+export default function StoragePage() {
 	const { accounts, error, refreshAccounts } = useUserInfoProvider();
 	const { canManageStorage, organization } = useOrganization();
 	const { isSettingDefault, disconnect, makeDefault, rename } = useStorageActions();
@@ -127,10 +125,10 @@ function EmptyStorage({ canManage }: { canManage: boolean }) {
 							</p>
 						</div>
 						<Button asChild>
-							<Link to="/configure/storage/new">
+							<FilesLink to="/configure/storage/new">
 								<Plus className="mr-2 h-4 w-4" />
 								Add storage
-							</Link>
+							</FilesLink>
 						</Button>
 					</>
 				) : (

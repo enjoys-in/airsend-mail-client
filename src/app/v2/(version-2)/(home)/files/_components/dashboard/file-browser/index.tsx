@@ -29,7 +29,7 @@ import {
 } from "@tanstack/react-table";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DownloadProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import DragNDropUploader from "./drag-n-drop-uploader";
 import { useCallback, useMemo, useState, type JSX } from "react";
 import { cn } from "@/lib/utils";
@@ -108,10 +108,10 @@ const SORT_HEADER =
 
 export function FileTable({ files, isLoading, refetch, error, offline = false, list }: FileTableProps) {
 	const { tags } = useTags(files[0]?.parentId);
-	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
+	const searchParams = useDashboardSearch();
 	const [mode, setMode] = useFileViewMode();
 	const [refreshing, setRefreshing] = useState(false);
-	const navigate = useNavigate();
+	const navigate = useFilesNavigate();
 
 	/** Reloads only this folder's list (not the page). */
 	const refresh = async () => {

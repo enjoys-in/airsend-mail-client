@@ -1,4 +1,4 @@
-import { Outlet } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { HardDrive, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,7 +11,7 @@ const ROLE_LABEL: Record<OrganizationRole, string> = { owner: "Owner", admin: "A
  * Frame of the /configure routes (the storage list, Add storage and its S3 / Telegram / Google pages): the Files sidebar,
  * where Storage and Add storage are plain items, and one header with the user's role in the organization. No inner menu.
  */
-export function ConfigureShell() {
+export function ConfigureShell({ children }: { children: ReactNode }) {
 	const { organization, canManageStorage, isPending } = useOrganization();
 
 	return (
@@ -32,7 +32,7 @@ export function ConfigureShell() {
 				)
 			}
 		>
-			<Outlet />
+			{children}
 		</FilesPageFrame>
 	);
 }

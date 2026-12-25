@@ -1,6 +1,6 @@
 import { type BreadcrumbItem as BreadcrumbItemType } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
 import { pointerIntersection } from "@dnd-kit/collision";
 import { useDroppable } from "@dnd-kit/react";
@@ -35,8 +35,8 @@ const CRUMB =
 
 /** Where you are: "My files", then each folder down to the open one. Every crumb is also a drop target for a move. */
 export function FileBreadcrumb() {
-	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
+	const searchParams = useDashboardSearch();
+	const navigate = useFilesNavigate();
 	const currentFileId = searchParams.folderId || "";
 	const { data } = useBreadcrumbPath(currentFileId);
 

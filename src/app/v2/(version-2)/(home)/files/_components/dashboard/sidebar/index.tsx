@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useMatchRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate, useIsFilesPath } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { Clock, HardDrive, ImageIcon, Menu, Share2, Star, Trash2, Users } from "lucide-react";
 import { useTrash } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
 import type { DriveView } from "@/app/v2/(version-2)/(home)/files/_lib/views";
@@ -33,13 +33,13 @@ import { NewSidebarButton } from "@/app/v2/(version-2)/(home)/files/_components/
  * Files page. `onNavigate` closes the mobile sheet after a choice.
  */
 export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-	const search = useSearch({ strict: false }) as { folderId?: string; view?: string };
-	const navigate = useNavigate();
-	const matchRoute = useMatchRoute();
+	const search = useDashboardSearch();
+	const navigate = useFilesNavigate();
+	const isPath = useIsFilesPath();
 	const { providerId, accountId } = useAccountProvider();
 
 	const providerSlug = providerId ? providerToSlug(providerId as DriveProvider) : undefined;
-	const onDrive = !!matchRoute({ to: "/dashboard/$providerSlug/$accountId" });
+	const onDrive = isPath("/dashboard/$providerSlug/$accountId");
 	// Trash only where the files service keeps one (an older one deletes at once).
 	const trash = useTrash(!!providerId && !!accountId);
 
@@ -88,7 +88,7 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 					{viewRow("starred", "Starred", <Star className="size-4 shrink-0" />)}
 					{viewRow("photos", "Photos & videos", <ImageIcon className="size-4 shrink-0" />)}
 					<SidebarRow
-						active={!!matchRoute({ to: "/shared" })}
+						active={isPath("/shared")}
 						onClick={() => {
 							navigate({ to: "/shared" });
 							onNavigate?.();
@@ -117,7 +117,7 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 }
 
 /**
- * Desktop: the sidebar lives in the AirSend sidebar panel (a portal keeps the app's router and query context); without
+ * Desktop: the sidebar lives in the AirSend sidebar panel (a portal keeps the page's query and storage context); without
  * that panel it sits on the left of the page. Phones get the sheet from the header instead (MobileFilesSidebar).
  */
 export function AppSidebar() {

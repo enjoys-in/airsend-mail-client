@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { format, isToday, isYesterday } from "date-fns";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { ImageIcon, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,6 @@ import { FileThumb } from "@/app/v2/(version-2)/(home)/files/_components/common/
 import { getModernFileIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
 import { FileViewer } from "@/app/v2/(version-2)/(home)/files/_components/viewer/file-viewer";
 import { NotSupported, useGallery } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
-import type { DashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 import { NotSupportedHere, ViewEmpty } from "./view-empty";
 
 /** "Today", "Yesterday", "Monday, March 4", or "March 4, 2023" for another year. */
@@ -40,8 +39,8 @@ function groupByDay(files: File[]): { label: string; key: string; files: File[] 
 /** Photos & videos: every image and video of the storage, as thumbnails by day, opening in the viewer. */
 export function PhotosView() {
 	const { data, isLoading, error, refetch, isFetching } = useGallery();
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" }) as DashboardSearch;
+	const navigate = useFilesNavigate();
+	const search = useDashboardSearch();
 	const files = useMemo(() => data ?? [], [data]);
 	const groups = useMemo(() => groupByDay(files), [files]);
 

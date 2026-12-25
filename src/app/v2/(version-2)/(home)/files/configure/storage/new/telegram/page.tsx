@@ -1,27 +1,25 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+"use client";
+
+import { FilesLink, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { ArrowLeft } from "lucide-react";
 
 import { TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
 import { TelegramAccountForm } from "@/app/v2/(version-2)/(home)/files/_components/settings/telegram-account-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export const Route = createFileRoute("/_protected/configure/storage/new/telegram")({
-	component: ConnectTelegram,
-});
-
-function ConnectTelegram() {
-	const navigate = useNavigate();
+export default function ConnectTelegram() {
+	const navigate = useFilesNavigate();
 
 	return (
 		<div className="space-y-6">
 			<div className="space-y-1">
-				<Link
+				<FilesLink
 					to="/configure/storage/new"
 					className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
 				>
 					<ArrowLeft className="h-3.5 w-3.5" />
 					All storage types
-				</Link>
+				</FilesLink>
 				<h2 className="flex items-center gap-2 text-xl font-semibold">
 					<TelegramIcon className="h-6 w-6" />
 					Connect Telegram

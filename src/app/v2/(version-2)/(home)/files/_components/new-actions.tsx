@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { FileArchive, FolderPlus, FolderUp, Plus, Upload, type LucideIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -71,7 +71,7 @@ export const NEW_ENTRIES: NewEntry[] = [
  */
 function useRunNew() {
 	const ctx = useNewActions();
-	const navigate = useNavigate();
+	const navigate = useFilesNavigate();
 	const { providerId, accountId } = useAccountProvider();
 	return (action: NewAction) => {
 		if (ctx) return ctx.open(action);

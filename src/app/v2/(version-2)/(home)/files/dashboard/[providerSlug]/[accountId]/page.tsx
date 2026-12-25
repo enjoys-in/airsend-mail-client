@@ -1,5 +1,6 @@
+"use client";
+
 import { AccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { createFileRoute } from "@tanstack/react-router";
 import DndKitProvider from "@/app/v2/(version-2)/(home)/files/_components/providers/dnd-kit-provider";
 import { FileTable } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
 import { AppSidebar } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar";
@@ -10,22 +11,18 @@ import { rememberStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-sto
 import { slugToProvider, type DriveProviderSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import { NewActionsProvider } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
-import { parseDashboardSearch, type DashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
+import { safeDecode, useDashboardSearch, useDriveParams } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { DriveViewBody } from "@/app/v2/(version-2)/(home)/files/_components/views";
 
-
-export const Route = createFileRoute("/_protected/dashboard/$providerSlug/$accountId")({
-	component: DrivePage,
-	validateSearch: (search: Record<string, unknown>): DashboardSearch => parseDashboardSearch(search),
-});
-
-function DrivePage() {
-	const { folderId, view } = Route.useSearch();
-	const { providerSlug, accountId } = Route.useParams();
+// /v2/files/dashboard/<providerSlug>/<accountId>: a storage's files. The folder, view (Recent, search...) and the file open
+// in the viewer are in the query string, so moving between them stays on this page.
+export default function DrivePage() {
+	const { folderId, view } = useDashboardSearch();
+	const { providerSlug, accountId } = useDriveParams();
 	// Settings and Configure show this storage in their sidebar too.
 	useEffect(() => {
 		const providerId = slugToProvider(providerSlug as DriveProviderSlug);
-		if (providerId && accountId) rememberStorage({ providerId, accountId: decodeURIComponent(accountId) });
+		if (providerId && accountId) rememberStorage({ providerId, accountId: safeDecode(accountId) });
 	}, [providerSlug, accountId]);
 	const currentFolderId = folderId ?? "root";
 

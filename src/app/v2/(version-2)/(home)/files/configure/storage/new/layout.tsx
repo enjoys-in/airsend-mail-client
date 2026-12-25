@@ -1,22 +1,21 @@
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+"use client";
+
+import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-
-export const Route = createFileRoute("/_protected/configure/storage/new")({
-	component: NewStorageLayout,
-});
+import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 
 // Connecting storage is for the organization's owner and admins. The backend enforces it too; this is the page a member
 // sees when they open the address anyway.
-function NewStorageLayout() {
+export default function NewStorageLayout({ children }: { children: ReactNode }) {
 	const { canManageStorage, isPending } = useOrganization();
 
 	if (isPending) return <Skeleton className="h-72 w-full rounded-xl" aria-label="Loading" />;
-	if (canManageStorage) return <Outlet />;
+	if (canManageStorage) return <>{children}</>;
 
 	return (
 		<Card className="rounded-xl border-border/60 shadow-none">
@@ -29,7 +28,7 @@ function NewStorageLayout() {
 					</p>
 				</div>
 				<Button asChild variant="outline">
-					<Link to="/configure/storage">See the organization&apos;s storage</Link>
+					<FilesLink to="/configure/storage">See the organization&apos;s storage</FilesLink>
 				</Button>
 			</CardContent>
 		</Card>

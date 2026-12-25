@@ -1,15 +1,13 @@
+"use client";
+
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { LoadingStatePage } from "@/app/v2/(version-2)/(home)/files/_components/loading-state-page";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { Button } from "@/components/ui/button";
 import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import { HardDrive, Plus } from "lucide-react";
 
-export const Route = createFileRoute("/_protected/dashboard/")({
-	component: DashboardPage,
-});
-
-function DashboardPage() {
+export default function DashboardPage() {
 	const { error, accounts, isLoading, refreshAccounts } = useUserInfoProvider();
 	const { canManageStorage } = useOrganization();
 
@@ -33,10 +31,10 @@ function DashboardPage() {
 								the organization uses it.
 							</p>
 							<Button asChild>
-								<Link to="/configure/storage/new">
+								<FilesLink to="/configure/storage/new">
 									<Plus className="mr-2 h-4 w-4" />
 									Add storage
-								</Link>
+								</FilesLink>
 							</Button>
 						</>
 					) : (
@@ -46,7 +44,7 @@ function DashboardPage() {
 								Your organization has not connected storage yet. Ask an owner or admin.
 							</p>
 							<Button asChild variant="outline">
-								<Link to="/configure/storage">See storage details</Link>
+								<FilesLink to="/configure/storage">See storage details</FilesLink>
 							</Button>
 						</>
 					)}

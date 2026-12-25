@@ -1,9 +1,9 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export function FilePreview() {
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
-	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
+	const navigate = useFilesNavigate();
+	const searchParams = useDashboardSearch();
 
 	const handleClose = () => {
 		const { id, ...restSearchParams } = searchParams;

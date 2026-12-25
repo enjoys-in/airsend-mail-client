@@ -10,7 +10,7 @@ import { GoogleDriveIcon, LogoIcon, S3Icon, TelegramIcon } from "@/app/v2/(versi
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useNavigate } from "@tanstack/react-router";
+import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, ChevronsUpDown, Plus, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -42,7 +42,7 @@ export function SourceSelector({ onNavigate }: { onNavigate?: () => void }) {
 	const { providerId, accountId, setDriveProviderById } = useAccountProvider();
 	const [selectedAccountNickname, setSelectedAccountNickname] = useState<string | null | undefined>(null);
 	const [selectedIcon, setSelectedIcon] = useState(<LogoIcon className="h-5 w-5" />);
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
+	const navigate = useFilesNavigate();
 
 	useEffect(() => {
 		if (providerId && accountId) {

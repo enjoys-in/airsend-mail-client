@@ -1,4 +1,6 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+"use client";
+
+import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { HardDrive, Settings } from "lucide-react";
 
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
@@ -10,11 +12,7 @@ import { OrganizationSection } from "@/app/v2/(version-2)/(home)/files/_componen
 import { ProfileSection } from "@/app/v2/(version-2)/(home)/files/_components/settings/profile-section";
 import { FilesPageFrame } from "@/app/v2/(version-2)/(home)/files/_components/files-page-frame";
 
-export const Route = createFileRoute("/_protected/dashboard/settings")({
-	component: SettingsPage,
-});
-
-function SettingsPage() {
+export default function SettingsPage() {
 	const { user } = useUserInfoProvider();
 	const { organization, canManageStorage } = useOrganization();
 
@@ -36,10 +34,10 @@ function SettingsPage() {
 					</CardHeader>
 					<CardContent>
 						<Button asChild variant="outline">
-							<Link to="/configure/storage">
+							<FilesLink to="/configure/storage">
 								<HardDrive className="mr-2 h-4 w-4" />
 								{canManageStorage ? "Manage storage" : "View storage"}
-							</Link>
+							</FilesLink>
 						</Button>
 					</CardContent>
 				</Card>

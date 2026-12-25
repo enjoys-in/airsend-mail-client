@@ -1,9 +1,7 @@
 import { type DriveProvider, type DriveProviderSlug, providerToSlug, slugToProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createProtectedClient, type DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { useNavigate } from "@tanstack/react-router";
-import { useLocation } from "@tanstack/react-router";
-import { useParams } from "@tanstack/react-router";
+import { safeDecode, useDriveParams, useFilesNavigate, useFilesPathname } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 
 interface AccountProviderContextType {
 	providerId: string | null;
@@ -29,11 +27,12 @@ const createClient = (providerId: string | null, accountId: string | null): Prom
 const AccountProviderContext = createContext<AccountProviderContextType | null>(null);
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
-	const navigate = useNavigate();
-	const location = useLocation();
-	const { providerSlug: providerSlugParam, accountId: accountIdParam } = useParams({
-		strict: false,
-	});
+	const navigate = useFilesNavigate();
+	const pathname = useFilesPathname();
+	// The storage in the address (/dashboard/<providerSlug>/<accountId>); none on the other Files pages.
+	const params = useDriveParams();
+	const providerSlugParam = params.providerSlug ?? null;
+	const accountIdParam = params.accountId ?? null;
 
 	const [providerSlug, setProviderSlug] = useState<string | null>(providerSlugParam);
 	const [providerId, setProviderId] = useState<string | null>(
@@ -71,14 +70,14 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 	const navigateToProvider = useCallback(
 		(newProviderSlug: string, newAccountId: string) => {
 			const newPathname = `/dashboard/${newProviderSlug}/${newAccountId}`;
-			if (location.pathname !== newPathname) {
+			if (pathname !== newPathname) {
 				navigate({
 					to: "/dashboard/$providerSlug/$accountId",
 					params: { providerSlug: newProviderSlug, accountId: newAccountId },
 				});
 			}
 		},
-		[location.pathname, navigate]
+		[pathname, navigate]
 	);
 
 	const setDriveProviderById = useCallback(
@@ -94,7 +93,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 
 	// Update state when URL params change
 	useEffect(() => {
-		const decodedAccountIdParam = decodeURIComponent(accountIdParam);
+		const decodedAccountIdParam = accountIdParam === null ? null : safeDecode(accountIdParam);
 		const newProviderId = slugToProvider(providerSlugParam as DriveProviderSlug) ?? null;
 		const newAccountId = decodedAccountIdParam;
 
@@ -135,7 +134,7 @@ export function FixedAccountProvider({
 	accountId: string | null;
 	children: React.ReactNode;
 }) {
-	const navigate = useNavigate();
+	const navigate = useFilesNavigate();
 	const clientPromise = useMemo(() => createClient(providerId, accountId), [providerId, accountId]);
 	const setDriveProviderById = useCallback(
 		(newProviderId: string, newAccountId: string) => {

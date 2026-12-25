@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useFilesNavigate, useFilesSearch } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { toast } from "sonner";
 import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import { withFilesBasePath } from "@/app/v2/(version-2)/(home)/files/_lib/base-path";
@@ -145,8 +145,8 @@ type ReturnSearch = {
  * `onError` also gets the message, to show it on the page.
  */
 export function useGoogleConnectReturn(onError?: (message: string) => void) {
-	const search = useSearch({ strict: false }) as ReturnSearch;
-	const navigate = useNavigate();
+	const search = useFilesSearch() as ReturnSearch;
+	const navigate = useFilesNavigate();
 	const queryClient = useQueryClient();
 	const handled = useRef(false);
 

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import type { DriveProvider, DriveProviderSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useNavigate, useLocation } from "@tanstack/react-router";
+import { useFilesNavigate, useFilesPathname } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { providerToSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useUserInfoProvider } from "./user-info-provider";
 
@@ -18,8 +18,8 @@ const DefaultAccountProviderContext = createContext<AccountProvider | undefined>
 // first account is used.
 export function DefaultAccountProvider({ children }: { children: ReactNode }) {
 	const { accounts, error, isLoading } = useUserInfoProvider();
-	const navigate = useNavigate();
-	const pathname = useLocation().pathname;
+	const navigate = useFilesNavigate();
+	const pathname = useFilesPathname();
 
 	const state = useMemo<AccountProvider>(() => {
 		const account = accounts?.find(a => a.isDefault) ?? accounts?.[0] ?? null;

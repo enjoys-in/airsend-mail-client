@@ -3,7 +3,7 @@ import { EditStorageDialog } from "./edit-storage-dialog";
 import { nicknameSchema, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -248,10 +248,10 @@ export function OrgStorageSection({
 				</div>
 				{canManage && (
 					<Button asChild size="sm" className="h-8 shrink-0 gap-1.5 rounded-lg px-3 text-xs">
-						<Link to="/configure/storage/new">
+						<FilesLink to="/configure/storage/new">
 							<Plus className="h-4 w-4" />
 							Add storage
-						</Link>
+						</FilesLink>
 					</Button>
 				)}
 			</div>

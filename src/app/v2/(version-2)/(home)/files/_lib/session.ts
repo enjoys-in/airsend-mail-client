@@ -101,16 +101,6 @@ export function getSession(): Promise<Session | null> {
 
 let inFlight: Promise<Session | null> | null = null;
 
-/**
- * The session for this page load: the last live answer when there is one, else a fetch (shared with any running one).
- * The access check runs on every navigation, so it reads this instead of asking the backend again on each click. The
- * answer is renewed by useSession's refetch (window focus, storage changes) and dropped by a refusal or a sign-out, after
- * which the next check fetches again (that is also how Retry works).
- */
-export function loadSession(): Promise<Session | null> {
-	return liveSession ? Promise.resolve(liveSession.session) : getSession();
-}
-
 async function requestSession(): Promise<Session | null> {
 	const response = await serviceFetch(`${env.VITE_BACKEND_URL}/api/auth/get-session`, { credentials: "include" });
 	if (!response.ok) setCacheScope(null);
@@ -133,7 +123,7 @@ export function useSession() {
 	const { data, isPending, error, refetch } = useQuery({
 		queryKey: SESSION_QUERY_KEY,
 		queryFn: getSession,
-		// The access check has just fetched it live: start from that answer, so the role and organization show at once.
+		// Start from the last live answer in this tab, so the role and organization show at once.
 		initialData: () => liveSession?.session,
 		initialDataUpdatedAt: () => liveSession?.at,
 		// Fetched once per page load and shared by every screen: opening a page or a folder does not ask again. A role

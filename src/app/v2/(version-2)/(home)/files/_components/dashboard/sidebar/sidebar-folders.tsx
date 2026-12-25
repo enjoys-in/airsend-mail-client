@@ -2,7 +2,7 @@ import { FileText, Folder, Star, StarOff } from "lucide-react";
 import { folderSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { usePinnedFiles, useUnpinFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveOps";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import type { PinnedFile } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { ShowMoreList, SidebarEmpty, SidebarSection, SidebarSkeletonRows, sidebarRowClass } from "./sidebar-ui";
 
@@ -18,8 +18,8 @@ function getFileIcon(type: string) {
 
 /** Starred files and folders (the pins API). Works on every Files page (the drive, Settings, Configure). */
 export default function SidebarPinnedFiles({ onNavigate }: { onNavigate?: () => void }) {
-	const searchParams = useSearch({ strict: false }) as { folderId?: string };
-	const navigate = useNavigate();
+	const searchParams = useDashboardSearch();
+	const navigate = useFilesNavigate();
 	const { data: pinnedFiles, isLoading, error } = usePinnedFiles();
 	const unpinFile = useUnpinFile();
 
@@ -32,7 +32,7 @@ export default function SidebarPinnedFiles({ onNavigate }: { onNavigate?: () => 
 		navigate({
 			to: "/dashboard/$providerSlug/$accountId",
 			params: {
-				providerSlug: providerToSlug(file.provider as DriveProvider),
+				providerSlug: providerToSlug(file.provider as DriveProvider) ?? "",
 				accountId: file.accountId,
 			},
 			search: file.type === "folder" ? folderSearch(file.fileId) : { view: "starred", id: file.fileId },

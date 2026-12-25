@@ -8,7 +8,7 @@ import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_component
 import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import { formatFileSize, type File as DriveFile } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import type { KeyboardEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -21,7 +21,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 	const { clientPromise, providerId, providerSlug, accountId } = useAccountProvider();
 	const { tags: availableTags, addTagsToFile } = useTags();
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
+	const navigate = useFilesNavigate();
 
 	const [query, setQuery] = useState("");
 	const [selectedFile, setSelectedFile] = useState<string | null>(null);

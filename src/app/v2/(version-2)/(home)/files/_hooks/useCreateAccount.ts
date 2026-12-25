@@ -4,7 +4,7 @@ import { providerToSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shar
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
 import { SESSION_QUERY_KEY } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { useNavigate } from "@tanstack/react-router";
+import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { showWarnings, StorageApiError, type StorageWarning } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
 
 type CreatedAccount = {
@@ -37,7 +37,7 @@ async function postAccount(path: "s3" | "telegram", body: unknown, fallbackMessa
 /** After the organization's storage is added: refresh the lists and open the new account's files. */
 function useAfterConnect() {
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
+	const navigate = useFilesNavigate();
 	return async (account: CreatedAccount) => {
 		// e.g. a basic Telegram group: the bot may delete its files there only within 48 hours.
 		showWarnings(account.warnings);

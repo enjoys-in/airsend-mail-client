@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { ChevronLeft, ChevronRight, Download, ExternalLink, FileQuestion, Info, Loader2, Share2, Star, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,6 @@ import { useFileItemActions } from "@/app/v2/(version-2)/(home)/files/_component
 import { useGetFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
 import { recordOpened } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
 import { LIST_FIELDS } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import type { DashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 import { useFileSource, viewKindOf } from "./use-file-source";
 import { ImageStage } from "./image-stage";
 import { CodeView } from "./code-view";
@@ -23,7 +22,7 @@ import { CodeView } from "./code-view";
 // own actions.
 
 export function FileViewer({ files }: { files: File[] }) {
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" }) as DashboardSearch;
+	const search = useDashboardSearch();
 	const id = search.id;
 	if (!id) return null;
 	const index = files.findIndex(f => f.id === id);
@@ -51,14 +50,14 @@ function FetchedViewer({ id, files }: { id: string; files: File[] }) {
 }
 
 function useCloseViewer() {
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" }) as DashboardSearch;
+	const navigate = useFilesNavigate();
+	const search = useDashboardSearch();
 	return () => void navigate({ search: { ...search, id: undefined } });
 }
 
 function ViewerFrame({ file, files, index }: { file: File; files: File[]; index: number }) {
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" }) as DashboardSearch;
+	const navigate = useFilesNavigate();
+	const search = useDashboardSearch();
 	const { providerId, accountId } = useAccountProvider();
 	const actions = useFileItemActions(file);
 	const close = useCloseViewer();

@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { Clock, Loader2, Search, Share2, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -137,8 +137,8 @@ const MODIFIED: { value: SearchModified; label: string }[] = [
 const PAGE = 200;
 
 function SearchView() {
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" }) as DashboardSearch;
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
+	const search = useDashboardSearch();
+	const navigate = useFilesNavigate();
 	const filters = {
 		q: search.q ?? "",
 		type: search.stype ?? "",

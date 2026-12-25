@@ -1,6 +1,6 @@
 import { useUploadFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
 import { AnimatePresence, motion } from "motion/react";
-import { useSearch } from "@tanstack/react-router";
+import { useDashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { useDropzone } from "react-dropzone";
 import { CloudUpload } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ export default function DragNDropUploader({ children }: { children: React.ReactN
 	const { mutate: uploadFile } = useUploadFile();
 	const uploadTree = useTreeUpload();
 
-	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
+	const searchParams = useDashboardSearch();
 	const parentId = searchParams.folderId ?? "root";
 
 	const { getRootProps, isDragActive } = useDropzone({

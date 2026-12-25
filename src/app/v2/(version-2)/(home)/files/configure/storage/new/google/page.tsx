@@ -1,4 +1,6 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+"use client";
+
+import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
@@ -7,13 +9,9 @@ import { GoogleClientSetupGuide, GoogleDriveForm } from "@/app/v2/(version-2)/(h
 import { useGoogleConnectReturn } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export const Route = createFileRoute("/_protected/configure/storage/new/google")({
-	component: ConnectGoogleDrive,
-});
-
 const RETURN_PATH = "/configure/storage/new/google";
 
-function ConnectGoogleDrive() {
+export default function ConnectGoogleDrive() {
 	const [error, setError] = useState<string | null>(null);
 	// Google sends the browser back here after the consent screen.
 	useGoogleConnectReturn(setError);
@@ -21,13 +19,13 @@ function ConnectGoogleDrive() {
 	return (
 		<div className="space-y-6">
 			<div className="space-y-1">
-				<Link
+				<FilesLink
 					to="/configure/storage/new"
 					className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
 				>
 					<ArrowLeft className="h-3.5 w-3.5" />
 					All storage types
-				</Link>
+				</FilesLink>
 				<h2 className="flex items-center gap-2 text-xl font-semibold">
 					<GoogleDriveIcon className="h-6 w-6" />
 					Connect Google Drive

@@ -1,6 +1,6 @@
 // Run: bun "src/app/v2/(version-2)/(home)/files/_lib/session.test.ts"
 import assert from "node:assert/strict";
-import { FilesForbiddenError, getSession, loadSession } from "./session";
+import { FilesForbiddenError, filesCacheScope, getSession } from "./session";
 
 const answers: { status: number; body: unknown }[] = [];
 let calls = 0;
@@ -20,32 +20,24 @@ const ok = {
 };
 
 (async () => {
-	// Two checks at once share one request.
+	// Callers asking at once share one request.
 	answers.push(ok);
-	const [a, b] = await Promise.all([loadSession(), loadSession()]);
+	const [a, b] = await Promise.all([getSession(), getSession()]);
 	assert.equal(calls, 1);
 	assert.equal(a?.user.email, "a@example.com");
 	assert.equal(b, a);
+	assert.deepEqual(filesCacheScope(), { email: "a@example.com", orgId: "o1" });
 
-	// Later navigations reuse the page load's answer.
-	await loadSession();
-	await loadSession();
-	assert.equal(calls, 1);
-
-	// A refetch (window focus) asks again; a refusal drops the answer, so the next check (Retry) fetches again.
+	// A refusal throws and drops the cache scope; the next ask is a new request.
 	answers.push({ status: 403, body: { message: "No access", code: "files_scope_missing" } });
 	await assert.rejects(getSession(), (e: unknown) => e instanceof FilesForbiddenError && e.reason === "no_access");
 	assert.equal(calls, 2);
-	answers.push(ok);
-	await loadSession();
-	assert.equal(calls, 3);
+	assert.equal(filesCacheScope(), null);
 
-	// Signed out (401): nothing is kept.
+	// Signed out (401): null.
 	answers.push({ status: 401, body: null });
 	assert.equal(await getSession(), null);
-	answers.push(ok);
-	await loadSession();
-	assert.equal(calls, 5);
+	assert.equal(calls, 3);
 
 	console.log("session.test.ts: ok");
 })().catch(error => {
