@@ -24,6 +24,11 @@ export default function DnsRecordsDocs() {
           Configure your DNS records properly to authenticate your emails and ensure reliable delivery.
           All records are essential for email authentication and deliverability.
         </p>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          Your domain&apos;s page in <strong>Admin › Domains</strong> lists the exact records for that domain, with a
+          copy button for each value. The records below are what AirSend generates; the domain is verified once the MX,
+          SPF, DKIM and DMARC records are all found.
+        </p>
       </div>
 
       {/* MX Record */}
@@ -56,11 +61,11 @@ export default function DnsRecordsDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Value</TableCell>
-                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mx.airsend.one</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mail.enjoys.in</code></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Priority</TableCell>
-                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">10</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">5</code></TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -106,7 +111,7 @@ export default function DnsRecordsDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Value</TableCell>
-                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">v=spf1 include:spf.airsend.one ~all</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">v=spf1 include:spf.enjoys.in ~all</code></TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -128,12 +133,12 @@ export default function DnsRecordsDocs() {
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">~all</code></TableCell>
                   <TableCell>Soft fail — accept but mark as suspicious</TableCell>
-                  <TableCell>Start with this</TableCell>
+                  <TableCell>Use this: it&apos;s the value AirSend generates and checks</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">-all</code></TableCell>
                   <TableCell>Hard fail — reject unauthorized senders</TableCell>
-                  <TableCell>After confirming all sources</TableCell>
+                  <TableCell>Not with AirSend: the domain check expects <code className="text-sm">~all</code></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">?all</code></TableCell>
@@ -154,14 +159,16 @@ export default function DnsRecordsDocs() {
           </AlertDescription>
         </Alert>
 
-        <Card className="border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900">
-          <CardContent className="pt-6">
-            <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 mb-2">Example with Multiple Providers</h3>
-            <pre className="text-sm bg-neutral-100 dark:bg-neutral-800 p-4 rounded-md overflow-x-auto">
-              <code>v=spf1 include:spf.airsend.one include:_spf.google.com include:servers.mcsv.net ~all</code>
-            </pre>
-          </CardContent>
-        </Card>
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertTitle>Verification Compares the Whole Record</AlertTitle>
+          <AlertDescription>
+            When you press <strong>Verify DNS records</strong>, AirSend compares your SPF record with{" "}
+            <code className="text-sm">v=spf1 include:spf.enjoys.in ~all</code> exactly (spaces are ignored). A record that also
+            includes other providers, such as <code className="text-sm">v=spf1 include:spf.enjoys.in include:_spf.google.com ~all</code>,
+            still authorizes AirSend, but the domain page shows SPF as not verified.
+          </AlertDescription>
+        </Alert>
       </section>
 
       {/* DKIM Record */}
@@ -190,7 +197,7 @@ export default function DnsRecordsDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Host</TableCell>
-                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">airsend._domainkey</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">default._domainkey</code></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Value</TableCell>
@@ -199,7 +206,8 @@ export default function DnsRecordsDocs() {
               </TableBody>
             </Table>
             <p className="text-sm text-neutral-500 dark:text-neutral-400">
-              The public key is auto-generated when you add your domain. Copy it exactly from your Airsend dashboard.
+              A 2048-bit RSA key pair is generated when you add your domain. Copy the public key value exactly from your
+              domain&apos;s page in Admin › Domains.
             </p>
           </CardContent>
         </Card>
@@ -254,7 +262,7 @@ export default function DnsRecordsDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Value</TableCell>
-                  <TableCell className="break-all"><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">v=DMARC1; p=none; rua=mailto:dmarc-reports@yourdomain.com; adkim=r; aspf=r; pct=100</code></TableCell>
+                  <TableCell className="break-all"><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@yourdomain.com; ruf=mailto:dmarc-failures@yourdomain.com</code></TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -277,7 +285,7 @@ export default function DnsRecordsDocs() {
                   <TableCell>Version identifier (required)</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell className="font-medium"><code className="text-sm">p=none</code></TableCell>
+                  <TableCell className="font-medium"><code className="text-sm">p=quarantine</code></TableCell>
                   <TableCell>Policy: <strong>none</strong> (monitor), <strong>quarantine</strong> (spam), or <strong>reject</strong> (block)</TableCell>
                 </TableRow>
                 <TableRow>
@@ -307,12 +315,68 @@ export default function DnsRecordsDocs() {
 
         <Card className="border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50">
           <CardContent className="pt-6 space-y-3">
-            <h3 className="font-semibold text-blue-800 dark:text-blue-300">Recommended Rollout</h3>
-            <ol className="list-decimal list-inside space-y-2 text-blue-700 dark:text-blue-400 text-sm">
-              <li><strong>Phase 1:</strong> Start with <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=none</code> — monitor and collect reports without affecting delivery</li>
-              <li><strong>Phase 2:</strong> Move to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=quarantine</code> — send failing emails to spam</li>
-              <li><strong>Phase 3:</strong> Set <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=reject</code> — block all unauthenticated emails</li>
-            </ol>
+            <h3 className="font-semibold text-blue-800 dark:text-blue-300">Use the Value as Shown</h3>
+            <p className="text-blue-700 dark:text-blue-400 text-sm">
+              AirSend generates a <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=quarantine</code> policy,
+              with aggregate reports to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">dmarc-reports@</code> and
+              failure reports to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">dmarc-failures@</code> your
+              domain. Verification compares the whole DMARC record with that value (spaces are ignored), so a different policy
+              or report address shows DMARC as not verified.
+            </p>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Other records */}
+      <section id="other-records" className="space-y-4 scroll-mt-20">
+        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">Other Records on the Domain Page</h2>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          The domain page also lists these records. They help mail apps find their settings and protect mail in transit,
+          but they aren&apos;t needed for verification.
+        </p>
+
+        <Card className="border-neutral-200 dark:border-neutral-800">
+          <CardContent className="pt-6 space-y-3">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Host</TableHead>
+                  <TableHead>Value</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>TXT</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">_mta-sts</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">v=STSv1; id=…</code> (the id is shown on the domain page)</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>CNAME</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mta-sts</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mta-sts.enjoys.in</code></TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>CNAME</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">autoconfig</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">autoconfig.enjoys.in</code></TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>CNAME</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">autodiscover</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">autodiscover.enjoys.in</code></TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>SRV</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">_submission._tcp</code></TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">10 10 587 mail.enjoys.in</code> (priority, weight, port, target)</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+            <p className="text-sm text-neutral-500 dark:text-neutral-400">
+              The domain page currently labels the <code className="text-sm">_submission._tcp</code> record as TXT. Publish it as
+              an SRV record with the four values above, so mail apps can find the SMTP server.
+            </p>
           </CardContent>
         </Card>
       </section>

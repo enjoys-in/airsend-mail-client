@@ -599,9 +599,9 @@ function dnsRecords(domain: string): DnsRecord[] {
   // What the mail server generates for a domain (apiv2 DnsRecords); the domain page shows the exact values.
   return [
     { issue: "mx", type: "MX", host: "@", value: "mail.enjoys.in, priority 5", check: `nslookup -type=MX ${domain}` },
-    { issue: "spf", type: "TXT", host: "@", value: "v=spf1 include:spf.enjoys.in ~all (keep one SPF record: merge other include:s into it)", check: `nslookup -type=TXT ${domain}` },
+    { issue: "spf", type: "TXT", host: "@", value: "v=spf1 include:spf.enjoys.in ~all, exactly (Verify compares the whole record, so extra include:s show as not verified)", check: `nslookup -type=TXT ${domain}` },
     { issue: "dkim", type: "TXT", host: "default._domainkey", value: "v=DKIM1; k=rsa; p=… (copy it whole from the domain page)", check: `nslookup -type=TXT default._domainkey.${domain}` },
-    { issue: "dmarc", type: "TXT", host: "_dmarc", value: `v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@${domain}; …`, check: `nslookup -type=TXT _dmarc.${domain}` },
+    { issue: "dmarc", type: "TXT", host: "_dmarc", value: `v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@${domain}; ruf=mailto:dmarc-failures@${domain}`, check: `nslookup -type=TXT _dmarc.${domain}` },
   ];
 }
 

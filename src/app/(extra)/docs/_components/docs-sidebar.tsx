@@ -125,6 +125,7 @@ const DOCS_NAV_ITEMS: NavItem[] = [
       { title: "SPF Record", href: "/docs/dns-records#spf" },
       { title: "DKIM Record", href: "/docs/dns-records#dkim" },
       { title: "DMARC Record", href: "/docs/dns-records#dmarc" },
+      { title: "Other Records", href: "/docs/dns-records#other-records" },
       { title: "PTR Record", href: "/docs/dns-records#ptr" },
     ],
   },

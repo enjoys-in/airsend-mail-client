@@ -84,9 +84,9 @@ export const TOPICS: Record<TopicId, Topic> = {
       `Open your domain in ${link("Admin › Domains", "/h-panel/domains")}: its **DNS records** table has the exact ` +
         "records (Type, Name, Content, Priority). Copy each into your DNS provider:",
       "• **MX** on `@`: `mail.enjoys.in`, priority 5",
-      "• **SPF**, TXT on `@`: `v=spf1 include:spf.enjoys.in ~all`. Keep a single SPF record: merge other senders' `include:` into it",
+      "• **SPF**, TXT on `@`: `v=spf1 include:spf.enjoys.in ~all`, exactly. Verify compares the whole record, so one that also has other senders' `include:` shows SPF as not verified",
       "• **DKIM**, TXT on `default._domainkey`: the long `v=DKIM1; k=rsa; p=…` value, copied whole",
-      "• **DMARC**, TXT on `_dmarc`: starts `v=DMARC1; p=quarantine`",
+      "• **DMARC**, TXT on `_dmarc`: `v=DMARC1; p=quarantine; pct=100; rua=…; ruf=…`, copied whole (Verify compares the whole record)",
       "",
       "Then press **Verify DNS records**: the status goes Not started → Pending → Verified. DNS changes can take a few hours.",
       `Guides: ${link("DNS records", "/docs/dns-records")} · ${link("Domains", "/docs/domain")}`,

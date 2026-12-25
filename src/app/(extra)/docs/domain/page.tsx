@@ -104,7 +104,7 @@ export default function DomainDocs() {
                   <TableCell className="font-medium">DMARC</TableCell>
                   <TableCell>TXT</TableCell>
                   <TableCell>Sets policy for failed authentication</TableCell>
-                  <TableCell><Badge className="bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300">Recommended</Badge></TableCell>
+                  <TableCell><Badge className="bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300">Required</Badge></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">PTR</TableCell>
