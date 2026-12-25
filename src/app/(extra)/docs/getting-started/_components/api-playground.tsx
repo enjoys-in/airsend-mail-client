@@ -219,7 +219,7 @@ export default function ApiPlayground() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               Real-Time Mail Receiving Via Sockets
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm">URL: https://api.AirSend.com/mail</Button>
+                <Button variant="outline" size="sm">URL: https://api.airsend.in/mail</Button>
                 <Button variant="outline" size="sm">Event: @@NEW_MAIL_RECEIVED</Button>
               </div>
             </div>
