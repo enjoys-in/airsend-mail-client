@@ -1,6 +1,4 @@
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AlertCircle, Check, Edit, Loader2, Plus, RefreshCw, X } from "lucide-react";
+import { AlertCircle, Check, Edit, Loader2, MoreVertical, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { nicknameSchema, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +10,27 @@ import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers"
 import { cn } from "@/lib/utils";
 import { providerToIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
 import { useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DialogDescription } from "@/components/ui/dialog";
+import {
+	FilesDialog,
+	FilesDialogBody,
+	FilesDialogContent,
+	FilesDialogFooter,
+	FilesDialogHeader,
+} from "@/app/v2/(version-2)/(home)/files/_components/dialogs/files-dialog";
+import {
+	MENU_CONTENT,
+	MENU_ITEM,
+	MENU_ITEM_DANGER,
+	MENU_SEPARATOR,
+} from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
 
 interface OrgStorageSectionProps {
 	accounts: LimitedAccessAccount[] | null;
@@ -115,7 +134,7 @@ const NicknameInput = ({
 			</div>
 			{/* Error message with proper spacing */}
 			{error && (
-				<p className="text-destructive mt-6 flex items-center gap-1 text-xs" id="nickname-error" role="alert">
+				<p className="text-destructive mt-1.5 flex items-center gap-1 text-xs" id="nickname-error" role="alert">
 					<AlertCircle className="h-3 w-3" />
 					{error}
 				</p>
@@ -136,6 +155,7 @@ export function OrgStorageSection({
 	const [validationError, setValidationError] = useState<string | null>(null);
 	const [isSaving, setIsSaving] = useState(false);
 	const [successStates, setSuccessStates] = useState<Set<string>>(new Set());
+	const [removing, setRemoving] = useState<LimitedAccessAccount | null>(null);
 
 	const handleEdit = (account: LimitedAccessAccount) => {
 		setEditing({ id: account.id, nickname: account.nickname || "" });
@@ -213,131 +233,172 @@ export function OrgStorageSection({
 	};
 
 	return (
-		<Card id="accounts" className="rounded-xl border-border/60 shadow-none">
-			<CardHeader>
-				<CardTitle className="text-base font-semibold">Organization storage</CardTitle>
-				<CardDescription>
-					{canManage
-						? "The S3-compatible buckets and Telegram chats your organization stores files in"
-						: "Where your organization stores files. Only an owner or admin can change this."}
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead>Provider</TableHead>
-							<TableHead>Nickname</TableHead>
-							<TableHead>Date Added</TableHead>
-							{canManage && <TableHead className="text-right">Actions</TableHead>}
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{accounts?.map(account => (
-							<TableRow key={`${account.providerId}-${account.accountId}`} className="group">
-								<TableCell className="font-medium">
-									<div className="flex flex-wrap items-center gap-2">
-										<span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background">
-											{providerToIcon(account.providerId)}
-										</span>
-										{providerLabel(account.providerId)}
-										{account.isDefault && (
-											<Badge variant="default" className="text-xs">
-												<Check className="mr-1 h-3 w-3" /> Default
-											</Badge>
-										)}
-										{account.needsReconnect && (
-											<Badge variant="outline" className="border-amber-500/40 text-xs text-amber-600 dark:text-amber-400">
-												Reconnect needed
-											</Badge>
-										)}
-									</div>
-								</TableCell>
-								<TableCell className="relative w-60">
-									{editing?.id === account.id ? (
-										<NicknameInput
-											value={editing.nickname}
-											onChange={handleNicknameChange}
-											onSave={() => handleSave(account.providerId as DriveProvider, account.accountId, account.id)}
-											onCancel={handleCancel}
-											error={validationError}
-											maxLength={50}
-											isSuccess={successStates.has(account.id)}
-										/>
-									) : (
-										<div className="flex items-center justify-between">
-											<span>{account.nickname || "—"}</span>
-											{canManage && (
-												<Button
-													variant="ghost"
-													size="icon"
-													className="h-8 w-8 opacity-0 group-hover:opacity-100"
-													onClick={() => handleEdit(account)}
-													aria-label={`Edit ${account.nickname || "unnamed account"}`}
-												>
-													<Edit className="h-4 w-4" />
-												</Button>
-											)}
-										</div>
-									)}
-								</TableCell>
-								<TableCell>{account.createdAt ? new Date(account.createdAt).toLocaleDateString() : "N/A"}</TableCell>
-								{canManage && (
-									<TableCell className="text-right">
-										<div className="flex justify-end gap-2">
-											{account.needsReconnect && account.providerId === "google" && (
-												<ReconnectButton accountRowId={account.id} label={account.nickname || "Google Drive"} />
-											)}
-											{!account.isDefault && (
-												<Button
-													variant="outline"
-													size="sm"
-													disabled={isSettingDefault === account.id}
-													onClick={() => onSetDefault(account.id)}
-												>
-													{isSettingDefault === account.id ? (
-														<>
-															<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-															Setting...
-														</>
-													) : (
-														<>
-															<Check className="mr-2 h-4 w-4" />
-															Make default
-														</>
-													)}
-													<span className="sr-only">Make {account.nickname || "this storage"} the default</span>
-												</Button>
-											)}
-
-											<Button
-												variant="outline"
-												size="sm"
-												disabled={account.isDefault || isSettingDefault === account.id}
-												onClick={() => onDisconnect(account.providerId as DriveProvider, account.accountId, account.id)}
-											>
-												Remove
-												<span className="sr-only">Remove {account.nickname || "unnamed storage"}</span>
-											</Button>
-										</div>
-									</TableCell>
-								)}
-							</TableRow>
-						))}
-					</TableBody>
-				</Table>
-			</CardContent>
-			{canManage && (
-				<CardFooter className="flex justify-between">
-					<Button asChild variant="outline">
+		<section id="accounts" className="rounded-2xl border border-border/60 bg-card/60">
+			<div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 px-5 py-4">
+				<div className="min-w-0">
+					<h2 className="text-base font-semibold">Organization storage</h2>
+					<p className="text-sm text-muted-foreground">
+						{canManage
+							? "Where your organization stores its files: S3-compatible buckets, Telegram chats and Google Drives"
+							: "Where your organization stores files. Only an owner or admin can change this."}
+					</p>
+				</div>
+				{canManage && (
+					<Button asChild size="sm" className="h-8 shrink-0 gap-1.5 rounded-lg px-3 text-xs">
 						<Link to="/configure/storage/new">
-							<Plus className="mr-2 h-4 w-4" />
+							<Plus className="h-4 w-4" />
 							Add storage
 						</Link>
 					</Button>
-				</CardFooter>
-			)}
-		</Card>
+				)}
+			</div>
+			<ul className="divide-y divide-border/40">
+				{accounts?.map(account => (
+					<li key={`${account.providerId}-${account.accountId}`} className="group flex items-center gap-3 px-5 py-3">
+						<span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+							{providerToIcon(account.providerId)}
+						</span>
+						<div className="min-w-0 flex-1">
+							{editing?.id === account.id ? (
+								<NicknameInput
+									value={editing.nickname}
+									onChange={handleNicknameChange}
+									onSave={() => handleSave(account.providerId as DriveProvider, account.accountId, account.id)}
+									onCancel={handleCancel}
+									error={validationError}
+									maxLength={50}
+									isSuccess={successStates.has(account.id)}
+								/>
+							) : (
+								<div className="flex min-w-0 flex-wrap items-center gap-1.5">
+									<span className="truncate text-sm font-medium">{account.nickname || providerLabel(account.providerId)}</span>
+									{account.isDefault && (
+										<Badge variant="default" className="h-5 gap-1 px-1.5 text-[10px]">
+											<Check className="h-3 w-3" /> Default
+										</Badge>
+									)}
+									{account.needsReconnect && (
+										<Badge variant="outline" className="h-5 border-amber-500/40 px-1.5 text-[10px] text-amber-600 dark:text-amber-400">
+											Reconnect needed
+										</Badge>
+									)}
+								</div>
+							)}
+							<p className="mt-0.5 truncate text-xs text-muted-foreground">
+								{providerLabel(account.providerId)} · Added{" "}
+								{account.createdAt ? new Date(account.createdAt).toLocaleDateString() : "N/A"}
+							</p>
+						</div>
+						{canManage && account.needsReconnect && account.providerId === "google" && (
+							<ReconnectButton accountRowId={account.id} label={account.nickname || "Google Drive"} />
+						)}
+						{canManage && editing?.id !== account.id && (
+							<StorageRowMenu
+								account={account}
+								settingDefault={isSettingDefault === account.id}
+								onRename={() => handleEdit(account)}
+								onSetDefault={() => onSetDefault(account.id)}
+								onRemove={() => setRemoving(account)}
+							/>
+						)}
+					</li>
+				))}
+			</ul>
+			<RemoveStorageDialog
+				account={removing}
+				onClose={() => setRemoving(null)}
+				onConfirm={account => {
+					setRemoving(null);
+					onDisconnect(account.providerId as DriveProvider, account.accountId, account.id);
+				}}
+			/>
+		</section>
+	);
+}
+
+/** Make default, Rename and Remove for one storage, in one ⋮ menu (one level, no submenus). */
+function StorageRowMenu({
+	account,
+	settingDefault,
+	onRename,
+	onSetDefault,
+	onRemove,
+}: {
+	account: LimitedAccessAccount;
+	settingDefault: boolean;
+	onRename: () => void;
+	onSetDefault: () => void;
+	onRemove: () => void;
+}) {
+	const name = account.nickname || providerLabel(account.providerId);
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon"
+					className="size-8 shrink-0 rounded-lg text-muted-foreground hover:text-foreground data-[state=open]:bg-accent"
+					disabled={settingDefault}
+				>
+					{settingDefault ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreVertical className="h-4 w-4" />}
+					<span className="sr-only">Actions for {name}</span>
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className={cn(MENU_CONTENT, "w-48")}>
+				{!account.isDefault && (
+					<DropdownMenuItem className={cn(MENU_ITEM, "cursor-pointer")} onClick={onSetDefault}>
+						<Check /> Make default
+					</DropdownMenuItem>
+				)}
+				<DropdownMenuItem className={cn(MENU_ITEM, "cursor-pointer")} onClick={onRename}>
+					<Edit /> Rename
+				</DropdownMenuItem>
+				<DropdownMenuSeparator className={MENU_SEPARATOR} />
+				<DropdownMenuItem
+					className={cn(MENU_ITEM, MENU_ITEM_DANGER, "cursor-pointer")}
+					disabled={account.isDefault}
+					onClick={onRemove}
+				>
+					<Trash2 /> Remove
+				</DropdownMenuItem>
+				{account.isDefault && (
+					<p className="px-2.5 pb-1 pt-0.5 text-[11px] text-muted-foreground">Make another storage the default to remove this one.</p>
+				)}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
+
+/** Asks before removing a storage account; the same remove call as before runs on confirm. */
+function RemoveStorageDialog({
+	account,
+	onClose,
+	onConfirm,
+}: {
+	account: LimitedAccessAccount | null;
+	onClose: () => void;
+	onConfirm: (account: LimitedAccessAccount) => void;
+}) {
+	const name = account ? account.nickname || providerLabel(account.providerId) : "";
+	return (
+		<FilesDialog open={!!account} onOpenChange={open => !open && onClose()}>
+			<FilesDialogContent size="md">
+				<FilesDialogHeader icon={<Trash2 className="text-destructive" />} title={`Remove “${name}”?`} />
+				<FilesDialogBody>
+					<DialogDescription className="text-sm">
+						Everyone in the organization stops seeing this storage in Files.
+					</DialogDescription>
+				</FilesDialogBody>
+				<FilesDialogFooter>
+					<Button variant="outline" onClick={onClose}>
+						Cancel
+					</Button>
+					<Button variant="destructive" onClick={() => account && onConfirm(account)}>
+						Remove
+					</Button>
+				</FilesDialogFooter>
+			</FilesDialogContent>
+		</FilesDialog>
 	);
 }
 

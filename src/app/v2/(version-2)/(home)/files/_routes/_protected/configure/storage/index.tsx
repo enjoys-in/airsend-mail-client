@@ -1,8 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Check, HardDrive, Minus, Plus } from "lucide-react";
+import { Check, HardDrive, Minus, Plus, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
@@ -27,7 +28,7 @@ const CAPABILITIES: { label: string; managers: boolean }[] = [
 ];
 
 function StoragePage() {
-	const { accounts, error, isLoading, refreshAccounts } = useUserInfoProvider();
+	const { accounts, error, refreshAccounts } = useUserInfoProvider();
 	const { canManageStorage, organization } = useOrganization();
 	const { isSettingDefault, disconnect, makeDefault, rename } = useStorageActions();
 	// A reconnect from this page comes back here.
@@ -44,10 +45,11 @@ function StoragePage() {
 		);
 	}
 
-	if (isLoading || !accounts) return <StoragePageSkeleton />;
+	// The stored list (files:accounts) shows at once; the skeleton only when there is nothing yet.
+	if (!accounts) return <StoragePageSkeleton />;
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-4">
 			<AccessCard canManage={canManageStorage} role={organization?.role} />
 
 			{accounts.length === 0 ? (
@@ -66,19 +68,34 @@ function StoragePage() {
 	);
 }
 
+/** One line saying who decides; "What can I do?" opens the list of what each role may do. */
 function AccessCard({ canManage, role }: { canManage: boolean; role?: string }) {
+	const [open, setOpen] = useState(false);
 	return (
-		<Card className="rounded-xl border-border/60 shadow-none">
-			<CardHeader>
-				<CardTitle className="text-base font-semibold">{canManage ? "You manage this organization's storage" : "You use this organization's storage"}</CardTitle>
-				<CardDescription>
-					{canManage
-						? `As ${role === "owner" ? "the owner" : "an admin"}, you decide where everyone's files are kept.`
-						: "An owner or admin decides where files are kept. Ask them if you need it changed."}
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<ul className="space-y-2 text-sm">
+		<div className="rounded-2xl border border-border/60 bg-card/60 px-5 py-3">
+			<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+				<ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
+				<p className="min-w-0 flex-1 text-sm">
+					<span className="font-medium">
+						{canManage ? "You manage this organization's storage." : "You use this organization's storage."}
+					</span>{" "}
+					<span className="text-muted-foreground">
+						{canManage
+							? `As ${role === "owner" ? "the owner" : "an admin"}, you decide where everyone's files are kept.`
+							: "An owner or admin decides where files are kept. Ask them if you need it changed."}
+					</span>
+				</p>
+				<button
+					type="button"
+					onClick={() => setOpen(!open)}
+					aria-expanded={open}
+					className="shrink-0 text-xs font-medium text-primary hover:underline"
+				>
+					{open ? "Hide" : "What can I do?"}
+				</button>
+			</div>
+			{open && (
+				<ul className="mt-3 space-y-2 border-t border-border/40 pt-3 text-sm">
 					{CAPABILITIES.map(item => {
 						const allowed = !item.managers || canManage;
 						return (
@@ -90,14 +107,14 @@ function AccessCard({ canManage, role }: { canManage: boolean; role?: string }) 
 						);
 					})}
 				</ul>
-			</CardContent>
-		</Card>
+			)}
+		</div>
 	);
 }
 
 function EmptyStorage({ canManage }: { canManage: boolean }) {
 	return (
-		<Card className="rounded-xl border-border/60 shadow-none">
+		<Card className="rounded-2xl border-border/60 bg-card/60 shadow-none">
 			<CardContent className="flex flex-col items-center gap-4 py-10 text-center">
 				<HardDrive className="text-muted-foreground h-12 w-12" />
 				{canManage ? (
