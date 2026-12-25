@@ -170,10 +170,16 @@ export const TOPICS: Record<TopicId, Topic> = {
       `Owners and admins connect storage once for the organization: ${link("Files › Add storage", "/v2/files/configure/storage/new")}. ` +
         "Everyone else: ask an owner or admin.",
       "• **Telegram**: create a bot with @BotFather, paste its token and press **Check**. For a **group**, make the bot an " +
-        "admin with *Delete messages*; for a **channel**, with *Post messages* and *Delete messages of others*. Then **Find my chats**, or type the chat ID (`-100…`) or `@channelname`",
+        "admin with *Delete messages*; for a **channel**, with *Post messages* and *Delete messages of others*. Then **Find my chats**, or type the chat ID (`-100…`) or `@channelname`. " +
+        "Files over 50 MB need your own Telegram app: open **Advanced** and paste the **API ID** and **API hash** from [my.telegram.org/apps](https://my.telegram.org/apps); " +
+        "without them the storage shows **Bot API only (≤50 MB)** (uploads up to 50 MB, downloads up to 20 MB)",
       "• **S3-compatible** (Amazon S3, Cloudflare R2, MinIO, Spaces, Backblaze B2, Wasabi…): access key, secret, region, " +
         "bucket, and the endpoint (needed for all but Amazon S3). Tick **Use path-style URLs** for MinIO and some S3-compatible servers",
-      "• **Google Drive**: **Connect Google Drive**, sign in and allow access (shown when your files server has Google set up)",
+      "• **Google Drive**: bring your own Google Cloud OAuth client. Create a project, enable the **Google Drive API**, set the " +
+        "OAuth consent screen to **External** with only the `drive.file` scope and **publish** it (in Testing, access expires after 7 days), " +
+        "then create an OAuth client of type **Web application** with the redirect URI and JavaScript origin shown on the Google Drive setup page. " +
+        "Paste its **Client ID** and **Client secret** and press **Connect Google Drive**. " +
+        "*Google client invalid* in the storage list: replace the client secret in **Edit storage**, or reconnect",
     ],
   },
   "shared-with-me": {
@@ -294,7 +300,14 @@ export function supportKeywords(): KeywordRoute[] {
     toStep(words("shared mailbox(es)?", "send.as", "delegat(e|ion)", "aliases", "alias", "shared access"), "shared", 2),
     toStep(words("rules?", "filters?", "sieve", "vacation", "out of office", "auto.?reply", "autoresponder"), "rules", 2),
     toStep(words("schedul(e|ed|ing)", "send later", "undo send", "undo", "unsend", "recall"), "scheduled", 2),
-    toStep(words("telegram", "s3", "r2", "minio", "wasabi", "backblaze", "google drive", "storage", "bucket", "path.style"), "files", 2),
+    toStep(
+      words(
+        "telegram", "s3", "r2", "minio", "wasabi", "backblaze", "google drive", "storage", "bucket", "path.style",
+        "oauth client", "client secret", "api.?id", "api.?hash", "mtproto", "bot api only",
+      ),
+      "files",
+      2,
+    ),
     toStep(words("block(ed)?", "allowed senders?", "unblock", "spam", "junk"), "blocked", 1),
     toStep(words("ai", "rewrite", "grammar", "translate", "tone", "ask ai"), "ai", 1),
     toStep(words("2fa", "two.factor", "totp", "authenticator", "passkeys?", "backup codes?", "security", "password"), "security", 1),

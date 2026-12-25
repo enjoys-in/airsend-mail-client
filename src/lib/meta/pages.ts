@@ -162,8 +162,8 @@ export const PAGES = {
     path: "/docs/files-storage",
     title: "Files Storage & Bucket CORS — Airsend Docs",
     description:
-      "How AirSend Files uploads large files in resumable chunks, and the CORS rules an S3-compatible bucket needs.",
-    keywords: ["s3 bucket cors", "resumable uploads"],
+      "How AirSend Files uploads large files in resumable chunks, the CORS rules an S3-compatible bucket needs, and your own Google Drive client and Telegram app.",
+    keywords: ["s3 bucket cors", "resumable uploads", "google drive oauth client", "telegram api id"],
     label: "Docs · Files",
     priority: 0.6,
     changeFrequency: "monthly",

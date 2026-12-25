@@ -197,6 +197,8 @@ const DOCS_NAV_ITEMS: NavItem[] = [
     children: [
       { title: "Resumable Uploads", href: "/docs/files-storage#uploads" },
       { title: "Bucket CORS", href: "/docs/files-storage#bucket-cors" },
+      { title: "Google Drive Client", href: "/docs/files-storage#google-drive" },
+      { title: "Telegram App", href: "/docs/files-storage#telegram-app" },
     ],
   },
   {

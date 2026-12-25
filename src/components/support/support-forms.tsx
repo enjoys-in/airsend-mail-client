@@ -351,6 +351,8 @@ export function supportFormSteps(user: SupportUser): FlowStep[] {
           "   • channel: with **Post messages** and **Delete messages of others**",
           "3. Post any message in that chat (Telegram only keeps a day of activity for **Find my chats**)",
           "4. On the setup page paste the token, press **Check**, then **Find my chats**, or type the chat ID (`-100…`) or `@channelname`",
+          "5. Files over 50 MB? Create an app at [my.telegram.org/apps](https://my.telegram.org/apps) (sign in, **API development tools**) and paste its " +
+            "**API ID** and **API hash** under **Advanced**. Without them the storage is **Bot API only**: uploads up to 50 MB, downloads up to 20 MB",
         ].join("\n"),
       ],
       quickReplies: [
@@ -379,12 +381,15 @@ export function supportFormSteps(user: SupportUser): FlowStep[] {
       messages: [
         "Step 2 of 3 · **Google Drive checklist**",
         [
-          "1. Sign in to the Google account whose Drive should hold the files",
-          "2. On the setup page, give it a nickname if you like (e.g. Team Drive) and press **Connect Google Drive**",
-          "3. Allow access on Google's screen; you come back to **Add storage**",
-          "4. No Google Drive card? Your files server doesn't have Google set up. If you host AirSend yourself, " +
-            "**publish** your Google OAuth app (Google Cloud › OAuth consent screen): while it's in Testing, only " +
-            "listed test users can connect and access stops after 7 days",
+          "Your organization brings its own Google Cloud OAuth client:",
+          "1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable the **Google Drive API**",
+          "2. OAuth consent screen: audience **External**, only the `drive.file` scope, then **Publish** it (while it's in Testing, only " +
+            "listed test users can connect and access stops after 7 days)",
+          "3. Create an OAuth client of type **Web application**, with the **redirect URI** and **JavaScript origin** the Google Drive " +
+            "setup page shows (each has a copy button)",
+          "4. On that page paste the **Client ID** and **Client secret**, add a nickname if you like, and press **Connect Google Drive**; " +
+            "allow access on Google's screen",
+          "5. Later, *Google client invalid*: replace the client secret in **Edit storage**, or reconnect (another client must be in the same Google Cloud project)",
         ].join("\n"),
       ],
       quickReplies: [

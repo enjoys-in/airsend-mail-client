@@ -23,8 +23,9 @@ export default function FilesStorageDocs() {
       <div className="space-y-3">
         <h1 className="text-3xl font-bold text-neutral-900 dark:text-neutral-100">Files storage</h1>
         <p className="text-neutral-600 dark:text-neutral-400 text-lg">
-          How AirSend Files moves your files, and what an S3-compatible bucket needs so uploads and downloads can go
-          straight between the browser and the bucket.
+          How AirSend Files moves your files, what an S3-compatible bucket needs so uploads and downloads can go
+          straight between the browser and the bucket, and how to bring your own Google Drive client and Telegram app.
+          Every storage uses your organization&apos;s own keys: AirSend has no shared Google or Telegram credentials.
         </p>
       </div>
 
@@ -45,9 +46,83 @@ export default function FilesStorageDocs() {
           </li>
           <li>
             <strong>Telegram:</strong> the chunks go through AirSend, which passes them on to your chat. A big file is
-            stored as several pieces and always downloads as one file.
+            stored as several pieces and always downloads as one file. That needs your own Telegram app (see below);
+            without it a Telegram storage takes files up to 50 MB.
           </li>
         </ul>
+      </section>
+
+      <section id="google-drive" className="space-y-4 scroll-mt-20">
+        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">Google Drive: your own OAuth client</h2>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          Each organization connects Google Drive with its own Google Cloud OAuth client, the way it brings its own
+          Telegram bot or S3 keys. An owner or admin sets it up once, then opens{" "}
+          <span className={code}>Files → Add storage → Google Drive</span>, which shows the same steps with the two
+          addresses to copy.
+        </p>
+        <ol className="list-decimal space-y-1 pl-6 text-neutral-600 dark:text-neutral-400">
+          <li>
+            In the Google Cloud console, create a project (or pick one) and enable the <strong>Google Drive API</strong>.
+          </li>
+          <li>
+            Set up the OAuth consent screen: audience <strong>External</strong> (or Internal for a Google Workspace
+            organization), only the <span className={code}>drive.file</span> scope, then <strong>publish</strong> it.
+            While it is in Testing, only its test users can connect and access expires after 7 days.
+          </li>
+          <li>
+            Create an OAuth client of type <strong>Web application</strong>. Add the <strong>authorized redirect
+            URI</strong> and the <strong>authorized JavaScript origin</strong> shown on the Google Drive setup page.
+          </li>
+          <li>
+            Paste the client&apos;s <strong>Client ID</strong> and <strong>Client secret</strong> on that page and press{" "}
+            <strong>Connect Google Drive</strong>, then allow access on Google&apos;s screen.
+          </li>
+        </ol>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          With <span className={code}>drive.file</span>, AirSend only sees the files it creates, all in an{" "}
+          <em>AirSend Files</em> folder of the Drive. The client secret is stored encrypted and never shown again.
+        </p>
+        <ul className="list-disc space-y-1 pl-6 text-neutral-600 dark:text-neutral-400">
+          <li>
+            <strong>Secret reset in Google Cloud:</strong> the storage shows <em>Google client invalid</em>. Paste the new
+            secret in <span className={code}>Edit storage → Replace client secret</span>.
+          </li>
+          <li>
+            <strong>Another client:</strong> <span className={code}>Edit storage → Change client: reconnect</span>. It must
+            be in the same Google Cloud project, or it can&apos;t see the files stored so far.
+          </li>
+          <li>
+            <strong>Reconnect needed:</strong> the access was revoked or has expired; an owner or admin reconnects it from
+            the storage list.
+          </li>
+        </ul>
+      </section>
+
+      <section id="telegram-app" className="space-y-4 scroll-mt-20">
+        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">Telegram: Bot API or your own app</h2>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          A Telegram storage needs a bot (from @BotFather) and the group or channel it posts to. On its own, the bot uses
+          Telegram&apos;s Bot API, which takes uploads up to 50 MB and downloads up to 20 MB: the storage list shows{" "}
+          <em>Bot API only (≤50 MB)</em>. For files up to 2000 MB, add your own Telegram app under{" "}
+          <span className={code}>Advanced</span> when connecting it, or later in <span className={code}>Edit storage</span>:
+        </p>
+        <ol className="list-decimal space-y-1 pl-6 text-neutral-600 dark:text-neutral-400">
+          <li>
+            Open{" "}
+            <a href="https://my.telegram.org/apps" target="_blank" rel="noreferrer" className="underline">
+              my.telegram.org/apps
+            </a>{" "}
+            and sign in with any Telegram account (the code arrives in the Telegram app).
+          </li>
+          <li>
+            Under <strong>API development tools</strong>, create an app (any title and short name, platform Other).
+          </li>
+          <li>
+            Copy its <strong>api_id</strong> and <strong>api_hash</strong> into <span className={code}>API ID</span> and{" "}
+            <span className={code}>API hash</span>. AirSend checks them by logging the bot in, and stores the hash
+            encrypted.
+          </li>
+        </ol>
       </section>
 
       <section id="bucket-cors" className="space-y-4 scroll-mt-20">
