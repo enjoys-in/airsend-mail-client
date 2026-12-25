@@ -25,6 +25,10 @@ export default function ImapSmtpDocs() {
           Connect your Airsend mailbox to any email client using IMAP for receiving and SMTP for sending.
           Use these settings to configure Thunderbird, Outlook, Apple Mail, or any standard email client.
         </p>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          First turn on <strong>Enable IMAP access</strong> in <strong>Settings → IMAP/SMTP</strong>: it starts off for
+          every mailbox. <strong>Enable SMTP submission</strong> is on unless you turn it off. AirSend doesn&apos;t offer POP3.
+        </p>
       </div>
 
       {/* IMAP */}
@@ -77,7 +81,7 @@ export default function ImapSmtpDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Password</TableCell>
-                  <TableCell>Your Airsend account password or app-specific password</TableCell>
+                  <TableCell>Your mailbox password (app passwords only work for calendar apps)</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -88,8 +92,8 @@ export default function ImapSmtpDocs() {
           <ShieldCheck className="h-4 w-4" />
           <AlertTitle>SSL/TLS Required</AlertTitle>
           <AlertDescription>
-            Always use port <strong>993</strong> with SSL/TLS encryption. Do not use unencrypted IMAP on port 143 —
-            your credentials and emails would be transmitted in plain text.
+            Always use port <strong>993</strong> with SSL/TLS encryption. Port 143 isn&apos;t open to mail apps, and the
+            server refuses to sign anyone in over a connection that isn&apos;t encrypted.
           </AlertDescription>
         </Alert>
       </section>
@@ -148,7 +152,7 @@ export default function ImapSmtpDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Password</TableCell>
-                  <TableCell>Your Airsend account password or app-specific password</TableCell>
+                  <TableCell>Your mailbox password (app passwords only work for calendar apps)</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -170,12 +174,12 @@ export default function ImapSmtpDocs() {
                 <TableRow>
                   <TableCell className="font-mono font-medium">587</TableCell>
                   <TableCell>STARTTLS</TableCell>
-                  <TableCell>Recommended — connection upgrades to TLS encryption</TableCell>
+                  <TableCell>Use this — the connection upgrades to TLS encryption</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-mono font-medium">465</TableCell>
                   <TableCell>SSL/TLS (implicit)</TableCell>
-                  <TableCell>Legacy — some older clients may still use this</TableCell>
+                  <TableCell>Not offered — choose 587 with STARTTLS instead</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-mono font-medium">25</TableCell>
@@ -250,15 +254,19 @@ export default function ImapSmtpDocs() {
 
           <Card className="border-neutral-200 dark:border-neutral-800">
             <CardContent className="pt-6 space-y-3">
-              <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">Gmail (Android / Web — via &quot;Check mail from other accounts&quot;)</h3>
+              <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">Gmail app (Android / iOS)</h3>
               <ol className="list-decimal list-inside space-y-2 text-neutral-600 dark:text-neutral-400 text-sm">
-                <li>In Gmail, go to <strong>Settings → Accounts and Import → Check mail from other accounts → Add a mail account</strong></li>
-                <li>Enter your Airsend email address</li>
-                <li>Select <strong>Import emails from my other account (POP3)</strong> or use IMAP on mobile</li>
-                <li>For sending: <strong>Send mail as → Add another email address</strong></li>
-                <li>SMTP server: <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mail.enjoys.in</code>, port <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">587</code>, STARTTLS</li>
-                <li>Enter your full email as username and your password</li>
+                <li>In the Gmail app, go to <strong>Settings → Add account → Other</strong> and enter your Airsend email address</li>
+                <li>Choose <strong>Personal (IMAP)</strong> as the account type</li>
+                <li>Incoming server: <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mail.enjoys.in</code>, port <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">993</code>, SSL/TLS</li>
+                <li>Outgoing server: <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mail.enjoys.in</code>, port <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">587</code>, STARTTLS</li>
+                <li>Enter your full email as username and your mailbox password</li>
               </ol>
+              <p className="text-neutral-600 dark:text-neutral-400 text-sm">
+                Gmail on the web can send as your Airsend address (<strong>Settings → Accounts and Import → Send mail as</strong>,
+                with the SMTP settings above), but its <strong>Check mail from other accounts</strong> import uses POP3, which
+                Airsend doesn&apos;t offer.
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -300,8 +308,9 @@ export default function ImapSmtpDocs() {
         <AlertDescription>
           <ul className="list-disc list-inside space-y-1 mt-1 text-sm">
             <li>Double-check that the username is your <strong>full email address</strong>, not just the part before @</li>
-            <li>Ensure your firewall or network is not blocking ports 993 or 465</li>
-            <li>If using an app-specific password, generate one from your Airsend account security settings</li>
+            <li>Ensure your firewall or network is not blocking ports 993 or 587</li>
+            <li>Check that <strong>Enable IMAP access</strong> (and <strong>Enable SMTP submission</strong> for sending) is on in Settings → IMAP/SMTP</li>
+            <li>Use your mailbox password: app passwords from Settings → Calendar only work for calendar apps (CalDAV)</li>
             <li>Verify your domain is fully verified in your Airsend workspace before connecting</li>
           </ul>
         </AlertDescription>

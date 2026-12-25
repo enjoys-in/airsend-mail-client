@@ -68,10 +68,10 @@ export const TOPICS: Record<TopicId, Topic> = {
   "mail-apps": {
     title: "⚙️ Mail apps (IMAP & SMTP)",
     lines: [
-      `1. Turn on **Enable IMAP access** and **Enable SMTP submission** in ${settings("IMAP/SMTP", "imap-smtp")}. Both start off.`,
+      `1. Turn on **Enable IMAP access** in ${settings("IMAP/SMTP", "imap-smtp")}: it starts off. **Enable SMTP submission** is on unless you turned it off.`,
       "2. Server: `mail.enjoys.in` for both.",
-      "3. IMAP: port **993** (SSL/TLS). SMTP: port **587** (STARTTLS) or **465** (SSL/TLS). Don't use port 25.",
-      "4. Username: your **full email address**, with normal password authentication.",
+      "3. IMAP: port **993** (SSL/TLS). SMTP: port **587** (STARTTLS); port 465 isn't offered. Don't use port 25. There's no POP3.",
+      "4. Username: your **full email address** and your mailbox password (normal password authentication). App passwords are only for calendar apps.",
       "",
       `Step-by-step for Outlook, Thunderbird and Apple Mail: ${link("IMAP & SMTP guide", "/docs/imap-smtp")}.`,
       "To send from an alias in a mail app, also turn on **Allow sending from configured aliases** in the same tab.",
