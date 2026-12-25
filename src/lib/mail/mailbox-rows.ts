@@ -11,6 +11,7 @@
  */
 // Relative: the unit tests run this file without the "@/" alias
 import { MailLablesType, type MailBoxListAPIResponse } from "../types/MailBoxListResponse.interface"
+import { withoutAliasFolders } from "./mailbox-aliases"
 import type { SharedMailboxFolder, SharedMailboxItem, SharedMailboxRole } from "@/store/mails"
 
 export const normEmail = (email: string | null | undefined): string => (email ?? "").trim().toLowerCase()
@@ -70,13 +71,17 @@ export function droppedIds(stored: readonly WithId[], next: readonly WithId[]): 
 
 type Typed<K extends MailLablesType> = Omit<MailBoxListAPIResponse, "type"> & { type: K }
 
-/** Stored rows → the three sidebar lists, each by id. */
+/**
+ * Stored rows → the three sidebar lists, each by id. A folder named like a system mailbox ("Trash" next to
+ * Deleted, "Junk" next to Spam) is not listed: it is that mailbox (lib/mail/mailbox-aliases). The rows stay
+ * stored as the API sent them.
+ */
 export function splitMailboxRows(rows: readonly MailBoxListAPIResponse[]): {
   mailboxes: Typed<MailLablesType.MAILBOX>[]
   folders: Typed<MailLablesType.FOLDER>[]
   labels: Typed<MailLablesType.LABEL>[]
 } {
-  const sorted = sortById(rows)
+  const sorted = withoutAliasFolders(sortById(rows))
   const of = <K extends MailLablesType>(type: K) => sorted.filter((r): r is MailBoxListAPIResponse & Typed<K> => r.type === type)
   return { mailboxes: of(MailLablesType.MAILBOX), folders: of(MailLablesType.FOLDER), labels: of(MailLablesType.LABEL) }
 }
@@ -212,7 +217,10 @@ export function sharedRowsToDrop(
   return { mailboxes, folders }
 }
 
-/** Stored rows → the list the sidebar, compose and send-as read: mailboxes in their stored order, folders by id. */
+/**
+ * Stored rows → the list the sidebar, compose and send-as read: mailboxes in their stored order, folders by id,
+ * without folders named like a system mailbox (as splitMailboxRows).
+ */
 export function toSharedItems(mailboxes: readonly SharedMailboxRow[], folders: readonly SharedMailboxFolderRow[]): SharedMailboxItem[] {
   const byMailbox = new Map<string, SharedMailboxFolderRow[]>()
   for (const f of folders) {
@@ -223,7 +231,7 @@ export function toSharedItems(mailboxes: readonly SharedMailboxRow[], folders: r
   return [...mailboxes]
     .sort((a, b) => a.position - b.position)
     .map((m) => {
-      const own = sortById(byMailbox.get(m.email) ?? []).map(
+      const own = withoutAliasFolders(sortById(byMailbox.get(m.email) ?? [])).map(
         (f): SharedMailboxFolder => ({
           id: f.id,
           email: f.email,

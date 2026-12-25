@@ -9,6 +9,8 @@ import { useState } from "react"
 
 import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { toast } from "sonner"
+import { reservedMailboxMessage } from "@/lib/mail/mailbox-aliases"
 
 type TailwindBgColor =
   | "bg-purple-500"
@@ -62,6 +64,12 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
 
 
     if (newItemName.trim()) {
+      // "Trash", "Junk", "Sent Items" … are system mailboxes, never a folder or label of their own
+      const reserved = reservedMailboxMessage(newItemName)
+      if (reserved) {
+        toast.error(reserved)
+        return
+      }
       const colors: TailwindBgColor[] = [
         "bg-purple-500",
         "bg-cyan-500",

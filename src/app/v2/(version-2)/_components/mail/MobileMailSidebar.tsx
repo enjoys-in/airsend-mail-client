@@ -42,6 +42,8 @@ import { AccountSwitcherV2 } from "./AccountSwitcher";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 import { NextMeetingCard } from "./NextMeetingCard";
+import { mailboxTitle, reservedMailboxMessage } from "@/lib/mail/mailbox-aliases";
+import { toast } from "sonner";
 
 // Well-known folder icons
 const folderIconMap: Record<string, React.ElementType> = {
@@ -113,7 +115,7 @@ export function MobileMailSidebar() {
                     key={mailbox.path}
                     href={`/v2/u/mail/${mailbox.path.toLowerCase()}`}
                     icon={Icon}
-                    label={mailbox.title}
+                    label={mailboxTitle(mailbox)}
                     selected={isActive}
                     count={hasUnread ? (mailbox.unread_count ?? 0) : (mailbox.total_count ?? 0)}
                     unread={hasUnread}
@@ -186,6 +188,8 @@ export function MobileMailSidebar() {
                       autoFocus
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && newItemName.trim()) {
+                          const reserved = reservedMailboxMessage(newItemName);
+                          if (reserved) { toast.error(reserved); return; }
                           const updated = [...(all_folders || []), {
                             title: newItemName.trim(),
                             path: newItemName.trim(),
@@ -207,6 +211,8 @@ export function MobileMailSidebar() {
                     <button
                       onClick={() => {
                         if (newItemName.trim()) {
+                          const reserved = reservedMailboxMessage(newItemName);
+                          if (reserved) { toast.error(reserved); return; }
                           const updated = [...(all_folders || []), {
                             title: newItemName.trim(),
                             path: newItemName.trim(),
@@ -301,6 +307,8 @@ export function MobileMailSidebar() {
                       autoFocus
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && newItemName.trim()) {
+                          const reserved = reservedMailboxMessage(newItemName);
+                          if (reserved) { toast.error(reserved); return; }
                           const updated = [...(all_labels || []), {
                             title: newItemName.trim(),
                             path: newItemName.trim(),
@@ -322,6 +330,8 @@ export function MobileMailSidebar() {
                     <button
                       onClick={() => {
                         if (newItemName.trim()) {
+                          const reserved = reservedMailboxMessage(newItemName);
+                          if (reserved) { toast.error(reserved); return; }
                           const updated = [...(all_labels || []), {
                             title: newItemName.trim(),
                             path: newItemName.trim(),

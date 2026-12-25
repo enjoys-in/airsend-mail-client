@@ -9,6 +9,7 @@ import { useSharedMailboxLists } from "@/hooks/use-shared-mailbox-lists"
 import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
 import Badge from "@/components/common/badges"
+import { mailboxTitle } from "@/lib/mail/mailbox-aliases"
 
 const ROLE_BADGE: Record<SharedMailboxRole, string> = {
     read: "Read",
@@ -171,7 +172,7 @@ export function SharedMailboxesSection() {
                                                 >
                                                     <span className="flex items-center gap-2 min-w-0">
                                                         <FolderIcon path={folderLower} />
-                                                        <span className="truncate">{folder.title}</span>
+                                                        <span className="truncate">{mailboxTitle(folder)}</span>
                                                     </span>
                                                     {folder.unread_count > 0 && (
                                                         <Badge text={String(folder.unread_count)} className="text-[10px]" />

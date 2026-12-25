@@ -1,8 +1,10 @@
 import { Archive, CalendarClock, Clock, File, Inbox, Send, Trash, Folder, Mailbox } from "lucide-react";
+import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 
 export const MailBoxIcon = ({name}:{name: string}) => {
     let Icon = Folder
-    name = name.toLocaleLowerCase()
+    // Any name of a system mailbox ("Junk Email", "Deleted Items") draws that mailbox's icon
+    name = canonicalSystemPath(name) ?? name.toLocaleLowerCase()
     switch (name) {
         case "inbox":
             Icon = Inbox

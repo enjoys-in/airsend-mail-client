@@ -12,6 +12,7 @@ import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 import { useMailStore } from "@/store/mails";
 import { sentenceCase } from "change-case";
 import { MailBoxIcon } from "./MailboxIcons";
+import { systemMailboxLabel } from "@/lib/mail/mailbox-aliases";
 
 import { API } from "@/lib/api/handler";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
@@ -70,7 +71,7 @@ export function ListFolders() {
                             key={folder?.title}
                             href={`/v2/u/mail/${path}`}
                             icon={folder?.path}
-                            label={sentenceCase(folder?.title)}
+                            label={systemMailboxLabel(folder?.path) ?? sentenceCase(folder?.title)}
                             selected={isSelected}
                             count={hasUnread ? folder.unread_count : folder?.total_count}
                             unread={hasUnread}
