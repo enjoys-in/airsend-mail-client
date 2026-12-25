@@ -65,7 +65,7 @@ import {
   type ServerDMMessage,
   type ServerMessage,
 } from "./api";
-import { uploadWorkspaceFile, deleteWorkspaceFile, filesErrorMessage } from "./files-api";
+import { uploadWorkspaceFile, deleteWorkspaceFile, filesErrorMessage, setWorkspaceFilesAccount } from "./files-api";
 import { forgetUploadKey, keyForUpload, uploadFingerprint } from "@/lib/upload/idempotent-upload";
 import { categoryFor, fileKind } from "./file-utils";
 import { toast } from "sonner";
@@ -1960,4 +1960,10 @@ export const useChatStore: UseBoundStore<StoreApi<ChatStore>> = create<ChatStore
     get().notifications.filter((n) => !n.isRead).length,
 
   };
+});
+
+// Local copies of opened files are scoped to the signed-in account (files-api.ts).
+setWorkspaceFilesAccount(useChatStore.getState().currentUserId);
+useChatStore.subscribe((s, prev) => {
+  if (s.currentUserId !== prev.currentUserId) setWorkspaceFilesAccount(s.currentUserId);
 });

@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { wipeMailBodies } from "@/db/mail-body-cache";
 import { clearWipePending, deleteUserDatabases, markWipePending } from "@/db/wipe-pending";
 import { clearQueryCache } from "@/lib/cache/query-cache";
+import { clearBlobCache } from "@/lib/blob-cache";
 import { clearPlaintextCache } from "./load-raw-mail";
 import { dropAllMailboxKeys } from "./mail-keys";
 
@@ -33,6 +34,8 @@ export async function wipeLocalMailData(): Promise<void> {
     wipeMailBodies(),
     db.delete({ disableAutoOpen: false }),
     clearQueryCache(),
+    // Recently opened files: their bytes (Cache Storage) and index
+    clearBlobCache(),
     // The workspace, tasks and files databases (and the API cache file itself)
     deleteUserDatabases(["airsend", "airsend-mailbody"]).then((ok) => {
       if (!ok) throw new Error("some databases were not deleted");

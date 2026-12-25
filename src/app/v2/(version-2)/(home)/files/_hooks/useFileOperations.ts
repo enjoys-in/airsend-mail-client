@@ -14,6 +14,8 @@ import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_uti
 import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
 import { toast } from "sonner";
 import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { filesCacheScope } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
 import {
@@ -99,6 +101,7 @@ export function useDeleteFile() {
 					}),
 				"Failed to delete file"
 			);
+			void dropCachedBlob(filesBlobScope(providerId, accountId), fileId); // the local copy of a deleted file goes too
 			return await response.json();
 		},
 		// Optimistic: the file leaves every loaded folder list of this storage account (and their stored copies) at once.
@@ -247,20 +250,58 @@ export function useUploadFile() {
 // DO NOT REMOVE: this will be needed for future features
 export function useUploadFolder() {}
 
+/**
+ * Where local copies of Files downloads live (lib/blob-cache): the account and organization the files backend confirmed
+ * (session.ts) plus the storage account, since file ids are only unique within one. Empty (no cache) until all are known.
+ */
+function filesBlobScope(providerId: string | null | undefined, accountId: string | null | undefined): string {
+	const scope = filesCacheScope();
+	if (!scope || !providerId || !accountId) return "";
+	return `files:${scope.email.toLowerCase()}:${scope.orgId}:${providerId}:${accountId}`;
+}
+
+function saveBlobAs(blob: Blob, filename: string) {
+	const url = window.URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	window.URL.revokeObjectURL(url);
+	document.body.removeChild(a);
+}
+
 export function useDownloadFile() {
-	const { clientPromise } = useAccountProvider();
+	const { clientPromise, providerId, accountId } = useAccountProvider();
 	return useMutation({
 		mutationFn: async ({
 			fileId,
 			exportMimeType,
 			fileName,
+			version,
 			onProgress,
 		}: {
 			fileId: string;
 			exportMimeType?: string;
 			fileName?: string;
+			/** The file's modifiedTime (or etag): a local copy of another version is not used. */
+			version?: string;
 			onProgress?: (progress: number) => void;
 		}) => {
+			// Opened before on this device: the local copy, at once (an export is its own copy).
+			const blobScope = filesBlobScope(providerId, accountId);
+			const cacheId = exportMimeType ? `${fileId}@${exportMimeType}` : fileId;
+			const local = blobScope ? await getCachedBlob(blobScope, cacheId, version) : null;
+			if (local) {
+				const filename = fileName || local.name || "download";
+				saveBlobAs(local.blob, filename);
+				onProgress?.(100);
+				return { success: true, filename };
+			}
+			const keep = (blob: Blob, filename: string) => {
+				if (blobScope) void putCachedBlob(blobScope, cacheId, blob, { name: filename, version });
+			};
+
 			const BASE_FILE_CLIENT = await getBaseFileClient(clientPromise);
 			const response = await handleUnauthorizedError(
 				() =>
@@ -313,26 +354,14 @@ export function useDownloadFile() {
 				}
 
 				// Combine chunks into blob
-				const blob = new Blob(chunks);
-				const url = window.URL.createObjectURL(blob);
-				const a = document.createElement("a");
-				a.href = url;
-				a.download = filename;
-				document.body.appendChild(a);
-				a.click();
-				window.URL.revokeObjectURL(url);
-				document.body.removeChild(a);
+				const blob = new Blob(chunks, { type: response.headers.get("Content-Type") ?? undefined });
+				saveBlobAs(blob, filename);
+				keep(blob, filename);
 			} else {
 				// Fallback for responses without progress tracking
 				const blob = await response.blob();
-				const url = window.URL.createObjectURL(blob);
-				const a = document.createElement("a");
-				a.href = url;
-				a.download = filename;
-				document.body.appendChild(a);
-				a.click();
-				window.URL.revokeObjectURL(url);
-				document.body.removeChild(a);
+				saveBlobAs(blob, filename);
+				keep(blob, filename);
 			}
 
 			return { success: true, filename };

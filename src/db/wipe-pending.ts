@@ -12,6 +12,7 @@
  * Keys and decrypted mails live in memory only, so a new page starts without them anyway.
  */
 import { removeSqliteBodyFiles } from "./mail-body/opfs-files"
+import { BLOB_CACHE_NAME } from "../lib/blob-cache/names"
 
 export const WIPE_PENDING_KEY = "airsend:wipe-pending"
 /** The `airsend` mail database, the `airsend-mailbody` ciphertext cache and the API cache. */
@@ -80,10 +81,24 @@ export async function deleteUserDatabases(skip: readonly string[] = []): Promise
   return (await Promise.all(names.map(deleteDatabase))).every(Boolean)
 }
 
-/** Also the mail bodies' SQLite files (OPFS), which are not an IndexedDB database. */
+/** Cache Storage caches holding user data: the bytes of recently opened files (lib/blob-cache). */
+export const USER_CACHES = [BLOB_CACHE_NAME] as const
+
+/** Delete the user data kept in Cache Storage; true when it is gone (or there is no Cache API). */
+export async function deleteUserCaches(): Promise<boolean> {
+  if (typeof caches === "undefined") return true
+  try {
+    await Promise.all(USER_CACHES.map((name) => caches.delete(name)))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Also the mail bodies' SQLite files (OPFS) and the cached file bytes (Cache Storage), which are not IndexedDB. */
 export async function deleteUserData(skip: readonly string[] = []): Promise<boolean> {
-  const [dbs, files] = await Promise.all([deleteUserDatabases(skip), removeSqliteBodyFiles()])
-  return dbs && files
+  const [dbs, files, cached] = await Promise.all([deleteUserDatabases(skip), removeSqliteBodyFiles(), deleteUserCaches()])
+  return dbs && files && cached
 }
 
 function resumePendingWipe(): Promise<void> {

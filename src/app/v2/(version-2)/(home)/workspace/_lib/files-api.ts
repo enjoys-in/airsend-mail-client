@@ -18,6 +18,7 @@ import {
   runIdempotentUpload,
   type UploadFailureKind,
 } from "@/lib/upload/idempotent-upload"
+import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache"
 
 /** The files backend, from the runtime config the root layout injects (server env `FILES_API_URL`). */
 export function getFilesApiUrl(): string {
@@ -370,10 +371,39 @@ export async function getWorkspaceFileMeta(fileId: string): Promise<WorkspaceFil
   return normalizeMeta(await filesJson<any>(`/api/workspace/files/${encodeURIComponent(fileId)}`))
 }
 
-/** The raw bytes of a workspace file (used for downloads and image previews). */
+// ── Local copies of opened files ──
+//
+// Workspace file ids never change bytes (a chat attachment's id is its message id), so a copy kept on this device
+// (lib/blob-cache, scoped to the signed-in account) serves later opens and previews at once. Deleting the file or its
+// message drops the copy, and so does a 404.
+
+let filesAccount = ""
+
+/** The signed-in account, which scopes the local copies (the chat store keeps it current). */
+export function setWorkspaceFilesAccount(email: string | null | undefined) {
+  filesAccount = (email ?? "").trim().toLowerCase()
+}
+
+const blobScope = () => (filesAccount ? `ws:${filesAccount}` : "")
+
+/** Forget the local copy of a workspace file (its message or the file was deleted). */
+export function dropLocalWorkspaceFile(fileId: string): Promise<void> {
+  return dropCachedBlob(blobScope(), fileId)
+}
+
+/** The raw bytes of a workspace file (used for downloads and image previews); from the local copy when there is one. */
 export async function fetchWorkspaceFileBlob(fileId: string): Promise<{ blob: Blob; filename?: string }> {
   if (!FILE_ID.test(fileId)) throw new FilesApiError("Invalid file id", 400)
-  const res = await filesFetch(`/api/workspace/files/${encodeURIComponent(fileId)}/download`)
+  const scope = blobScope()
+  const local = scope ? await getCachedBlob(scope, fileId) : null
+  if (local) return { blob: local.blob, filename: local.name }
+  let res: Response
+  try {
+    res = await filesFetch(`/api/workspace/files/${encodeURIComponent(fileId)}/download`)
+  } catch (err) {
+    if (err instanceof FilesApiError && err.status === 404) void dropCachedBlob(scope, fileId)
+    throw err
+  }
   const disposition = res.headers.get("content-disposition") ?? ""
   const star = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
   const plain = /filename="?([^";]+)"?/i.exec(disposition)
@@ -383,7 +413,9 @@ export async function fetchWorkspaceFileBlob(fileId: string): Promise<{ blob: Bl
   } catch {
     filename = plain?.[1]
   }
-  return { blob: await res.blob(), filename }
+  const blob = await res.blob()
+  if (scope) void putCachedBlob(scope, fileId, blob, { name: filename, mime: blob.type })
+  return { blob, filename }
 }
 
 /** Saves a workspace file to disk. Errors are thrown so the caller can toast them. */
@@ -406,6 +438,7 @@ export function saveBlob(blob: Blob, filename: string) {
 /** Removes the stored bytes of a workspace file (best effort; the workspace record is deleted separately). */
 export async function deleteWorkspaceFile(fileId: string): Promise<void> {
   if (!FILE_ID.test(fileId)) return
+  void dropLocalWorkspaceFile(fileId)
   await filesFetch(`/api/workspace/files/${encodeURIComponent(fileId)}`, { method: "DELETE" })
 }
 
