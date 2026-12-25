@@ -20,12 +20,15 @@ import useGetAssignedTasks from "../../../../_hooks/queries/task/use-get-assigne
 import { useLocalDay } from "../../../../_hooks/use-local-day";
 import { useWorkspacePermission } from "../../../../_hooks/use-workspace-permission";
 import { formatDate } from "../../../../_lib/format";
+import { useAuth } from "../../../../_components/providers/auth-provider/hooks/use-auth";
 
 
 export default function RouteComponent() {
   const { t } = useTranslation();
   const day = useLocalDay();
   const { workspaceId } = useParams();
+  const { user } = useAuth();
+  const fullName = user?.name?.trim();
   const {
     data: assigned,
     isLoading,
@@ -64,6 +67,7 @@ export default function RouteComponent() {
                 </p>
                 <h1 className="font-semibold text-3xl text-foreground tracking-tight">
                   {greetings[getDayPart()]}
+                  {fullName ? `, ${fullName}` : ""}
                 </h1>
               </div>
               {canCreateTasks() && (
