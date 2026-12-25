@@ -70,7 +70,7 @@ export default function DragNDropUploader({ children }: { children: React.ReactN
 		<div
 			{...getRootProps({
 				className: cn(
-					"flex h-full items-start justify-center rounded-2xl transition-all",
+					"relative flex min-h-0 flex-1 items-start justify-center rounded-2xl transition-all",
 					isDragActive && "border-2 border-dashed border-primary/60 bg-primary/5"
 				),
 			})}
