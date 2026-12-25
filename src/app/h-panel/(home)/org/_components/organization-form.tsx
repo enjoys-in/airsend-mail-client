@@ -143,10 +143,15 @@ export function OrganizationForm({ mode, initialData }: OrganizationFormProps) {
             }
             setLogoPreview(uploadedUrl)
             form.setValue("logo_url", uploadedUrl, { shouldValidate: true, shouldDirty: true })
-            toast({
-                title: "Logo uploaded",
-                description: "Organization logo uploaded to server.",
-            })
+            if (mode === "edit" && initialData?.id) {
+                // The upload only stores the file; save it on the organization now, so it is kept even without "Save".
+                const { data: saved } = await API.updateOrganization(initialData.id, { logo_url: uploadedUrl })
+                if (saved?.success === false) throw new Error(saved.message || "Could not save the logo")
+                form.resetField("logo_url", { defaultValue: uploadedUrl })
+                toast({ title: "Logo saved", description: "The organization's logo was updated." })
+            } else {
+                toast({ title: "Logo ready", description: "It is saved when you create the organization." })
+            }
         } catch (err: any) {
             toast({
                 title: "Upload failed",
