@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useMatchRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { HardDrive, Menu, Users } from "lucide-react";
+import { Clock, HardDrive, ImageIcon, Menu, Star, Trash2, Users } from "lucide-react";
+import { useTrash } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
+import type { DriveView } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -31,13 +33,30 @@ import { NewSidebarButton } from "@/app/v2/(version-2)/(home)/files/_components/
  * Files page. `onNavigate` closes the mobile sheet after a choice.
  */
 export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-	const search = useSearch({ strict: false }) as { folderId?: string };
+	const search = useSearch({ strict: false }) as { folderId?: string; view?: string };
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
 	const { providerId, accountId } = useAccountProvider();
 
 	const providerSlug = providerId ? providerToSlug(providerId as DriveProvider) : undefined;
 	const onDrive = !!matchRoute({ to: "/dashboard/$providerSlug/$accountId" });
+	// Trash only where the files service keeps one (an older one deletes at once).
+	const trash = useTrash(!!providerId && !!accountId);
+
+	const openView = (view: DriveView) => {
+		if (providerSlug && accountId) {
+			navigate({ to: "/dashboard/$providerSlug/$accountId", params: { providerSlug, accountId }, search: { view } });
+		} else {
+			navigate({ to: "/dashboard" });
+		}
+		onNavigate?.();
+	};
+	const viewRow = (view: DriveView, label: string, icon: ReactNode) => (
+		<SidebarRow key={view} active={onDrive && search.view === view} onClick={() => openView(view)}>
+			{icon}
+			<span className="truncate">{label}</span>
+		</SidebarRow>
+	);
 
 	const openRoot = () => {
 		if (providerSlug && accountId) {
@@ -61,10 +80,13 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 					</div>
 				)}
 				<nav className="flex flex-col gap-0.5 px-2" aria-label="Files">
-					<SidebarRow active={onDrive && !search.folderId} onClick={openRoot}>
+					<SidebarRow active={onDrive && !search.folderId && !search.view} onClick={openRoot}>
 						<HardDrive className="size-4 shrink-0" />
 						<span className="truncate">My files</span>
 					</SidebarRow>
+					{viewRow("recent", "Recent", <Clock className="size-4 shrink-0" />)}
+					{viewRow("starred", "Starred", <Star className="size-4 shrink-0" />)}
+					{viewRow("photos", "Photos & videos", <ImageIcon className="size-4 shrink-0" />)}
 					<SidebarRow
 						active={!!matchRoute({ to: "/shared" })}
 						onClick={() => {
@@ -75,6 +97,7 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 						<Users className="size-4 shrink-0" />
 						<span className="truncate">Shared with me</span>
 					</SidebarRow>
+					{trash.supported && trash.data !== undefined && viewRow("trash", "Trash", <Trash2 className="size-4 shrink-0" />)}
 				</nav>
 				<div className="mx-4 my-1">
 					<Separator className="bg-border/30" />

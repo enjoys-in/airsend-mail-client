@@ -10,6 +10,7 @@ import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useBulkActions } from "@/app/v2/(version-2)/(home)/files/_hooks/useBulkActions";
 import { isFolderItem } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
 import { MoveToDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/move-to-dialog";
+import { useTrashSupported } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
 import {
 	FilesDialog,
 	FilesDialogBody,
@@ -152,6 +153,7 @@ const itemsLabel = (n: number) => (n === 1 ? "1 item" : `${n} items`);
 
 function BulkDeleteDialog({ open, onClose, files, onDone }: { open: boolean; onClose: () => void; files: File[]; onDone: () => void }) {
 	const { bulkDelete } = useBulkActions();
+	const trash = useTrashSupported();
 	const [progress, setProgress] = useState<number | null>(null);
 	const folders = files.filter(isFolderItem).length;
 
@@ -161,7 +163,7 @@ function BulkDeleteDialog({ open, onClose, files, onDone }: { open: boolean; onC
 		try {
 			const result = await bulkDelete(items, done => setProgress(done));
 			for (const warning of new Set(result.warnings)) toast.warning(warning);
-			if (result.done > 0) toast.success(`${itemsLabel(result.done)} deleted`);
+			if (result.done > 0) toast.success(trash ? `${itemsLabel(result.done)} moved to the trash` : `${itemsLabel(result.done)} deleted`);
 			if (result.failed > 0) toast.error(`${itemsLabel(result.failed)} could not be deleted`);
 			onDone();
 			onClose();
@@ -174,11 +176,23 @@ function BulkDeleteDialog({ open, onClose, files, onDone }: { open: boolean; onC
 	return (
 		<FilesDialog open={open} onOpenChange={o => !o && !busy && onClose()}>
 			<FilesDialogContent size="md">
-				<FilesDialogHeader icon={<Trash2 className="text-destructive" />} title={`Delete ${itemsLabel(files.length)}`} />
+				<FilesDialogHeader
+					icon={<Trash2 className="text-destructive" />}
+					title={trash ? `Move ${itemsLabel(files.length)} to the trash` : `Delete ${itemsLabel(files.length)}`}
+				/>
 				<FilesDialogBody className="space-y-3">
 					<DialogDescription className="text-sm">
-						Are you sure you want to delete {itemsLabel(files.length)}? This action cannot be undone.
-						{folders > 0 && " All files and subfolders inside the selected folders will also be deleted."}
+						{trash ? (
+							<>
+								{itemsLabel(files.length)} go to the trash{folders > 0 && ", folders with everything in them"}. They can be
+								restored from there for 30 days.
+							</>
+						) : (
+							<>
+								Are you sure you want to delete {itemsLabel(files.length)}? This action cannot be undone.
+								{folders > 0 && " All files and subfolders inside the selected folders will also be deleted."}
+							</>
+						)}
 					</DialogDescription>
 					<ul className="max-h-32 space-y-0.5 overflow-y-auto text-xs text-muted-foreground">
 						{files.slice(0, 8).map(f => (
@@ -192,7 +206,7 @@ function BulkDeleteDialog({ open, onClose, files, onDone }: { open: boolean; onC
 						<div className="space-y-1" role="status">
 							<Progress value={(progress / Math.max(1, files.length)) * 100} className="h-1.5" />
 							<p className="text-xs text-muted-foreground">
-								Deleting {Math.min(progress + 1, files.length)} of {files.length}…
+								{trash ? "Moving" : "Deleting"} {Math.min(progress + 1, files.length)} of {files.length}…
 							</p>
 						</div>
 					)}
@@ -202,7 +216,7 @@ function BulkDeleteDialog({ open, onClose, files, onDone }: { open: boolean; onC
 						Cancel
 					</Button>
 					<Button variant="destructive" onClick={() => void run()} disabled={busy || files.length === 0}>
-						{busy ? "Deleting…" : "Delete"}
+						{busy ? (trash ? "Moving…" : "Deleting…") : trash ? "Move to trash" : "Delete"}
 					</Button>
 				</FilesDialogFooter>
 			</FilesDialogContent>

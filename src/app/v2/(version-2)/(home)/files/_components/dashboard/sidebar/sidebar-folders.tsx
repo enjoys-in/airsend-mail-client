@@ -1,4 +1,5 @@
-import { FileText, Folder, PinOff, Star } from "lucide-react";
+import { FileText, Folder, Star, StarOff } from "lucide-react";
+import { folderSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
 import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { usePinnedFiles, useUnpinFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveOps";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -15,7 +16,7 @@ function getFileIcon(type: string) {
 	}
 }
 
-/** Pinned files and folders. Works on every Files page (the drive, Settings, Configure). */
+/** Starred files and folders (the pins API). Works on every Files page (the drive, Settings, Configure). */
 export default function SidebarPinnedFiles({ onNavigate }: { onNavigate?: () => void }) {
 	const searchParams = useSearch({ strict: false }) as { folderId?: string };
 	const navigate = useNavigate();
@@ -26,25 +27,23 @@ export default function SidebarPinnedFiles({ onNavigate }: { onNavigate?: () => 
 		unpinFile.mutate(id);
 	};
 
+	// A folder opens; a file opens in the viewer, over the Starred list.
 	const handleNavigate = (file: PinnedFile) => {
-		if (file.type === "folder") {
-			navigate({
-				to: "/dashboard/$providerSlug/$accountId",
-				params: {
-					providerSlug: providerToSlug(file.provider as DriveProvider),
-					accountId: file.accountId,
-				},
-				search: { ...searchParams, folderId: file.fileId },
-			});
-			onNavigate?.();
-		}
-		// If not a folder, we don't navigate
+		navigate({
+			to: "/dashboard/$providerSlug/$accountId",
+			params: {
+				providerSlug: providerToSlug(file.provider as DriveProvider),
+				accountId: file.accountId,
+			},
+			search: file.type === "folder" ? folderSearch(file.fileId) : { view: "starred", id: file.fileId },
+		});
+		onNavigate?.();
 	};
 
 	return (
-		<SidebarSection icon={<Star />} title="Favorites">
+		<SidebarSection icon={<Star />} title="Starred">
 			{error ? (
-				<SidebarEmpty>Your Favorites seem empty.</SidebarEmpty>
+				<SidebarEmpty>Nothing starred yet.</SidebarEmpty>
 			) : isLoading ? (
 				<SidebarSkeletonRows />
 			) : pinnedFiles && pinnedFiles.length > 0 ? (
@@ -64,7 +63,7 @@ export default function SidebarPinnedFiles({ onNavigate }: { onNavigate?: () => 
 								</button>
 								<button
 									type="button"
-									title="Unpin"
+									title="Remove from Starred"
 									className="rounded p-1 text-muted-foreground/50 opacity-0 transition-opacity duration-150 hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
 									onClick={e => {
 										e.preventDefault();
@@ -72,15 +71,15 @@ export default function SidebarPinnedFiles({ onNavigate }: { onNavigate?: () => 
 										handleUnpin(file.id);
 									}}
 								>
-									<PinOff className="size-3" />
-									<span className="sr-only">Unpin {file.name}</span>
+									<StarOff className="size-3" />
+									<span className="sr-only">Remove {file.name} from Starred</span>
 								</button>
 							</div>
 						);
 					}}
 				/>
 			) : (
-				<SidebarEmpty>Pin a file or folder to keep it here.</SidebarEmpty>
+				<SidebarEmpty>Star a file or folder to keep it here.</SidebarEmpty>
 			)}
 		</SidebarSection>
 	);

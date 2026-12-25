@@ -5,11 +5,13 @@ import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_component
 import { RenameFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/rename-file-dialog";
 import { DeleteFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/delete-file-dialog";
 import { ShareFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/share-file-dialog";
-import { FileDetailsDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/file-details-dialog";
+import { FileDetailsPanel } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/file-details-panel";
 import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { folderSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
+import { useTrashActions, useTrashSupported } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
 
 // Every action on one file or folder, shared by the "⋮" dropdown (file-actions.tsx) and the right-click menu
 // (file-context-menu.tsx). Render `dialogs` once next to whichever menu uses it.
@@ -30,6 +32,8 @@ export function useFileItemActions(file: File) {
 	const { mutate: unpinFile } = useUnpinFile();
 	const { data: pins } = usePinnedFiles();
 	const downloads = useDownloadContext();
+	const trashOn = useTrashSupported();
+	const { restore } = useTrashActions();
 	const [dialog, setDialog] = useState<DialogName | null>(null);
 
 	const pin = pins?.find(p => p.fileId === file.id && p.accountId === accountId);
@@ -52,25 +56,27 @@ export function useFileItemActions(file: File) {
 		);
 	};
 
+	/** A folder opens (leaving a view such as Recent or a search); a file opens in the viewer (?id=). */
 	const open = () => {
-		if (isFolder) return void navigate({ search: { ...search, folderId: file.id } });
-		if (file.webViewLink) return void window.open(file.webViewLink, "_blank");
-		download();
+		if (isFolder) return void navigate({ search: { ...folderSearch(file.id), type: search.type } });
+		void navigate({ search: { ...search, id: file.id } });
 	};
 
 	const togglePin = () => {
-		if (pin) return unpinFile(pin.id, { onSuccess: () => toast.success("Unpinned") });
+		if (pin) return unpinFile(pin.id, { onSuccess: () => toast.success("Removed from Starred") });
 		if (!providerId) return;
 		pinFile(
 			{ fileId: file.id, name: file.name, type: isFolder ? "folder" : "file", mimeType: file.mimeType, provider: providerId },
-			{ onSuccess: () => toast.success("Pinned"), onError: e => toast.error(e.message) }
+			{ onSuccess: () => toast.success("Added to Starred"), onError: e => toast.error(e.message) }
 		);
 	};
 
 	/** The provider's own link when it has one, else a link to this item inside the app. */
 	const copyLink = () => {
 		const url = new URL(window.location.href);
-		url.searchParams.set("folderId", isFolder ? file.id : (search.folderId ?? "root"));
+		// The link opens the item's own folder (a view such as Recent is not part of it).
+		for (const key of ["view", "q", "stype", "mod"]) url.searchParams.delete(key);
+		url.searchParams.set("folderId", isFolder ? file.id : ((search.view ? file.parentId : search.folderId) || "root"));
 		if (!isFolder) url.searchParams.set("id", file.id);
 		navigator.clipboard.writeText(file.webViewLink || url.toString()).then(
 			() => toast.success("Link copied"),
@@ -88,8 +94,10 @@ export function useFileItemActions(file: File) {
 				onDelete={async () => {
 					// Telegram may keep the file's messages (no "Delete messages" right, older than 48 h): say so.
 					const result = await deleteFile({ fileId: file.id });
-					return { warning: result?.leftBehind?.message };
+					return { warning: result?.leftBehind?.message, trashedId: result?.trashed?.id };
 				}}
+				trash={trashOn}
+				onUndo={trashedId => restore.mutate({ id: trashedId, name: file.name })}
 				fileName={file.name}
 				fileType={kind}
 			/>
@@ -100,14 +108,16 @@ export function useFileItemActions(file: File) {
 				currentName={file.name}
 				fileType={kind}
 			/>
-			{dialog === "share" && <ShareFileDialog isOpen onClose={close} fileId={file.id} fileName={file.name} />}
-			<FileDetailsDialog isOpen={dialog === "details"} onClose={close} file={file} isFolder={isFolder} />
+			{dialog === "share" && <ShareFileDialog isOpen onClose={close} fileId={file.id} fileName={file.name} isFolder={isFolder} />}
+			<FileDetailsPanel isOpen={dialog === "details"} onClose={close} file={file} isFolder={isFolder} />
 		</>
 	);
 
 	return {
 		isFolder,
 		isPinned: !!pin,
+		/** Delete moves to the trash here. */
+		trash: trashOn,
 		open,
 		download,
 		togglePin,

@@ -30,6 +30,8 @@ export interface DeleteFileResult {
 	success?: boolean;
 	message?: string;
 	leftBehind?: { message?: string; chatId?: string | number; messageIds?: number[]; reason?: string };
+	/** A newer service moves the item to the trash: its trash entry (restore it with `trashed.id`). */
+	trashed?: { id: string; name?: string; purgeAt?: string };
 }
 
 /** The service refused the delete with its own message (e.g. 502 "Telegram can't be reached, try again"). */
@@ -57,10 +59,16 @@ const MAX_LIST_PAGES = 100;
  * A folder's files: the last known list from IndexedDB shows at once and the fresh one replaces it. Fetched only when
  * the folder opens and on Refresh (uploads, renames, deletes and moves refetch it too).
  */
-export function useGetFiles({ parentId, pageSize, pageToken, returnedValues }: GetFilesSchema) {
+export function useGetFiles({
+	parentId,
+	pageSize,
+	pageToken,
+	returnedValues,
+	enabled = true,
+}: GetFilesSchema & { enabled?: boolean }) {
 	const { clientPromise, providerId, accountId } = useAccountProvider();
 	const queryKey = ["files", providerId, accountId, parentId];
-	usePersistedQuery(queryKey, { ns: "files:list", parts: [providerId, accountId, parentId] }, !!providerId && !!accountId);
+	usePersistedQuery(queryKey, { ns: "files:list", parts: [providerId, accountId, parentId] }, enabled && !!providerId && !!accountId);
 
 	return useQuery({
 		queryKey,
@@ -88,7 +96,7 @@ export function useGetFiles({ parentId, pageSize, pageToken, returnedValues }: G
 			}
 			return files;
 		},
-		enabled: !!providerId && !!accountId,
+		enabled: enabled && !!providerId && !!accountId,
 		retry: 2,
 		// Fetched when a folder opens (going back to one within 30 s reuses it) and on Refresh; no polling.
 		staleTime: 30_000,

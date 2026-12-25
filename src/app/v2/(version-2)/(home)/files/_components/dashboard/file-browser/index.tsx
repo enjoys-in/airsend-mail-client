@@ -47,6 +47,8 @@ import { FileSelectionProvider, SelectableIcon, SelectionBar, useFileSelection }
 import { useZipDownload } from "@/app/v2/(version-2)/(home)/files/_hooks/useZipDownload";
 import { matchesGroup, sortFiles, type SortBy } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
 import { useListPrefs } from "@/app/v2/(version-2)/(home)/files/_lib/list-prefs";
+import { isFolderItem } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
+import { FileViewer } from "@/app/v2/(version-2)/(home)/files/_components/viewer/file-viewer";
 import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
 import { format } from "date-fns";
 
@@ -84,6 +86,18 @@ interface FileTableProps {
 	error: Error | null;
 	/** The files service can't be reached, but the folder's saved list is on screen. */
 	offline?: boolean;
+	/** A list that is not one folder (Recent, Starred, search results): no uploads or New here. */
+	list?: ListMode;
+}
+
+export interface ListMode {
+	/** Tells this list's selection apart from the others'. */
+	key: string;
+	empty: React.ReactNode;
+	/** The toolbar's left side instead of the count. */
+	label?: React.ReactNode;
+	/** Keep the given order (Recent: newest first) instead of the remembered sort. */
+	keepOrder?: boolean;
 }
 
 const columnHelper = createColumnHelper<File>();
@@ -91,7 +105,7 @@ const columnHelper = createColumnHelper<File>();
 const SORT_HEADER =
 	"h-8 w-full justify-start gap-1 px-0 text-left text-xs font-medium text-muted-foreground hover:bg-transparent hover:text-foreground";
 
-export function FileTable({ files, isLoading, refetch, error, offline = false }: FileTableProps) {
+export function FileTable({ files, isLoading, refetch, error, offline = false, list }: FileTableProps) {
 	const { tags } = useTags(files[0]?.parentId);
 	const searchParams = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
 	const [mode, setMode] = useFileViewMode();
@@ -119,8 +133,11 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 	const [prefs, setPrefs] = useListPrefs();
 	const typeFilter = searchParams.type ?? prefs.type;
 	const visibleFiles = useMemo(
-		() => sortFiles(safeFiles.filter(file => matchesGroup(file, typeFilter || undefined)), prefs.sort),
-		[safeFiles, typeFilter, prefs.sort]
+		() => {
+			const shown = safeFiles.filter(file => matchesGroup(file, typeFilter || undefined));
+			return list?.keepOrder ? shown : sortFiles(shown, prefs.sort);
+		},
+		[safeFiles, typeFilter, prefs.sort, list?.keepOrder]
 	);
 	const setTypeFilter = (type: string) => {
 		setPrefs({ type });
@@ -264,6 +281,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 
 	const rows = table.getRowModel().rows;
 	const ordered = useMemo(() => rows.map(r => r.original), [rows]);
+	const viewable = useMemo(() => ordered.filter(f => !isFolderItem(f)), [ordered]);
 	// The open folder, for "Download folder as ZIP" and the name of a ZIP of several items.
 	const folderId = searchParams.folderId ?? "root";
 	const { data: crumbs } = useBreadcrumbPath(searchParams.folderId || "");
@@ -273,7 +291,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 
 	return (
 		<DownloadProvider>
-			<ZipSelectionProvider rows={ordered} folderId={searchParams.folderId ?? "root"} where={folderName}>
+			<ZipSelectionProvider rows={ordered} folderId={list?.key ?? searchParams.folderId ?? "root"} where={folderName}>
 				<div className="relative flex h-full w-full flex-col justify-start">
 					<ToolbarOrSelection>
 						<FileToolbar
@@ -283,7 +301,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 							refreshing={refreshing}
 							onSharedWithMe={() => navigate({ to: "/shared" })}
 							sort={prefs.sort}
-							onSort={sort => setPrefs({ sort })}
+							onSort={list?.keepOrder ? undefined : sort => setPrefs({ sort })}
 							typeFilter={typeFilter}
 							onTypeFilter={setTypeFilter}
 						>
@@ -299,6 +317,8 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 								!isLoading &&
 								!error && (
 									<span className="truncate">
+										{list?.label}
+										{list?.label ? " · " : ""}
 										{rows.length} {rows.length === 1 ? "item" : "items"}
 									</span>
 								)
@@ -313,15 +333,16 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 							{...(isServiceUnavailable(error) ? {} : { message: "We couldn't load this folder. Please try again." })}
 						/>
 					) : (
-						<DragNDropUploader>
+						<MaybeUploader enabled={!list}>
 							<FolderContextMenu
 								refresh={() => void refresh()}
-								folder={rows.length > 0 ? currentFolder : undefined}
+								folder={rows.length > 0 && !list ? currentFolder : undefined}
+								newEntries={!list}
 							>
 								{/* h-0 is required to make the view scrollable */}
 								<div className="h-0 min-h-full w-full overflow-auto pb-5">
 									{isLoading && <FileListSkeleton />}
-									{!isLoading && rows.length === 0 && <EmptyFolder filtered={!!typeFilter} onClearFilter={() => setTypeFilter("")} />}
+									{!isLoading && rows.length === 0 && (list && !typeFilter ? list.empty : <EmptyFolder filtered={!!typeFilter} onClearFilter={() => setTypeFilter("")} />)}
 									{mode === "grid" && rows.length > 0 && (
 										<div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2 p-3 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
 											{rows.map(r => (
@@ -368,9 +389,11 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 									)}
 								</div>
 							</FolderContextMenu>
-						</DragNDropUploader>
+						</MaybeUploader>
 					)}
 				</div>
+				{/* ?id=: the viewer, over this list (previous / next go through its files). */}
+				<FileViewer files={viewable} />
 			</ZipSelectionProvider>
 		</DownloadProvider>
 	);
@@ -388,13 +411,28 @@ function ZipSelectionProvider({ rows, folderId, where, children }: { rows: File[
 }
 
 /** Right-click on empty space, with this folder's Download as ZIP. */
-function FolderContextMenu({ refresh, folder, children }: { refresh: () => void; folder?: File; children: React.ReactNode }) {
+function FolderContextMenu({
+	refresh,
+	folder,
+	newEntries,
+	children,
+}: {
+	refresh: () => void;
+	folder?: File;
+	newEntries: boolean;
+	children: React.ReactNode;
+}) {
 	const zip = useFileSelection()?.zip;
 	return (
-		<EmptyAreaContextMenu refresh={refresh} onZipFolder={zip && folder ? () => zip([folder]) : undefined}>
+		<EmptyAreaContextMenu refresh={refresh} newEntries={newEntries} onZipFolder={zip && folder ? () => zip([folder]) : undefined}>
 			{children}
 		</EmptyAreaContextMenu>
 	);
+}
+
+/** Drop to upload: in a folder, not in a list of several folders' files. */
+function MaybeUploader({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+	return enabled ? <DragNDropUploader>{children}</DragNDropUploader> : <div className="relative flex min-h-0 flex-1">{children}</div>;
 }
 
 /** The toolbar, or the selection bar while something is selected. */

@@ -4,11 +4,12 @@ import { cn } from "@/lib/utils";
 import { flexRender, type Row } from "@tanstack/react-table";
 import { useDraggable, useDroppable } from "@dnd-kit/react";
 import { pointerIntersection } from "@dnd-kit/collision";
-import { Pin } from "lucide-react";
+import { Star } from "lucide-react";
 import { useFileItemActions, isFolderFile, type FileItemActions } from "./use-file-item-actions";
 import { FileContextMenu } from "./file-context-menu";
 import { FileActions } from "./file-actions";
 import { getModernFileIcon } from ".";
+import { FileThumb } from "@/app/v2/(version-2)/(home)/files/_components/common/file-thumb";
 import { SELECTED_ROW, SelectableIcon, selectionClick, useFileSelection } from "./selection";
 import type { FileMenuEntry } from "./file-menu-items";
 
@@ -84,7 +85,7 @@ interface ItemSelection {
 }
 
 const PinMark = ({ on }: { on: boolean }) =>
-	on ? <Pin className="size-3 shrink-0 text-muted-foreground" aria-label="Pinned" /> : null;
+	on ? <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" aria-label="Starred" /> : null;
 
 export function FileGridItem({ file, refresh, modified }: ItemProps) {
 	return (
@@ -107,7 +108,11 @@ export function FileGridItem({ file, refresh, modified }: ItemProps) {
 					<div className={cn("absolute right-1 top-1", HOVER_ACTIONS)}>
 						<FileActions actions={a} entries={sel.bulk} />
 					</div>
-					<div className="flex h-14 items-center [&_svg]:!size-10">{getModernFileIcon(file.mimeType, file.name)}</div>
+					<FileThumb
+						file={file}
+						className="h-20 w-full rounded-lg"
+						fallback={<div className="flex h-14 items-center [&_svg]:!size-10">{getModernFileIcon(file.mimeType, file.name)}</div>}
+					/>
 					<p className="flex w-full items-center justify-center gap-1 text-[13px] font-medium">
 						<PinMark on={a.isPinned} />
 						<span className="truncate">{file.name}</span>

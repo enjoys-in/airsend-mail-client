@@ -57,16 +57,19 @@ export function FileContextMenu({
 export function EmptyAreaContextMenu({
 	refresh,
 	onZipFolder,
+	newEntries = true,
 	children,
 }: {
 	refresh: () => void;
+	/** New folder / Upload: only where the list is one folder. */
+	newEntries?: boolean;
 	/** Download this folder as ZIP (left out for an empty folder). */
 	onZipFolder?: () => void;
 	children: ReactNode;
 }) {
 	const newActions = useNewActions();
 	const entries: FileMenuEntry[] = [];
-	if (newActions) {
+	if (newActions && newEntries) {
 		// New folder first, as in the desktop file managers' menus.
 		for (const action of ["create-folder", "upload-files", "upload-folder"] as const) {
 			const entry = NEW_ENTRIES.find(e => e.action === action)!;

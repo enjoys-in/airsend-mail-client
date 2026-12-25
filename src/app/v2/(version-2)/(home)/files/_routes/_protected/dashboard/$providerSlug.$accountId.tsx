@@ -10,26 +10,17 @@ import { rememberStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-sto
 import { slugToProvider, type DriveProviderSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 import { NewActionsProvider } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
+import { parseDashboardSearch, type DashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
+import { DriveViewBody } from "@/app/v2/(version-2)/(home)/files/_components/views";
 
-type DashboardSearch = {
-	folderId?: string;
-	type?: string;
-	id?: string;
-};
 
 export const Route = createFileRoute("/_protected/dashboard/$providerSlug/$accountId")({
 	component: DrivePage,
-	validateSearch: (search: Record<string, unknown>): DashboardSearch => {
-		return {
-			folderId: (search.folderId as string) || undefined,
-			type: (search.type as string) || undefined,
-			id: (search.id as string) || undefined,
-		};
-	},
+	validateSearch: (search: Record<string, unknown>): DashboardSearch => parseDashboardSearch(search),
 });
 
 function DrivePage() {
-	const { folderId } = Route.useSearch();
+	const { folderId, view } = Route.useSearch();
 	const { providerSlug, accountId } = Route.useParams();
 	// Settings and Configure show this storage in their sidebar too.
 	useEffect(() => {
@@ -38,7 +29,9 @@ function DrivePage() {
 	}, [providerSlug, accountId]);
 	const currentFolderId = folderId ?? "root";
 
+	// A view (Recent, search…) shows its own list; the folder's list is not loaded meanwhile.
 	const { data, isLoading, refetch, error, failureReason } = useGetFiles({
+		enabled: !view,
 		parentId: currentFolderId,
 		pageSize: 100,
 		pageToken: undefined,
@@ -60,13 +53,17 @@ function DrivePage() {
 							<DndKitProvider parentId={currentFolderId}>
 								<Header />
 								<div className="min-h-0 flex-1">
-									<FileTable
-										files={data || []}
-										isLoading={isLoading}
-										refetch={refetch}
-										error={offline ? null : error}
-										offline={offline}
-									/>
+									{view ? (
+										<DriveViewBody view={view} />
+									) : (
+										<FileTable
+											files={data || []}
+											isLoading={isLoading}
+											refetch={refetch}
+											error={offline ? null : error}
+											offline={offline}
+										/>
+									)}
 								</div>
 							</DndKitProvider>
 						</main>
