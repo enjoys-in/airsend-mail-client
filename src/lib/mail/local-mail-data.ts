@@ -7,7 +7,7 @@
 
 import { db } from "@/db";
 import { wipeMailBodies } from "@/db/mail-body-cache";
-import { clearWipePending, deleteUserDatabases, markWipePending } from "@/db/wipe-pending";
+import { clearWipePending, deleteUserDatabases, deleteUserStorage, markWipePending } from "@/db/wipe-pending";
 import { clearQueryCache } from "@/lib/cache/query-cache";
 import { clearBlobCache } from "@/lib/blob-cache";
 import { clearPlaintextCache } from "./load-raw-mail";
@@ -38,6 +38,10 @@ export async function wipeLocalMailData(): Promise<void> {
     clearBlobCache(),
     // Unfinished uploads: running ones stop, their sessions are aborted, their copies (OPFS) and queue go
     import("@/lib/upload/queue").then((m) => m.uploadManager.wipe()),
+    // The support chat's conversations and form drafts (Web Storage)
+    Promise.resolve(deleteUserStorage()).then((ok) => {
+      if (!ok) throw new Error("support chat history was not deleted");
+    }),
     // The workspace, tasks and files databases (and the API cache file itself)
     deleteUserDatabases(["airsend", "airsend-mailbody"]).then((ok) => {
       if (!ok) throw new Error("some databases were not deleted");

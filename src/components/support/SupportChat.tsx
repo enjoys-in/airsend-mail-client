@@ -1,9 +1,10 @@
 "use client";
 
-import { ChatBot, persistencePlugin, type MarkdownOptions } from "@enjoys/react-chatbot-plugin";
-import { Component, useMemo, type ReactNode } from "react";
+import { ChatBot, type ConversationsConfig, type MarkdownOptions } from "@enjoys/react-chatbot-plugin";
+import { Component, useEffect, useMemo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { SUPPORT_CHAT_STORAGE_PREFIX } from "@/db/wipe-pending";
 import { useAppSelector } from "@/store/hooks";
 import type { SupportUser } from "./support-context";
 import { buildSupportFlow, supportFallback, SUPPORT_GREETING } from "./support-flow";
@@ -16,6 +17,7 @@ import {
   supportLauncherNotification,
   supportNavigation,
 } from "./support-shell";
+import { supportStyle, supportTheme } from "./support-theme";
 
 // Help & support chat on every page: public site and signed-in app, laid out like the plugin's demo: launcher bottom
 // right with a popup, a Home screen, and a Home / Messages / News tab bar (support-shell.tsx).
@@ -29,6 +31,14 @@ const MARKDOWN: MarkdownOptions =
   typeof window === "undefined"
     ? {}
     : { allowedDomains: [window.location.hostname], allowHttp: window.location.protocol === "http:" };
+
+/** Where an account's support conversations are kept. "Sign out and clear data on this device" deletes every key
+ *  with this prefix (db/wipe-pending.ts). Only the chat's own messages: never tokens. */
+export const supportConversationsKey = (email: string) =>
+  `${SUPPORT_CHAT_STORAGE_PREFIX}conversations:${email || "guest"}`;
+
+/** Before 3.x the history was a single thread kept by persistencePlugin under this key; conversations replace it. */
+const legacyHistoryKey = (email: string) => `${SUPPORT_CHAT_STORAGE_PREFIX}${email || "guest"}`;
 
 /** A failing help widget must never take the page down: it just disappears (and logs). */
 class SupportChatBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -65,11 +75,27 @@ function SupportChatWidget() {
   const components = useMemo(() => supportComponents(user), [user]);
   const keywords = useMemo(() => supportKeywords(), []);
   const home = useMemo(() => supportHomeScreen(name.split(" ")[0] || undefined), [name]);
-  // Chat history survives reloads, per account (a different sign-in on this browser gets its own).
-  const plugins = useMemo(
-    () => [persistencePlugin({ storageKey: `airsend-support:${email || "guest"}`, maxMessages: 100 })],
+  const dark = resolvedTheme === "dark";
+  const theme = useMemo(() => supportTheme(dark), [dark]);
+  const style = useMemo(() => supportStyle(dark), [dark]);
+  // Past conversations, listed on the Messages tab and kept per account (a different sign-in gets its own list).
+  const conversations = useMemo<ConversationsConfig>(
+    () => ({
+      persist: supportConversationsKey(email),
+      allowDelete: true,
+      title: "Messages",
+      newLabel: "New conversation",
+      emptyText: "No conversations yet. Start one, or pick a topic on Home.",
+    }),
     [email],
   );
+  useEffect(() => {
+    try {
+      localStorage.removeItem(legacyHistoryKey(email));
+    } catch {
+      // storage unavailable
+    }
+  }, [email]);
 
   if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
 
@@ -82,7 +108,7 @@ function SupportChatWidget() {
       navigation={supportNavigation}
       actionHandlers={actions}
       components={components}
-      plugins={plugins}
+      conversations={conversations}
       keywords={keywords}
       greetingResponse={SUPPORT_GREETING}
       fallbackMessage={supportFallback}
@@ -92,7 +118,8 @@ function SupportChatWidget() {
       enableEmoji
       position="bottom-right"
       zIndex={45}
-      theme={{ primaryColor: "#2563eb", mode: resolvedTheme === "dark" ? "dark" : "light" }}
+      theme={theme}
+      style={style}
       inputPlaceholder="Type a message…"
       customizeChat={{
         header: {

@@ -96,18 +96,49 @@ export async function deleteUserCaches(): Promise<boolean> {
   }
 }
 
+/** The support chat's conversations, one localStorage key per account (components/support/SupportChat.tsx). */
+export const SUPPORT_CHAT_STORAGE_PREFIX = "airsend-support:"
+/** Web Storage keys holding user content: the support chat's conversations, and its unsent form drafts
+ *  (the chat plugin keeps those in sessionStorage). */
+export const USER_STORAGE_PREFIXES = {
+  local: [SUPPORT_CHAT_STORAGE_PREFIX],
+  session: ["chatbot_form_draft:"],
+} as const
+
+function removeKeys(storage: Storage, prefixes: readonly string[]): void {
+  const keys: string[] = []
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i)
+    if (key && prefixes.some((p) => key.startsWith(p))) keys.push(key)
+  }
+  for (const key of keys) storage.removeItem(key)
+}
+
+/** Delete the user content kept in Web Storage; true when it is gone (or there is no storage). */
+export function deleteUserStorage(): boolean {
+  try {
+    if (typeof localStorage !== "undefined") removeKeys(localStorage, USER_STORAGE_PREFIXES.local)
+    if (typeof sessionStorage !== "undefined") removeKeys(sessionStorage, USER_STORAGE_PREFIXES.session)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
- * Also the mail bodies' SQLite files and the staged copies of unfinished uploads (OPFS), and the cached file bytes (Cache
- * Storage), which are not IndexedDB. The upload queue itself is `airsend-files-uploads` (an "airsend-files-" database).
+ * Also the mail bodies' SQLite files and the staged copies of unfinished uploads (OPFS), the cached file bytes (Cache
+ * Storage) and the support chat's history (Web Storage), which are not IndexedDB. The upload queue itself is
+ * `airsend-files-uploads` (an "airsend-files-" database).
  */
 export async function deleteUserData(skip: readonly string[] = []): Promise<boolean> {
+  const stored = deleteUserStorage()
   const [dbs, files, staged, cached] = await Promise.all([
     deleteUserDatabases(skip),
     removeSqliteBodyFiles(),
     removeUploadStaging(),
     deleteUserCaches(),
   ])
-  return dbs && files && staged && cached
+  return dbs && files && staged && cached && stored
 }
 
 function resumePendingWipe(): Promise<void> {
