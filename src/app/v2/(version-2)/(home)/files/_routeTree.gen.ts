@@ -13,6 +13,7 @@ import { Route as ProtectedRouteImport } from "./_routes/_protected"
 import { Route as IndexRouteImport } from "./_routes/index"
 import { Route as ProtectedConfigureRouteImport } from "./_routes/_protected/configure"
 import { Route as ProtectedDashboardRouteImport } from "./_routes/_protected/dashboard"
+import { Route as ProtectedSharedRouteImport } from "./_routes/_protected/shared"
 import { Route as ProtectedConfigureIndexRouteImport } from "./_routes/_protected/configure/index"
 import { Route as ProtectedConfigureStorageRouteImport } from "./_routes/_protected/configure/storage"
 import { Route as ProtectedConfigureStorageIndexRouteImport } from "./_routes/_protected/configure/storage/index"
@@ -41,6 +42,11 @@ const ProtectedConfigureRoute = ProtectedConfigureRouteImport.update({
 const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
   id: "/dashboard",
   path: "/dashboard",
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedSharedRoute = ProtectedSharedRouteImport.update({
+  id: "/shared",
+  path: "/shared",
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedConfigureIndexRoute = ProtectedConfigureIndexRouteImport.update({
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/configure": typeof ProtectedConfigureRouteWithChildren
   "/dashboard": typeof ProtectedDashboardRouteWithChildren
+  "/shared": typeof ProtectedSharedRoute
   "/dashboard/settings": typeof ProtectedDashboardSettingsRoute
   "/dashboard/": typeof ProtectedDashboardIndexRoute
   "/dashboard/$providerSlug/$accountId": typeof ProtectedDashboardProviderSlugAccountIdRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
+  "/shared": typeof ProtectedSharedRoute
   "/dashboard/settings": typeof ProtectedDashboardSettingsRoute
   "/dashboard": typeof ProtectedDashboardIndexRoute
   "/dashboard/$providerSlug/$accountId": typeof ProtectedDashboardProviderSlugAccountIdRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   "/_protected": typeof ProtectedRouteWithChildren
   "/_protected/configure": typeof ProtectedConfigureRouteWithChildren
   "/_protected/dashboard": typeof ProtectedDashboardRouteWithChildren
+  "/_protected/shared": typeof ProtectedSharedRoute
   "/_protected/dashboard/settings": typeof ProtectedDashboardSettingsRoute
   "/_protected/dashboard/": typeof ProtectedDashboardIndexRoute
   "/_protected/dashboard/$providerSlug/$accountId": typeof ProtectedDashboardProviderSlugAccountIdRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | "/"
     | "/configure"
     | "/dashboard"
+    | "/shared"
     | "/dashboard/settings"
     | "/dashboard/"
     | "/dashboard/$providerSlug/$accountId"
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
+    | "/shared"
     | "/dashboard/settings"
     | "/dashboard"
     | "/dashboard/$providerSlug/$accountId"
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | "/_protected"
     | "/_protected/configure"
     | "/_protected/dashboard"
+    | "/_protected/shared"
     | "/_protected/dashboard/settings"
     | "/_protected/dashboard/"
     | "/_protected/dashboard/$providerSlug/$accountId"
@@ -223,6 +235,13 @@ declare module "@tanstack/react-router" {
       path: "/dashboard"
       fullPath: "/dashboard"
       preLoaderRoute: typeof ProtectedDashboardRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    "/_protected/shared": {
+      id: "/_protected/shared"
+      path: "/shared"
+      fullPath: "/shared"
+      preLoaderRoute: typeof ProtectedSharedRouteImport
       parentRoute: typeof ProtectedRoute
     }
     "/_protected/dashboard/": {
@@ -367,11 +386,13 @@ const ProtectedDashboardRouteWithChildren =
 interface ProtectedRouteChildren {
   ProtectedConfigureRoute: typeof ProtectedConfigureRouteWithChildren
   ProtectedDashboardRoute: typeof ProtectedDashboardRouteWithChildren
+  ProtectedSharedRoute: typeof ProtectedSharedRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedConfigureRoute: ProtectedConfigureRouteWithChildren,
   ProtectedDashboardRoute: ProtectedDashboardRouteWithChildren,
+  ProtectedSharedRoute: ProtectedSharedRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(

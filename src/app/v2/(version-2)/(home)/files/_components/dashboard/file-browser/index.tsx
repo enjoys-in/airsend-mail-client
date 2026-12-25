@@ -28,7 +28,7 @@ import {
 } from "@tanstack/react-table";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DownloadProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import DragNDropUploader from "./drag-n-drop-uploader";
 import { useMemo, useState, type JSX } from "react";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,6 @@ import { PdfIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
 import { FileDetailsRow, FileGridItem, FileListItem } from "./file-items";
 import { EmptyAreaContextMenu } from "./file-context-menu";
 import { FileToolbar, useFileViewMode } from "./file-toolbar";
-import { SharedWithMeDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/shared-with-me-dialog";
 import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import { FileTags } from "./file-tags";
@@ -91,7 +90,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [mode, setMode] = useFileViewMode();
 	const [refreshing, setRefreshing] = useState(false);
-	const [sharedOpen, setSharedOpen] = useState(false);
+	const navigate = useNavigate();
 
 	/** Reloads only this folder's list (not the page). */
 	const refresh = async () => {
@@ -288,7 +287,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					onMode={setMode}
 					onRefresh={() => void refresh()}
 					refreshing={refreshing}
-					onSharedWithMe={() => setSharedOpen(true)}
+					onSharedWithMe={() => navigate({ to: "/shared" })}
 				>
 					{offline && !error ? (
 						<span role="status" className="flex min-w-0 items-center gap-1.5 text-amber-600 dark:text-amber-400">
@@ -369,7 +368,6 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 						</EmptyAreaContextMenu>
 					</DragNDropUploader>
 				)}
-				<SharedWithMeDialog isOpen={sharedOpen} onClose={() => setSharedOpen(false)} />
 			</div>
 		</DownloadProvider>
 	);

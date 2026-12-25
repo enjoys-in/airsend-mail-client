@@ -11,7 +11,6 @@ import StorageFooter from "@/app/v2/(version-2)/(home)/files/_components/dashboa
 import UserAccount from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/user-account";
 import TagMenu from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/tag-menu";
 import { SourceSelector } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
-import { SharedWithMeDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/shared-with-me-dialog";
 import {
 	FixedAccountProvider,
 	useAccountProvider,
@@ -35,7 +34,6 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
 	const { providerId, accountId } = useAccountProvider();
-	const [sharedOpen, setSharedOpen] = useState(false);
 
 	const providerSlug = providerId ? providerToSlug(providerId as DriveProvider) : undefined;
 	const onDrive = !!matchRoute({ to: "/dashboard/$providerSlug/$accountId" });
@@ -61,7 +59,13 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 						<HardDrive className="size-4 shrink-0" />
 						<span className="truncate">My files</span>
 					</SidebarRow>
-					<SidebarRow onClick={() => setSharedOpen(true)}>
+					<SidebarRow
+						active={!!matchRoute({ to: "/shared" })}
+						onClick={() => {
+							navigate({ to: "/shared" });
+							onNavigate?.();
+						}}
+					>
 						<Users className="size-4 shrink-0" />
 						<span className="truncate">Shared with me</span>
 					</SidebarRow>
@@ -78,7 +82,6 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 
 			<StorageFooter onNavigate={onNavigate} />
 			<UserAccount />
-			<SharedWithMeDialog isOpen={sharedOpen} onClose={() => setSharedOpen(false)} />
 		</div>
 	);
 }

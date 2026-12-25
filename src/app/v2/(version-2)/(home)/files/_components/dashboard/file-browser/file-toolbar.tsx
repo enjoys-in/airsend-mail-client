@@ -42,7 +42,8 @@ interface FileToolbarProps {
 	onMode: (mode: FileViewMode) => void;
 	onRefresh: () => void;
 	refreshing: boolean;
-	onSharedWithMe: () => void;
+	/** Leave out where the toolbar is on the Shared with me page itself. */
+	onSharedWithMe?: () => void;
 	/** Left side: the item count, or the offline hint. */
 	children?: ReactNode;
 }
@@ -54,10 +55,12 @@ export function FileToolbar({ mode, onMode, onRefresh, refreshing, onSharedWithM
 		<div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border/40 bg-background px-3">
 			<div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">{children}</div>
 			<div className="flex shrink-0 items-center gap-0.5">
-				<Button variant="ghost" size="sm" className={TOOL} onClick={onSharedWithMe} title="Shared with me">
-					<Users className="h-3.5 w-3.5" />
-					<span className="hidden sm:inline">Shared with me</span>
-				</Button>
+				{onSharedWithMe && (
+					<Button variant="ghost" size="sm" className={TOOL} onClick={onSharedWithMe} title="Shared with me">
+						<Users className="h-3.5 w-3.5" />
+						<span className="hidden sm:inline">Shared with me</span>
+					</Button>
+				)}
 				<Button
 					variant="ghost"
 					size="sm"
