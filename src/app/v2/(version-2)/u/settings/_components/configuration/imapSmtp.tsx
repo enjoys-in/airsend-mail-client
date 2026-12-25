@@ -10,20 +10,7 @@ import {
 } from "../shared"
 import { Server, Shield, Send, Radio } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-
-interface ImapSmtpLocal {
-    imap_enabled: boolean
-    smtp_enabled: boolean
-    allow_tracking: boolean
-    allow_aliases: boolean
-}
-
-const DEFAULTS: ImapSmtpLocal = {
-    imap_enabled: false,
-    smtp_enabled: false,
-    allow_tracking: false,
-    allow_aliases: false,
-}
+import { IMAP_SMTP_DEFAULTS as DEFAULTS, imapSmtpFromSettings, type ImapSmtpLocal } from "./imap-smtp-defaults"
 
 function IMAPSMTP({ email }: { email: string }) {
     const { settings, saveMultiple, isSaving } = useSettingsPersist(email)
@@ -33,12 +20,7 @@ function IMAPSMTP({ email }: { email: string }) {
     // Sync from store
     useEffect(() => {
         if (settings?.imap_config || settings?.smtp_config) {
-            setLocal({
-                imap_enabled: settings.imap_config?.enable_imap ?? false,
-                smtp_enabled: settings.smtp_config?.enable_smtp ?? false,
-                allow_tracking: settings.smtp_config?.allow_email_tracking ?? false,
-                allow_aliases: settings.smtp_config?.enable_smtp_from_alias ?? false,
-            })
+            setLocal(imapSmtpFromSettings({ imap_config: settings?.imap_config, smtp_config: settings?.smtp_config }))
         }
     }, [settings?.imap_config, settings?.smtp_config])
 
@@ -71,12 +53,7 @@ function IMAPSMTP({ email }: { email: string }) {
 
     const handleReset = () => {
         if (settings?.imap_config || settings?.smtp_config) {
-            setLocal({
-                imap_enabled: settings.imap_config?.enable_imap ?? false,
-                smtp_enabled: settings.smtp_config?.enable_smtp ?? false,
-                allow_tracking: settings.smtp_config?.allow_email_tracking ?? false,
-                allow_aliases: settings.smtp_config?.enable_smtp_from_alias ?? false,
-            })
+            setLocal(imapSmtpFromSettings(settings))
         } else {
             setLocal(DEFAULTS)
         }
@@ -116,7 +93,7 @@ function IMAPSMTP({ email }: { email: string }) {
                 >
                     <SettingToggleRow
                         label="Enable SMTP submission"
-                        description="Allows outgoing message dispatch via port 465 (SSL) or port 587 (STARTTLS)"
+                        description="Allows mail apps to send through mail.enjoys.in port 587, signing in after STARTTLS"
                         tooltip="Allow sending emails via external SMTP clients"
                         checked={local.smtp_enabled}
                         onCheckedChange={(v) => update("smtp_enabled", v)}
