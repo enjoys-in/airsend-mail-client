@@ -17,6 +17,9 @@ export const link = (label: string, path: string) => `[${label}](${site(path)})`
 /** A Markdown link to a tab of Settings (the URL hash picks the tab). */
 const settings = (label: string, tab: string) => link(`Settings › ${label}`, `/v2/u/settings#${tab}`);
 
+/** Most mail tabs of Settings are hidden from organization members who aren't admins (settingsMenu.tsx). */
+const ORG_NOTE = "In an organization, your admin manages this for you.";
+
 export const MAIL_MCP_URL = "https://api.airsend.in/mcp";
 export const CALENDAR_MCP_URL = "https://calender.airsend.in/mcp";
 
@@ -72,6 +75,7 @@ export const TOPICS: Record<TopicId, Topic> = {
       "",
       `Step-by-step for Outlook, Thunderbird and Apple Mail: ${link("IMAP & SMTP guide", "/docs/imap-smtp")}.`,
       "To send from an alias in a mail app, also turn on **Allow sending from configured aliases** in the same tab.",
+      ORG_NOTE,
     ],
   },
   dns: {
@@ -128,6 +132,7 @@ export const TOPICS: Record<TopicId, Topic> = {
       "• **Auto Reply** (same page): replies to new threads and to follow-ups",
       "",
       "Rules run on the server, so they also sort mail you read in other apps. There's no Sieve script editor: build rules with the rule builder.",
+      ORG_NOTE,
     ],
   },
   blocked: {
@@ -137,6 +142,8 @@ export const TOPICS: Record<TopicId, Topic> = {
       "• **Blocked Senders**: an address or a whole `@domain`. Their mail goes to **Spam** by default; you can choose **Reject with a bounce** instead",
       "• **Allowed Senders**: authenticated mail from them always reaches your Inbox (your rules still apply)",
       "• **Blocked Recipients**: addresses you can't send to",
+      "",
+      ORG_NOTE,
     ],
   },
   scheduled: {
@@ -195,6 +202,7 @@ export const TOPICS: Record<TopicId, Topic> = {
         "then in **Calendar apps & app passwords** create an app password (shown once). Use the Server it shows, " +
         "your email as username, and the app password.",
       `Guide: ${link("Calendar", "/docs/calendar")}`,
+      ORG_NOTE,
     ],
   },
   desktop: {
