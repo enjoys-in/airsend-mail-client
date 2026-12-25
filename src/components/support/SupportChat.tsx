@@ -4,7 +4,6 @@ import { ChatBot, type ConversationsConfig, type MarkdownOptions } from "@enjoys
 import { Component, useEffect, useMemo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { SUPPORT_CHAT_STORAGE_PREFIX } from "@/db/wipe-pending";
 import { useAppSelector } from "@/store/hooks";
 import type { SupportUser } from "./support-context";
 import { buildSupportFlow, supportFallback, SUPPORT_GREETING } from "./support-flow";
@@ -13,14 +12,18 @@ import { supportKeywords } from "./support-knowledge";
 import {
   BOT_NAME,
   botAvatar,
+  REPLY_TIME,
   supportHomeScreen,
   supportLauncherNotification,
   supportNavigation,
+  supportSlashCommands,
 } from "./support-shell";
+import { legacyHistoryKey, supportConversationsKey } from "./support-storage";
 import { supportStyle, supportTheme } from "./support-theme";
 
-// Help & support chat on every page: public site and signed-in app, laid out like the plugin's demo: launcher bottom
-// right with a popup, a Home screen, and a Home / Messages / News tab bar (support-shell.tsx).
+// Help & support chat on every page: public site and signed-in app. The launcher sits bottom right with a popup; the
+// window has a Home screen, the conversation list (Messages) and News (support-shell.tsx), topic answers
+// (support-knowledge.ts) and forms (support-forms.tsx), themed with AirSend's tokens (support-theme.ts).
 
 /** Pages where it would get in the way: calls and meetings, the admin panel (it has its own help), guest calls. */
 const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/workspace/calls"];
@@ -31,14 +34,6 @@ const MARKDOWN: MarkdownOptions =
   typeof window === "undefined"
     ? {}
     : { allowedDomains: [window.location.hostname], allowHttp: window.location.protocol === "http:" };
-
-/** Where an account's support conversations are kept. "Sign out and clear data on this device" deletes every key
- *  with this prefix (db/wipe-pending.ts). Only the chat's own messages: never tokens. */
-export const supportConversationsKey = (email: string) =>
-  `${SUPPORT_CHAT_STORAGE_PREFIX}conversations:${email || "guest"}`;
-
-/** Before 3.x the history was a single thread kept by persistencePlugin under this key; conversations replace it. */
-const legacyHistoryKey = (email: string) => `${SUPPORT_CHAT_STORAGE_PREFIX}${email || "guest"}`;
 
 /** A failing help widget must never take the page down: it just disappears (and logs). */
 class SupportChatBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -74,8 +69,11 @@ function SupportChatWidget() {
   const actions = useMemo(() => supportActions(user), [user]);
   const components = useMemo(() => supportComponents(user), [user]);
   const keywords = useMemo(() => supportKeywords(), []);
-  const home = useMemo(() => supportHomeScreen(name.split(" ")[0] || undefined), [name]);
   const dark = resolvedTheme === "dark";
+  const home = useMemo(
+    () => supportHomeScreen({ firstName: name.split(" ")[0] || undefined, email, dark }),
+    [name, email, dark],
+  );
   const theme = useMemo(() => supportTheme(dark), [dark]);
   const style = useMemo(() => supportStyle(dark), [dark]);
   // Past conversations, listed on the Messages tab and kept per account (a different sign-in gets its own list).
@@ -114,6 +112,8 @@ function SupportChatWidget() {
       fallbackMessage={supportFallback}
       botAvatar={botAvatar}
       markdown={MARKDOWN}
+      slashCommands={supportSlashCommands}
+      enableSearch
       typingDelay={400}
       enableEmoji
       position="bottom-right"
@@ -123,7 +123,7 @@ function SupportChatWidget() {
       inputPlaceholder="Type a message…"
       customizeChat={{
         header: {
-          config: { title: BOT_NAME, subtitle: "We usually reply within a day", showClose: true, showMinimize: true, showRestart: true },
+          config: { title: BOT_NAME, subtitle: REPLY_TIME, showClose: true, showMinimize: true, showRestart: true },
         },
         branding: {
           config: {

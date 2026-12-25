@@ -1,67 +1,142 @@
-import type {
-  HomeScreenConfig,
-  HomeScreenContext,
-  LauncherNotificationConfig,
-  NavigationConfig,
-} from "@enjoys/react-chatbot-plugin";
-import { Bot, CreditCard, Mail, MessageCircle, Newspaper, House, Rocket } from "lucide-react";
-import type { ReactNode } from "react";
+"use client";
 
-// The messenger shell around the support chat (as in the plugin's "All plugins" demo): a Home screen with actions,
-// a bottom tab bar (Home / Messages / News) and a popup above the launcher.
+import {
+  formatConversationDate,
+  HomeStatusLevel,
+  type HomeScreenAction,
+  type HomeScreenConfig,
+  type HomeScreenContext,
+  type LauncherNotificationConfig,
+  type NavigationConfig,
+  type SlashCommand,
+} from "@enjoys/react-chatbot-plugin";
+import {
+  Bot,
+  Bug,
+  CalendarDays,
+  CreditCard,
+  Filter,
+  FolderOpen,
+  Globe,
+  Headset,
+  House,
+  Megaphone,
+  MessageCircle,
+  Monitor,
+  Newspaper,
+  Server,
+  ShieldCheck,
+  Users,
+  Video,
+} from "lucide-react";
+import { useState, type ComponentType, type ReactNode } from "react";
+import { ANNOUNCEMENT, NewsPage, NewsTab } from "./support-news";
+import { recentConversations } from "./support-storage";
+
+// The messenger shell around the support chat: a Home screen (greeting, announcement, recent conversations and a
+// card per AirSend area), a bottom tab bar (Home / Messages / News), slash commands and a popup above the launcher.
 
 export const BOT_NAME = "AirSend Support";
+export const REPLY_TIME = "We usually reply within a day";
 
 export const botAvatar = <Bot className="size-4 text-white" aria-hidden />;
 
-const icon = (node: ReactNode) => <span className="flex items-center [&_svg]:size-5">{node}</span>;
+const icon = (node: ReactNode) => (
+  <span className="flex items-center [&_svg]:size-5" aria-hidden>
+    {node}
+  </span>
+);
 
-export function supportHomeScreen(firstName?: string): HomeScreenConfig {
-  return {
-    greeting: firstName ? `Hi ${firstName} 👋` : "Hi there 👋",
-    tagline: "How can we help?",
-    actions: [
-      {
-        id: "contact",
-        label: "Send us a message",
-        description: "We reply by email, usually within a day",
-        icon: icon(<MessageCircle />),
-        stepId: "contact",
-      },
-      { id: "start", label: "Getting started", icon: icon(<Rocket />), stepId: "start" },
-      { id: "mail", label: "Mail apps & DNS", icon: icon(<Mail />), stepId: "mail-apps" },
-      { id: "plans", label: "Plans & billing", icon: icon(<CreditCard />), stepId: "billing" },
-    ],
-    cta: { label: "Ask a question" },
+const ACTIONS: HomeScreenAction[] = [
+  { id: "mail-setup", label: "Mail setup", description: "IMAP/SMTP, DNS, DKIM, SPF & DMARC", icon: icon(<Server />), stepId: "mail-apps" },
+  { id: "domains", label: "Domains & custom domain", description: "Check your domain's DNS step by step", icon: icon(<Globe />), stepId: "dns" },
+  { id: "billing", label: "Billing & plan", icon: icon(<CreditCard />), stepId: "billing" },
+  { id: "shared", label: "Shared mailboxes & aliases", description: "Send As, delegation, catch-all", icon: icon(<Users />), stepId: "shared" },
+  { id: "rules", label: "Rules, Sieve & vacation", icon: icon(<Filter />), stepId: "rules" },
+  { id: "storage", label: "Files & storage", description: "S3, Telegram, Google Drive", icon: icon(<FolderOpen />), stepId: "storage" },
+  { id: "workspace", label: "Workspace & Meet", icon: icon(<Video />), stepId: "workspace" },
+  { id: "calendar", label: "Calendar", description: "CalDAV and calendar apps", icon: icon(<CalendarDays />), stepId: "calendar" },
+  { id: "desktop", label: "Desktop app", icon: icon(<Monitor />), stepId: "desktop" },
+  { id: "security", label: "Security & 2FA", description: "Authenticator app, passkeys", icon: icon(<ShieldCheck />), stepId: "security" },
+  { id: "bug", label: "Report a bug", description: "Four short steps", icon: icon(<Bug />), stepId: "bug" },
+  { id: "human", label: "Talk to a human", description: REPLY_TIME, icon: icon(<Headset />), stepId: "human" },
+];
+
+const RECENT = 3;
+
+/** The newest conversations, above the actions. Hidden until there is one. */
+function makeRecentConversations(email: string): ComponentType<HomeScreenContext> {
+  return function RecentConversations({ openConversations }: HomeScreenContext) {
+    // Read once when Home shows; the plugin writes the list as conversations change.
+    const [items] = useState(() => recentConversations(email, RECENT));
+    if (!items.length || !openConversations) return null;
+    return (
+      <section
+        aria-labelledby="support-recent"
+        className="overflow-hidden rounded-[14px] border border-[var(--cb-border)] bg-[var(--cb-bg)] text-[var(--cb-ink)]"
+      >
+        <div className="flex items-center justify-between px-3.5 pt-3">
+          <h3 id="support-recent" className="m-0 text-[13px] font-semibold">
+            Recent conversations
+          </h3>
+          <button
+            type="button"
+            onClick={openConversations}
+            className="rounded-md px-1.5 py-0.5 text-xs text-[var(--cb-primary)] hover:bg-[var(--cb-hover)] focus-visible:outline-2 focus-visible:outline-[var(--cb-primary)]"
+          >
+            See all
+          </button>
+        </div>
+        <ul className="m-0 list-none p-1.5">
+          {items.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={openConversations}
+                className="flex w-full items-center gap-2 rounded-[10px] px-2 py-2 text-left hover:bg-[var(--cb-hover)] focus-visible:outline-2 focus-visible:outline-[var(--cb-primary)]"
+              >
+                <MessageCircle className="size-4 shrink-0 text-[var(--cb-ink-muted)]" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className={`block truncate text-[13px] ${c.unreadCount ? "font-semibold" : ""}`}>
+                    {c.title || "New conversation"}
+                  </span>
+                  {c.preview && <span className="block truncate text-xs text-[var(--cb-ink-muted)]">{c.preview}</span>}
+                </span>
+                <span className="shrink-0 text-[11px] text-[var(--cb-ink-muted)]">{formatConversationDate(c.updatedAt)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
   };
 }
 
-/** News tab: the closing notice first, then what changed recently. Its button asks about it in the chat. */
-function NewsPanel({ sendMessage }: HomeScreenContext) {
-  const items: [string, string][] = [
-    ["📦 Airsend Mail is closing soon", "Development is complete and the project will be archived. You can keep using it until it closes."],
-    ["🔗 Share files", "Public links with an expiry, or share with people in your organization."],
-    ["↩️ Undo deleted messages", "Your own messages can be restored for 10 minutes."],
-    ["💬 Help in the app", "This chat: quick answers, and a form that reaches our team."],
-  ];
-  return (
-    <div className="grid gap-2.5 overflow-y-auto p-4">
-      <h3 className="m-0 text-[15px] font-semibold">News</h3>
-      {items.map(([title, desc]) => (
-        <div key={title} className="rounded-xl border border-black/10 p-3 dark:border-white/10">
-          <strong className="text-sm">{title}</strong>
-          <p className="mt-1 text-[13px] opacity-75">{desc}</p>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => sendMessage("What does closing mean for my account?")}
-        className="rounded-[10px] border border-black/15 px-3 py-2 text-sm hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
-      >
-        Ask about this
-      </button>
-    </div>
-  );
+export interface SupportHomeOptions {
+  firstName?: string;
+  email: string;
+  dark: boolean;
+}
+
+export function supportHomeScreen({ firstName, email, dark }: SupportHomeOptions): HomeScreenConfig {
+  return {
+    // AirSend wordmark above the greeting; the header bar keeps the name and reply time.
+    logo: dark ? "/navbar-logo.png" : "/navbar-logo-light.png",
+    logoHeight: 22,
+    background: "linear-gradient(180deg, color-mix(in srgb, #2563eb 12%, var(--cb-bg)) 0%, var(--cb-bg) 55%)",
+    greeting: firstName ? `Hi ${firstName} 👋` : "Hi there 👋",
+    tagline: "How can we help?",
+    status: {
+      title: ANNOUNCEMENT.title,
+      description: ANNOUNCEMENT.description,
+      level: HomeStatusLevel.Maintenance,
+      icon: <Megaphone className="size-5" aria-hidden />,
+      page: { title: "News", component: NewsPage },
+    },
+    sections: [{ id: "recent", component: makeRecentConversations(email), shell: false, placement: "above" }],
+    actions: ACTIONS,
+    cta: { label: "Ask a question" },
+  };
 }
 
 export const supportNavigation: NavigationConfig = {
@@ -69,17 +144,33 @@ export const supportNavigation: NavigationConfig = {
   tabs: [
     { id: "home", label: "Home", icon: icon(<House />) },
     { id: "messages", label: "Messages", icon: icon(<MessageCircle />) },
-    { id: "news", label: "News", icon: icon(<Newspaper />), badge: true, component: NewsPanel },
+    { id: "news", label: "News", icon: icon(<Newspaper />), badge: true, component: NewsTab },
   ],
 };
 
+/** Shortcuts on top of the built-in /help, /back, /cancel and /restart. */
+export const supportSlashCommands: SlashCommand[] = [
+  { name: "bug", description: "Report a bug", aliases: ["report", "issue"], handler: (ctx) => ctx.goToStep("bug") },
+  { name: "human", description: "Talk to a human", aliases: ["contact", "agent"], handler: (ctx) => ctx.goToStep("human") },
+  { name: "dns", description: "Check my domain's DNS", aliases: ["domain"], handler: (ctx) => ctx.goToStep("dns") },
+  { name: "storage", description: "Storage setup helper", aliases: ["files", "s3", "telegram"], handler: (ctx) => ctx.goToStep("storage") },
+  { name: "feature", description: "Suggest a feature", aliases: ["idea"], handler: (ctx) => ctx.goToStep("feature") },
+  { name: "topics", description: "Show every topic", aliases: ["menu"], handler: (ctx) => ctx.goToStep("more") },
+];
+
+/** The popup above the launcher: a few messages in turn (3.2), then it hides itself. */
 export const supportLauncherNotification: LauncherNotificationConfig = {
   enabled: true,
   delay: 3000,
-  heading: "Hi there 👋",
-  message: "Questions about AirSend? Open me for quick answers, or send us a message.",
   sender: BOT_NAME,
-  timestamp: "Just now",
+  messages: [
+    { heading: "Hi there 👋", message: "Questions about AirSend? Open me for quick answers, or talk to our team." },
+    { heading: "🐞 Found a bug?", message: "Report it in four short steps, with the details we need attached." },
+    { heading: "🌐 Setting up a domain?", message: "I can check which DNS records it needs." },
+  ],
+  interval: 6000,
+  loop: false,
+  duration: 30000,
   showClose: true,
   openOnClick: true,
 };

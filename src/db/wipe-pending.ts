@@ -96,7 +96,7 @@ export async function deleteUserCaches(): Promise<boolean> {
   }
 }
 
-/** The support chat's conversations, one localStorage key per account (components/support/SupportChat.tsx). */
+/** The support chat's conversations, one localStorage key per account (components/support/support-storage.ts). */
 export const SUPPORT_CHAT_STORAGE_PREFIX = "airsend-support:"
 /** Web Storage keys holding user content: the support chat's conversations, and its unsent form drafts
  *  (the chat plugin keeps those in sessionStorage). */
