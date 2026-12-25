@@ -5,7 +5,9 @@ import { Component, useMemo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useAppSelector } from "@/store/hooks";
-import { buildSupportFlow, submitFromChat, supportFallback, SUPPORT_GREETING } from "./support-flow";
+import type { SupportUser } from "./support-context";
+import { buildSupportFlow, supportFallback, SUPPORT_GREETING } from "./support-flow";
+import { supportActions, supportComponents } from "./support-forms";
 import { supportKeywords } from "./support-knowledge";
 import {
   BOT_NAME,
@@ -20,8 +22,6 @@ import {
 
 /** Pages where it would get in the way: calls and meetings, the admin panel (it has its own help), guest calls. */
 const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/workspace/calls"];
-
-const ACTIONS = { "submit-support": submitFromChat };
 
 /** Since 3.2 the chat's Markdown keeps only https links clickable. Every answer links to this site, so allow just
  *  this host, and plain http only when the site itself is served over http (a local dev server). */
@@ -57,7 +57,12 @@ function SupportChatWidget() {
   const { resolvedTheme } = useTheme();
   const name = useAppSelector((s) => s.accounts?.currAccount?.name) ?? "";
   const email = useAppSelector((s) => s.accounts?.currAccount?.email) ?? "";
-  const flow = useMemo(() => buildSupportFlow({ name, email }), [name, email]);
+  const org = useAppSelector((s) => s.accounts?.currAccount?.tenant_name) ?? "";
+  const user = useMemo<SupportUser>(() => ({ name, email, org }), [name, email, org]);
+  const flow = useMemo(() => buildSupportFlow(user), [user]);
+  // Forms send through these; the bug report's review step and the DNS records are step components.
+  const actions = useMemo(() => supportActions(user), [user]);
+  const components = useMemo(() => supportComponents(user), [user]);
   const keywords = useMemo(() => supportKeywords(), []);
   const home = useMemo(() => supportHomeScreen(name.split(" ")[0] || undefined), [name]);
   // Chat history survives reloads, per account (a different sign-in on this browser gets its own).
@@ -75,7 +80,8 @@ function SupportChatWidget() {
       flow={flow}
       homeScreen={home}
       navigation={supportNavigation}
-      actionHandlers={ACTIONS}
+      actionHandlers={actions}
+      components={components}
       plugins={plugins}
       keywords={keywords}
       greetingResponse={SUPPORT_GREETING}

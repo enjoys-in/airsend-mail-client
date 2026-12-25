@@ -272,6 +272,11 @@ const reply = (patterns: string[], response: string, priority = 0): KeywordRoute
 export function supportKeywords(): KeywordRoute[] {
   return [
     reply(words("closing", "closed", "shut ?down", "archived?", "discontinued?"), CLOSING_NOTICE, 10),
+    // Intents that start a form (support-forms.tsx), ahead of the topic answers.
+    toStep(words("bugs?", "broken", "crash(es|ed)?", "not working", "doesn'?t work", "report (a|an) (bug|issue|problem)"), "bug", 6),
+    toStep(words("human", "agent", "person", "someone", "talk to", "speak to", "contact", "email you"), "human", 5),
+    toStep(words("feature request", "suggest(ion)?", "would be nice", "idea"), "feature", 5),
+    toStep(words("set ?up storage", "connect storage", "add storage", "storage helper"), "storage", 5),
     toStep(words("mcp", "connectors?", "claude", "chatgpt", "cursor", "as_mcp", "api keys?"), "mcp", 4),
     toStep(words("clear data", "shared computer", "public computer", "wipe", "local data"), "clear-data", 4),
     toStep(words("shared with me"), "shared-with-me", 4),
@@ -303,17 +308,13 @@ export function supportKeywords(): KeywordRoute[] {
     reply(
       words("privacy", "gdpr", "terms", "personal data", "delete my account"),
       `🛡️ ${link("Privacy policy", "/privacy-policy")} · ${link("Terms", "/terms")} · ` +
-        `${link("How we handle mail", "/how-we-handle-mails")}. To have your data removed, choose **Contact support**.`,
+        `${link("How we handle mail", "/how-we-handle-mails")}. To have your data removed, choose **Talk to a human**.`,
     ),
     reply(
       words("features?", "changelog", "what'?s new", "updates?", "version"),
       `✨ ${link("Features", "/features")} · ${link("Changelog", "/change-logs")} · ${link("FAQ", "/faq")}`,
     ),
     toStep(words("docs?", "documentation", "guides?", "help", "faq", "how to"), "guides", -1),
-    reply(
-      words("human", "agent", "person", "someone", "contact", "support", "email you"),
-      `📝 Choose **Contact support** in the menu and we'll reply by email, or write to **${SUPPORT_EMAIL}**.`,
-      -2,
-    ),
+    reply(words("support email", "email address"), `📝 Write to **${SUPPORT_EMAIL}**, or choose **Talk to a human**.`, -2),
   ];
 }
