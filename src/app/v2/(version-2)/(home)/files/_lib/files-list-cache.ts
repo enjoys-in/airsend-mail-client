@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { hashKey, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
-import { configureNamespace, load, removeCached, setCached } from "@/lib/cache";
+import { configureNamespace, load, peek, removeCached, setCached, subscribe } from "@/lib/cache";
 import { filesCacheScope, filesScopeVerified, onFilesScopeChange, sameScope } from "./session";
 import { stripExpiringLinks } from "./files-cache-sanitize";
 import { filesCacheKey, filesCachePrefix, FILES_ACCOUNT_NAMESPACES, type FilesCacheNamespace } from "./files-cache-keys";
@@ -121,10 +121,10 @@ function dropLegacyDatabases() {
 }
 
 /**
- * Keeps one query in the local cache: shows the stored copy while the query has no data (React Query still fetches, as the
- * query had nothing when it mounted), and stores every new answer, fetched or set by a mutation. Server truth wins: a
- * fetch that finishes before the stored copy is read is never overwritten. Without a files scope (see filesCacheScope)
- * nothing is read or stored.
+ * Keeps one query in the local cache, as a live query on it: shows the stored copy while the query has no data (React
+ * Query still fetches, as the query had nothing when it mounted), stores every new answer, fetched or set by a mutation,
+ * and takes in what another tab stores for the same key. Server truth wins: a fetch that finishes before the stored copy
+ * is read is never overwritten. Without a files scope (see filesCacheScope) nothing is read or stored.
  */
 export function usePersistedQuery(queryKey: QueryKey, target: PersistTarget, enabled = true): void {
 	const queryClient = useQueryClient();
@@ -150,8 +150,21 @@ export function usePersistedQuery(queryKey: QueryKey, target: PersistTarget, ena
 			})
 			.catch(() => undefined);
 
+		// Another tab stored a newer answer for this key (the shared cache relays it): show it here too.
+		const unsubscribe = subscribe(key, () => {
+			const snap = peek(key);
+			if (!live || !snap.has || snap.data === undefined) return;
+			if (snap.data === lastStored.get(key) || snap.data === ownWrites.get(key)) return;
+			// Only a newer value: the stored copy being read (or an older one) never replaces what is shown.
+			const shown = queryClient.getQueryState(queryKey);
+			if (shown?.data !== undefined && snap.updatedAt <= shown.dataUpdatedAt) return;
+			lastStored.set(key, snap.data);
+			queryClient.setQueryData(queryKey, snap.data, { updatedAt: snap.checkedAt || snap.updatedAt || Date.now() });
+		});
+
 		return () => {
 			live = false;
+			unsubscribe();
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- `hash` stands for `queryKey`, `partsHash` for `parts`
 	}, [hash, partsHash, target.ns, enabled, queryClient]);
