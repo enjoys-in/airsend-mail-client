@@ -1,18 +1,46 @@
-import type { FlowActionResult, FlowConfig, FlowQuickReply } from "@enjoys/react-chatbot-plugin";
+import type { FlowActionResult, FlowConfig, FlowQuickReply, FlowStep } from "@enjoys/react-chatbot-plugin";
 import { SUPPORT_EMAIL, SUPPORT_REQUEST_TYPES, submitSupportRequest } from "@/lib/support";
-import { link } from "./support-knowledge";
+import { link, topicText, TOPICS, type TopicId } from "./support-knowledge";
 
-// The support conversation (Markdown is on): quick answers with links, and a "Contact support" form that goes to the
-// support API (lib/support.ts). Typed questions are answered by support-knowledge.ts. Name and email are filled in
-// for signed-in users.
+// The support conversation (Markdown is on): a menu of topics, each answered from support-knowledge.ts with links
+// into the app, and a "Contact support" form that goes to the support service (lib/support.ts). Typed questions
+// reach the same topic steps through keyword routes. Name and email are filled in for signed-in users.
+
+/** Step id of each topic's answer ("dns" is taken by the DNS helper). */
+export const topicStep = (id: TopicId) => (id === "dns" ? "dns-answer" : id);
+
+const topic = (id: TopicId, label?: string): FlowQuickReply => ({
+  label: label ?? TOPICS[id].title,
+  value: id,
+  next: topicStep(id),
+});
 
 const MENU: FlowQuickReply[] = [
-  { label: "🚀 Getting started", value: "start", next: "start" },
-  { label: "✉️ Email & domains", value: "mail", next: "mail" },
-  { label: "👥 Workspace & meetings", value: "workspace", next: "workspace" },
-  { label: "💳 Plans & billing", value: "plans", next: "plans" },
-  { label: "📚 Guides", value: "guides", next: "guides" },
+  topic("mail-apps", "⚙️ Mail apps"),
+  topic("dns", "🌐 DNS & domains"),
+  topic("shared", "👥 Shared & aliases"),
+  topic("rules", "🧭 Rules & vacation"),
+  topic("files", "📁 Files storage"),
+  topic("security", "🔐 Security & 2FA"),
+  { label: "➕ More topics", value: "more", next: "more" },
   { label: "📝 Contact support", value: "contact", next: "contact" },
+];
+
+const MORE: FlowQuickReply[] = [
+  topic("start", "🚀 Getting started"),
+  topic("domains", "🏷️ Custom domains"),
+  topic("blocked", "🚫 Blocked senders"),
+  topic("scheduled", "⏰ Schedule & undo send"),
+  topic("ai", "✨ AI writing"),
+  topic("shared-with-me", "🔗 Shared with me"),
+  topic("workspace", "💬 Workspace & Meet"),
+  topic("calendar", "📅 Calendar & CalDAV"),
+  topic("desktop", "🖥️ Desktop app"),
+  topic("mcp", "🤖 AI connectors (MCP)"),
+  topic("billing", "💳 Plans & billing"),
+  topic("clear-data", "🧹 Clear data on this device"),
+  topic("guides", "📚 Guides"),
+  { label: "◀ Main menu", value: "menu", next: "menu" },
 ];
 
 const AFTER_ANSWER: FlowQuickReply[] = [
@@ -20,7 +48,21 @@ const AFTER_ANSWER: FlowQuickReply[] = [
   { label: "📝 Contact support", value: "contact", next: "contact" },
 ];
 
-const answer = (id: string, ...lines: string[]) => ({ id, message: lines.join("\n"), quickReplies: AFTER_ANSWER });
+/** Follow-ups that fit a topic better than the general ones. */
+const FOLLOW_UPS: Partial<Record<TopicId, FlowQuickReply[]>> = {
+  "mail-apps": [topic("dns", "🌐 DNS records"), topic("shared", "👥 Aliases")],
+  dns: [topic("domains", "🏷️ Catch-all & subdomains")],
+  domains: [topic("dns", "🌐 DNS records")],
+  files: [topic("shared-with-me", "🔗 Shared with me")],
+  calendar: [topic("security", "🔐 Security & 2FA")],
+  security: [topic("clear-data", "🧹 Clear data on this device")],
+};
+
+const answerStep = (id: TopicId): FlowStep => ({
+  id: topicStep(id),
+  message: topicText(id),
+  quickReplies: [...(FOLLOW_UPS[id] ?? []), ...AFTER_ANSWER],
+});
 
 export const SUPPORT_GREETING = "👋 Hello! Pick a topic below, or type your question.";
 
@@ -44,54 +86,8 @@ export function buildSupportFlow(user: SupportUser): FlowConfig {
     steps: [
       { id: "greeting", message: `${hello} I'm the **AirSend** assistant. What can I help you with?`, quickReplies: MENU },
       { id: "menu", message: "What else can I help you with?", quickReplies: MENU },
-      answer(
-        "start",
-        "🚀 **Getting started**",
-        "",
-        `• ${link("Mail", "/v2/u/mail/inbox")}, ${link("Workspace", "/v2/workspace")}, ${link("Files", "/v2/files")} ` +
-          `and ${link("Calendar", "/v2/calender")} are in the left sidebar`,
-        `• Your profile and security: ${link("Settings", "/v2/u/settings")}`,
-        `• Organization owners set up ${link("domains", "/h-panel/domains")} and storage once for everyone`,
-        "",
-        `Full guide: ${link("Getting started", "/docs/getting-started")}`,
-      ),
-      answer(
-        "mail",
-        "✉️ **Email & domains**",
-        "",
-        `Add your domain in ${link("Admin › Domains", "/h-panel/domains")}, then publish the DNS records it shows: ` +
-          "**MX, SPF, DKIM and DMARC**. Delivery starts once they verify; DNS changes can take a few hours.",
-        "",
-        `Guides: ${link("DNS records", "/docs/dns-records")} · ${link("IMAP & SMTP", "/docs/imap-smtp")} · ` +
-          link("Sending emails", "/docs/sending-emails"),
-      ),
-      answer(
-        "workspace",
-        "👥 **Workspace & meetings**",
-        "",
-        `• Teams, channels and direct messages: ${link("Workspace", "/v2/workspace")}`,
-        `• Meetings: ${link("Meetings", "/v2/workspace/meetings")}, or start one from a channel`,
-        "• Guests outside your organization wait in the lobby until you admit them",
-        `• Team files: ${link("Workspace › Files", "/v2/workspace/files")}`,
-      ),
-      answer(
-        "plans",
-        "💳 **Plans & billing**",
-        "",
-        `Compare plans on the ${link("Pricing page", "/pricing")}. To change your plan, or for invoices and custom ` +
-          "plans, contact support.",
-      ),
-      answer(
-        "guides",
-        "📚 **Guides**",
-        "",
-        `• ${link("Getting started", "/docs/getting-started")}`,
-        `• ${link("Domains", "/docs/domain")} · ${link("DNS records", "/docs/dns-records")}`,
-        `• ${link("IMAP & SMTP", "/docs/imap-smtp")} · ${link("Sending emails", "/docs/sending-emails")}`,
-        `• ${link("Bulk sending", "/docs/bulk-sending")} · ${link("Calendar", "/docs/calendar")}`,
-        `• ${link("Error messages", "/docs/error-messages")} · ${link("SMTP codes", "/docs/smtp-codes")}`,
-        `• ${link("FAQ", "/faq")} · ${link("All guides", "/docs")}`,
-      ),
+      { id: "more", message: "Here's everything I can answer:", quickReplies: MORE },
+      ...(Object.keys(TOPICS) as TopicId[]).map(answerStep),
       {
         id: "contact",
         message: "📝 Tell us what's going on and we'll reply by email.",

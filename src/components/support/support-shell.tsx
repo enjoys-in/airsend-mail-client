@@ -29,8 +29,8 @@ export function supportHomeScreen(firstName?: string): HomeScreenConfig {
         stepId: "contact",
       },
       { id: "start", label: "Getting started", icon: icon(<Rocket />), stepId: "start" },
-      { id: "mail", label: "Email & domains", icon: icon(<Mail />), stepId: "mail" },
-      { id: "plans", label: "Plans & billing", icon: icon(<CreditCard />), stepId: "plans" },
+      { id: "mail", label: "Mail apps & DNS", icon: icon(<Mail />), stepId: "mail-apps" },
+      { id: "plans", label: "Plans & billing", icon: icon(<CreditCard />), stepId: "billing" },
     ],
     cta: { label: "Ask a question" },
   };
