@@ -9,6 +9,7 @@ import { ArrowLeft, ChevronsUpDown } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "@/app/v2/(version-2)/(home)/files/_lib/session";
 import Profile from "@/app/v2/(version-2)/(home)/files/_components/user-profile";
+import { useAirsendAvatar } from "@/app/v2/(version-2)/(home)/files/_lib/airsend-avatar";
 import { cn } from "@/lib/utils";
 import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
 
@@ -18,8 +19,8 @@ export default function UserAccount() {
 
 	const userName = session?.user?.name;
 	const userEmail = session?.user?.email;
-	// TODO: Cache the user image
-	const userImage = session?.user?.image;
+	// The AirSend profile picture (Files keeps none of its own), else the session's image.
+	const userImage = useAirsendAvatar(session?.user?.email, session?.user?.image);
 
 	return (
 		<div className="border-t border-border/40 p-2">
