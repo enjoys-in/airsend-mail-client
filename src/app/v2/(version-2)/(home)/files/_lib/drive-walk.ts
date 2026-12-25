@@ -1,6 +1,6 @@
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
+import type { File } from "../_packages/shared";
+import type { DriveProviderClient } from "../_utils/client";
+import { handleUnauthorizedError } from "../_utils/client";
 
 // Folder walks and folder creation for tree uploads and ZIP downloads, on the files service's existing endpoints:
 // - GET /api/files answers one page (File[]); a newer service names the next page in `X-Next-Page-Token`.

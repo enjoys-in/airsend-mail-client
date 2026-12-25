@@ -1,8 +1,8 @@
-import type { ApiResponse, LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { ApiResponse, LimitedAccessAccount } from "../_packages/shared";
 import { useQuery } from "@tanstack/react-query";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { protectedClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { isServiceUnavailable } from "../_lib/service-unavailable";
+import { protectedClient } from "../_utils/client";
+import { usePersistedQuery } from "../_lib/files-list-cache";
 
 const fetchAccounts = async (): Promise<LimitedAccessAccount[]> => {
 	const response = await protectedClient.api.account.$get();

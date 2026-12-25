@@ -1,17 +1,17 @@
-import { useDeleteFile, useDownloadFile, useUpdateFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { usePinFile, usePinnedFiles, useUnpinFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveOps";
-import { useDownloadContext } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { RenameFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/rename-file-dialog";
-import { DeleteFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/delete-file-dialog";
-import { ShareFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/share-file-dialog";
-import { FileDetailsPanel } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/file-details-panel";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useDeleteFile, useDownloadFile, useUpdateFile } from "../../../_hooks/useFileOperations";
+import { usePinFile, usePinnedFiles, useUnpinFile } from "../../../_hooks/useDriveOps";
+import { useDownloadContext } from "../../providers/download-provider";
+import { useAccountProvider } from "../../providers/account-provider";
+import { RenameFileDialog } from "../../dialogs/rename-file-dialog";
+import { DeleteFileDialog } from "../../dialogs/delete-file-dialog";
+import { ShareFileDialog } from "../../dialogs/share-file-dialog";
+import { FileDetailsPanel } from "../../dialogs/file-details-panel";
+import type { File } from "../../../_packages/shared";
+import { useDashboardSearch, useFilesNavigate } from "../../../_lib/files-nav";
 import { useState } from "react";
 import { toast } from "sonner";
-import { folderSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
-import { useTrashActions, useTrashSupported } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
+import { folderSearch } from "../../../_lib/views";
+import { useTrashActions, useTrashSupported } from "../../../_hooks/useDriveViews";
 
 // Every action on one file or folder, shared by the "⋮" dropdown (file-actions.tsx) and the right-click menu
 // (file-context-menu.tsx). Render `dialogs` once next to whichever menu uses it.

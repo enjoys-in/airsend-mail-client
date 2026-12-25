@@ -1,10 +1,10 @@
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GoogleDriveIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { GoogleDriveIcon } from "./icons";
+import { useAccountProvider } from "./providers/account-provider";
+import { useUserInfoProvider } from "./providers/user-info-provider";
+import { useOrganization } from "../_lib/session";
+import { useConnectGoogle } from "../_hooks/useGoogleDrive";
 
 /**
  * The open storage answered 401 `reconnect_required` (its Google grant was revoked) or `google_client_invalid` (Google

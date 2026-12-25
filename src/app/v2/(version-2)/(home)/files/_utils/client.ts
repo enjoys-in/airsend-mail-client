@@ -1,8 +1,8 @@
 import type { ClientRequestOptions } from "hono/client";
-import type { AppType } from "@/app/v2/(version-2)/(home)/files/_packages/server";
-import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
+import type { AppType } from "../_packages/server";
+import env from "../_packages/env/client";
 import { hc } from "hono/client";
-import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import { serviceFetch } from "../_lib/service-unavailable";
 
 const createClient = (options?: ClientRequestOptions) => {
 	if (!env.VITE_BACKEND_URL) {

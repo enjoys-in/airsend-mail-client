@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { FilesForbiddenError, useSession } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { OrgAccessDenied } from "@/app/v2/(version-2)/(home)/files/_components/org-access-denied";
-import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { setFilesSidebarReady } from "@/app/v2/(version-2)/(home)/files/_lib/sidebar-slot";
-import { FilesSpinner } from "@/app/v2/(version-2)/(home)/files/_components/files-spinner";
+import { FilesForbiddenError, useSession } from "../_lib/session";
+import { OrgAccessDenied } from "./org-access-denied";
+import { ServiceUnavailable } from "./service-unavailable";
+import { isServiceUnavailable } from "../_lib/service-unavailable";
+import { setFilesSidebarReady } from "../_lib/sidebar-slot";
+import { FilesSpinner } from "./files-spinner";
 
 /**
  * Every Files page needs the files backend's session (GET /api/auth/get-session, answered from the AirSend access_token

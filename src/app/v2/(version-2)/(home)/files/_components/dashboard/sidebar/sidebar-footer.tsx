@@ -1,8 +1,8 @@
-import { useDriveInfo } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveOps";
+import { useDriveInfo } from "../../../_hooks/useDriveOps";
 import { HardDrive, Moon, Plus, Settings, Sun } from "lucide-react";
-import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { FilesLink, useIsFilesPath } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
-import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { formatFileSize } from "../../../_packages/shared";
+import { FilesLink, useIsFilesPath } from "../../../_lib/files-nav";
+import { useOrganization } from "../../../_lib/session";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";

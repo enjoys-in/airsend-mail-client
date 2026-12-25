@@ -1,11 +1,11 @@
-import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import type { CreateS3AccountSchema, CreateTelegramAccountSchema, DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { providerToSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { serviceFetch } from "../_lib/service-unavailable";
+import type { CreateS3AccountSchema, CreateTelegramAccountSchema, DriveProvider } from "../_packages/shared";
+import { providerToSlug } from "../_packages/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
-import { SESSION_QUERY_KEY } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
-import { showWarnings, StorageApiError, type StorageWarning } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
+import env from "../_packages/env/client";
+import { SESSION_QUERY_KEY } from "../_lib/session";
+import { useFilesNavigate } from "../_lib/files-nav";
+import { showWarnings, StorageApiError, type StorageWarning } from "./useStorageEdit";
 
 type CreatedAccount = {
 	id: string;

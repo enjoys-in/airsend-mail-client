@@ -1,7 +1,7 @@
-import { useDashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
-import { UploadButton } from "@/app/v2/(version-2)/(home)/files/_components/upload-button";
-import { MobileFilesSidebar } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar";
-import { VIEW_TITLE } from "@/app/v2/(version-2)/(home)/files/_lib/views";
+import { useDashboardSearch } from "../../../_lib/files-nav";
+import { UploadButton } from "../../upload-button";
+import { MobileFilesSidebar } from "../sidebar";
+import { VIEW_TITLE } from "../../../_lib/views";
 import { FileBreadcrumb } from "./file-path";
 import { SearchBox } from "./search-box";
 

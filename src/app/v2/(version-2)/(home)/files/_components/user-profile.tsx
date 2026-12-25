@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cva, type VariantProps } from "class-variance-authority";
-import { useIsMounted } from "@/app/v2/(version-2)/(home)/files/_hooks/useIsMounted";
+import { useIsMounted } from "../_hooks/useIsMounted";
 import { cn } from "@/lib/utils";
 import { useMemo } from "react";
 

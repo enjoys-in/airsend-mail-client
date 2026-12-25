@@ -6,18 +6,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DialogDescription } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useBulkActions } from "@/app/v2/(version-2)/(home)/files/_hooks/useBulkActions";
-import { isFolderItem } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { MoveToDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/move-to-dialog";
-import { useTrashSupported } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
+import type { File } from "../../../_packages/shared";
+import { useBulkActions } from "../../../_hooks/useBulkActions";
+import { isFolderItem } from "../../../_lib/drive-walk";
+import { MoveToDialog } from "../../dialogs/move-to-dialog";
+import { useTrashSupported } from "../../../_hooks/useDriveViews";
 import {
 	FilesDialog,
 	FilesDialogBody,
 	FilesDialogContent,
 	FilesDialogFooter,
 	FilesDialogHeader,
-} from "@/app/v2/(version-2)/(home)/files/_components/dialogs/files-dialog";
+} from "../../dialogs/files-dialog";
 import type { FileMenuEntry } from "./file-menu-items";
 
 // Selecting several files and folders, like the mail list: the icon turns into a checkbox on hover (always once

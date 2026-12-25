@@ -1,16 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useFilesNavigate } from "../_lib/files-nav";
 import { FileArchive, FolderPlus, FolderUp, Plus, Upload, type LucideIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { UploadFolderDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/upload-folder-dialog";
-import { CreateFolderDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/create-folder-dialog";
-import { UploadFileDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/upload-files-dialog";
-import { ExtractZipDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/extract-zip-dialog";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { MENU_CONTENT, MENU_ITEM } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
+import { UploadFolderDialog } from "./dialogs/upload-folder-dialog";
+import { CreateFolderDialog } from "./dialogs/create-folder-dialog";
+import { UploadFileDialog } from "./dialogs/upload-files-dialog";
+import { ExtractZipDialog } from "./dialogs/extract-zip-dialog";
+import { useAccountProvider } from "./providers/account-provider";
+import { providerToSlug, type DriveProvider } from "../_packages/shared";
+import { MENU_CONTENT, MENU_ITEM } from "./dashboard/file-browser/menu-styles";
 
 // "New" in Files: upload files, upload a folder, create a folder, upload a ZIP and extract it. One provider per open folder owns the dialogs; the
 // header's New button, the sidebar's New button, the empty folder and the right-click menu on empty space all open them.

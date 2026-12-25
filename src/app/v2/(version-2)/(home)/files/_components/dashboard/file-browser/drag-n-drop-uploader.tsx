@@ -1,12 +1,12 @@
-import { useUploadFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
+import { useUploadFile } from "../../../_hooks/useFileOperations";
 import { AnimatePresence, motion } from "motion/react";
-import { useDashboardSearch } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useDashboardSearch } from "../../../_lib/files-nav";
 import { useDropzone } from "react-dropzone";
 import { CloudUpload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useTreeUpload } from "@/app/v2/(version-2)/(home)/files/_hooks/useTreeUpload";
-import { planBrowserFiles } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/upload-folder-dialog";
+import { useTreeUpload } from "../../../_hooks/useTreeUpload";
+import { planBrowserFiles } from "../../dialogs/upload-folder-dialog";
 
 /**
  * Drop files on the list to upload them into the open folder. Progress, pause / cancel and retries are in the app's

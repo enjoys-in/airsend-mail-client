@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useFilesNavigate, useFilesSearch } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useFilesNavigate, useFilesSearch } from "../_lib/files-nav";
 import { toast } from "sonner";
-import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { withFilesBasePath } from "@/app/v2/(version-2)/(home)/files/_lib/base-path";
-import { SESSION_QUERY_KEY } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
-import type { DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { StorageApiError } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
+import { serviceFetch } from "../_lib/service-unavailable";
+import { withFilesBasePath } from "../_lib/base-path";
+import { SESSION_QUERY_KEY } from "../_lib/session";
+import env from "../_packages/env/client";
+import { usePersistedQuery } from "../_lib/files-list-cache";
+import type { DriveProvider } from "../_packages/shared";
+import { StorageApiError } from "./useStorageEdit";
 
 // Google Drive storage (files server): which providers this server offers, the OAuth connect / reconnect, and the
 // return from Google. The server is the judge: without GET /api/providers (an older server) Google Drive is treated as

@@ -1,8 +1,8 @@
 import { FilesDialog, FilesDialogBody, FilesDialogContent, FilesDialogFooter, FilesDialogHeader } from "./files-dialog";
-import { UploadZone } from "@/app/v2/(version-2)/(home)/files/_components/upload/upload-zone";
+import { UploadZone } from "../upload/upload-zone";
 import { useEffect, useState, type FormEvent } from "react";
-import { useUploadFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import type { UploadFileDialogProps } from "@/app/v2/(version-2)/(home)/files/_lib/types";
+import { useUploadFile } from "../../_hooks/useFileOperations";
+import type { UploadFileDialogProps } from "../../_lib/types";
 import { Button } from "@/components/ui/button";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";

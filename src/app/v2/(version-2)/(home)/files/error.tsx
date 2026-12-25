@@ -1,8 +1,8 @@
 "use client";
 
-import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { withFilesBasePath } from "@/app/v2/(version-2)/(home)/files/_lib/base-path";
+import { ServiceUnavailable } from "./_components/service-unavailable";
+import { isServiceUnavailable } from "./_lib/service-unavailable";
+import { withFilesBasePath } from "./_lib/base-path";
 
 export default function FilesError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
 	if (isServiceUnavailable(error)) return <ServiceUnavailable onRetry={reset} />;

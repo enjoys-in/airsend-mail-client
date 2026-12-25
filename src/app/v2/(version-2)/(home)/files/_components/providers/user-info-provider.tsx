@@ -1,8 +1,8 @@
-import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { LimitedAccessAccount } from "../../_packages/shared";
 import { createContext, useContext, useMemo } from "react";
-import type { SessionUser } from "@/app/v2/(version-2)/(home)/files/_packages/auth/auth";
-import { useAccounts } from "@/app/v2/(version-2)/(home)/files/_hooks/useAccounts";
-import { useSession } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import type { SessionUser } from "../../_packages/auth/auth";
+import { useAccounts } from "../../_hooks/useAccounts";
+import { useSession } from "../../_lib/session";
 
 interface DriveProviderState {
 	user: SessionUser | null;

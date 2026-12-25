@@ -1,7 +1,7 @@
-import { type BreadcrumbItem as BreadcrumbItemType } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
+import { type BreadcrumbItem as BreadcrumbItemType } from "../../../_hooks/useBreadcrumb";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
-import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
+import { useDashboardSearch, useFilesNavigate } from "../../../_lib/files-nav";
+import { useBreadcrumbPath } from "../../../_hooks/useBreadcrumb";
 import { pointerIntersection } from "@dnd-kit/collision";
 import { useDroppable } from "@dnd-kit/react";
 import { ChevronRight, HardDrive } from "lucide-react";

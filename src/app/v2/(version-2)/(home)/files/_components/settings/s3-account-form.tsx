@@ -1,6 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AWS_REGIONS, createS3AccountSchema, type CreateS3AccountSchema } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
+import { AWS_REGIONS, createS3AccountSchema, type CreateS3AccountSchema } from "../../_packages/shared";
+import { FieldError } from "../common/field-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
-import { useCreateS3Account } from "@/app/v2/(version-2)/(home)/files/_hooks/useCreateAccount";
+import { useCreateS3Account } from "../../_hooks/useCreateAccount";
 import { useState } from "react";
-import { getS3Service, type S3Service } from "@/app/v2/(version-2)/(home)/files/_lib/s3-services";
+import { getS3Service, type S3Service } from "../../_lib/s3-services";
 
 type S3AccountFormProps = {
 	/** The S3-compatible service being connected: sets the endpoint hints and whether the endpoint is required. */

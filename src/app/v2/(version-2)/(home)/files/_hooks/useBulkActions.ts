@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { useDeleteFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { filesApi } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import { useDeleteFile } from "./useFileOperations";
+import { filesApi } from "../_lib/drive-walk";
+import { handleUnauthorizedError } from "../_utils/client";
+import type { File } from "../_packages/shared";
 
 // Delete and move for a selection: the per-item endpoints, one item at a time (the service rate-limits each), with
 // progress. Delete goes through useDeleteFile (the item leaves every loaded list and its stored copy at once, the local

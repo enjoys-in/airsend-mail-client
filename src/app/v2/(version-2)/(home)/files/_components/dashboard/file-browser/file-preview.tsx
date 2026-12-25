@@ -1,4 +1,4 @@
-import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useDashboardSearch, useFilesNavigate } from "../../../_lib/files-nav";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export function FilePreview() {

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { filesApi } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { fileGroupOf } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import { filesApi } from "../_lib/drive-walk";
+import { fileGroupOf } from "../_lib/file-types";
 import { getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
-import type { DriveInfo, File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { DriveInfo, File } from "../_packages/shared";
 import { THUMBNAIL_READY_EVENT } from "@/lib/upload/queue/thumbnail-maker";
 import { filesBlobScope } from "./useFileOperations";
 

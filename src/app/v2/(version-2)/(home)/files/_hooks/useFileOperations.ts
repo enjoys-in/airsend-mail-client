@@ -7,16 +7,16 @@ import type {
 	MoveFileSchema,
 	UpdateFileSchema,
 	UploadFileSchema,
-} from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+} from "../_packages/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import type { DriveProviderClient } from "../_utils/client";
+import { handleUnauthorizedError } from "../_utils/client";
 import { toast } from "sonner";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
-import { filesCacheScope } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { usePersistedQuery } from "../_lib/files-list-cache";
+import { filesCacheScope } from "../_lib/session";
 import { dropCachedBlob, getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
-import { ServiceUnavailableError } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import { ServiceUnavailableError } from "../_lib/service-unavailable";
 import { forgetUploadKey, keyForUpload, uploadFingerprint } from "@/lib/upload/idempotent-upload";
 import { uploadManager, UploadCancelled } from "@/lib/upload/queue";
 import { useEffect } from "react";

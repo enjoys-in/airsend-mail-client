@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
+import { useAccountProvider } from "../_components/providers/account-provider";
 import { toast } from "sonner";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { usePersistedQuery } from "../_lib/files-list-cache";
 import { openDirectDownload, readDirectAnswer } from "@/lib/upload/direct-download";
 
 // Sharing a file of the open storage account: public links and sharing with people (files server /api/shares).

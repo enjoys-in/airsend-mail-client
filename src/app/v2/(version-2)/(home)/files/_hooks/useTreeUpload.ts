@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { useUploadFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { createFolderGetId, filesApi, isFolderItem, listAllChildren } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import type { TreePlan } from "@/app/v2/(version-2)/(home)/files/_lib/zip/extract-plan";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import { useUploadFile } from "./useFileOperations";
+import { createFolderGetId, filesApi, isFolderItem, listAllChildren } from "../_lib/drive-walk";
+import type { TreePlan } from "../_lib/zip/extract-plan";
 
 /**
  * Uploads a planned tree (a picked or dropped folder, an extracted ZIP) into a folder: its folders are created one by

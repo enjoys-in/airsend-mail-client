@@ -5,12 +5,12 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { UpdateTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/update-tag-dialog";
-import { DeleteTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/delete-tag-dialog";
-import { CreateTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/create-tag-dialog";
+import { UpdateTagDialog } from "../../dialogs/update-tag-dialog";
+import { DeleteTagDialog } from "../../dialogs/delete-tag-dialog";
+import { CreateTagDialog } from "../../dialogs/create-tag-dialog";
 import { MoreHorizontal, Pencil, Plus, Tag as TagIcon, Trash2 } from "lucide-react";
-import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
-import type { Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { useTags } from "../../../_hooks/useTags";
+import type { Tag } from "../../../_packages/shared";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { ShowMoreList, SidebarEmpty, SidebarSection, SidebarSkeletonRows, sidebarRowClass } from "./sidebar-ui";
@@ -19,7 +19,7 @@ import {
 	MENU_ITEM,
 	MENU_ITEM_DANGER,
 	MENU_SEPARATOR,
-} from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
+} from "../file-browser/menu-styles";
 
 /** Every tag, nested ones included, as one flat list (the sidebar has no nested menus). */
 function flatten(tags: Tag[]): Tag[] {

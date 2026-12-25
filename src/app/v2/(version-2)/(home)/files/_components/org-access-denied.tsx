@@ -1,7 +1,7 @@
 import { ArrowLeft, Building2, Lock, RefreshCw, ServerCog, ShieldAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import type { FilesAccessReason } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import type { FilesAccessReason } from "../_lib/session";
 
 type OrgAccessDeniedProps = {
 	/** Why files can't be opened; picks the wording. Without it, `title` and `message` are shown as given. */

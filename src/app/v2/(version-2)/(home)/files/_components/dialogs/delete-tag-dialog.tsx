@@ -8,7 +8,7 @@ import {
 import { DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
-import type { Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { Tag } from "../../_packages/shared";
 
 interface DeleteTagDialogProps {
 	isOpen: boolean;

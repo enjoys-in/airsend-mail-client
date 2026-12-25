@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { filesBlobScope } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { filesApi } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { extensionOf, fileGroupOf, type FileGroup } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
+import { useAccountProvider } from "../providers/account-provider";
+import { filesBlobScope } from "../../_hooks/useFileOperations";
+import { filesApi } from "../../_lib/drive-walk";
+import { extensionOf, fileGroupOf, type FileGroup } from "../../_lib/file-types";
 import { getCachedBlob, putCachedBlob } from "@/lib/blob-cache";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { File } from "../../_packages/shared";
 
 // What the viewer shows for a file, and from where:
 // - this device's copy (blob cache) when it has one;

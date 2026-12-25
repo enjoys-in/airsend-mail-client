@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type ChangeEvent } from "react";
 import { Progress } from "@/components/ui/progress";
-import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { formatFileSize } from "../../_packages/shared";
 import { Label } from "@/components/ui/label";
 import { Folder, Upload } from "lucide-react";
 import { useDropzone } from "react-dropzone";

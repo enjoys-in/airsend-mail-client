@@ -4,7 +4,7 @@ import {
 	FilesDialogContent,
 	FilesDialogHeader,
 } from "./files-dialog";
-import { formatFileSize, type File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { formatFileSize, type File } from "../../_packages/shared";
 import { format } from "date-fns";
 import { Info } from "lucide-react";
 

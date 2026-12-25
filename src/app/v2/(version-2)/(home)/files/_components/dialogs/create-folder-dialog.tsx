@@ -5,8 +5,8 @@ import {
 	FilesDialogFooter,
 	FilesDialogHeader,
 } from "./files-dialog";
-import { useCreateFolder } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import type { CreateFolderDialogProps } from "@/app/v2/(version-2)/(home)/files/_lib/types";
+import { useCreateFolder } from "../../_hooks/useFileOperations";
+import type { CreateFolderDialogProps } from "../../_lib/types";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";

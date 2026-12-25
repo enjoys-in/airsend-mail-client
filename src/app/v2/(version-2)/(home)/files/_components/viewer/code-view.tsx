@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { extensionOf } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
+import { extensionOf } from "../../_lib/file-types";
 
 // Text and code in the viewer: shown at once as plain text, then highlighted by shiki (already a dependency, loaded only
 // here) when it knows the language. Shiki escapes the code it renders.

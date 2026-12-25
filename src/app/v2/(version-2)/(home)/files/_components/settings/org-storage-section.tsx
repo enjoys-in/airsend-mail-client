@@ -1,16 +1,16 @@
 import { AlertCircle, Check, Edit, Loader2, MoreVertical, Plus, RefreshCw, Settings2, Trash2, X } from "lucide-react";
 import { EditStorageDialog } from "./edit-storage-dialog";
-import { nicknameSchema, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { nicknameSchema, type DriveProvider } from "../../_packages/shared";
+import type { LimitedAccessAccount } from "../../_packages/shared";
 import { useEffect, useRef, useState } from "react";
-import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { FilesLink } from "../../_lib/files-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers";
+import { providerLabel } from "../../_lib/providers";
 import { cn } from "@/lib/utils";
-import { providerToIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
-import { GOOGLE_CLIENT_INVALID_TEXT, useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { providerToIcon } from "../dashboard/header/source-selector";
+import { GOOGLE_CLIENT_INVALID_TEXT, useConnectGoogle } from "../../_hooks/useGoogleDrive";
 import { BotApiOnlyBadge } from "./telegram-app-fields";
 import {
 	DropdownMenu,
@@ -26,13 +26,13 @@ import {
 	FilesDialogContent,
 	FilesDialogFooter,
 	FilesDialogHeader,
-} from "@/app/v2/(version-2)/(home)/files/_components/dialogs/files-dialog";
+} from "../dialogs/files-dialog";
 import {
 	MENU_CONTENT,
 	MENU_ITEM,
 	MENU_ITEM_DANGER,
 	MENU_SEPARATOR,
-} from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
+} from "../dashboard/file-browser/menu-styles";
 
 interface OrgStorageSectionProps {
 	accounts: LimitedAccessAccount[] | null;

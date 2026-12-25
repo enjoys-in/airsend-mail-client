@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { HardDrive, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useOrganization, type OrganizationRole } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { FilesPageFrame } from "@/app/v2/(version-2)/(home)/files/_components/files-page-frame";
+import { useOrganization, type OrganizationRole } from "../../_lib/session";
+import { FilesPageFrame } from "../files-page-frame";
 
 const ROLE_LABEL: Record<OrganizationRole, string> = { owner: "Owner", admin: "Admin", member: "Member" };
 

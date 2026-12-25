@@ -1,4 +1,4 @@
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { File } from "../_packages/shared";
 
 // What kind of file an item is, for the toolbar's type filter, the sort by type, the viewer and the gallery. The
 // groups are the files service's search groups (MIME_GROUPS), so a filter and a search mean the same thing. Pure.

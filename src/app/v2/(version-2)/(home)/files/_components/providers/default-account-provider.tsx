@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
-import type { DriveProvider, DriveProviderSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useFilesNavigate, useFilesPathname } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
-import { providerToSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { DriveProvider, DriveProviderSlug } from "../../_packages/shared";
+import { useFilesNavigate, useFilesPathname } from "../../_lib/files-nav";
+import { providerToSlug } from "../../_packages/shared";
 import { useUserInfoProvider } from "./user-info-provider";
 
 interface AccountProvider {

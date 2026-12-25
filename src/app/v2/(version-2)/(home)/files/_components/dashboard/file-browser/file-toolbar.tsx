@@ -9,7 +9,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FILTER_GROUPS, SORT_LABEL, type SortBy, type SortOrder } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
+import { FILTER_GROUPS, SORT_LABEL, type SortBy, type SortOrder } from "../../../_lib/file-types";
 import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "./menu-styles";
 import { useState, type ReactNode } from "react";
 

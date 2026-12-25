@@ -1,14 +1,14 @@
 import { useCallback } from "react";
 import { makeZip } from "client-zip";
 import { toast } from "sonner";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { useDownloadContext } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
-import { filesBlobScope, saveBlobAs } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { filesApi, isFolderItem, listSubtree } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { nodesFromPaths, planZipEntries, zipFileName, zipTotals, type ZipNode } from "@/app/v2/(version-2)/(home)/files/_lib/zip/zip-plan";
-import { drainZip, MEMORY_ZIP_LIMIT, openZipSink, ZipTooBig, type ZipSink } from "@/app/v2/(version-2)/(home)/files/_lib/zip/zip-sink";
-import { formatFileSize, type File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import { useDownloadContext } from "../_components/providers/download-provider";
+import { filesBlobScope, saveBlobAs } from "./useFileOperations";
+import { filesApi, isFolderItem, listSubtree } from "../_lib/drive-walk";
+import { nodesFromPaths, planZipEntries, zipFileName, zipTotals, type ZipNode } from "../_lib/zip/zip-plan";
+import { drainZip, MEMORY_ZIP_LIMIT, openZipSink, ZipTooBig, type ZipSink } from "../_lib/zip/zip-sink";
+import { formatFileSize, type File } from "../_packages/shared";
+import { handleUnauthorizedError } from "../_utils/client";
 import { getCachedBlob } from "@/lib/blob-cache";
 import { readDirectAnswer } from "@/lib/upload/direct-download";
 

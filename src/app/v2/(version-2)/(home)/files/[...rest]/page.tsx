@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { withFilesBasePath } from "@/app/v2/(version-2)/(home)/files/_lib/base-path";
+import { withFilesBasePath } from "../_lib/base-path";
 
 // Any other address under /v2/files.
 export default function FilesNotFound() {

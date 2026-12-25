@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { filesBlobScope } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { markThumbnailMissing, useThumbnail, wantsThumbnail } from "@/app/v2/(version-2)/(home)/files/_hooks/useThumbnail";
-import { fileGroupOf } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { useAccountProvider } from "../providers/account-provider";
+import { filesBlobScope } from "../../_hooks/useFileOperations";
+import { markThumbnailMissing, useThumbnail, wantsThumbnail } from "../../_hooks/useThumbnail";
+import { fileGroupOf } from "../../_lib/file-types";
+import type { File } from "../../_packages/shared";
 
 /** Whether an element is (nearly) on screen: thumbnails load only then. */
 export function useNearScreen<T extends Element>() {

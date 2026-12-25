@@ -1,9 +1,9 @@
 import { useRef, useState, type FormEvent } from "react";
-import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useDashboardSearch, useFilesNavigate } from "../../../_lib/files-nav";
 import { ArrowLeft, Clock, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { forgetRecentSearches, readRecentSearches, rememberSearch } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
+import { forgetRecentSearches, readRecentSearches, rememberSearch } from "../../../_hooks/useDriveViews";
 
 /**
  * Search in the Files header: names across the whole storage (the service's search), with the type and date filters

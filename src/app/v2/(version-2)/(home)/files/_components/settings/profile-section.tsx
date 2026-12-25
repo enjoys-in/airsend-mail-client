@@ -1,8 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import Profile from "@/app/v2/(version-2)/(home)/files/_components/user-profile";
+import Profile from "../user-profile";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { useAirsendAvatar } from "@/app/v2/(version-2)/(home)/files/_lib/airsend-avatar";
+import { useAirsendAvatar } from "../../_lib/airsend-avatar";
 
 interface ProfileSectionProps {
 	name: string;

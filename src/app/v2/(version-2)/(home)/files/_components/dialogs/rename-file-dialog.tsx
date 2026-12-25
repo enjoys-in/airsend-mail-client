@@ -5,7 +5,7 @@ import {
 	FilesDialogFooter,
 	FilesDialogHeader,
 } from "./files-dialog";
-import { getFileExtension } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { getFileExtension } from "../../_packages/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";

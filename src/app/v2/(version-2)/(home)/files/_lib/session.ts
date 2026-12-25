@@ -1,7 +1,7 @@
-import type { SessionUser } from "@/app/v2/(version-2)/(home)/files/_packages/auth/auth";
+import type { SessionUser } from "../_packages/auth/auth";
 import { useQuery } from "@tanstack/react-query";
-import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
+import { serviceFetch } from "./service-unavailable";
+import env from "../_packages/env/client";
 
 /**
  * The signed-in AirSend user, as the files backend sees them. There is no Nimbus sign-in: the backend verifies the AirSend

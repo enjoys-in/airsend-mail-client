@@ -1,10 +1,10 @@
 "use client";
 
-import { FilesLink, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { FilesLink, useFilesNavigate } from "../../../../_lib/files-nav";
 import { ArrowLeft } from "lucide-react";
 
-import { TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { TelegramAccountForm } from "@/app/v2/(version-2)/(home)/files/_components/settings/telegram-account-form";
+import { TelegramIcon } from "../../../../_components/icons";
+import { TelegramAccountForm } from "../../../../_components/settings/telegram-account-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function ConnectTelegram() {

@@ -3,7 +3,7 @@ import {
 	AppSidebar,
 	MobileFilesSidebar,
 	PageStorageProvider,
-} from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar";
+} from "./dashboard/sidebar";
 
 /**
  * Frame of the Files pages that are not a folder (Settings, Storage, Add storage): the same Files sidebar as the drive

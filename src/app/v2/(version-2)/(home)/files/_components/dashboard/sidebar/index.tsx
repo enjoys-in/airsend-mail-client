@@ -1,30 +1,30 @@
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useDashboardSearch, useFilesNavigate, useIsFilesPath } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useDashboardSearch, useFilesNavigate, useIsFilesPath } from "../../../_lib/files-nav";
 import { Clock, HardDrive, ImageIcon, Menu, Share2, Star, Trash2, Users } from "lucide-react";
-import { useTrash } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
-import type { DriveView } from "@/app/v2/(version-2)/(home)/files/_lib/views";
+import { useTrash } from "../../../_hooks/useDriveViews";
+import type { DriveView } from "../../../_lib/views";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import SidebarPinnedFiles from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/sidebar-folders";
-import StorageFooter from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/sidebar-footer";
-import UserAccount from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/user-account";
-import TagMenu from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/tag-menu";
-import { SourceSelector } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
+import SidebarPinnedFiles from "./sidebar-folders";
+import StorageFooter from "./sidebar-footer";
+import UserAccount from "./user-account";
+import TagMenu from "./tag-menu";
+import { SourceSelector } from "../header/source-selector";
 import {
 	FixedAccountProvider,
 	useAccountProvider,
-} from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { useDefaultAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/default-account-provider";
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { useIsMobile } from "@/app/v2/(version-2)/(home)/files/_hooks/use-mobile";
-import { lastStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-storage";
-import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+} from "../../providers/account-provider";
+import { useDefaultAccountProvider } from "../../providers/default-account-provider";
+import { useUserInfoProvider } from "../../providers/user-info-provider";
+import { useIsMobile } from "../../../_hooks/use-mobile";
+import { lastStorage } from "../../../_lib/last-storage";
+import { providerToSlug, type DriveProvider } from "../../../_packages/shared";
 import { useFilesSidebarSlot } from "../../../_lib/sidebar-slot";
 import { SidebarRow } from "./sidebar-ui";
-import { NewSidebarButton } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
+import { NewSidebarButton } from "../../new-actions";
 
 /**
  * The Files sidebar, laid out like the mail sidebar and flat like it (labels and rows, no nested menus): the storage

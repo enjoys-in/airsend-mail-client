@@ -6,8 +6,8 @@ import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useOrganization } from "../../../_lib/session";
+import { FilesLink } from "../../../_lib/files-nav";
 
 // Connecting storage is for the organization's owner and admins. The backend enforces it too; this is the page a member
 // sees when they open the address anyway.

@@ -7,12 +7,12 @@ import {
 } from "./files-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEffect, useState, type ReactNode } from "react";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
-import { createTagSchema } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { FieldError } from "../common/field-error";
+import { createTagSchema } from "../../_packages/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import type { Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { Tag } from "../../_packages/shared";
 import { Tag as TagIcon } from "lucide-react";
 
 function renderTagSelectItems(tags: Tag[], level = 0): ReactNode[] {

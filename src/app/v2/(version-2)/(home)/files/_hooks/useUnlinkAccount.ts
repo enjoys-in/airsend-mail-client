@@ -1,7 +1,7 @@
-import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { useDefaultAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/default-account-provider";
-import type { ApiResponse, DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
+import { serviceFetch } from "../_lib/service-unavailable";
+import { useDefaultAccountProvider } from "../_components/providers/default-account-provider";
+import type { ApiResponse, DriveProvider } from "../_packages/shared";
+import env from "../_packages/env/client";
 import { toast } from "sonner";
 
 export const useUnlinkAccount = () => {

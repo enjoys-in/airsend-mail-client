@@ -3,7 +3,7 @@ import { ChevronDown, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
+import { FieldError } from "../common/field-error";
 import { cn } from "@/lib/utils";
 
 // "Advanced": the organization's own Telegram app (API ID + API hash from my.telegram.org/apps). With it files move over

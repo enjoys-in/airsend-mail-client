@@ -1,4 +1,4 @@
-import type { FileSharing } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { FileSharing } from "../_packages/shared";
 
 // The "Shared" mark of an item: the files service adds `sharing: { link, people }` to listed items only while they
 // have an active public link or at least one person. Pure, so it is tested on its own.

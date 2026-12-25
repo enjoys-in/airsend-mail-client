@@ -1,18 +1,18 @@
 "use client";
 
-import { AccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import DndKitProvider from "@/app/v2/(version-2)/(home)/files/_components/providers/dnd-kit-provider";
-import { FileTable } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
-import { AppSidebar } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar";
-import { useGetFiles } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { Header } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header";
+import { AccountProvider } from "../../../_components/providers/account-provider";
+import DndKitProvider from "../../../_components/providers/dnd-kit-provider";
+import { FileTable } from "../../../_components/dashboard/file-browser";
+import { AppSidebar } from "../../../_components/dashboard/sidebar";
+import { useGetFiles } from "../../../_hooks/useFileOperations";
+import { Header } from "../../../_components/dashboard/header";
 import { Suspense, useEffect } from "react";
-import { rememberStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-storage";
-import { slugToProvider, type DriveProviderSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { NewActionsProvider } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
-import { safeDecode, useDashboardSearch, useDriveParams } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
-import { DriveViewBody } from "@/app/v2/(version-2)/(home)/files/_components/views";
+import { rememberStorage } from "../../../_lib/last-storage";
+import { slugToProvider, type DriveProviderSlug } from "../../../_packages/shared";
+import { isServiceUnavailable } from "../../../_lib/service-unavailable";
+import { NewActionsProvider } from "../../../_components/new-actions";
+import { safeDecode, useDashboardSearch, useDriveParams } from "../../../_lib/files-nav";
+import { DriveViewBody } from "../../../_components/views";
 
 // /v2/files/dashboard/<providerSlug>/<accountId>: a storage's files. The folder, view (Recent, search...) and the file open
 // in the viewer are in the query string, so moving between them stays on this page.

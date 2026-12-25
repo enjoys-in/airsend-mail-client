@@ -7,11 +7,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ArrowLeft, ChevronsUpDown } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import Profile from "@/app/v2/(version-2)/(home)/files/_components/user-profile";
-import { useAirsendAvatar } from "@/app/v2/(version-2)/(home)/files/_lib/airsend-avatar";
+import { useSession } from "../../../_lib/session";
+import Profile from "../../user-profile";
+import { useAirsendAvatar } from "../../../_lib/airsend-avatar";
 import { cn } from "@/lib/utils";
-import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
+import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "../file-browser/menu-styles";
 
 /** The signed-in user (from the files session), with the way back to the mailbox. */
 export default function UserAccount() {

@@ -1,10 +1,10 @@
-import type { ApiResponse, DriveProvider, LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { ApiResponse, DriveProvider, LimitedAccessAccount } from "../_packages/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { useSetDefaultAccount } from "@/app/v2/(version-2)/(home)/files/_hooks/useSetDefaultAccount";
-import { useUnlinkAccount } from "@/app/v2/(version-2)/(home)/files/_hooks/useUnlinkAccount";
-import { protectedClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { forgetStorageAccount } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { useUserInfoProvider } from "../_components/providers/user-info-provider";
+import { useSetDefaultAccount } from "./useSetDefaultAccount";
+import { useUnlinkAccount } from "./useUnlinkAccount";
+import { protectedClient } from "../_utils/client";
+import { forgetStorageAccount } from "../_lib/files-list-cache";
 import { useState } from "react";
 import { toast } from "sonner";
 

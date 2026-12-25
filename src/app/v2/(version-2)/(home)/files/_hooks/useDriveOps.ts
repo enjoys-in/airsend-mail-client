@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CreatePinnedFile, DriveInfo, PinnedFile } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import type { CreatePinnedFile, DriveInfo, PinnedFile } from "../_packages/shared";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import { handleUnauthorizedError } from "../_utils/client";
+import { usePersistedQuery } from "../_lib/files-list-cache";
 
 export const useDriveInfo = () => {
 	const { clientPromise, providerId, accountId } = useAccountProvider();

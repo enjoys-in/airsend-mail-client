@@ -1,7 +1,7 @@
 // This file holds web-specific types and interfaces for the Next.js front end app.
 import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 import type { Button } from "@/components/ui/button";
-import type { DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { DriveProvider } from "../_packages/shared";
 import type { Input } from "@/components/ui/input";
 
 export interface CreateFolderDialogProps {

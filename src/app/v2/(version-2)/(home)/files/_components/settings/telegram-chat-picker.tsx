@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
-import type { DetectChatsResult, TelegramChatType } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
+import { FieldError } from "../common/field-error";
+import type { DetectChatsResult, TelegramChatType } from "../../_hooks/useStorageEdit";
 
 // The chat half of the Telegram form (connect and edit): Group or Channel, with what the bot needs in each, then the
 // chat ID, typed in or picked from the chats the bot can see ("Find my chats").

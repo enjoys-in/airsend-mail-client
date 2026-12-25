@@ -1,20 +1,20 @@
 "use client";
 
-import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { FilesLink } from "../../_lib/files-nav";
 import { Check, HardDrive, Minus, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { OrgAccessDenied } from "@/app/v2/(version-2)/(home)/files/_components/org-access-denied";
-import { OrgStorageSection } from "@/app/v2/(version-2)/(home)/files/_components/settings/org-storage-section";
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { useStorageActions } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageActions";
-import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { useGoogleConnectReturn } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { ServiceUnavailable } from "../../_components/service-unavailable";
+import { isServiceUnavailable } from "../../_lib/service-unavailable";
+import { OrgAccessDenied } from "../../_components/org-access-denied";
+import { OrgStorageSection } from "../../_components/settings/org-storage-section";
+import { useUserInfoProvider } from "../../_components/providers/user-info-provider";
+import { useStorageActions } from "../../_hooks/useStorageActions";
+import { useOrganization } from "../../_lib/session";
+import { useGoogleConnectReturn } from "../../_hooks/useGoogleDrive";
 
 /** What each kind of member can do with the organization's storage. Mirrors the backend's rules. */
 const CAPABILITIES: { label: string; managers: boolean }[] = [

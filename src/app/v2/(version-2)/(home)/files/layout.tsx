@@ -3,13 +3,13 @@
 import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Toaster } from "sonner";
-import { ReactQueryProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/query-provider";
-import { AccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { UserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { DefaultAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/default-account-provider";
-import { FilesAccessGate } from "@/app/v2/(version-2)/(home)/files/_components/files-access-gate";
-import { useUploadsRefreshFiles } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
-import { geistMono, geistSans, manrope } from "@/app/v2/(version-2)/(home)/files/_utils/fonts";
+import { ReactQueryProvider } from "./_components/providers/query-provider";
+import { AccountProvider } from "./_components/providers/account-provider";
+import { UserInfoProvider } from "./_components/providers/user-info-provider";
+import { DefaultAccountProvider } from "./_components/providers/default-account-provider";
+import { FilesAccessGate } from "./_components/files-access-gate";
+import { useUploadsRefreshFiles } from "./_hooks/useFileOperations";
+import { geistMono, geistSans, manrope } from "./_utils/fonts";
 
 // Fills the space below the AirSend header (3.5rem on mobile, 3rem from md up, same as the calendar page) so the page
 // never overflows the host's scroll area.

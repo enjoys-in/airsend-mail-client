@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import { isServiceUnavailable } from "../../_lib/service-unavailable";
 import { useState, type ReactNode } from "react";
 
 export function ReactQueryProvider({ children }: { children: ReactNode }) {

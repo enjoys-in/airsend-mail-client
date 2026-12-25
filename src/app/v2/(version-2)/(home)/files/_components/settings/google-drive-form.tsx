@@ -4,9 +4,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GoogleDriveIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
-import { useConnectGoogle, useGoogleClientSetup } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { GoogleDriveIcon } from "../icons";
+import { FieldError } from "../common/field-error";
+import { useConnectGoogle, useGoogleClientSetup } from "../../_hooks/useGoogleDrive";
 
 // Google Drive, bring your own key: the organization's own Google Cloud OAuth client (Client ID + Client secret).
 // What is typed here lives only in this form's state: it is POSTed to the files server once (never in a URL) and never

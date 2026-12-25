@@ -1,29 +1,29 @@
 import { useState } from "react";
 import { format } from "date-fns";
-import { purgeLabel } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
+import { purgeLabel } from "../../_lib/drive-logic";
 import { Loader2, MoreVertical, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogDescription } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
-import { SharedMark } from "@/app/v2/(version-2)/(home)/files/_components/common/shared-mark";
-import { getModernFileIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
-import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
+import { formatFileSize } from "../../_packages/shared";
+import { ServiceUnavailable } from "../service-unavailable";
+import { SharedMark } from "../common/shared-mark";
+import { getModernFileIcon } from "../dashboard/file-browser";
+import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER } from "../dashboard/file-browser/menu-styles";
 import {
 	FilesDialog,
 	FilesDialogBody,
 	FilesDialogContent,
 	FilesDialogFooter,
 	FilesDialogHeader,
-} from "@/app/v2/(version-2)/(home)/files/_components/dialogs/files-dialog";
+} from "../dialogs/files-dialog";
 import {
 	TRASH_RETENTION_DAYS,
 	useTrash,
 	useTrashActions,
 	type TrashEntry,
-} from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
+} from "../../_hooks/useDriveViews";
 import { NotSupportedHere, ViewEmpty } from "./view-empty";
 
 /** Trash: what was deleted, with Restore and Delete forever; Empty trash. Items go for good after 30 days. */

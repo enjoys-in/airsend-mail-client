@@ -1,12 +1,12 @@
 "use client";
 
-import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { FilesLink } from "../../../../_lib/files-nav";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
-import { GoogleDriveIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { GoogleClientSetupGuide, GoogleDriveForm } from "@/app/v2/(version-2)/(home)/files/_components/settings/google-drive-form";
-import { useGoogleConnectReturn } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { GoogleDriveIcon } from "../../../../_components/icons";
+import { GoogleClientSetupGuide, GoogleDriveForm } from "../../../../_components/settings/google-drive-form";
+import { useGoogleConnectReturn } from "../../../../_hooks/useGoogleDrive";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const RETURN_PATH = "/configure/storage/new/google";

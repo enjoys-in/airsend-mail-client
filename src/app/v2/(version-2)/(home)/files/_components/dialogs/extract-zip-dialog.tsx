@@ -5,17 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useTreeUpload } from "@/app/v2/(version-2)/(home)/files/_hooks/useTreeUpload";
-import { planTree, SKIP_REASON_LABEL, type TreePlan } from "@/app/v2/(version-2)/(home)/files/_lib/zip/extract-plan";
-import { fitName, typeFromName, cleanSegment } from "@/app/v2/(version-2)/(home)/files/_lib/zip/names";
+import { formatFileSize } from "../../_packages/shared";
+import { useTreeUpload } from "../../_hooks/useTreeUpload";
+import { planTree, SKIP_REASON_LABEL, type TreePlan } from "../../_lib/zip/extract-plan";
+import { fitName, typeFromName, cleanSegment } from "../../_lib/zip/names";
 import {
 	canInflate,
 	readZipEntries,
 	unreadableReason,
 	zipEntryFile,
 	type ZipEntryInfo,
-} from "@/app/v2/(version-2)/(home)/files/_lib/zip/zip-reader";
+} from "../../_lib/zip/zip-reader";
 import { FilesDialog, FilesDialogBody, FilesDialogContent, FilesDialogFooter, FilesDialogHeader } from "./files-dialog";
 
 interface ExtractZipDialogProps {

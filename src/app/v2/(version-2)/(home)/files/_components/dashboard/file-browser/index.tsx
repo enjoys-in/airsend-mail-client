@@ -1,7 +1,7 @@
-import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { isGoogleClientInvalid, isReconnectRequired } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
-import { ReconnectStorage } from "@/app/v2/(version-2)/(home)/files/_components/reconnect-storage";
+import { ServiceUnavailable } from "../../service-unavailable";
+import { isServiceUnavailable } from "../../../_lib/service-unavailable";
+import { isGoogleClientInvalid, isReconnectRequired } from "../../../_hooks/useGoogleDrive";
+import { ReconnectStorage } from "../../reconnect-storage";
 import {
 	Archive,
 	ChevronDown,
@@ -28,29 +28,29 @@ import {
 	type SortingState,
 } from "@tanstack/react-table";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DownloadProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
-import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { DownloadProvider } from "../../providers/download-provider";
+import { useDashboardSearch, useFilesNavigate } from "../../../_lib/files-nav";
 import DragNDropUploader from "./drag-n-drop-uploader";
 import { useCallback, useMemo, useState, type JSX } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { PdfIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
+import { formatFileSize } from "../../../_packages/shared";
+import { PdfIcon } from "../../icons";
 import { FileDetailsRow, FileGridItem, FileListItem } from "./file-items";
 import { EmptyAreaContextMenu } from "./file-context-menu";
 import { FileToolbar, useFileViewMode } from "./file-toolbar";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
+import type { File } from "../../../_packages/shared";
+import { useTags } from "../../../_hooks/useTags";
 import { FileTags } from "./file-tags";
-import { useNewActions } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
+import { useNewActions } from "../../new-actions";
 import { FileSelectionProvider, SelectableIcon, SelectionBar, useFileSelection } from "./selection";
-import { useZipDownload } from "@/app/v2/(version-2)/(home)/files/_hooks/useZipDownload";
-import { matchesGroup, sortFiles, type SortBy } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
-import { useListPrefs } from "@/app/v2/(version-2)/(home)/files/_lib/list-prefs";
-import { isFolderItem } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { FileViewer } from "@/app/v2/(version-2)/(home)/files/_components/viewer/file-viewer";
-import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
-import { useMissingThumbnails } from "@/app/v2/(version-2)/(home)/files/_hooks/useMissingThumbnails";
+import { useZipDownload } from "../../../_hooks/useZipDownload";
+import { matchesGroup, sortFiles, type SortBy } from "../../../_lib/file-types";
+import { useListPrefs } from "../../../_lib/list-prefs";
+import { isFolderItem } from "../../../_lib/drive-walk";
+import { FileViewer } from "../../viewer/file-viewer";
+import { useBreadcrumbPath } from "../../../_hooks/useBreadcrumb";
+import { useMissingThumbnails } from "../../../_hooks/useMissingThumbnails";
 import { format } from "date-fns";
 
 // Utility function for date formatting

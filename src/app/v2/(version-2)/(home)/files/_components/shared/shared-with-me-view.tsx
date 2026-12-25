@@ -11,14 +11,14 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useSharedWithMe, type SharedWithMe } from "@/app/v2/(version-2)/(home)/files/_hooks/useShares";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { getModernFileIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
-import { FileToolbar, useFileViewMode } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/file-toolbar";
-import { MENU_CONTENT, MENU_ITEM } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
-import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
-import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
+import { formatFileSize } from "../../_packages/shared";
+import { useSharedWithMe, type SharedWithMe } from "../../_hooks/useShares";
+import { useAccountProvider } from "../providers/account-provider";
+import { getModernFileIcon } from "../dashboard/file-browser";
+import { FileToolbar, useFileViewMode } from "../dashboard/file-browser/file-toolbar";
+import { MENU_CONTENT, MENU_ITEM } from "../dashboard/file-browser/menu-styles";
+import { ServiceUnavailable } from "../service-unavailable";
+import { isServiceUnavailable } from "../../_lib/service-unavailable";
 
 // The Shared with me page: files people in the organization shared with you (from Files, and from workspace chats and
 // teams), drawn like My files: the same toolbar (Refresh, grid / list / details) and rows. The one action, as before, is

@@ -1,17 +1,17 @@
 "use client";
 
-import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { FilesLink } from "../../../_lib/files-nav";
 import { AlertCircle, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
-import { GoogleDriveIcon, S3Icon, TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
+import { GoogleDriveIcon, S3Icon, TelegramIcon } from "../../../_components/icons";
 import {
 	useGoogleConnectReturn,
 	useGoogleDriveAvailable,
 	useStorageProviders,
-} from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+} from "../../../_hooks/useGoogleDrive";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { S3_SERVICES } from "@/app/v2/(version-2)/(home)/files/_lib/s3-services";
+import { S3_SERVICES } from "../../../_lib/s3-services";
 
 const rowClass =
 	"hover:bg-accent focus-visible:ring-ring flex items-center gap-3 rounded-lg border p-4 text-left transition-colors outline-none focus-visible:ring-2";

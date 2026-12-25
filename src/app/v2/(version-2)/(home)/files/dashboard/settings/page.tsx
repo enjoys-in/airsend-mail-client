@@ -1,16 +1,16 @@
 "use client";
 
-import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { FilesLink } from "../../_lib/files-nav";
 import { HardDrive, Settings } from "lucide-react";
 
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
+import { useUserInfoProvider } from "../../_components/providers/user-info-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { useOrganization } from "../../_lib/session";
 
-import { OrganizationSection } from "@/app/v2/(version-2)/(home)/files/_components/settings/organization-section";
-import { ProfileSection } from "@/app/v2/(version-2)/(home)/files/_components/settings/profile-section";
-import { FilesPageFrame } from "@/app/v2/(version-2)/(home)/files/_components/files-page-frame";
+import { OrganizationSection } from "../../_components/settings/organization-section";
+import { ProfileSection } from "../../_components/settings/profile-section";
+import { FilesPageFrame } from "../../_components/files-page-frame";
 
 export default function SettingsPage() {
 	const { user } = useUserInfoProvider();

@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { configureNamespace, getCached, setCached } from "@/lib/cache";
-import { serviceFetch } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { filesCacheScope } from "@/app/v2/(version-2)/(home)/files/_lib/session";
-import { filesCacheKey } from "@/app/v2/(version-2)/(home)/files/_lib/files-cache-keys";
-import env from "@/app/v2/(version-2)/(home)/files/_packages/env/client";
-import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { serviceFetch } from "../_lib/service-unavailable";
+import { filesCacheScope } from "../_lib/session";
+import { filesCacheKey } from "../_lib/files-cache-keys";
+import env from "../_packages/env/client";
+import type { LimitedAccessAccount } from "../_packages/shared";
 
 // Editing a storage account (PUT /api/account/:id) and finding a Telegram bot's chats (POST
 // /api/account/telegram/detect-chats), for owners and admins. Errors carry the server's `code` and the request `field`

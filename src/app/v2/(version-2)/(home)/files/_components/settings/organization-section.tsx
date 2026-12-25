@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Organization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import type { Organization } from "../../_lib/session";
 import { Badge } from "@/components/ui/badge";
 
 const ROLE_LABEL: Record<Organization["role"], string> = { owner: "Owner", admin: "Admin", member: "Member" };

@@ -1,5 +1,5 @@
 import { differenceInCalendarDays } from "date-fns";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { File } from "../_packages/shared";
 
 // Pure rules of the Drive-like views (search dates, Recent, Trash), kept apart from their hooks so they can be tested.
 

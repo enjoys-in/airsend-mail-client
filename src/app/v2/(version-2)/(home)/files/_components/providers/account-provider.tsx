@@ -1,7 +1,7 @@
-import { type DriveProvider, type DriveProviderSlug, providerToSlug, slugToProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { type DriveProvider, type DriveProviderSlug, providerToSlug, slugToProvider } from "../../_packages/shared";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { createProtectedClient, type DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { safeDecode, useDriveParams, useFilesNavigate, useFilesPathname } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { createProtectedClient, type DriveProviderClient } from "../../_utils/client";
+import { safeDecode, useDriveParams, useFilesNavigate, useFilesPathname } from "../../_lib/files-nav";
 
 interface AccountProviderContextType {
 	providerId: string | null;

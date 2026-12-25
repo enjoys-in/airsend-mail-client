@@ -11,10 +11,10 @@ import {
 	FilesDialogContent,
 	FilesDialogFooter,
 	FilesDialogHeader,
-} from "@/app/v2/(version-2)/(home)/files/_components/dialogs/files-dialog";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
-import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers";
-import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+} from "../dialogs/files-dialog";
+import { FieldError } from "../common/field-error";
+import { providerLabel } from "../../_lib/providers";
+import type { LimitedAccessAccount } from "../../_packages/shared";
 import {
 	cachedChats,
 	showWarnings,
@@ -27,11 +27,11 @@ import {
 	type S3Edit,
 	type TelegramChatType,
 	type TelegramEdit,
-} from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
+} from "../../_hooks/useStorageEdit";
 import { BotCheck, ChatTypeSelector, TelegramChatPicker } from "./telegram-chat-picker";
 import { TelegramAppFields } from "./telegram-app-fields";
 import { GOOGLE_CLIENT_ID_PATTERN } from "./google-drive-form";
-import { GOOGLE_CLIENT_INVALID_TEXT, useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { GOOGLE_CLIENT_INVALID_TEXT, useConnectGoogle } from "../../_hooks/useGoogleDrive";
 
 // Edit a storage account (owners and admins). Fields start from the stored account's masked hints; secrets (bot token,
 // Telegram API hash, S3 keys, Google client secret) start empty and an empty secret keeps the stored one. Only the fields that changed are sent. A server error

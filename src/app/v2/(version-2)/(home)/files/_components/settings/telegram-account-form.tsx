@@ -1,7 +1,7 @@
-import { createTelegramAccountSchema, type CreateTelegramAccountSchema } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useCreateTelegramAccount } from "@/app/v2/(version-2)/(home)/files/_hooks/useCreateAccount";
-import { StorageApiError, useDetectChats, type DetectChatsResult } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
-import { FieldError } from "@/app/v2/(version-2)/(home)/files/_components/common/field-error";
+import { createTelegramAccountSchema, type CreateTelegramAccountSchema } from "../../_packages/shared";
+import { useCreateTelegramAccount } from "../../_hooks/useCreateAccount";
+import { StorageApiError, useDetectChats, type DetectChatsResult } from "../../_hooks/useStorageEdit";
+import { FieldError } from "../common/field-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";

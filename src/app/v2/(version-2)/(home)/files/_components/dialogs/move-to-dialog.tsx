@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Folder, FolderInput, HardDrive, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { filesApi, isFolderItem, listAllChildren } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
+import { useAccountProvider } from "../providers/account-provider";
+import { filesApi, isFolderItem, listAllChildren } from "../../_lib/drive-walk";
 import { FilesDialog, FilesDialogBody, FilesDialogContent, FilesDialogFooter, FilesDialogHeader } from "./files-dialog";
 
 interface MoveToDialogProps {

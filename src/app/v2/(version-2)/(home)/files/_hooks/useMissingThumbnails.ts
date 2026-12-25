@@ -1,7 +1,7 @@
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { filesApi } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import { filesApi } from "../_lib/drive-walk";
 import { filesServiceUrl } from "@/lib/upload/queue/config";
 import { xhrTransport } from "@/lib/upload/queue/transport";
 import { announceThumbnail, makeThumbnail, uploadS3Thumbnail } from "@/lib/upload/queue/thumbnail-maker";

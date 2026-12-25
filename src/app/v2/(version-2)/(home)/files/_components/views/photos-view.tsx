@@ -1,17 +1,17 @@
 import { useMemo } from "react";
 import { format, isToday, isYesterday } from "date-fns";
-import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useDashboardSearch, useFilesNavigate } from "../../_lib/files-nav";
 import { ImageIcon, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { DownloadProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
-import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
-import { SharedMark } from "@/app/v2/(version-2)/(home)/files/_components/common/shared-mark";
-import { FileThumb } from "@/app/v2/(version-2)/(home)/files/_components/common/file-thumb";
-import { getModernFileIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
-import { FileViewer } from "@/app/v2/(version-2)/(home)/files/_components/viewer/file-viewer";
-import { NotSupported, useGallery } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveViews";
+import type { File } from "../../_packages/shared";
+import { DownloadProvider } from "../providers/download-provider";
+import { ServiceUnavailable } from "../service-unavailable";
+import { SharedMark } from "../common/shared-mark";
+import { FileThumb } from "../common/file-thumb";
+import { getModernFileIcon } from "../dashboard/file-browser";
+import { FileViewer } from "../viewer/file-viewer";
+import { NotSupported, useGallery } from "../../_hooks/useDriveViews";
 import { NotSupportedHere, ViewEmpty } from "./view-empty";
 
 /** "Today", "Yesterday", "Monday, March 4", or "March 4, 2023" for another year. */

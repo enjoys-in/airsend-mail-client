@@ -1,9 +1,9 @@
 import { FileText, Folder, Star, StarOff } from "lucide-react";
-import { folderSearch } from "@/app/v2/(version-2)/(home)/files/_lib/views";
-import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { usePinnedFiles, useUnpinFile } from "@/app/v2/(version-2)/(home)/files/_hooks/useDriveOps";
-import { useDashboardSearch, useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
-import type { PinnedFile } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { folderSearch } from "../../../_lib/views";
+import { providerToSlug, type DriveProvider } from "../../../_packages/shared";
+import { usePinnedFiles, useUnpinFile } from "../../../_hooks/useDriveOps";
+import { useDashboardSearch, useFilesNavigate } from "../../../_lib/files-nav";
+import type { PinnedFile } from "../../../_packages/shared";
 import { ShowMoreList, SidebarEmpty, SidebarSection, SidebarSkeletonRows, sidebarRowClass } from "./sidebar-ui";
 
 // Helper to get a custom icon based on file type

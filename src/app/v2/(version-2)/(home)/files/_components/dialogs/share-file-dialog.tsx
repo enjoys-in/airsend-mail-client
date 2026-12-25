@@ -6,7 +6,7 @@ import {
 	useSharePeople,
 	useUpdateShareLink,
 	type ShareLink,
-} from "@/app/v2/(version-2)/(home)/files/_hooks/useShares";
+} from "../../_hooks/useShares";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Copy, Globe, KeyRound, Link2, Lock, Share2, Trash2, UserPlus, X } from "lucide-react";

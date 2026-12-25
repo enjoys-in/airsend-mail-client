@@ -1,12 +1,12 @@
 "use client";
 
-import { FilesLink, useFilesNavigate, useFilesSearch } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { FilesLink, useFilesNavigate, useFilesSearch } from "../../../../_lib/files-nav";
 import { ArrowLeft } from "lucide-react";
 
-import { S3Icon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { S3AccountForm } from "@/app/v2/(version-2)/(home)/files/_components/settings/s3-account-form";
+import { S3Icon } from "../../../../_components/icons";
+import { S3AccountForm } from "../../../../_components/settings/s3-account-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DEFAULT_S3_SERVICE, S3_SERVICES, getS3Service, isS3ServiceId, type S3ServiceId } from "@/app/v2/(version-2)/(home)/files/_lib/s3-services";
+import { DEFAULT_S3_SERVICE, S3_SERVICES, getS3Service, isS3ServiceId, type S3ServiceId } from "../../../../_lib/s3-services";
 import { cn } from "@/lib/utils";
 
 export default function ConnectS3() {

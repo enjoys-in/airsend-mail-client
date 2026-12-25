@@ -1,9 +1,9 @@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { CreateTagDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/create-tag-dialog";
+import { CreateTagDialog } from "../../dialogs/create-tag-dialog";
 import { cn } from "@/lib/utils";
 import { MENU_CONTENT, MENU_ITEM } from "./menu-styles";
-import type { File, Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
+import type { File, Tag } from "../../../_packages/shared";
+import { useTags } from "../../../_hooks/useTags";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";

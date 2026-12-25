@@ -1,10 +1,10 @@
 //  TODO: Find a better implementation of this that provides instant breadcrumb fetching
 
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import type { DriveProviderClient } from "../_utils/client";
+import { handleUnauthorizedError } from "../_utils/client";
 import { useQuery } from "@tanstack/react-query";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { usePersistedQuery } from "../_lib/files-list-cache";
 
 export interface BreadcrumbItem {
 	id: string;

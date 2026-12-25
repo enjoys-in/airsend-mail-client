@@ -1,5 +1,5 @@
 import { TableCell, TableRow } from "@/components/ui/table";
-import { formatFileSize, type File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { formatFileSize, type File } from "../../../_packages/shared";
 import { cn } from "@/lib/utils";
 import { flexRender, type Row } from "@tanstack/react-table";
 import { useDraggable, useDroppable } from "@dnd-kit/react";
@@ -9,8 +9,8 @@ import { useFileItemActions, isFolderFile, type FileItemActions } from "./use-fi
 import { FileContextMenu } from "./file-context-menu";
 import { FileActions } from "./file-actions";
 import { getModernFileIcon } from ".";
-import { FileThumb } from "@/app/v2/(version-2)/(home)/files/_components/common/file-thumb";
-import { SharedMark } from "@/app/v2/(version-2)/(home)/files/_components/common/shared-mark";
+import { FileThumb } from "../../common/file-thumb";
+import { SharedMark } from "../../common/shared-mark";
 import { SELECTED_ROW, SelectableIcon, selectionClick, useFileSelection } from "./selection";
 import type { FileMenuEntry } from "./file-menu-items";
 

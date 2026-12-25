@@ -1,14 +1,14 @@
-import { FilesDialog, FilesDialogContent, FilesDialogHeader } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/files-dialog";
+import { FilesDialog, FilesDialogContent, FilesDialogHeader } from "../dialogs/files-dialog";
 import { FileText, Filter, Folder, Loader2, Search, Tag } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
-import { formatFileSize, type File as DriveFile } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { useAccountProvider } from "../providers/account-provider";
+import { useTags } from "../../_hooks/useTags";
+import { formatFileSize, type File as DriveFile } from "../../_packages/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useFilesNavigate } from "../../_lib/files-nav";
 import type { KeyboardEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 

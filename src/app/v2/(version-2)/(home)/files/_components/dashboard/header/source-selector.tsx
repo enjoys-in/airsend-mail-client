@@ -6,18 +6,18 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { GoogleDriveIcon, LogoIcon, S3Icon, TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useFilesNavigate } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { GoogleDriveIcon, LogoIcon, S3Icon, TelegramIcon } from "../../icons";
+import { useUserInfoProvider } from "../../providers/user-info-provider";
+import { useAccountProvider } from "../../providers/account-provider";
+import type { LimitedAccessAccount } from "../../../_packages/shared";
+import { useFilesNavigate } from "../../../_lib/files-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, ChevronsUpDown, Plus, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers";
-import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { providerLabel } from "../../../_lib/providers";
+import { useOrganization } from "../../../_lib/session";
 import { cn } from "@/lib/utils";
-import { MENU_ITEM, MENU_SEPARATOR } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser/menu-styles";
+import { MENU_ITEM, MENU_SEPARATOR } from "../file-browser/menu-styles";
 
 export function providerToIcon(providerId: string) {
 	switch (providerId) {

@@ -1,6 +1,6 @@
 import { Link2, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { sharingLabel, sharingOf } from "@/app/v2/(version-2)/(home)/files/_lib/sharing";
+import { sharingLabel, sharingOf } from "../../_lib/sharing";
 
 /** A small "Shared" mark next to an item's name: people (and a link), or only a public link. Nothing when not shared. */
 export function SharedMark({ item, className }: { item: { sharing?: unknown }; className?: string }) {

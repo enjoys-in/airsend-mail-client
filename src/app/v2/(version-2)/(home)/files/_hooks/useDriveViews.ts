@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { filesApi } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
-import { filesCacheKey } from "@/app/v2/(version-2)/(home)/files/_lib/files-cache-keys";
-import { filesCacheScope } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import { filesApi } from "../_lib/drive-walk";
+import { usePersistedQuery } from "../_lib/files-list-cache";
+import { filesCacheKey } from "../_lib/files-cache-keys";
+import { filesCacheScope } from "../_lib/session";
 import { dropCachedBlob } from "@/lib/blob-cache";
 import { load, setCached } from "@/lib/cache";
-import type { File, FileSharing } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import type { File, FileSharing } from "../_packages/shared";
 import { filesBlobScope } from "./useFileOperations";
-import { mergeRecent, modifiedAfter, ownerQuery, type OpenedFile, type RecentFile } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
+import { mergeRecent, modifiedAfter, ownerQuery, type OpenedFile, type RecentFile } from "../_lib/drive-logic";
 
 export { mergeRecent, modifiedAfter, type OpenedFile, type RecentFile };
 
@@ -183,8 +183,8 @@ export function useTrashActions() {
 
 // ---------------------------------------------------------------- Search
 
-export type { SearchModified } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
-import type { SearchModified } from "@/app/v2/(version-2)/(home)/files/_lib/drive-logic";
+export type { SearchModified } from "../_lib/drive-logic";
+import type { SearchModified } from "../_lib/drive-logic";
 
 export interface SearchFilters {
 	q: string;

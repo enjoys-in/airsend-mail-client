@@ -1,12 +1,12 @@
-import { createTagSchema, updateTagSchema, type CreateTagSchema, type UpdateTagSchema } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
+import { createTagSchema, updateTagSchema, type CreateTagSchema, type UpdateTagSchema } from "../_packages/shared";
+import { useUserInfoProvider } from "../_components/providers/user-info-provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import type { DriveProviderClient } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import { handleUnauthorizedError } from "@/app/v2/(version-2)/(home)/files/_utils/client";
-import type { File, Tag } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
+import { useAccountProvider } from "../_components/providers/account-provider";
+import type { DriveProviderClient } from "../_utils/client";
+import { handleUnauthorizedError } from "../_utils/client";
+import type { File, Tag } from "../_packages/shared";
 import { toast } from "sonner";
-import { usePersistedQuery } from "@/app/v2/(version-2)/(home)/files/_lib/files-list-cache";
+import { usePersistedQuery } from "../_lib/files-list-cache";
 
 const TAGS_QUERY_KEY = "tags";
 const FILES_QUERY_KEY = "files";

@@ -1,10 +1,10 @@
 "use client";
 
-import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
-import { LoadingStatePage } from "@/app/v2/(version-2)/(home)/files/_components/loading-state-page";
-import { FilesLink } from "@/app/v2/(version-2)/(home)/files/_lib/files-nav";
+import { useUserInfoProvider } from "../_components/providers/user-info-provider";
+import { LoadingStatePage } from "../_components/loading-state-page";
+import { FilesLink } from "../_lib/files-nav";
 import { Button } from "@/components/ui/button";
-import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session";
+import { useOrganization } from "../_lib/session";
 import { HardDrive, Plus } from "lucide-react";
 
 export default function DashboardPage() {

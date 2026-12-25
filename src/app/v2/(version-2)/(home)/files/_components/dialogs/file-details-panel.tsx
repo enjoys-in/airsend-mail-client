@@ -2,14 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { format, formatDistanceToNow } from "date-fns";
 import { Activity, Globe, Lock, Users } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { formatFileSize, type File } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
-import { useAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
-import { getModernFileIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/file-browser";
-import { FileThumb } from "@/app/v2/(version-2)/(home)/files/_components/common/file-thumb";
-import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
-import { useShareLinks, useSharePeople, type ShareAccess } from "@/app/v2/(version-2)/(home)/files/_hooks/useShares";
-import { filesApi } from "@/app/v2/(version-2)/(home)/files/_lib/drive-walk";
-import { FILTER_GROUPS, fileGroupOf } from "@/app/v2/(version-2)/(home)/files/_lib/file-types";
+import { formatFileSize, type File } from "../../_packages/shared";
+import { useAccountProvider } from "../providers/account-provider";
+import { getModernFileIcon } from "../dashboard/file-browser";
+import { FileThumb } from "../common/file-thumb";
+import { useBreadcrumbPath } from "../../_hooks/useBreadcrumb";
+import { useShareLinks, useSharePeople, type ShareAccess } from "../../_hooks/useShares";
+import { filesApi } from "../../_lib/drive-walk";
+import { FILTER_GROUPS, fileGroupOf } from "../../_lib/file-types";
 
 // Details, as a side panel like Drive's: what the item is, where it is, who made it, who can open it and what happened
 // to it lately. GET /api/files/details (a newer service) answers all of it; an older one gets what the list knows,

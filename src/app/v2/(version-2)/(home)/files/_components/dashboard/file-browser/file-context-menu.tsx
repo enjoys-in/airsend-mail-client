@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { FILE_MENU, type FileMenuEntry } from "./file-menu-items";
 import type { FileItemActions } from "./use-file-item-actions";
 import { MENU_CONTENT, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "./menu-styles";
-import { NEW_ENTRIES, useNewActions } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
+import { NEW_ENTRIES, useNewActions } from "../../new-actions";
 
 const CONTENT = cn(MENU_CONTENT, "animate-in fade-in-0 zoom-in-95 duration-150");
 
