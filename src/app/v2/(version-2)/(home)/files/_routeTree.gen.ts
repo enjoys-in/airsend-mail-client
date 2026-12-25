@@ -21,6 +21,7 @@ import { Route as ProtectedConfigureStorageNewRouteImport } from "./_routes/_pro
 import { Route as ProtectedConfigureStorageNewIndexRouteImport } from "./_routes/_protected/configure/storage/new/index"
 import { Route as ProtectedConfigureStorageNewS3RouteImport } from "./_routes/_protected/configure/storage/new/s3"
 import { Route as ProtectedConfigureStorageNewTelegramRouteImport } from "./_routes/_protected/configure/storage/new/telegram"
+import { Route as ProtectedConfigureStorageNewGoogleRouteImport } from "./_routes/_protected/configure/storage/new/google"
 import { Route as ProtectedDashboardIndexRouteImport } from "./_routes/_protected/dashboard/index"
 import { Route as ProtectedDashboardSettingsRouteImport } from "./_routes/_protected/dashboard/settings"
 import { Route as ProtectedDashboardProviderSlugAccountIdRouteImport } from "./_routes/_protected/dashboard/$providerSlug.$accountId"
@@ -78,6 +79,12 @@ const ProtectedConfigureStorageNewIndexRoute =
     path: "/",
     getParentRoute: () => ProtectedConfigureStorageNewRoute,
   } as any)
+const ProtectedConfigureStorageNewGoogleRoute =
+  ProtectedConfigureStorageNewGoogleRouteImport.update({
+    id: "/google",
+    path: "/google",
+    getParentRoute: () => ProtectedConfigureStorageNewRoute,
+  } as any)
 const ProtectedConfigureStorageNewS3Route =
   ProtectedConfigureStorageNewS3RouteImport.update({
     id: "/s3",
@@ -122,6 +129,7 @@ export interface FileRoutesByFullPath {
   "/configure/storage/new": typeof ProtectedConfigureStorageNewRouteWithChildren
   "/configure/storage/new/": typeof ProtectedConfigureStorageNewIndexRoute
   "/configure/storage/new/s3": typeof ProtectedConfigureStorageNewS3Route
+  "/configure/storage/new/google": typeof ProtectedConfigureStorageNewGoogleRoute
   "/configure/storage/new/telegram": typeof ProtectedConfigureStorageNewTelegramRoute
 }
 export interface FileRoutesByTo {
@@ -134,6 +142,7 @@ export interface FileRoutesByTo {
   "/configure/storage": typeof ProtectedConfigureStorageIndexRoute
   "/configure/storage/new": typeof ProtectedConfigureStorageNewIndexRoute
   "/configure/storage/new/s3": typeof ProtectedConfigureStorageNewS3Route
+  "/configure/storage/new/google": typeof ProtectedConfigureStorageNewGoogleRoute
   "/configure/storage/new/telegram": typeof ProtectedConfigureStorageNewTelegramRoute
 }
 export interface FileRoutesById {
@@ -152,6 +161,7 @@ export interface FileRoutesById {
   "/_protected/configure/storage/new": typeof ProtectedConfigureStorageNewRouteWithChildren
   "/_protected/configure/storage/new/": typeof ProtectedConfigureStorageNewIndexRoute
   "/_protected/configure/storage/new/s3": typeof ProtectedConfigureStorageNewS3Route
+  "/_protected/configure/storage/new/google": typeof ProtectedConfigureStorageNewGoogleRoute
   "/_protected/configure/storage/new/telegram": typeof ProtectedConfigureStorageNewTelegramRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | "/configure/storage/new"
     | "/configure/storage/new/"
     | "/configure/storage/new/s3"
+    | "/configure/storage/new/google"
     | "/configure/storage/new/telegram"
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | "/configure/storage"
     | "/configure/storage/new"
     | "/configure/storage/new/s3"
+    | "/configure/storage/new/google"
     | "/configure/storage/new/telegram"
   id:
     | "__root__"
@@ -199,6 +211,7 @@ export interface FileRouteTypes {
     | "/_protected/configure/storage/new"
     | "/_protected/configure/storage/new/"
     | "/_protected/configure/storage/new/s3"
+    | "/_protected/configure/storage/new/google"
     | "/_protected/configure/storage/new/telegram"
   fileRoutesById: FileRoutesById
 }
@@ -307,6 +320,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ProtectedConfigureStorageNewS3RouteImport
       parentRoute: typeof ProtectedConfigureStorageNewRoute
     }
+    "/_protected/configure/storage/new/google": {
+      id: "/_protected/configure/storage/new/google"
+      path: "/google"
+      fullPath: "/configure/storage/new/google"
+      preLoaderRoute: typeof ProtectedConfigureStorageNewGoogleRouteImport
+      parentRoute: typeof ProtectedConfigureStorageNewRoute
+    }
     "/_protected/configure/storage/new/telegram": {
       id: "/_protected/configure/storage/new/telegram"
       path: "/telegram"
@@ -320,6 +340,7 @@ declare module "@tanstack/react-router" {
 interface ProtectedConfigureStorageNewRouteChildren {
   ProtectedConfigureStorageNewIndexRoute: typeof ProtectedConfigureStorageNewIndexRoute
   ProtectedConfigureStorageNewS3Route: typeof ProtectedConfigureStorageNewS3Route
+  ProtectedConfigureStorageNewGoogleRoute: typeof ProtectedConfigureStorageNewGoogleRoute
   ProtectedConfigureStorageNewTelegramRoute: typeof ProtectedConfigureStorageNewTelegramRoute
 }
 
@@ -328,6 +349,8 @@ const ProtectedConfigureStorageNewRouteChildren: ProtectedConfigureStorageNewRou
     ProtectedConfigureStorageNewIndexRoute:
       ProtectedConfigureStorageNewIndexRoute,
     ProtectedConfigureStorageNewS3Route: ProtectedConfigureStorageNewS3Route,
+    ProtectedConfigureStorageNewGoogleRoute:
+      ProtectedConfigureStorageNewGoogleRoute,
     ProtectedConfigureStorageNewTelegramRoute:
       ProtectedConfigureStorageNewTelegramRoute,
   }

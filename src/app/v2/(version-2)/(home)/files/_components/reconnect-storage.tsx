@@ -7,10 +7,11 @@ import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session"
 import { useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 
 /**
- * The open storage answered 401 `reconnect_required` (its Google grant was revoked): owners and admins can connect it
- * again from here; everyone else is told whom to ask. The user stays signed in.
+ * The open storage answered 401 `reconnect_required` (its Google grant was revoked) or `google_client_invalid` (Google
+ * refused the organization's OAuth client): owners and admins can connect it again from here; everyone else is told
+ * whom to ask. The user stays signed in.
  */
-export function ReconnectStorage() {
+export function ReconnectStorage({ clientInvalid = false }: { clientInvalid?: boolean }) {
 	const { providerId, accountId } = useAccountProvider();
 	const { accounts } = useUserInfoProvider();
 	const { canManageStorage } = useOrganization();
@@ -26,9 +27,13 @@ export function ReconnectStorage() {
 				<div className="space-y-1">
 					<h2 className="text-base font-semibold">This storage needs to be reconnected</h2>
 					<p className="text-sm text-muted-foreground">
-						{canManageStorage
-							? "Access to this Google Drive was revoked or has expired. Connect it again to keep using it."
-							: "Access to this Google Drive was revoked or has expired. Ask an owner or admin to reconnect it."}
+						{clientInvalid
+							? canManageStorage
+								? "Google refused this Drive's OAuth client (deleted, or its secret was reset). Update the client secret in Edit storage, or reconnect."
+								: "Google refused this Drive's OAuth client. Ask an owner or admin to update the client secret or reconnect it."
+							: canManageStorage
+								? "Access to this Google Drive was revoked or has expired. Connect it again to keep using it."
+								: "Access to this Google Drive was revoked or has expired. Ask an owner or admin to reconnect it."}
 					</p>
 				</div>
 				{canManageStorage && account && (

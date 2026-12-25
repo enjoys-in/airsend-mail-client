@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { providerLabel } from "@/app/v2/(version-2)/(home)/files/_lib/providers";
 import { cn } from "@/lib/utils";
 import { providerToIcon } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
-import { useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { GOOGLE_CLIENT_INVALID_TEXT, useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { BotApiOnlyBadge } from "./telegram-app-fields";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -281,9 +282,10 @@ export function OrgStorageSection({
 									)}
 									{account.needsReconnect && (
 										<Badge variant="outline" className="h-5 border-amber-500/40 px-1.5 text-[10px] text-amber-600 dark:text-amber-400">
-											Reconnect needed
+											{account.reconnectCode === "google_client_invalid" ? "Google client invalid" : "Reconnect needed"}
 										</Badge>
 									)}
+									{account.providerId === "telegram" && account.hints?.mtproto === false && <BotApiOnlyBadge />}
 								</div>
 							)}
 							<p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
@@ -314,6 +316,9 @@ export function OrgStorageSection({
 								<span aria-hidden>·</span>
 								<span>Added {account.createdAt ? new Date(account.createdAt).toLocaleDateString() : "N/A"}</span>
 							</p>
+							{account.needsReconnect && account.reconnectCode === "google_client_invalid" && (
+								<p className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">{GOOGLE_CLIENT_INVALID_TEXT}.</p>
+							)}
 						</div>
 						{canManage && account.needsReconnect && account.providerId === "google" && (
 							<ReconnectButton accountRowId={account.id} label={account.nickname || "Google Drive"} />

@@ -10,14 +10,15 @@ import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { BotCheck, ChatTypeSelector, TelegramChatPicker } from "./telegram-chat-picker";
+import { TelegramAppFields } from "./telegram-app-fields";
 
 type TelegramAccountFormProps = {
 	onSuccess: () => void;
 	onCancel: () => void;
 };
 
-type FieldName = "botToken" | "chatId" | "chatType";
-const FIELDS: FieldName[] = ["botToken", "chatId", "chatType"];
+type FieldName = "botToken" | "chatId" | "chatType" | "apiId" | "apiHash";
+const FIELDS: FieldName[] = ["botToken", "chatId", "chatType", "apiId", "apiHash"];
 
 export function TelegramAccountForm({ onSuccess, onCancel }: TelegramAccountFormProps) {
 	const { mutateAsync: createAccount, isPending: isLoading } = useCreateTelegramAccount();
@@ -35,11 +36,13 @@ export function TelegramAccountForm({ onSuccess, onCancel }: TelegramAccountForm
 		formState: { errors },
 	} = useForm<CreateTelegramAccountSchema>({
 		resolver: zodResolver(createTelegramAccountSchema),
-		defaultValues: { botToken: "", chatId: "", nickname: "", chatType: undefined },
+		defaultValues: { botToken: "", chatId: "", nickname: "", chatType: undefined, apiId: "", apiHash: "" },
 	});
 	const botToken = watch("botToken");
 	const chatId = watch("chatId");
 	const chatType = watch("chatType");
+	const apiId = watch("apiId") ?? "";
+	const apiHash = watch("apiHash") ?? "";
 
 	/** A server error about one field goes under that field; anything else above the buttons. */
 	const showError = (err: unknown) => {
@@ -63,7 +66,11 @@ export function TelegramAccountForm({ onSuccess, onCancel }: TelegramAccountForm
 	const onSubmit = async (formData: CreateTelegramAccountSchema) => {
 		setError(null);
 		try {
-			await createAccount(formData);
+			await createAccount({
+				...formData,
+				apiId: formData.apiId?.trim() || undefined,
+				apiHash: formData.apiHash?.trim() || undefined,
+			});
 			onSuccess();
 		} catch (err) {
 			showError(err);
@@ -120,6 +127,15 @@ export function TelegramAccountForm({ onSuccess, onCancel }: TelegramAccountForm
 				onFind={findChats}
 				canFind={!!botToken.trim()}
 				error={errors.chatId?.message}
+				disabled={busy}
+			/>
+
+			<TelegramAppFields
+				apiId={apiId}
+				apiHash={apiHash}
+				onApiId={value => (setValue("apiId", value), clearErrors("apiId"))}
+				onApiHash={value => (setValue("apiHash", value), clearErrors("apiHash"))}
+				errors={{ apiId: errors.apiId?.message, apiHash: errors.apiHash?.message }}
 				disabled={busy}
 			/>
 

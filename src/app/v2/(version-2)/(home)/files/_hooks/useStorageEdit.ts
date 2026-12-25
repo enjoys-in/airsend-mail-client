@@ -9,8 +9,8 @@ import type { LimitedAccessAccount } from "@/app/v2/(version-2)/(home)/files/_pa
 
 // Editing a storage account (PUT /api/account/:id) and finding a Telegram bot's chats (POST
 // /api/account/telegram/detect-chats), for owners and admins. Errors carry the server's `code` and the request `field`
-// they are about, so forms show them next to that field. Secrets (bot token, S3 secret key) are only ever sent, never
-// read back or stored: the server returns masked hints.
+// they are about, so forms show them next to that field. Secrets (bot token, Telegram API hash, S3 secret key, Google
+// client secret) are only ever sent, never read back or stored: the server returns masked hints.
 
 /** A files-server error: `{ message, code?, field? }` plus the HTTP status. */
 export class StorageApiError extends Error {
@@ -113,6 +113,9 @@ export type TelegramEdit = {
 	chatId?: string;
 	chatType?: TelegramChatType;
 	acknowledgeUnreadableFiles?: boolean;
+	/** The account's own Telegram app (my.telegram.org/apps); the hash is write-only. */
+	apiId?: string;
+	apiHash?: string;
 };
 export type S3Edit = {
 	nickname?: string | null;
@@ -123,7 +126,8 @@ export type S3Edit = {
 	bucketName?: string;
 	forcePathStyle?: boolean;
 };
-export type GoogleEdit = { nickname?: string | null };
+/** Google Drive: a replaced client secret of the same OAuth client (write-only). Another client needs a reconnect. */
+export type GoogleEdit = { nickname?: string | null; clientSecret?: string };
 
 type EditResponse = { account?: LimitedAccessAccount; warnings?: StorageWarning[] };
 

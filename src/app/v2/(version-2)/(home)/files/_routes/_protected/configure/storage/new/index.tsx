@@ -1,13 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { AlertCircle, ChevronRight, Loader2 } from "lucide-react";
+import { AlertCircle, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import { GoogleDriveIcon, S3Icon, TelegramIcon } from "@/app/v2/(version-2)/(home)/files/_components/icons";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-	useConnectGoogle,
 	useGoogleConnectReturn,
 	useGoogleDriveAvailable,
 	useStorageProviders,
@@ -28,7 +24,7 @@ function ChooseStorageKind() {
 	const { data: providers } = useStorageProviders();
 	const telegramUnavailable = providers?.find(p => p.id === "telegram")?.available === false;
 	const [googleError, setGoogleError] = useState<string | null>(null);
-	// Google sends the browser back here after the consent screen.
+	// Google sent the browser back here before the Google Drive page existed (and an older link still may).
 	useGoogleConnectReturn(setGoogleError);
 
 	return (
@@ -76,7 +72,9 @@ function ChooseStorageKind() {
 						<Link to="/configure/storage/new/telegram" className={rowClass}>
 							<span className="flex min-w-0 flex-1 flex-col">
 								<span className="text-sm font-medium">Connect a Telegram group or channel</span>
-								<span className="text-muted-foreground text-xs">Needs a bot token and the group or channel</span>
+								<span className="text-muted-foreground text-xs">
+									Needs a bot token and the group or channel; add your Telegram API ID and hash for files over 50 MB
+								</span>
 							</span>
 							<ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
 						</Link>
@@ -84,53 +82,34 @@ function ChooseStorageKind() {
 				</CardContent>
 			</Card>
 
-			{(googleAvailable || googleError) && <GoogleDriveCard error={googleError} />}
+			{(googleAvailable || googleError) && (
+				<Card className="rounded-xl border-border/60 shadow-none">
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2 text-base font-semibold">
+							<GoogleDriveIcon className="h-5 w-5" />
+							Google Drive
+						</CardTitle>
+						<CardDescription>
+							Keep files in a Google Drive, through your organization&apos;s own Google Cloud OAuth client.
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="space-y-3">
+						{googleError && (
+							<p role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+								<AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+								<span>{googleError}</span>
+							</p>
+						)}
+						<Link to="/configure/storage/new/google" className={rowClass}>
+							<span className="flex min-w-0 flex-1 flex-col">
+								<span className="text-sm font-medium">Connect Google Drive</span>
+								<span className="text-muted-foreground text-xs">Needs your OAuth client&apos;s Client ID and Client secret</span>
+							</span>
+							<ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
+						</Link>
+					</CardContent>
+				</Card>
+			)}
 		</div>
-	);
-}
-
-/** Google Drive: one button that starts Google's consent screen; Google comes back to this page. */
-function GoogleDriveCard({ error }: { error: string | null }) {
-	const connect = useConnectGoogle();
-	const [nickname, setNickname] = useState("");
-
-	return (
-		<Card className="rounded-xl border-border/60 shadow-none">
-			<CardHeader>
-				<CardTitle className="flex items-center gap-2 text-base font-semibold">
-					<GoogleDriveIcon className="h-5 w-5" />
-					Google Drive
-				</CardTitle>
-				<CardDescription>Keep files in a Google Drive you sign in to. You can disconnect it at any time.</CardDescription>
-			</CardHeader>
-			<CardContent className="space-y-4">
-				{error && (
-					<p role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-						<AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-						<span>{error}</span>
-					</p>
-				)}
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-					<div className="flex-1 space-y-2">
-						<Label htmlFor="google-nickname">Nickname (optional)</Label>
-						<Input
-							id="google-nickname"
-							value={nickname}
-							onChange={e => setNickname(e.target.value)}
-							placeholder="e.g. Team Drive"
-							maxLength={50}
-						/>
-					</div>
-					<Button
-						className="rounded-lg"
-						disabled={connect.isPending}
-						onClick={() => connect.mutate({ returnPath: "/configure/storage/new", nickname })}
-					>
-						{connect.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleDriveIcon className="h-4 w-4" />}
-						Connect Google Drive
-					</Button>
-				</div>
-			</CardContent>
-		</Card>
 	);
 }

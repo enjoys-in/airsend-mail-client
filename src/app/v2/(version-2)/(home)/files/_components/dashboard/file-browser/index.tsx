@@ -1,6 +1,6 @@
 import { ServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_components/service-unavailable";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
-import { isReconnectRequired } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
+import { isGoogleClientInvalid, isReconnectRequired } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 import { ReconnectStorage } from "@/app/v2/(version-2)/(home)/files/_components/reconnect-storage";
 import {
 	Archive,
@@ -307,7 +307,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 					)}
 				</FileToolbar>
 				{error && isReconnectRequired(error) ? (
-					<ReconnectStorage />
+					<ReconnectStorage clientInvalid={isGoogleClientInvalid(error)} />
 				) : error ? (
 					<ServiceUnavailable
 						onRetry={refetch}

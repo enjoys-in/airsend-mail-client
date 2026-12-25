@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Info, Loader2, Pencil } from "lucide-react";
+import { AlertTriangle, Info, Loader2, Pencil, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,9 +29,12 @@ import {
 	type TelegramEdit,
 } from "@/app/v2/(version-2)/(home)/files/_hooks/useStorageEdit";
 import { BotCheck, ChatTypeSelector, TelegramChatPicker } from "./telegram-chat-picker";
+import { TelegramAppFields } from "./telegram-app-fields";
+import { GOOGLE_CLIENT_ID_PATTERN } from "./google-drive-form";
+import { GOOGLE_CLIENT_INVALID_TEXT, useConnectGoogle } from "@/app/v2/(version-2)/(home)/files/_hooks/useGoogleDrive";
 
 // Edit a storage account (owners and admins). Fields start from the stored account's masked hints; secrets (bot token,
-// S3 keys) start empty and an empty secret keeps the stored one. Only the fields that changed are sent. A server error
+// Telegram API hash, S3 keys, Google client secret) start empty and an empty secret keeps the stored one. Only the fields that changed are sent. A server error
 // about one field shows under it. Nothing typed into a secret field is kept anywhere but this form's state.
 
 type Errors = Partial<Record<string, string>>;
@@ -68,6 +71,14 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 	const [chatId, setChatId] = useState(hints.chatId ?? "");
 	const [chatType, setChatType] = useState<TelegramChatType | undefined>(hints.chatType ?? undefined);
 	const [chats, setChats] = useState<DetectChatsResult | null>(null);
+	const [apiId, setApiId] = useState("");
+	const [apiHash, setApiHash] = useState("");
+	// Google Drive
+	const [clientSecret, setClientSecret] = useState("");
+	const [changingClient, setChangingClient] = useState(false);
+	const [newClientId, setNewClientId] = useState("");
+	const [newClientSecret, setNewClientSecret] = useState("");
+	const reconnect = useConnectGoogle({ onFieldError: err => setErrors({ [`new${err.field === "clientId" ? "ClientId" : "ClientSecret"}`]: err.message }) });
 	// S3
 	const [accessKeyId, setAccessKeyId] = useState("");
 	const [secretAccessKey, setSecretAccessKey] = useState("");
@@ -77,6 +88,7 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 
 	const isTelegram = account.providerId === "telegram";
 	const isS3 = account.providerId === "s3";
+	const isGoogle = account.providerId === "google";
 
 	// The chats this account's bot saw recently show at once (files:tg-chats), then the list is asked again.
 	useEffect(() => {
@@ -112,13 +124,16 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 
 	const changes = (): TelegramEdit | S3Edit | GoogleEdit => {
 		const name = nickname.trim();
-		const out: TelegramEdit & S3Edit = {};
+		const out: TelegramEdit & S3Edit & GoogleEdit = {};
 		if (name !== (account.nickname ?? "")) out.nickname = name || null;
 		if (isTelegram) {
 			if (botToken.trim()) out.botToken = botToken.trim();
 			if (chatId.trim() && chatId.trim() !== (hints.chatId ?? "")) out.chatId = chatId.trim();
 			if (chatType && chatType !== (hints.chatType ?? undefined)) out.chatType = chatType;
+			if (apiId.trim()) out.apiId = apiId.trim();
+			if (apiHash.trim()) out.apiHash = apiHash.trim();
 		}
+		if (isGoogle && clientSecret.trim()) out.clientSecret = clientSecret.trim();
 		if (isS3) {
 			if (accessKeyId.trim()) out.accessKeyId = accessKeyId.trim();
 			if (secretAccessKey) out.secretAccessKey = secretAccessKey;
@@ -228,6 +243,15 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 								Existing files stay in the old chat; new uploads go to the new one.
 							</p>
 						)}
+						<TelegramAppFields
+							apiId={apiId}
+							apiHash={apiHash}
+							onApiId={setApiId}
+							onApiHash={setApiHash}
+							errors={errors}
+							disabled={busy}
+							current={{ apiIdHint: hints.apiIdHint ?? null, mtproto: hints.mtproto ?? null }}
+						/>
 					</>
 				)}
 
@@ -297,10 +321,126 @@ function EditForm({ account, onClose }: { account: LimitedAccessAccount; onClose
 					</>
 				)}
 
-				{account.providerId === "google" && (
-					<p className="text-xs text-muted-foreground">
-						{hints.email ? `Connected as ${hints.email}. ` : ""}To use another Google account, reconnect it from the storage list.
-					</p>
+				{isGoogle && (
+					<>
+						{account.reconnectCode === "google_client_invalid" && (
+							<p role="alert" className="flex items-start gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+								<AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+								<span>{GOOGLE_CLIENT_INVALID_TEXT}.</span>
+							</p>
+						)}
+						<div className="space-y-1">
+							<Label>OAuth client</Label>
+							<p className="font-mono text-sm">{hints.clientIdHint ? `${hints.clientIdHint}.apps.googleusercontent.com` : "Not set yet"}</p>
+							<p className="text-xs text-muted-foreground">
+								{hints.email ? `Connected as ${hints.email}. ` : ""}Your organization&apos;s Google Cloud OAuth client.
+							</p>
+						</div>
+						{hints.clientIdHint && (
+							<div className="space-y-2">
+								<Label htmlFor="edit-clientSecret">Replace client secret</Label>
+								<Input
+									id="edit-clientSecret"
+									type="password"
+									autoComplete="new-password"
+									value={clientSecret}
+									onChange={e => setClientSecret(e.target.value)}
+									placeholder="Keep the current secret"
+									spellCheck={false}
+									disabled={busy}
+								/>
+								<p className="text-xs text-muted-foreground">
+									After resetting the secret in Google Cloud. It is checked with Google before it is saved.
+								</p>
+								<FieldError error={errors.clientSecret} />
+							</div>
+						)}
+						<div className="space-y-3 rounded-lg border border-border/60 p-3">
+							<div className="flex flex-wrap items-center justify-between gap-2">
+								<p className="text-sm font-medium">Change client: reconnect</p>
+								<div className="flex gap-2">
+									{hints.clientIdHint && (
+										<Button
+											type="button"
+											variant="outline"
+											size="sm"
+											className="rounded-lg"
+											disabled={busy || reconnect.isPending}
+											onClick={() => reconnect.mutate({ returnPath: "/configure/storage", accountId: account.id })}
+										>
+											<RefreshCw className="mr-2 h-3.5 w-3.5" />
+											Reconnect
+										</Button>
+									)}
+									{!changingClient && (
+										<Button type="button" variant="outline" size="sm" className="rounded-lg" onClick={() => setChangingClient(true)} disabled={busy}>
+											Use another client
+										</Button>
+									)}
+								</div>
+							</div>
+							<p className="text-xs text-muted-foreground">
+								Reconnect signs in to Google again. Another client must belong to the same Google Cloud project, or it cannot see the files
+								stored so far.
+							</p>
+							{changingClient && (
+								<div className="space-y-3">
+									<div className="space-y-2">
+										<Label htmlFor="edit-newClientId">New Client ID</Label>
+										<Input
+											id="edit-newClientId"
+											value={newClientId}
+											onChange={e => setNewClientId(e.target.value)}
+											placeholder="1234567890-abc123.apps.googleusercontent.com"
+											autoComplete="off"
+											spellCheck={false}
+											disabled={reconnect.isPending}
+										/>
+										<FieldError error={errors.newClientId} />
+									</div>
+									<div className="space-y-2">
+										<Label htmlFor="edit-newClientSecret">Its client secret</Label>
+										<Input
+											id="edit-newClientSecret"
+											type="password"
+											autoComplete="new-password"
+											value={newClientSecret}
+											onChange={e => setNewClientSecret(e.target.value)}
+											spellCheck={false}
+											disabled={reconnect.isPending}
+										/>
+										<FieldError error={errors.newClientSecret} />
+									</div>
+									<Button
+										type="button"
+										size="sm"
+										className="rounded-lg"
+										disabled={reconnect.isPending}
+										onClick={() => {
+											if (!GOOGLE_CLIENT_ID_PATTERN.test(newClientId.trim())) {
+												setErrors({ newClientId: "Paste the Client ID: it ends in .apps.googleusercontent.com" });
+												return;
+											}
+											if (!newClientSecret.trim()) {
+												setErrors({ newClientSecret: "Paste the client secret of that OAuth client" });
+												return;
+											}
+											setErrors({});
+											reconnect.mutate({
+												returnPath: "/configure/storage",
+												accountId: account.id,
+												clientId: newClientId,
+												clientSecret: newClientSecret,
+											});
+										}}
+									>
+										{reconnect.isPending && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+										Reconnect with this client
+									</Button>
+								</div>
+							)}
+						</div>
+					</>
 				)}
 
 				{unreachable && (
