@@ -82,23 +82,20 @@ export function useDeleteFile() {
 			);
 			return await response.json();
 		},
-		// Handles optimistic updates
+		// Optimistic: the file leaves every loaded folder list of this storage account (and their stored copies) at once.
 		onMutate: async deletedFile => {
-			await queryClient.cancelQueries({ queryKey: ["files"] });
+			const lists = { queryKey: ["files", providerId, accountId] };
+			await queryClient.cancelQueries(lists);
 
-			const previousFiles = queryClient.getQueryData<File[]>(["files"]);
+			const previousFiles = queryClient.getQueriesData<File[]>(lists);
 
-			queryClient.setQueryData(["files", providerId, accountId], (old: File[] = []) =>
-				old.filter(file => file.id !== deletedFile.fileId)
-			);
+			queryClient.setQueriesData<File[]>(lists, old => old?.filter(file => file.id !== deletedFile.fileId));
 
 			return { previousFiles };
 		},
 		// Handles rollback on error
 		onError: (_, __, context) => {
-			if (context?.previousFiles) {
-				queryClient.setQueryData(["files", providerId, accountId], context.previousFiles);
-			}
+			context?.previousFiles.forEach(([key, files]) => queryClient.setQueryData(key, files));
 			toast.error("Failed to delete file");
 		},
 		onSettled: async () => {
@@ -122,23 +119,22 @@ export function useUpdateFile() {
 			);
 			return await response.json();
 		},
-		// Handles optimistic updates
+		// Optimistic: the new name shows in every loaded folder list of this storage account (and their stored copies).
 		onMutate: async ({ fileId, ...dataToUpdate }) => {
-			await queryClient.cancelQueries({ queryKey: ["files"] });
+			const lists = { queryKey: ["files", providerId, accountId] };
+			await queryClient.cancelQueries(lists);
 
-			const previousFiles = queryClient.getQueryData<File[]>(["files"]);
+			const previousFiles = queryClient.getQueriesData<File[]>(lists);
 
-			queryClient.setQueryData(["files", providerId, accountId], (old: File[] = []) =>
-				old.map(file => (file.id === fileId ? { ...file, ...dataToUpdate } : file))
+			queryClient.setQueriesData<File[]>(lists, old =>
+				old?.map(file => (file.id === fileId ? { ...file, ...dataToUpdate } : file))
 			);
 
 			return { previousFiles };
 		},
 		// Handles rollback on error
 		onError: (_, __, context) => {
-			if (context?.previousFiles) {
-				queryClient.setQueryData(["files", providerId, accountId], context.previousFiles);
-			}
+			context?.previousFiles.forEach(([key, files]) => queryClient.setQueryData(key, files));
 			toast.error("Failed to update file");
 		},
 		onSettled: async () => {
@@ -354,8 +350,10 @@ export function useMoveFile() {
 
 			return { previousFiles };
 		},
-		onSuccess: async () => {
+		onSuccess: async (_, { targetParentId }) => {
 			toast.success("File moved successfully");
+			// The target folder gains the file: its list (and stored copy) is fetched again when it is shown.
+			await queryClient.invalidateQueries({ queryKey: ["files", providerId, accountId, targetParentId] });
 		},
 		onError: async (error, { parentId }, context) => {
 			queryClient.setQueryData(["files", providerId, accountId, parentId], context?.previousFiles);
