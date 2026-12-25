@@ -1,9 +1,9 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { ChevronUp } from "lucide-react";
+import { useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-// The Files sidebar's rows and section headers, drawn like the mail sidebar's folders and labels (ListFolders,
-// SidebarCollections): 32px rounded rows, 13px text, accent for the open item, and small uppercase section titles.
+// The Files sidebar's rows and section labels, drawn like the mail sidebar's folders and labels (ListFolders,
+// SidebarCollections): 32px rounded rows, 13px text, accent for the open item, small uppercase section labels. Flat: no
+// collapsible or nested menus; a long list shows its first items and "Show N more".
 
 export function sidebarRowClass(active = false, className?: string) {
 	return cn(
@@ -21,39 +21,55 @@ export function SidebarRow({
 	return <button type="button" className={sidebarRowClass(active, className)} {...props} />;
 }
 
-/** A collapsible section ("Favorites", "Tags") with the mail sidebar's header style and an optional action on the right. */
+/** A labelled group of rows ("Favorites", "Tags"), with an optional action next to the label. */
 export function SidebarSection({
 	icon,
 	title,
-	open,
-	onToggle,
 	action,
 	children,
 }: {
-	icon: ReactNode;
+	icon?: ReactNode;
 	title: string;
-	open: boolean;
-	onToggle: () => void;
 	action?: ReactNode;
 	children: ReactNode;
 }) {
 	return (
 		<div className="space-y-0.5 px-2">
-			<div className="flex items-center gap-1">
-				<button
-					type="button"
-					onClick={onToggle}
-					aria-expanded={open}
-					className="flex h-7 min-w-0 flex-1 items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground/60 transition-colors duration-150 hover:text-muted-foreground [&_svg]:size-[13px]"
-				>
-					{icon}
-					<span className="truncate">{title}</span>
-					<ChevronUp className={cn("ml-auto transition-transform duration-200", open ? "rotate-0" : "rotate-180")} />
-				</button>
+			<div className="flex h-7 items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground/60 [&_svg]:size-[13px]">
+				{icon}
+				<span className="min-w-0 flex-1 truncate">{title}</span>
 				{action}
 			</div>
-			{open && <div className="flex flex-col gap-0.5">{children}</div>}
+			<div className="flex flex-col gap-0.5">{children}</div>
 		</div>
+	);
+}
+
+/** The first `limit` items, then "Show N more" / "Show less", like the mail sidebar's folder and label lists. */
+export function ShowMoreList<T>({
+	items,
+	limit = 5,
+	render,
+}: {
+	items: T[];
+	limit?: number;
+	render: (item: T) => ReactNode;
+}) {
+	const [all, setAll] = useState(false);
+	const visible = all ? items : items.slice(0, limit);
+	return (
+		<>
+			{visible.map(render)}
+			{items.length > limit && (
+				<button
+					type="button"
+					onClick={() => setAll(!all)}
+					className="px-2 py-1 text-left text-[11px] text-muted-foreground/50 transition-colors duration-150 hover:text-muted-foreground"
+				>
+					{all ? "Show less" : `Show ${items.length - limit} more`}
+				</button>
+			)}
+		</>
 	);
 }
 

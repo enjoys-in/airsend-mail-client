@@ -5,7 +5,9 @@ import { FileTable } from "@/app/v2/(version-2)/(home)/files/_components/dashboa
 import { AppSidebar } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar";
 import { useGetFiles } from "@/app/v2/(version-2)/(home)/files/_hooks/useFileOperations";
 import { Header } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
+import { rememberStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-storage";
+import { slugToProvider, type DriveProviderSlug } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { isServiceUnavailable } from "@/app/v2/(version-2)/(home)/files/_lib/service-unavailable";
 
 type DashboardSearch = {
@@ -27,6 +29,12 @@ export const Route = createFileRoute("/_protected/dashboard/$providerSlug/$accou
 
 function DrivePage() {
 	const { folderId } = Route.useSearch();
+	const { providerSlug, accountId } = Route.useParams();
+	// Settings and Configure show this storage in their sidebar too.
+	useEffect(() => {
+		const providerId = slugToProvider(providerSlug as DriveProviderSlug);
+		if (providerId && accountId) rememberStorage({ providerId, accountId: decodeURIComponent(accountId) });
+	}, [providerSlug, accountId]);
 	const currentFolderId = folderId ?? "root";
 
 	const { data, isLoading, refetch, error, failureReason } = useGetFiles({

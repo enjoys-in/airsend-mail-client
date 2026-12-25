@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { HardDrive } from "lucide-react";
+import { HardDrive, Settings } from "lucide-react";
 
 import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { useOrganization } from "@/app/v2/(version-2)/(home)/files/_lib/session"
 
 import { OrganizationSection } from "@/app/v2/(version-2)/(home)/files/_components/settings/organization-section";
 import { ProfileSection } from "@/app/v2/(version-2)/(home)/files/_components/settings/profile-section";
-import { SettingsHeader } from "@/app/v2/(version-2)/(home)/files/_components/settings/header";
+import { FilesPageFrame } from "@/app/v2/(version-2)/(home)/files/_components/files-page-frame";
 
 export const Route = createFileRoute("/_protected/dashboard/settings")({
 	component: SettingsPage,
@@ -19,9 +19,8 @@ function SettingsPage() {
 	const { organization, canManageStorage } = useOrganization();
 
 	return (
-		<div className="flex flex-1 flex-col">
-			<SettingsHeader />
-			<div className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-4 md:p-6">
+		<FilesPageFrame icon={<Settings />} title="Settings" description="Manage your account settings and preferences">
+			<div className="space-y-6">
 				<ProfileSection name={user?.name || ""} email={user?.email || ""} previewUrl={user?.image || null} />
 
 				<OrganizationSection organization={organization} />
@@ -45,6 +44,6 @@ function SettingsPage() {
 					</CardContent>
 				</Card>
 			</div>
-		</div>
+		</FilesPageFrame>
 	);
 }

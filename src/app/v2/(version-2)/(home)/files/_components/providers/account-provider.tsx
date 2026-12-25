@@ -122,6 +122,45 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 	return <AccountProviderContext.Provider value={value}>{children}</AccountProviderContext.Provider>;
 }
 
+/**
+ * The same context for a given storage account instead of the URL's: the Files sidebar on pages without one in the URL
+ * (Settings, Configure) shows the storage last opened, or the organization's default.
+ */
+export function FixedAccountProvider({
+	providerId,
+	accountId,
+	children,
+}: {
+	providerId: string | null;
+	accountId: string | null;
+	children: React.ReactNode;
+}) {
+	const navigate = useNavigate();
+	const clientPromise = useMemo(() => createClient(providerId, accountId), [providerId, accountId]);
+	const setDriveProviderById = useCallback(
+		(newProviderId: string, newAccountId: string) => {
+			const newProviderSlug = providerToSlug(newProviderId as DriveProvider);
+			if (!newProviderSlug) throw new Error("Invalid provider ID");
+			navigate({
+				to: "/dashboard/$providerSlug/$accountId",
+				params: { providerSlug: newProviderSlug, accountId: newAccountId },
+			});
+		},
+		[navigate]
+	);
+	const value = useMemo(
+		() => ({
+			providerId,
+			providerSlug: providerId ? (providerToSlug(providerId as DriveProvider) ?? null) : null,
+			accountId,
+			clientPromise,
+			setDriveProviderById,
+		}),
+		[providerId, accountId, clientPromise, setDriveProviderById]
+	);
+	return <AccountProviderContext.Provider value={value}>{children}</AccountProviderContext.Provider>;
+}
+
 export function useAccountProvider() {
 	const context = useContext(AccountProviderContext);
 

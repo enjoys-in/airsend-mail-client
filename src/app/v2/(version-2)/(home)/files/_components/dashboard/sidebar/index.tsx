@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useMatchRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { HardDrive, Menu, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,23 +12,40 @@ import UserAccount from "@/app/v2/(version-2)/(home)/files/_components/dashboard
 import TagMenu from "@/app/v2/(version-2)/(home)/files/_components/dashboard/sidebar/tag-menu";
 import { SourceSelector } from "@/app/v2/(version-2)/(home)/files/_components/dashboard/header/source-selector";
 import { SharedWithMeDialog } from "@/app/v2/(version-2)/(home)/files/_components/dialogs/shared-with-me-dialog";
+import {
+	FixedAccountProvider,
+	useAccountProvider,
+} from "@/app/v2/(version-2)/(home)/files/_components/providers/account-provider";
+import { useDefaultAccountProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/default-account-provider";
+import { useUserInfoProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/user-info-provider";
 import { useIsMobile } from "@/app/v2/(version-2)/(home)/files/_hooks/use-mobile";
+import { lastStorage } from "@/app/v2/(version-2)/(home)/files/_lib/last-storage";
+import { providerToSlug, type DriveProvider } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
 import { useFilesSidebarSlot } from "../../../_lib/sidebar-slot";
 import { SidebarRow } from "./sidebar-ui";
 
 /**
- * The Files sidebar, laid out like the mail sidebar: the storage switcher on top (where mail has the account switcher),
- * "My files" and "Shared with me", then Favorites and Tags, and at the bottom the storage used, Settings, Storage, the
- * theme switch and the signed-in user. `onNavigate` closes the mobile sheet after a choice.
+ * The Files sidebar, laid out like the mail sidebar and flat like it (labels and rows, no nested menus): the storage
+ * switcher on top (where mail has the account switcher), "My files" and "Shared with me", Favorites and Tags, then the
+ * storage used, Storage, Add storage, Settings, the theme switch and the signed-in user. The same sidebar is on every
+ * Files page. `onNavigate` closes the mobile sheet after a choice.
  */
 export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-	const search = useSearch({ from: "/_protected/dashboard/$providerSlug/$accountId" });
-	const navigate = useNavigate({ from: "/dashboard/$providerSlug/$accountId" });
+	const search = useSearch({ strict: false }) as { folderId?: string };
+	const navigate = useNavigate();
+	const matchRoute = useMatchRoute();
+	const { providerId, accountId } = useAccountProvider();
 	const [sharedOpen, setSharedOpen] = useState(false);
 
+	const providerSlug = providerId ? providerToSlug(providerId as DriveProvider) : undefined;
+	const onDrive = !!matchRoute({ to: "/dashboard/$providerSlug/$accountId" });
+
 	const openRoot = () => {
-		const { folderId: _folderId, ...rest } = search;
-		navigate({ search: rest });
+		if (providerSlug && accountId) {
+			navigate({ to: "/dashboard/$providerSlug/$accountId", params: { providerSlug, accountId }, search: {} });
+		} else {
+			navigate({ to: "/dashboard" });
+		}
 		onNavigate?.();
 	};
 
@@ -40,7 +57,7 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 
 			<div className="min-h-0 flex-1 space-y-1 overflow-y-auto py-2">
 				<nav className="flex flex-col gap-0.5 px-2" aria-label="Files">
-					<SidebarRow active={!search.folderId} onClick={openRoot}>
+					<SidebarRow active={onDrive && !search.folderId} onClick={openRoot}>
 						<HardDrive className="size-4 shrink-0" />
 						<span className="truncate">My files</span>
 					</SidebarRow>
@@ -67,7 +84,7 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 }
 
 /**
- * Desktop: the sidebar lives in the AirSend sidebar's panel (a portal keeps the app's router and query context); without
+ * Desktop: the sidebar lives in the AirSend sidebar panel (a portal keeps the app's router and query context); without
  * that panel it sits on the left of the page. Phones get the sheet from the header instead (MobileFilesSidebar).
  */
 export function AppSidebar() {
@@ -101,5 +118,24 @@ export function MobileFilesSidebar() {
 				<FilesSidebarContent onNavigate={() => setOpen(false)} />
 			</SheetContent>
 		</Sheet>
+	);
+}
+
+/**
+ * For pages with no storage in their URL (Settings, Configure): the storage last opened in this tab, or the
+ * organization's default, so the sidebar shows its pins, tags and quota.
+ */
+export function PageStorageProvider({ children }: { children: ReactNode }) {
+	const { accounts } = useUserInfoProvider();
+	const { defaultProviderId, defaultAccountId } = useDefaultAccountProvider();
+	const last = lastStorage();
+	const lastKnown = last && accounts?.some(a => a.providerId === last.providerId && a.accountId === last.accountId);
+	return (
+		<FixedAccountProvider
+			providerId={lastKnown ? last.providerId : defaultProviderId}
+			accountId={lastKnown ? last.accountId : defaultAccountId}
+		>
+			{children}
+		</FixedAccountProvider>
 	);
 }
