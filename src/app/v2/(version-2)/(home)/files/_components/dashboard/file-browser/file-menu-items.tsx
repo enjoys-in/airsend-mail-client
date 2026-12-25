@@ -1,4 +1,4 @@
-import { CheckSquare, Copy, Download, ExternalLink, Info, Pencil, Pin, PinOff, RefreshCw, Share2, Trash2 } from "lucide-react";
+import { CheckSquare, Copy, Download, FileArchive, ExternalLink, Info, Pencil, Pin, PinOff, RefreshCw, Share2, Trash2 } from "lucide-react";
 import type { FileItemActions } from "./use-file-item-actions";
 
 // One list of menu items for both the "⋮" dropdown and the right-click menu, so they never drift apart.
@@ -11,6 +11,7 @@ export function FILE_MENU(a: FileItemActions, refresh?: () => void): FileMenuEnt
 	const entries: (FileMenuEntry | false)[] = [
 		{ label: a.isFolder ? "Open" : "Open / Preview", icon: ExternalLink, run: a.open },
 		!a.isFolder && { label: "Download", icon: Download, run: a.download },
+		a.isFolder && !!a.downloadZip && { label: "Download as ZIP", icon: FileArchive, run: a.downloadZip },
 		!!a.select && { label: a.selected ? "Unselect" : "Select", icon: CheckSquare, run: a.select },
 		"separator",
 		{ label: a.isPinned ? "Unpin" : "Pin", icon: a.isPinned ? PinOff : Pin, run: a.togglePin },

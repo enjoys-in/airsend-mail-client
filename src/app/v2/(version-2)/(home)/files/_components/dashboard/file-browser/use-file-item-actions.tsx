@@ -124,4 +124,6 @@ export type FileItemActions = ReturnType<typeof useFileItemActions> & {
 	/** Toggles the item in the list's selection (where the list has one). */
 	select?: () => void;
 	selected?: boolean;
+	/** A folder: Download as ZIP (where the list offers it). */
+	downloadZip?: () => void;
 };

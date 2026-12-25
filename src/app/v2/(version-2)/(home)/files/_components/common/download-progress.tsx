@@ -7,6 +7,8 @@ interface DownloadProgressProps {
 	isDownloading: boolean;
 	progress?: number; // 0-100
 	fileName?: string;
+	/** A second line under the name, e.g. "12 of 340 files". */
+	detail?: string;
 	error?: string;
 	onCancel?: () => void;
 	className?: string;
@@ -17,6 +19,7 @@ export function DownloadProgress({
 	isDownloading,
 	progress = 0,
 	fileName,
+	detail,
 	error,
 	onCancel,
 	className,
@@ -54,7 +57,9 @@ export function DownloadProgress({
 
 				<div className="min-w-0 flex-1">
 					<div className="flex items-center justify-between">
-						<p className="truncate text-sm font-medium">{error ? "Download Failed" : fileName || "Downloading..."}</p>
+						<p className="truncate text-sm font-medium" title={fileName}>
+							{error ? "Download Failed" : fileName || "Downloading..."}
+						</p>
 						{isDownloading && onCancel && (
 							<button
 								onClick={onCancel}
@@ -66,12 +71,15 @@ export function DownloadProgress({
 					</div>
 
 					{error ? (
-						<p className="text-destructive mt-1 text-xs">{error}</p>
+						<p className="text-destructive mt-1 text-xs" role="alert">
+							{error}
+						</p>
 					) : (
 						<div className="mt-2">
 							{showProgress && <Progress value={progress} className="h-2" />}
 							<p className="text-muted-foreground mt-1 text-xs">
 								{progress === 100 ? "Download complete!" : `${Math.round(progress)}%`}
+								{detail && progress !== 100 && <span className="ml-1.5">· {detail}</span>}
 							</p>
 						</div>
 					)}

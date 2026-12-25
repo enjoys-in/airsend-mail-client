@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { CheckSquare, FolderInput, Trash2, X } from "lucide-react";
+import { CheckSquare, FileArchive, FolderInput, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,7 +21,7 @@ import type { FileMenuEntry } from "./file-menu-items";
 
 // Selecting several files and folders, like the mail list: the icon turns into a checkbox on hover (always once
 // something is selected), Ctrl/Cmd-click adds one, Shift-click a range, a click toggles while a selection is open, Esc
-// clears. The selection bar replaces the toolbar with Select all, Move to…, Delete and the count. A selection belongs to
+// clears. The selection bar replaces the toolbar with Select all, Download ZIP, Move to…, Delete and the count. A selection belongs to
 // the open folder: opening another one starts empty.
 
 export interface FileSelection {
@@ -39,6 +39,8 @@ export interface FileSelection {
 	/** Asks for the bulk dialogs. */
 	requestDelete: () => void;
 	requestMove: () => void;
+	/** Download as ZIP (made in this browser), for these items. */
+	zip?: (files: File[]) => void;
 }
 
 const SelectionContext = createContext<FileSelection | null>(null);
@@ -53,13 +55,13 @@ const NONE = new Set<string>();
 export function FileSelectionProvider({
 	rows,
 	folderId,
-	extraMenu,
+	onZip,
 	children,
 }: {
 	rows: File[];
 	folderId: string;
-	/** More bulk entries (Download as ZIP), first in the bulk menu. */
-	extraMenu?: (files: File[]) => FileMenuEntry[];
+	/** Download as ZIP: in the selection bar, the bulk menu and each folder's menu. */
+	onZip?: (files: File[]) => void;
 	children: ReactNode;
 }) {
 	const [state, setState] = useState<{ folder: string; ids: Set<string>; anchor: string | null }>({
@@ -110,14 +112,14 @@ export function FileSelectionProvider({
 
 	const menu = useMemo<FileMenuEntry[]>(
 		() => [
-			...(extraMenu?.(files) ?? []),
+			...(onZip ? [{ label: `Download ${count} as ZIP`, icon: FileArchive, run: () => onZip(files) }] : []),
 			{ label: `Move ${count} to…`, icon: FolderInput, run: () => setDialog("move") },
 			"separator",
 			{ label: "Clear selection", icon: X, run: clear },
 			"separator",
 			{ label: `Delete ${count}`, icon: Trash2, run: () => setDialog("delete"), destructive: true },
 		],
-		[extraMenu, files, count, clear]
+		[onZip, files, count, clear]
 	);
 
 	const value = useMemo<FileSelection>(
@@ -132,8 +134,9 @@ export function FileSelectionProvider({
 			menu,
 			requestDelete: () => setDialog("delete"),
 			requestMove: () => setDialog("move"),
+			zip: onZip,
 		}),
-		[files, count, ids, toggle, selectAll, clear, rows.length, menu]
+		[files, count, ids, toggle, selectAll, clear, rows.length, menu, onZip]
 	);
 
 	return (
@@ -311,6 +314,13 @@ export function SelectionBar({ actions }: { actions?: ReactNode }) {
 					{allSelected ? "Unselect" : "Select all"}
 				</Button>
 				{actions}
+				{selection.zip && (
+					<Button variant="ghost" size="sm" className={TOOL} onClick={() => selection.zip?.(selection.files)}>
+						<FileArchive className="size-3.5" />
+						<span className="hidden sm:inline">Download ZIP</span>
+						<span className="sr-only sm:hidden">Download ZIP</span>
+					</Button>
+				)}
 				<Button variant="ghost" size="sm" className={TOOL} onClick={selection.requestMove}>
 					<FolderInput className="size-3.5" />
 					<span className="hidden sm:inline">Move to…</span>

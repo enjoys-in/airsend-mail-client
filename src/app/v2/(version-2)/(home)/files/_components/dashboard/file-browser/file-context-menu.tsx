@@ -5,7 +5,7 @@ import {
 	ContextMenuSeparator,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { RefreshCw } from "lucide-react";
+import { FileArchive, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { FILE_MENU, type FileMenuEntry } from "./file-menu-items";
@@ -52,9 +52,18 @@ export function FileContextMenu({
 
 /**
  * Right-click on empty space in the file area: New folder, Upload files, Upload folder (the New menu's actions, in this
- * folder), then Refresh (reloads the list, not the page).
+ * folder), Download folder as ZIP, then Refresh (reloads the list, not the page).
  */
-export function EmptyAreaContextMenu({ refresh, children }: { refresh: () => void; children: ReactNode }) {
+export function EmptyAreaContextMenu({
+	refresh,
+	onZipFolder,
+	children,
+}: {
+	refresh: () => void;
+	/** Download this folder as ZIP (left out for an empty folder). */
+	onZipFolder?: () => void;
+	children: ReactNode;
+}) {
 	const newActions = useNewActions();
 	const entries: FileMenuEntry[] = [];
 	if (newActions) {
@@ -65,6 +74,7 @@ export function EmptyAreaContextMenu({ refresh, children }: { refresh: () => voi
 		}
 		entries.push("separator");
 	}
+	if (onZipFolder) entries.push({ label: "Download folder as ZIP", icon: FileArchive, run: onZipFolder }, "separator");
 	entries.push({ label: "Refresh", icon: RefreshCw, run: refresh });
 	return (
 		<ContextMenu>

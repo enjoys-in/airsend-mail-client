@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useRef, type ReactNode } from "react";
 import { DownloadProgress } from "@/app/v2/(version-2)/(home)/files/_components/common/download-progress";
 
 interface DownloadState {
@@ -7,12 +7,15 @@ interface DownloadState {
 	progress: number;
 	isDownloading: boolean;
 	error?: string;
+	/** A second line, e.g. "12 of 340 files · 45 MB" while a ZIP is made. */
+	detail?: string;
 }
 
 interface DownloadContextType {
 	downloads: DownloadState[];
-	startDownload: (id: string, fileName: string) => void;
-	updateProgress: (id: string, progress: number) => void;
+	/** `onCancel`: what Cancel stops (a ZIP being made); without it, Cancel only hides the card. */
+	startDownload: (id: string, fileName: string, options?: { onCancel?: () => void }) => void;
+	updateProgress: (id: string, progress: number, detail?: string) => void;
 	completeDownload: (id: string) => void;
 	errorDownload: (id: string, error: string) => void;
 	cancelDownload: (id: string) => void;
@@ -22,16 +25,20 @@ const DownloadContext = createContext<DownloadContextType | undefined>(undefined
 
 export function DownloadProvider({ children }: { children: ReactNode }) {
 	const [downloads, setDownloads] = useState<DownloadState[]>([]);
+	const cancels = useRef(new Map<string, () => void>());
 
-	const startDownload = useCallback((id: string, fileName: string) => {
+	const startDownload = useCallback((id: string, fileName: string, options?: { onCancel?: () => void }) => {
+		if (options?.onCancel) cancels.current.set(id, options.onCancel);
+		else cancels.current.delete(id);
 		setDownloads(prev => [...prev.filter(d => d.id !== id), { id, fileName, progress: 0, isDownloading: true }]);
 	}, []);
 
-	const updateProgress = useCallback((id: string, progress: number) => {
-		setDownloads(prev => prev.map(d => (d.id === id ? { ...d, progress } : d)));
+	const updateProgress = useCallback((id: string, progress: number, detail?: string) => {
+		setDownloads(prev => prev.map(d => (d.id === id ? { ...d, progress, ...(detail !== undefined ? { detail } : {}) } : d)));
 	}, []);
 
 	const completeDownload = useCallback((id: string) => {
+		cancels.current.delete(id);
 		setDownloads(prev => prev.map(d => (d.id === id ? { ...d, progress: 100, isDownloading: false } : d)));
 
 		// Remove completed download after a delay
@@ -43,6 +50,7 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const errorDownload = useCallback((id: string, error: string) => {
+		cancels.current.delete(id);
 		setDownloads(prev => prev.map(d => (d.id === id ? { ...d, error, isDownloading: false } : d)));
 
 		setTimeout(() => {
@@ -51,6 +59,9 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const cancelDownload = useCallback((id: string) => {
+		const cancel = cancels.current.get(id);
+		cancels.current.delete(id);
+		cancel?.();
 		setDownloads(prev => prev.filter(d => d.id !== id));
 	}, []);
 
@@ -73,6 +84,7 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
 					isDownloading={download.isDownloading}
 					progress={download.progress}
 					fileName={download.fileName}
+					detail={download.detail}
 					error={download.error}
 					onCancel={() => cancelDownload(download.id)}
 					style={{

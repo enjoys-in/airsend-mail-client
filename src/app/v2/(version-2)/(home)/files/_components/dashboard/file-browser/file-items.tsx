@@ -60,7 +60,10 @@ function FileItem({
 	const dnd = useFileDnd(file);
 	const selection = useFileSelection();
 	const selected = !!selection?.isSelected(file.id);
-	const actions: FileItemActions = selection ? { ...base, selected, select: () => selection.toggle(file.id) } : base;
+	const zip = selection?.zip;
+	const actions: FileItemActions = selection
+		? { ...base, selected, select: () => selection.toggle(file.id), downloadZip: zip && (() => zip([file])) }
+		: base;
 	// While several items are selected, a selected item's menus act on all of them.
 	const bulk = selected && (selection?.count ?? 0) > 1 ? selection!.menu : undefined;
 	const sel: ItemSelection = { selected, bulk, onClick: selectionClick(selection, file) };

@@ -281,13 +281,13 @@ export function useUploadFolder() {}
  * Where local copies of Files downloads live (lib/blob-cache): the account and organization the files backend confirmed
  * (session.ts) plus the storage account, since file ids are only unique within one. Empty (no cache) until all are known.
  */
-function filesBlobScope(providerId: string | null | undefined, accountId: string | null | undefined): string {
+export function filesBlobScope(providerId: string | null | undefined, accountId: string | null | undefined): string {
 	const scope = filesCacheScope();
 	if (!scope || !providerId || !accountId) return "";
 	return `files:${scope.email.toLowerCase()}:${scope.orgId}:${providerId}:${accountId}`;
 }
 
-function saveBlobAs(blob: Blob, filename: string) {
+export function saveBlobAs(blob: Blob, filename: string) {
 	const url = window.URL.createObjectURL(blob);
 	const a = document.createElement("a");
 	a.href = url;

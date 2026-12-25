@@ -32,7 +32,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components
 import { DownloadProvider } from "@/app/v2/(version-2)/(home)/files/_components/providers/download-provider";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import DragNDropUploader from "./drag-n-drop-uploader";
-import { useMemo, useState, type JSX } from "react";
+import { useCallback, useMemo, useState, type JSX } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/app/v2/(version-2)/(home)/files/_packages/shared";
@@ -45,6 +45,8 @@ import { useTags } from "@/app/v2/(version-2)/(home)/files/_hooks/useTags";
 import { FileTags } from "./file-tags";
 import { useNewActions } from "@/app/v2/(version-2)/(home)/files/_components/new-actions";
 import { FileSelectionProvider, SelectableIcon, SelectionBar, useFileSelection } from "./selection";
+import { useZipDownload } from "@/app/v2/(version-2)/(home)/files/_hooks/useZipDownload";
+import { useBreadcrumbPath } from "@/app/v2/(version-2)/(home)/files/_hooks/useBreadcrumb";
 import { format } from "date-fns";
 
 // Utility function for date formatting
@@ -282,11 +284,16 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 
 	const rows = table.getRowModel().rows;
 	const ordered = useMemo(() => rows.map(r => r.original), [rows]);
+	// The open folder, for "Download folder as ZIP" and the name of a ZIP of several items.
+	const folderId = searchParams.folderId ?? "root";
+	const { data: crumbs } = useBreadcrumbPath(searchParams.folderId || "");
+	const folderName = folderId === "root" ? "My files" : (crumbs?.find(c => c.id === folderId)?.name ?? "Folder");
+	const currentFolder = { id: folderId, name: folderName, type: "folder", mimeType: "folder" } as File;
 	const when = (f: File) => formatDate(f.modifiedTime);
 
 	return (
 		<DownloadProvider>
-			<FileSelectionProvider rows={ordered} folderId={searchParams.folderId ?? "root"}>
+			<ZipSelectionProvider rows={ordered} folderId={searchParams.folderId ?? "root"} where={folderName}>
 				<div className="relative flex h-full w-full flex-col justify-start">
 					<ToolbarOrSelection>
 						<FileToolbar
@@ -323,7 +330,10 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 						/>
 					) : (
 						<DragNDropUploader>
-							<EmptyAreaContextMenu refresh={() => void refresh()}>
+							<FolderContextMenu
+								refresh={() => void refresh()}
+								folder={rows.length > 0 ? currentFolder : undefined}
+							>
 								{/* h-0 is required to make the view scrollable */}
 								<div className="h-0 min-h-full w-full overflow-auto pb-5">
 									{isLoading && <FileListSkeleton />}
@@ -373,12 +383,33 @@ export function FileTable({ files, isLoading, refetch, error, offline = false }:
 										</Table>
 									)}
 								</div>
-							</EmptyAreaContextMenu>
+							</FolderContextMenu>
 						</DragNDropUploader>
 					)}
 				</div>
-			</FileSelectionProvider>
+			</ZipSelectionProvider>
 		</DownloadProvider>
+	);
+}
+
+/** The selection, with Download as ZIP (the ZIP progress is in this list's download panel). */
+function ZipSelectionProvider({ rows, folderId, where, children }: { rows: File[]; folderId: string; where: string; children: React.ReactNode }) {
+	const zip = useZipDownload();
+	const onZip = useCallback((files: File[]) => void zip(files, where), [zip, where]);
+	return (
+		<FileSelectionProvider rows={rows} folderId={folderId} onZip={onZip}>
+			{children}
+		</FileSelectionProvider>
+	);
+}
+
+/** Right-click on empty space, with this folder's Download as ZIP. */
+function FolderContextMenu({ refresh, folder, children }: { refresh: () => void; folder?: File; children: React.ReactNode }) {
+	const zip = useFileSelection()?.zip;
+	return (
+		<EmptyAreaContextMenu refresh={refresh} onZipFolder={zip && folder ? () => zip([folder]) : undefined}>
+			{children}
+		</EmptyAreaContextMenu>
 	);
 }
 
