@@ -5,7 +5,7 @@
  */
 
 import { airsendDB, db, mailKeyOf } from '@/db';
-import { markCurrentListStale } from '@/db/mailbox-sync';
+import { markCurrentListStale, modifyFolderRows, shiftFolderCount, syncFolderLabels } from '@/db/mailbox-sync';
 import { BridgeEvent } from './constants';
 import type {
   MessageMovedPayload,
@@ -19,19 +19,9 @@ import type {
 
 // ─── Mailbox Count Helpers ───
 
+/** Socket events are about the signed-in account's own mail: its own folder rows change. */
 async function incrementMailboxCount(folderPath: string, field: 'unread_count' | 'total_count', delta: number = 1): Promise<void> {
-  if (!folderPath) return;
-  try {
-    await db.mailboxes
-      .where('path')
-      .equalsIgnoreCase(folderPath)
-      .modify((mailbox: any) => {
-        mailbox[field] = Math.max(0, (mailbox[field] ?? 0) + delta);
-        if (field === 'unread_count') {
-          mailbox.read_count = Math.max(0, (mailbox.total_count ?? 0) - mailbox[field]);
-        }
-      });
-  } catch {}
+  await shiftFolderCount(folderPath, field, delta, airsendDB.getMailAccount());
 }
 
 // ─── Payload helpers ───
@@ -243,36 +233,23 @@ const handleDraftDeleted: EventHandler<DraftPayload> = async (event) => {
 
 // ─── Folder Handlers ───
 
-const handleFolderCreated: EventHandler<FolderCreatedPayload> = async (event) => {
-  const { payload } = event;
-  await airsendDB.putItem('mailboxes', {
-    path: payload.folderName,
-    type: 'custom',
-  } as any);
+// A folder was created, renamed or deleted (here, in another tab or by an IMAP client): the server
+// pushed a change of the folder list, so the list is fetched into IndexedDB (the sidebar reads it live).
+// Not awaited: the events of a replay share the one request that is running.
+const resyncFolderList: EventHandler<FolderCreatedPayload | FolderRenamedPayload> = async () => {
+  void syncFolderLabels(airsendDB.getMailAccount());
 };
 
-const handleFolderDeleted: EventHandler<FolderCreatedPayload> = async (event) => {
-  await airsendDB.deleteItem('mailboxes', event.payload.folderName);
-};
-
-const handleFolderRenamed: EventHandler<FolderRenamedPayload> = async (event) => {
-  const { payload } = event;
-  // Delete old, put new
-  const existing = await airsendDB.getItemByKey('mailboxes', payload.oldName);
-  if (existing) {
-    await airsendDB.deleteItem('mailboxes', payload.oldName);
-    await airsendDB.putItem('mailboxes', { ...existing, path: payload.newName } as any);
-  }
-};
+const handleFolderCreated = resyncFolderList;
+const handleFolderDeleted = resyncFolderList;
+const handleFolderRenamed = resyncFolderList;
 
 const handleFolderEmptied: EventHandler<FolderEmptiedPayload> = async (event) => {
   const { payload } = event;
   // Delete all mails in that folder (mail records carry `folder`; case differs between sources)
   const folder = (payload.folderName ?? '').toLowerCase();
   await db.mails.filter((m) => (m.folder ?? '').toLowerCase() === folder && airsendDB.ownsMail(m)).delete();
-  await db.mailboxes.where('path').equalsIgnoreCase(payload.folderName ?? '')
-    .modify((mailbox: any) => { mailbox.total_count = 0; mailbox.unread_count = 0; mailbox.read_count = 0; })
-    .catch(() => { });
+  await modifyFolderRows(payload.folderName, (mailbox) => { mailbox.total_count = 0; mailbox.unread_count = 0; mailbox.read_count = 0; }, airsendDB.getMailAccount());
 };
 
 // ─── Label Handlers ───

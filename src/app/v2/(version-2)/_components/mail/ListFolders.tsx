@@ -3,8 +3,7 @@
 import { cn } from "@/lib/utils";
 
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
+import { Suspense, useCallback, useEffect, useState } from "react";
 
 import Badge from "@/components/common/badges";
 import { CalendarClock, RefreshCcw } from "lucide-react";
@@ -16,13 +15,9 @@ import { MailBoxIcon } from "./MailboxIcons";
 
 import { API } from "@/lib/api/handler";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
-import { db } from "@/db";
-import { claimMailboxesFor, syncFolderLabels } from "@/db/mailbox-sync";
-import { useAppSelector } from "@/store/hooks";
+import { applyFolderCounts } from "@/db/mailbox-sync";
 import { usePathname, useRouter } from "next/navigation";
-import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
-import { sortById } from "@/lib/mail/mailbox-rows";
 
 export function ListFolders() {
     const [hoveredPath, setHoveredPath] = useState<string | null>(null);
@@ -32,10 +27,7 @@ export function ListFolders() {
     const activeSharedMailbox = useMailStore((state) => state.activeSharedMailbox);
     const setActiveSharedMailbox = useMailStore((state) => state.setActiveSharedMailbox);
     const setSelectedMailbox = useMailStore((state) => state.setSelectedMailbox);
-    const setAllMailbox = useMailStore((state) => state.setAllMailbox);
     const setError = useMailStore((state) => state.setError);
-    const setAllFolders = useMailStore((state) => state.setAllFolders);
-    const setAllLabels = useMailStore((state) => state.setAllLabels);
     const { listen } = useCustomEvent(CustomEventKey.SyncMailCounts);
 
     const pathname = usePathname();
@@ -45,87 +37,19 @@ export function ListFolders() {
         try {
             const { data } = await API.getMailboxUnReadCount(current_mailbox);
             if (!data.success) return;
-
-            const counts = {
-                total_count: data?.result?.total_count,
-                unread_count: data?.result?.unread_count,
-                read_count: data?.result?.read_count,
-            };
-
-            // Update Dexie cache. Case-insensitive: callers pass the URL folder
-            // ("inbox") while mailbox paths are stored as "INBOX", so the old
-            // exact match never updated the counts.
-            await db.mailboxes
-                .where("path")
-                .equalsIgnoreCase(current_mailbox)
-                .modify(counts);
-
-            // Read latest all_mailbox from store to avoid stale closure
-            const latestMailbox = useMailStore.getState().all_mailbox;
-            const target = current_mailbox.toLowerCase();
-
-            // Update Zustand state so UI reflects the change
-            setAllMailbox(
-                latestMailbox.map((m) =>
-                    m.path?.toLowerCase() === target ? { ...m, ...counts } : m
-                ) as any
-            );
+            // Into the stored rows of the mailbox on screen; the list reads them live
+            await applyFolderCounts({
+                [current_mailbox]: {
+                    total_count: data?.result?.total_count,
+                    unread_count: data?.result?.unread_count,
+                },
+            });
         } catch (error) {
             console.log(error);
         }
-    }, [setAllMailbox]);
-    const syncMailboxAndLables = async () => {
-        try {
-            const result = await syncFolderLabels(accountEmail);
-            if (!result) return;
-            // By id, as stored: the API answers by title
-            const rows = sortById(result);
-            setAllMailbox(rows.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]);
-            setAllLabels(rows.filter((item: any) => item.type === MailLablesType.LABEL) as any[]);
-            setAllFolders(rows.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]);
-        } catch (error) { }
-    };
-    // Live view of the mailboxes table: counts written by the EventBridge
-    // (socket read/unread/move/delete events) now reach the sidebar. Before,
-    // Dexie was read once on mount and those writes were never shown.
-    // Only the signed-in account's list (another sign-in's stored list is dropped first)
-    const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email) ?? null;
-    const cachedMailboxes = useLiveQuery(async () => {
-        if (!accountEmail || !(await claimMailboxesFor(accountEmail))) return undefined;
-        return sortById(await db.mailboxes.toArray());
-    }, [accountEmail]);
-    const initialSyncRef = useRef(false);
-    const collectionsLoadedRef = useRef(false);
-
-    useEffect(() => {
-        if (!cachedMailboxes) return;
-        // Refresh from the API once per load, also over a cache: mailboxes the server adds later (such as
-        // "snoozed") never showed up for an account that already had a cached list.
-        // (syncFolderLabels asks at most once a minute per account, so remounting the sidebar doesn't.)
-        if (!initialSyncRef.current) {
-            initialSyncRef.current = true;
-            syncMailboxAndLables();
-        }
-
-        setAllMailbox(
-            cachedMailboxes.filter(
-                (item: any) => item.type === MailLablesType.MAILBOX
-            ) as any[]
-        );
-        // Labels/folders: load from cache once only, so locally created
-        // (unsaved) folders/labels aren't wiped by later count updates.
-        if (collectionsLoadedRef.current) return;
-        collectionsLoadedRef.current = true;
-        setAllLabels(
-            cachedMailboxes.filter((item: any) => item.type === MailLablesType.LABEL) as any[]
-        );
-        setAllFolders(
-            cachedMailboxes.filter(
-                (item: any) => item.type === MailLablesType.FOLDER
-            ) as any[]
-        );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [cachedMailboxes]);
+    }, []);
+    // The list itself comes from IndexedDB through a live query (components/common/MailboxListsSync):
+    // no request here, on mount or on navigation.
 
     useEffect(() => {
         const unsubscribe = listen(fetchMailboxData);

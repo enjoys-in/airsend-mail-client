@@ -8,7 +8,7 @@ import useAudio from "@/hooks/useAudio";
 import { airsendDB } from "@/db";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { useMailStore } from '../../store/mails/index';
-import { db } from "@/db";
+import { shiftFolderCount } from "@/db/mailbox-sync";
 import { useSettingsStore } from "@/store/settings";
 
 /** Folders (canonical paths) whose new mail is the user's own and never unread. */
@@ -19,7 +19,6 @@ const NewMailRecived = () => {
     const audio = useAudio("/notification.mp3")
     // Use granular selector — only subscribe to what's needed
     const setAllEmails = useMailStore((s) => s.setAllEmails)
-    const setAllMailbox = useMailStore((s) => s.setAllMailbox)
 
     const timeoutRef = useRef<NodeJS.Timeout | null>(null)
     const [hasNewMessage, setHasNewMessage] = React.useState(false);
@@ -55,31 +54,13 @@ const NewMailRecived = () => {
                 ])
             }
 
-            // Manually increment mailbox counts (+1 total, +1 unread) in Zustand + Dexie.
-            // Mail landing in Sent/Drafts/Trash is the user's own: it doesn't count as unread.
-            const mailFolder = (obj.folder || "INBOX").toUpperCase()
+            // +1 total, +1 unread in the stored folder row of the mailbox the mail came to (the sidebar
+            // reads it live). Mail landing in Sent/Drafts/Trash is the user's own: it doesn't count as unread.
+            const mailFolder = obj.folder || "INBOX"
             const unreadDelta = NO_UNREAD_FOLDERS.has(mailFolder.toLowerCase()) ? 0 : 1
-            const latestMailbox = useMailStore.getState().all_mailbox
-            setAllMailbox(
-                latestMailbox.map((m) =>
-                    m.path?.toUpperCase() === mailFolder
-                        ? {
-                            ...m,
-                            total_count: (m.total_count ?? 0) + 1,
-                            unread_count: (m.unread_count ?? 0) + unreadDelta,
-                        }
-                        : m
-                ) as any
-            )
-            // Also update Dexie cache
-            db.mailboxes
-                .where("path")
-                .equalsIgnoreCase(obj.folder || "INBOX")
-                .modify((mbox: any) => {
-                    mbox.total_count = (mbox.total_count ?? 0) + 1
-                    mbox.unread_count = (mbox.unread_count ?? 0) + unreadDelta
-                })
-                .catch(() => { })
+            const mailbox = obj.receipient || airsendDB.getMailAccount()
+            void shiftFolderCount(mailFolder, "total_count", 1, mailbox)
+                .then(() => shiftFolderCount(mailFolder, "unread_count", unreadDelta, mailbox))
         }
         socket.on(SocketEventConstants.NEW_MAIL_RECEIVED, handleNewMail)
         const handleChangeToDefault = () => {

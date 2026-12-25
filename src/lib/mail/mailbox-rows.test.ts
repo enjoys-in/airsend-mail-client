@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { compareById, sortById } from "./mailbox-rows";
+import { compareById, droppedIds, ownedMailboxRow, sortById, splitMailboxRows, toMailboxRows, withLocalRows } from "./mailbox-rows";
+import type { MailBoxListAPIResponse } from "@/lib/types/MailBoxListResponse.interface";
 
 // ─── Order: by server id, never by title ───
 
@@ -28,5 +29,37 @@ const shuffled = [...byTitle].reverse();
 assert.deepEqual(sortById(shuffled), sortById(byTitle));
 assert.equal(compareById({ id: 1 }, { id: 1 }), 0);
 assert.deepEqual(sortById(undefined), []);
+
+// ─── 2.9 upgrade: rows get the account that owned the table ───
+
+// a row stored before 2.9 gets the owner named by "mailboxes::owner" (lowercase), the rest of it unchanged
+assert.deepEqual(ownedMailboxRow({ id: 1, path: "INBOX" }, " Me@X.com "), { id: 1, path: "INBOX", account: "me@x.com" });
+// a row that already has an account keeps it
+assert.deepEqual(ownedMailboxRow({ id: 2, account: "other@x.com" }, "me@x.com"), { id: 2, account: "other@x.com" });
+// no owner known: the row is dropped (refilled by the account's next sync)
+assert.equal(ownedMailboxRow({ id: 3 }, undefined), null);
+assert.equal(ownedMailboxRow({ id: 3, account: "" }, ""), null);
+
+// ─── API rows → stored rows ───
+
+const api = (id: number | undefined, type: string, title: string) => ({ id, type, title, path: title.toLowerCase() }) as unknown as MailBoxListAPIResponse;
+const stored = toMailboxRows("Me@X.com", [api(2, "MAILBOX", "Sent"), api(undefined, "FOLDER", "Local"), api(1, "MAILBOX", "Inbox")]);
+assert.deepEqual(stored.map((r) => [r.id, r.account]), [[2, "me@x.com"], [1, "me@x.com"]]);
+// folders the API no longer lists leave the table
+assert.deepEqual(droppedIds([{ id: 1 }, { id: 2 }, { id: 9 }], [{ id: 2 }, { id: 1 }]), [9]);
+assert.deepEqual(droppedIds([], [{ id: 1 }]), []);
+
+// ─── The three sidebar lists ───
+
+const split = splitMailboxRows([api(12, "FOLDER", "Work"), api(3, "MAILBOX", "Drafts"), api(20, "LABEL", "Red"), api(1, "MAILBOX", "Inbox"), api(11, "FOLDER", "Bills")]);
+assert.deepEqual(split.mailboxes.map((r) => r.title), ["Inbox", "Drafts"]);
+assert.deepEqual(split.folders.map((r) => r.title), ["Bills", "Work"]);
+assert.deepEqual(split.labels.map((r) => r.title), ["Red"]);
+// a folder made on this device (no id yet) stays after the stored ones when the rows change
+assert.deepEqual(
+  withLocalRows([{ id: 1, t: "a" }, { id: 2, t: "b" }], [{ id: 1, t: "old" }, { id: undefined, t: "new" }]).map((r) => r.t),
+  ["a", "b", "new"],
+);
+assert.deepEqual(withLocalRows([{ id: 1 }], null), [{ id: 1 }]);
 
 console.log("mailbox-rows: all cases passed");

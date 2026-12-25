@@ -18,6 +18,7 @@ import Link from "next/link"
 import { Eye, EyeOff, Fingerprint, ShieldCheck, ArrowLeft, KeyRound } from "lucide-react"
 import { resolveSafeRedirect, withToken } from "@/lib/safe-redirect"
 import { setLastAccount } from "@/lib/api/last-account"
+import { markMailboxSyncDue } from "@/db/mailbox-sync"
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser"
 
 
@@ -44,6 +45,8 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
     const [mfaSetup, setMfaSetup] = useState<{ mfa_token: string; digits?: number } | null>(null)
 
     const finishLogin = (result: any) => {
+        // Signed in (or an account added): its mailbox lists are fetched once, then read from this device
+        markMailboxSyncDue(result?.email)
         dispatch(setCurrAccount(result))
         // Cached data shown before /profile answers is this account's, not the previous sign-in's
         setLastAccount(result?.email)

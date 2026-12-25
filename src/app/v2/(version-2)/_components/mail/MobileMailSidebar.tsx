@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -39,13 +39,9 @@ import {
 } from "@/components/ui/collapsible";
 import { useMailStore } from "@/store/mails";
 import { AccountSwitcherV2 } from "./AccountSwitcher";
-import { airsendDB } from "@/db";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
-import { claimMailboxesFor, syncFolderLabels } from "@/db/mailbox-sync";
-import { useAppSelector } from "@/store/hooks";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 import { NextMeetingCard } from "./NextMeetingCard";
-import { sortById } from "@/lib/mail/mailbox-rows";
 
 // Well-known folder icons
 const folderIconMap: Record<string, React.ElementType> = {
@@ -71,7 +67,6 @@ export function MobileMailSidebar() {
   const all_mailbox = useMailStore((state) => state.all_mailbox);
   const setAllFolders = useMailStore((state) => state.setAllFolders);
   const setAllLabels = useMailStore((state) => state.setAllLabels);
-  const setAllMailbox = useMailStore((state) => state.setAllMailbox);
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [foldersOpen, setFoldersOpen] = useState(true);
@@ -80,43 +75,7 @@ export function MobileMailSidebar() {
   const [creatingLabel, setCreatingLabel] = useState(false);
   const [newItemName, setNewItemName] = useState("");
 
-  const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email) ?? null;
-
-  // Hydrate folders/labels from IndexDB (or API) if the desktop sidebar hasn't loaded them
-  useEffect(() => {
-    if (all_folders && all_folders.length > 0) return;
-    if (all_mailbox && all_mailbox.length > 0) return;
-
-    if (!accountEmail) return;
-    // Only the signed-in account's stored list; the API is asked only when there is none
-    claimMailboxesFor(accountEmail).then((ok) => (ok ? airsendDB.getAllItems("mailboxes") : [])).then((stored) => {
-      // By id, the order the folders were created in (the API answers by title)
-      const data = sortById(stored);
-      if (!data || data.length === 0) {
-        syncFolderLabels(accountEmail)
-          .then((answer) => {
-            if (!answer) return;
-            const result = sortById(answer);
-            setAllMailbox(result.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]);
-            setAllLabels(result.filter((item: any) => item.type === MailLablesType.LABEL) as any[]);
-            setAllFolders(result.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]);
-          })
-          .catch(() => {});
-        return;
-      }
-
-      setAllMailbox(
-        data.filter((item: any) => item.type === MailLablesType.MAILBOX) as any[]
-      );
-      setAllLabels(
-        data.filter((item: any) => item.type === MailLablesType.LABEL) as any[]
-      );
-      setAllFolders(
-        data.filter((item: any) => item.type === MailLablesType.FOLDER) as any[]
-      );
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountEmail]);
+  // The lists come from IndexedDB through a live query (components/common/MailboxListsSync): no request here
 
   // Extract current folder from pathname (none on the Scheduled view)
   const onScheduled = pathname.startsWith("/v2/u/scheduled");

@@ -12,7 +12,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import Dexie, { type EntityTable, Table } from "dexie";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { UserMailAccountSettings } from "@/lib/types/account-settings.interface";
-import { MailBoxListAPIResponse } from "@/lib/types/MailBoxListResponse.interface";
+import { LEGACY_MAILBOXES_OWNER_KEY, ownedMailboxRow, type MailboxRow } from "@/lib/mail/mailbox-rows";
 import dot from "dot-object";
 import { Prettify } from '@/lib/types';
 
@@ -48,7 +48,8 @@ export interface ContactRecord {
 }
 type Tables = {
   mails: EntityTable<Partial<GetAllMailsPayload>, "message_id">;
-  mailboxes: EntityTable<MailBoxListAPIResponse, "path">;
+  /** Each signed-in account's folders and labels (`account`), keyed by the server's folder id. */
+  mailboxes: EntityTable<MailboxRow, "id">;
   settings: EntityTable<UserMailAccountSettings, "email">;
   files: EntityTable<StoredFiles, "email">;
   sync_meta: EntityTable<SyncMeta, "key">;
@@ -249,6 +250,20 @@ db.version(2.6).stores({ contacts: "id,account,[account+lastUsed]" });
 // The mail fields now arrive in plain text: drop the old cached rows, the mail lists refill them from the API.
 db.version(2.7).stores({ mails: null });
 db.version(2.8).stores({ mails: tables.mails });
+// Folder rows carry their account, so every signed-in account keeps its own list (the sidebar
+// reads it at once on an account switch). The rows stored so far were one account's (the
+// "mailboxes::owner" mark): they get that account; rows nobody can be named for are dropped.
+db.version(2.9)
+  .stores({ mailboxes: "++id,path,type,[path+type],account,[account+type]" })
+  .upgrade(async (tx) => {
+    const owner = (await tx.table("sync_meta").get(LEGACY_MAILBOXES_OWNER_KEY))?.value as string | undefined;
+    await tx.table("mailboxes").toCollection().modify((row: MailboxRow, ref: { value?: MailboxRow }) => {
+      const owned = ownedMailboxRow(row, owner);
+      if (owned) row.account = owned.account;
+      else delete ref.value;
+    });
+    await tx.table("sync_meta").delete(LEGACY_MAILBOXES_OWNER_KEY);
+  });
 
 /** Primary key of a mail record: records with no receipient (optimistic drafts) are stored under "". */
 export const mailKeyOf = (m: { receipient?: string | null; message_id?: string }) =>

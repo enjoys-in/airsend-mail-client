@@ -17,6 +17,7 @@ import Link from "next/link"
 import { useAppDispatch } from "@/store/hooks"
 import { setCurrAccount } from "@/store/slices/account"
 import { setLastAccount } from "@/lib/api/last-account"
+import { markMailboxSyncDue } from "@/db/mailbox-sync"
 
 export function UserAuthForm({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
     const router = useRouter()
@@ -59,6 +60,7 @@ export function UserAuthForm({ className, ...props }: React.ComponentPropsWithou
                 title: "Login Successfull",
                 description: "Please Wait,Redirecting...", duration: 1500
             })
+            markMailboxSyncDue(data.result?.email)
             dispatch(setCurrAccount(data.result))
             setLastAccount(data.result?.email)
             return router.push("/u/inbox")
