@@ -59,6 +59,11 @@ interface CallRoomPageProps {
   params: Promise<{ callId: string }>;
 }
 
+/** How often the lobby re-reads who is in the call (only while the tab is visible). */
+const LOBBY_PRESENCE_POLL_MS = 15_000;
+/** In the call: a safety net behind the WebSocket roster events. */
+const IN_CALL_PRESENCE_POLL_MS = 30_000;
+
 export default function CallRoomPage({ params }: CallRoomPageProps) {
   const { callId } = React.use(params);
   return (
@@ -170,12 +175,14 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
     if (el && (out ?? localStream) && el.srcObject !== (out ?? localStream)) el.srcObject = out ?? localStream;
   }, [effects.outputStream, localStream, setOutgoingVideoTrack, localVideoRef, isLobbyJoined]);
 
-  // Who is really in the call (the ../meeting server + the workspace call room), polled in lobby AND in call.
+  // Who is really in the call (the ../meeting server + the workspace call room), polled in lobby AND in call. In the
+  // call the WebSocket roster events trigger a re-read, so the poll there is only a safety net.
   const presence = useMeetingPresence({
     roomId: callId,
     selfEmail: currentUserId || "",
     selfName: displayName,
     enabled: !hasLeft,
+    pollMs: isLobbyJoined ? IN_CALL_PRESENCE_POLL_MS : LOBBY_PRESENCE_POLL_MS,
   });
 
   // Camera / microphone pickers

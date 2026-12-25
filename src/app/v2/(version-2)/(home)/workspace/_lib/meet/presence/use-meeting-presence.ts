@@ -10,6 +10,7 @@ import {
   type MeetingRoomInfo,
   type MeetingRoomPresence,
 } from "./meeting-service";
+import { createPoller, type Poller } from "./poller";
 
 // ---------------------------------------------------------------------------
 // useMeetingPresence: who is in this meeting right now, from real sources only.
@@ -24,11 +25,14 @@ export interface UseMeetingPresenceOptions {
   selfEmail?: string;
   selfName?: string;
   enabled?: boolean;
-  /** Poll interval while the tab is visible. */
+  /** Poll interval while the tab is visible (the WebSocket roster events trigger a re-read in between). */
   pollMs?: number;
 }
 
-const MAX_BACKOFF_MS = 60_000;
+const DEFAULT_POLL_MS = 15_000;
+const MAX_BACKOFF_MS = 120_000;
+/** A room nobody watches any more stops polling after this (a re-mount or StrictMode's double mount keeps it). */
+const LINGER_MS = 1_000;
 
 const norm = (value?: string | null) => (value ?? "").trim().toLowerCase();
 
@@ -44,19 +48,132 @@ function fromWorkspace(p: ServerCallRoomParticipant, selfEmail: string): Presenc
   };
 }
 
+// ---------------------------------------------------------------------------
+// One poller per room, shared by every component that shows it (subscribers come and go; the loop does not restart).
+// ---------------------------------------------------------------------------
+
+interface RoomSnapshot {
+  info: MeetingRoomInfo | null;
+  live: MeetingRoomPresence | null;
+  roster: ServerCallRoomParticipant[] | null;
+  loading: boolean;
+  error?: string;
+}
+
+interface Subscriber {
+  intervalMs: number;
+  email: () => string;
+  listener: (snap: RoomSnapshot) => void;
+}
+
+interface Room {
+  snap: RoomSnapshot;
+  subs: Set<Subscriber>;
+  poller: Poller;
+  infoLoaded: boolean;
+  controller?: AbortController;
+  linger?: ReturnType<typeof setTimeout>;
+  onVisible: () => void;
+}
+
+const EMPTY: RoomSnapshot = { info: null, live: null, roster: null, loading: true };
+const rooms = new Map<string, Room>();
+
+function emit(room: Room, patch: Partial<RoomSnapshot>) {
+  room.snap = { ...room.snap, ...patch };
+  for (const s of room.subs) s.listener(room.snap);
+}
+
+function createRoom(roomId: string): Room {
+  const isWorkspaceCall = isValidUUID(roomId);
+  const room = {} as Room;
+
+  const run = async (): Promise<boolean> => {
+    room.controller?.abort();
+    const controller = new AbortController();
+    room.controller = controller;
+    const { signal } = controller;
+    const email = [...room.subs].map((s) => s.email()).find(Boolean) ?? "";
+
+    const [infoRes, liveRes, rosterRes] = await Promise.allSettled([
+      room.infoLoaded ? Promise.resolve(undefined) : fetchRoomInfo(roomId, signal),
+      fetchRoomPresence(roomId, signal),
+      isWorkspaceCall && email ? workspaceApi.getCallParticipants(roomId, email) : Promise.resolve(undefined),
+    ]);
+    if (signal.aborted || rooms.get(roomId) !== room) return true;
+
+    let reachedSomething = false;
+    const patch: Partial<RoomSnapshot> = {};
+    if (infoRes.status === "fulfilled" && infoRes.value !== undefined) {
+      if (infoRes.value) {
+        reachedSomething = true;
+        room.infoLoaded = true; // title / host / ended: asked once per room
+      }
+      patch.info = infoRes.value;
+    }
+    if (liveRes.status === "fulfilled") {
+      if (liveRes.value) reachedSomething = true;
+      patch.live = liveRes.value;
+    }
+    if (rosterRes.status === "fulfilled" && rosterRes.value !== undefined) {
+      reachedSomething = true;
+      patch.roster = rosterRes.value.filter((p) => !p.left_at);
+    }
+    patch.error = reachedSomething ? undefined : "Could not load who is in this meeting";
+    patch.loading = false;
+    emit(room, patch);
+    return reachedSomething;
+  };
+
+  Object.assign(room, {
+    snap: EMPTY,
+    subs: new Set<Subscriber>(),
+    infoLoaded: false,
+    poller: createPoller({ run, intervalMs: DEFAULT_POLL_MS, maxBackoffMs: MAX_BACKOFF_MS }),
+    onVisible: () => {
+      if (document.visibilityState === "visible") room.poller.resume();
+    },
+  });
+  return room;
+}
+
+const fastest = (room: Room) => Math.min(...[...room.subs].map((s) => s.intervalMs));
+
+function subscribeRoom(roomId: string, sub: Subscriber): () => void {
+  let room = rooms.get(roomId);
+  if (!room) {
+    room = createRoom(roomId);
+    rooms.set(roomId, room);
+    document.addEventListener("visibilitychange", room.onVisible);
+  }
+  clearTimeout(room.linger);
+  room.subs.add(sub);
+  room.poller.setInterval(fastest(room));
+  room.poller.start();
+  sub.listener(room.snap);
+  const r = room;
+  return () => {
+    r.subs.delete(sub);
+    if (r.subs.size) return void r.poller.setInterval(fastest(r));
+    r.linger = setTimeout(() => {
+      if (r.subs.size) return;
+      r.poller.stop();
+      r.controller?.abort();
+      document.removeEventListener("visibilitychange", r.onVisible);
+      if (rooms.get(roomId) === r) rooms.delete(roomId);
+    }, LINGER_MS);
+  };
+}
+
 export function useMeetingPresence({
   roomId,
   selfEmail = "",
   selfName = "",
   enabled = true,
-  pollMs = 5000,
+  pollMs = DEFAULT_POLL_MS,
 }: UseMeetingPresenceOptions): MeetingPresence {
-  const [info, setInfo] = useState<MeetingRoomInfo | null>(null);
-  const [live, setLive] = useState<MeetingRoomPresence | null>(null);
-  const [roster, setRoster] = useState<ServerCallRoomParticipant[] | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | undefined>();
-  const [nonce, setNonce] = useState(0);
+  const [snap, setSnap] = useState<RoomSnapshot>(EMPTY);
+  const { info, live, roster, loading, error } = snap;
 
   const meetings = useChatStore((s) => s.meetings);
   // The WS handler adds call.joined / call.left participants to the store without tagging the call, so the store is only
@@ -66,91 +183,31 @@ export function useMeetingPresence({
   const selfKey = norm(selfEmail);
   const selfRef = useRef(selfEmail);
   selfRef.current = selfEmail;
-  const isWorkspaceCall = isValidUUID(roomId);
 
-  const refresh = useCallback(() => setNonce((n) => n + 1), []);
+  const active = enabled && !!roomId;
 
-  // The loop. Restarts (and fetches immediately) when the room changes, on refresh(), and when the WS roster changes.
+  // One shared poller per room: polls every `pollMs` (the fastest any viewer asks for) while the tab is visible, not at
+  // all while it is hidden, backs off on failures and stops shortly after the last viewer unmounts.
   useEffect(() => {
-    if (!enabled || !roomId) {
-      setLoading(false);
+    if (!active) {
+      setSnap({ ...EMPTY, loading: false });
       return;
     }
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let controller: AbortController | undefined;
-    let failures = 0;
-    let first = true;
+    setSnap(EMPTY); // a different room starts from nothing (never show the previous room's people)
+    return subscribeRoom(roomId, { intervalMs: pollMs, email: () => selfRef.current, listener: setSnap });
+  }, [roomId, active, pollMs]);
 
-    const tick = async (): Promise<boolean> => {
-      controller?.abort();
-      controller = new AbortController();
-      const { signal } = controller;
-      const email = selfRef.current;
-
-      const [infoRes, liveRes, rosterRes] = await Promise.allSettled([
-        first ? fetchRoomInfo(roomId, signal) : Promise.resolve(undefined),
-        fetchRoomPresence(roomId, signal),
-        isWorkspaceCall && email ? workspaceApi.getCallParticipants(roomId, email) : Promise.resolve(undefined),
-      ]);
-      if (stopped || signal.aborted) return true;
-
-      let reachedSomething = false;
-      if (infoRes.status === "fulfilled" && infoRes.value !== undefined) {
-        if (infoRes.value) reachedSomething = true;
-        setInfo(infoRes.value);
-      }
-      if (liveRes.status === "fulfilled") {
-        if (liveRes.value) reachedSomething = true;
-        setLive(liveRes.value);
-      }
-      if (rosterRes.status === "fulfilled" && rosterRes.value !== undefined) {
-        reachedSomething = true;
-        setRoster(rosterRes.value.filter((p) => !p.left_at));
-      }
-      setError(reachedSomething ? undefined : "Could not load who is in this meeting");
-      first = false;
-      setLoading(false);
-      return reachedSomething;
-    };
-
-    const schedule = (delay: number) => {
-      timer = setTimeout(async () => {
-        if (stopped) return;
-        if (typeof document !== "undefined" && document.hidden) {
-          schedule(pollMs); // paused while the tab is hidden; resumes immediately on visibilitychange
-          return;
-        }
-        const ok = await tick();
-        failures = ok ? 0 : failures + 1;
-        if (!stopped) schedule(Math.min(pollMs * 2 ** failures, MAX_BACKOFF_MS));
-      }, delay);
-    };
-
-    const onVisible = () => {
-      if (document.visibilityState !== "visible" || stopped) return;
-      if (timer) clearTimeout(timer);
-      schedule(0);
-    };
-
-    schedule(0);
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      stopped = true;
-      if (timer) clearTimeout(timer);
-      controller?.abort();
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [roomId, enabled, pollMs, nonce, isWorkspaceCall, storeSignal]);
-
-  // A different room starts from nothing (never show the previous room's people).
+  // Someone joined or left (WebSocket): re-read now, merged with other changes, without restarting the loop.
+  const seenSignal = useRef(storeSignal);
   useEffect(() => {
-    setInfo(null);
-    setLive(null);
-    setRoster(null);
-    setError(undefined);
-    setLoading(true);
-  }, [roomId]);
+    if (seenSignal.current === storeSignal) return;
+    seenSignal.current = storeSignal;
+    if (active) rooms.get(roomId)?.poller.poke();
+  }, [storeSignal, roomId, active]);
+
+  const refresh = useCallback(() => {
+    if (active) rooms.get(roomId)?.poller.poke();
+  }, [roomId, active]);
 
   return useMemo<MeetingPresence>(() => {
     // Merge: workspace roster first (it knows mic / camera / role), then meeting-server entries not already listed.

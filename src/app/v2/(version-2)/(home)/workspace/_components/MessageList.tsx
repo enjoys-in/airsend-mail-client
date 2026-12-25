@@ -45,6 +45,7 @@ import { isValidUUID, meetingApi, workspaceApi } from "../_lib/api";
 import { meetingErrorMessage, openMeeting } from "@/lib/meet-url";
 import { toast } from "sonner";
 import { fetchRoomPresence } from "../_lib/meet/presence/meeting-service";
+import { createPoller } from "../_lib/meet/presence/poller";
 import {
   completeMeeting,
   extractMeetingCallId,
@@ -77,6 +78,9 @@ interface MessageListProps {
   channelId?: string;
   dmId?: string;
 }
+
+/** How often an open channel checks whether its "live" meeting has really emptied (only while the tab is visible). */
+const STALE_MEETING_CHECK_MS = 60_000;
 
 export default function MessageList({ channelId, dmId }: MessageListProps) {
   const router = useRouter();
@@ -214,22 +218,32 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   const channelMeeting = effectiveChannelId ? channelMeetings.get(effectiveChannelId) : undefined;
   const activeCallId = useChatStore((s) => s.activeCallId);
 
-  // Reconcile stale "live" channel meetings when the last participant has left (e.g. tab crash / network drop)
+  // Reconcile stale "live" channel meetings when the last participant has left (e.g. tab crash / network drop).
+  // Keyed on the meeting's id and room, not on the ChannelMeeting object (a new one every 30 s clock tick and on every
+  // meetings change, which restarted the check with an extra request each time). One check a minute, none while the
+  // tab is hidden.
+  const liveMeeting = channelMeeting?.phase === "live" ? channelMeeting.meeting : undefined;
+  const liveMeetingRef = useRef(liveMeeting);
   useEffect(() => {
-    if (!channelMeeting || channelMeeting.phase !== "live") return;
-    const liveMeeting = channelMeeting.meeting;
-    const roomId = extractMeetingCallId(liveMeeting);
-    if (!roomId || activeCallId === roomId || activeCallId === liveMeeting.id) return;
+    liveMeetingRef.current = liveMeeting;
+  });
+  const liveRoomId = liveMeeting ? extractMeetingCallId(liveMeeting) : undefined;
+  const liveMeetingId = liveMeeting?.id;
+  useEffect(() => {
+    const roomId = liveRoomId;
+    if (!roomId || !liveMeetingId || activeCallId === roomId || activeCallId === liveMeetingId) return;
 
     let cancelled = false;
-    const verify = async () => {
+    const verify = async (): Promise<boolean> => {
+      const meeting = liveMeetingRef.current;
+      if (!meeting) return true;
       const [wsRes, meetRes] = await Promise.allSettled([
         isValidUUID(roomId) && currentUserId
           ? workspaceApi.getCallParticipants(roomId, currentUserId)
           : Promise.resolve(null),
         fetchRoomPresence(roomId),
       ]);
-      if (cancelled) return;
+      if (cancelled) return true;
 
       const wsRows = wsRes.status === "fulfilled" && Array.isArray(wsRes.value) ? wsRes.value : null;
       const meetPresence = meetRes.status === "fulfilled" ? meetRes.value : null;
@@ -240,25 +254,29 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
 
       const allParticipantsLeft = someoneHadJoinedWs && wsActiveCount === 0 && meetCount === 0;
       const meetServerEnded = meetPresence?.ended === true;
-      const ageMs = Date.now() - (Date.parse(liveMeeting.startTime) || Date.now());
+      const ageMs = Date.now() - (Date.parse(meeting.startTime) || Date.now());
       const legacyEmptyTimedOut =
         !isValidUUID(roomId) && ageMs > 90_000 && meetPresence !== null && meetCount === 0;
 
       if (allParticipantsLeft || meetServerEnded || legacyEmptyTimedOut) {
-        await completeMeeting(liveMeeting, {
+        await completeMeeting(meeting, {
           detail: "Last participant left",
           email: currentUserId || undefined,
         });
       }
+      return wsRows !== null || meetPresence !== null;
     };
 
-    void verify();
-    const timer = setInterval(() => void verify(), 10_000);
+    const poller = createPoller({ run: verify, intervalMs: STALE_MEETING_CHECK_MS });
+    const onVisible = () => document.visibilityState === "visible" && poller.resume();
+    poller.start();
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      poller.stop();
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [channelMeeting, activeCallId, currentUserId]);
+  }, [liveRoomId, liveMeetingId, activeCallId, currentUserId]);
 
   const channel = useChatStore((s) =>
     effectiveChannelId ? s.channels.find((c: any) => c.id === effectiveChannelId) : null,
