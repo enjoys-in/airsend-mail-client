@@ -26,6 +26,7 @@ export const CHANGE_LOGS = [
             "Faster Everywhere — Mail bodies, settings, calendar, phone and Workspace history are kept on your device and refreshed in the background, so every app opens at once; signing out keeps this data for your next sign-in, and you can clear it from the device at any time",
             "Support Chat — Ask the in-app support chat about any part of Airsend, open a ticket with screenshots or a short recording and get an AS- reference, follow your tickets under My tickets, get instant AI answers when AI is on for your account, and rate the help you got",
             "Calendar — Right-click events and empty time slots to open, duplicate, copy or add a meeting link, and manage app passwords for calendar apps in Settings → Calendar",
+            "Contacts — Settings → Contacts keeps your address books: add, edit, search and group contacts, and sync them with your phone and other mail apps over CardDAV every 5 minutes or as often as you choose. People who write to you are suggested in To, Cc and Bcc and kept in their own address book, without newsletters and no-reply addresses",
             "Admin Panel — Webhooks with delivery logs and redelivery, wildcard subdomains and a catch-all mailbox per domain, a Support tickets page, DNS checks that explain why a record does not verify (SRV records included), and faster admin pages",
             "Mail Apps — Apps signed in with Airsend can send mail over SMTP with OAuth2, and the IMAP & SMTP guide lists the exact settings to use",
         ],

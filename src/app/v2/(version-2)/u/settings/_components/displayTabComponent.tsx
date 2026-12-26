@@ -21,6 +21,7 @@ const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType
     "notifications": lazy(() => import("./notificationsSettings")),
     "appearance": lazy(() => import("./mailAppearance")),
     "calendar": lazy(() => import("./calendarSettings")),
+    "contacts": lazy(() => import("./contactsSettings")),
     "shared-access": lazy(() => import("./sharedAccessSettings")),
     "identity-and-addresses": lazy(() => import("./identitySection")),
     "import-via-easy-switch": lazy(() => import("./importViaEasySwitch")),

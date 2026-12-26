@@ -33,6 +33,7 @@ export const useSettingsStore = create<State>()((set) => ({
         "email-config": "Email Config",
         "email-privacy": "Email privacy",
         "calendar": "Calendar",
+        "contacts": "Contacts",
         "imap-smtp": "IMAP/SMTP",
         "encryption-and-keys": "Encryption and keys",
         "folders-and-labels": "Folders and labels",

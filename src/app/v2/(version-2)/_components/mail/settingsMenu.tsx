@@ -16,6 +16,7 @@ import {
     Bell,
     Pen,
     CalendarDays,
+    BookUser,
     Search,
     SlidersHorizontal,
     Mail,
@@ -81,6 +82,7 @@ export const mailItems: SettingsMenuItem[] = [
     { icon: <UserCircle size={16} />, label: "Identity and addresses", key: "identity-and-addresses", description: "Aliases and sending identities" },
     { icon: <MessageSquare size={16} />, label: "Messages and composing", key: "messages-and-composing", description: "Threading, limits, footers" },
     { icon: <CalendarDays size={16} />, label: "Calendar", key: "calendar", description: "CalDAV sync & subscriptions" },
+    { icon: <BookUser size={16} />, label: "Contacts", key: "contacts", description: "Address books & CardDAV sync" },
 ]
 
 export const allSettingsItems: SettingsMenuItem[] = [...accountItems, ...mailItems]
