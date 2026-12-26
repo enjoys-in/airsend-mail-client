@@ -1,3 +1,4 @@
+import type { ContactsConfig } from "@/lib/contacts/cards"
 import { EmailFooter, SystemEmailType } from "./account-settings.interface"
 import type { AccountPlanInfo } from "./user.interface"
 
@@ -68,6 +69,8 @@ export interface ICalenderConfig {
         last_synced_at: Date | null
         sync_error: string | null
     }>
+    /** Address books of the same server (Settings → Contacts); accounts that never chose have none. */
+    contacts?: ContactsConfig
 }
 
 export interface DomainName {

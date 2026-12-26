@@ -17,6 +17,7 @@ import { setMid, setEmail } from "@/lib/api/auth-state";
 import SentMailToast from "@/components/common/sent-mail";
 import CustomWidget from "@/components/common/custom-widget";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useContactsSync } from "@/hooks/use-contacts-sync";
 import { usePathname } from "next/navigation";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { featureForPath } from "@/lib/feature-gate";
@@ -74,6 +75,8 @@ function MainLayout({ children }: { children: ReactNode }) {
   // Calendar data + live stream for the whole app (mailbox "Upcoming meetings",
   // calendar page). Declared after the auth-state effect so X-Tenant-ID is set first.
   useCalDevSync();
+  // The address books, for the composer's To, Cc and Bcc (Settings → Contacts)
+  useContactsSync(email, mid);
   // Tasks, Files and Workspace need a scope in the profile (`/me`). Without one the page is replaced by an
   // access-denied screen (the icon is hidden too, and the API proxies refuse the calls).
   const gatedFeature = featureForPath(pathname)

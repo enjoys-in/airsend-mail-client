@@ -20,6 +20,7 @@ import {
   type SharedMailboxFolderRow,
   type SharedMailboxRow,
 } from "@/lib/mail/mailbox-rows";
+import type { AddressBook, ContactCard } from "@/lib/contacts/cards";
 import dot from "dot-object";
 import { Prettify } from '@/lib/types';
 
@@ -44,15 +45,36 @@ interface SyncMeta {
   key: string;
   value: string;
 }
-/** An address the user has sent mail to, kept per account so it can be suggested again. */
+/** Someone the user wrote to, or who wrote to them, kept per account to suggest in the composer (db/contacts.ts). */
 export interface ContactRecord {
   id: string; // `${account}|${email}`, both lowercase
   account: string;
   email: string;
   name?: string;
+  /** When the user last wrote to them, and how often; 0 for someone who only wrote to the user. */
   lastUsed: number;
   useCount: number;
+  /** When they last wrote to the user. */
+  lastReceived?: number;
+  /** They are in the server's address book already, or were: a deleted contact isn't added again. */
+  saved?: boolean;
+  /** The user removed them: neither suggested nor added again. */
+  ignored?: boolean;
 }
+/** A contact of the server's address books, as this account's last sync read it (lib/contacts/sync.ts). */
+export interface AddressCardRow extends ContactCard {
+  key: string; // `${account}|${id}`, the account in lowercase
+  account: string;
+}
+export interface AddressBookRow extends AddressBook {
+  key: string; // `${account}|${id}`
+  account: string;
+}
+type ContactTables = {
+  contacts: EntityTable<ContactRecord, "id">;
+  address_cards: EntityTable<AddressCardRow, "key">;
+  address_books: EntityTable<AddressBookRow, "key">;
+};
 type Tables = {
   mails: EntityTable<Partial<GetAllMailsPayload>, "message_id">;
   /** Each signed-in account's folders and labels (`account`), keyed by the server's folder id. */
@@ -249,7 +271,7 @@ const tables: TableSchema = {
   sync_meta: "key",
 };
 
-const db = new Dexie("airsend") as Dexie & Tables & SharedTables & { contacts: EntityTable<ContactRecord, "id"> };
+const db = new Dexie("airsend") as Dexie & Tables & SharedTables & ContactTables;
 db.version(2.3)
   .stores({ ...tables, mails: "message_id,receipient,folder_path,uid,[message_id+folder],[message_id+folder+receipient],[folder+receipient]" })
   .upgrade((tx) => {
@@ -284,6 +306,11 @@ db.version(2.9)
 db.version(3).stores({
   shared_mailboxes: "[viewer+email],viewer",
   shared_mailbox_folders: "[viewer+mailbox+id],viewer,[viewer+mailbox]",
+});
+// The server's address books, each signed-in account's own, for the composer's suggestions and Settings.
+db.version(3.1).stores({
+  address_cards: "key,account,[account+bookId]",
+  address_books: "key,account",
 });
 
 /** Primary key of a mail record: records with no receipient (optimistic drafts) are stored under "". */

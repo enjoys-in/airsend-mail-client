@@ -6,6 +6,8 @@ import { SocketEventConstants } from "@/lib/sockets/socket-constants";
 import { Loader2 } from "lucide-react";
 import useAudio from "@/hooks/useAudio";
 import { airsendDB } from "@/db";
+import { collectFromMails } from "@/db/contacts";
+import { contactsConfig } from "@/lib/contacts/cards";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { useMailStore } from '../../store/mails/index';
 import { shiftFolderCount } from "@/db/mailbox-sync";
@@ -41,6 +43,11 @@ const NewMailRecived = () => {
             // Store in IDB (use putItem to upsert — avoids ConstraintError
             // when EventBridge's message.received handler already inserted it)
             await airsendDB.putItem("mails", obj)
+            // Whoever wrote it is offered in To, Cc and Bcc from now on
+            const mailAccount = obj.receipient || airsendDB.getMailAccount()
+            if (mailAccount && contactsConfig(useSettingsStore.getState().settings?.calender_config?.contacts).collect) {
+                void collectFromMails(mailAccount, [obj])
+            }
 
             // Only prepend to the mail list if the incoming mail belongs
             // to the folder the user is currently viewing

@@ -1,3 +1,4 @@
+import { canReceive } from "@/lib/contacts/cards";
 import { db, type ContactRecord } from ".";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -42,12 +43,15 @@ export async function recordContacts(account: string, recipients: string[]) {
       const rows: ContactRecord[] = [...seen.values()].map((r, i) => {
         const prev = existing[i];
         return {
+          ...prev,
           id: ids[i],
           account: account.toLowerCase(),
           email: r.email.toLowerCase(),
           name: r.name || prev?.name,
           lastUsed: now,
           useCount: (prev?.useCount ?? 0) + 1,
+          // Writing to someone again brings them back.
+          ignored: false,
         };
       });
       await db.contacts.bulkPut(rows);
@@ -58,27 +62,164 @@ export async function recordContacts(account: string, recipients: string[]) {
   }
 }
 
+/** Folders whose senders aren't the user's contacts. */
+const SKIPPED_FOLDERS = new Set(["spam", "junk", "trash", "deleted", "deleted items", "bin", "drafts"]);
+const SENT_FOLDERS = new Set(["sent", "sent items", "sent mail"]);
+/** Mails of the local store one scan reads. */
+const MAIL_SCAN = 2000;
+
+type CollectedMail = {
+  from_email?: string;
+  receipients?: unknown;
+  folder?: string;
+  timestamp?: string;
+  created_at?: string;
+};
+
 /**
- * Contacts of an account for the suggestion list. With no query: the most recently
- * used first. With a query: address/name matches, prefix matches ahead of the rest,
- * then by recency.
+ * Remember who wrote these mails of `account`, to suggest them in To, Cc and Bcc; in Sent, whom the user wrote to.
+ * Reading the same mail again changes nothing. No-reply addresses, and mail in Spam and Trash, are left out.
+ */
+export async function collectFromMails(account: string, mails: CollectedMail[]): Promise<void> {
+  const mine = account.toLowerCase();
+  if (!mine) return;
+  const seen = new Map<string, { name?: string; at: number }>();
+  for (const mail of mails) {
+    const folder = (mail.folder ?? "").toLowerCase();
+    if (SKIPPED_FOLDERS.has(folder)) continue;
+    const people = SENT_FOLDERS.has(folder)
+      ? (Array.isArray(mail.receipients) ? mail.receipients : []).filter((r): r is string => typeof r === "string")
+      : [mail.from_email ?? ""];
+    const at = new Date(mail.timestamp || mail.created_at || 0).getTime() || 0;
+    for (const raw of people) {
+      const person = parseRecipient(raw);
+      const email = person?.email.toLowerCase();
+      if (!person || !email || email === mine || !canReceive(email)) continue;
+      const known = seen.get(email);
+      if (!known || at >= known.at) seen.set(email, { name: person.name || known?.name, at });
+      else if (!known.name) known.name = person.name;
+    }
+  }
+  if (seen.size === 0) return;
+  try {
+    await db.transaction("rw", db.contacts, async () => {
+      const found = [...seen];
+      const existing = await db.contacts.bulkGet(found.map(([email]) => keyOf(account, email)));
+      const rows = found.flatMap(([email, { name, at }], i): ContactRecord[] => {
+        const prev = existing[i];
+        if (prev && (prev.lastReceived ?? 0) >= at && (prev.name || !name)) return [];
+        return [
+          {
+            lastUsed: 0,
+            useCount: 0,
+            ...prev,
+            id: keyOf(account, email),
+            account: mine,
+            email,
+            // The name the user wrote to them by stays.
+            name: prev?.name || name,
+            lastReceived: Math.max(prev?.lastReceived ?? 0, at),
+          },
+        ];
+      });
+      if (rows.length > 0) await db.contacts.bulkPut(rows);
+    });
+  } catch (e) {
+    // As above: a convenience, which never gets in the way of mail.
+    console.warn("collectFromMails error:", e);
+  }
+}
+
+/** The same for the mail this device keeps of `account`. */
+export async function collectFromStoredMails(account: string): Promise<void> {
+  if (!account) return;
+  const mails = await db.mails.where("receipient").equalsIgnoreCase(account).limit(MAIL_SCAN).toArray().catch(() => []);
+  await collectFromMails(account, mails as CollectedMail[]);
+}
+
+/** People to keep in the server's address book, whoever wrote last first. */
+export async function contactsToSave(account: string, wanted: (email: string) => boolean, limit: number) {
+  const rows = await db.contacts.where("account").equals(account.toLowerCase()).toArray();
+  return rows
+    .filter((c) => !c.saved && !c.ignored && wanted(c.email))
+    .sort((a, b) => lastSeen(b) - lastSeen(a))
+    .slice(0, limit);
+}
+
+export async function markSaved(account: string, emails: string[]): Promise<void> {
+  if (emails.length === 0) return;
+  const ids = emails.map((email) => keyOf(account, email));
+  await db.contacts.where("id").anyOf(ids).modify({ saved: true });
+}
+
+/** Someone the user deleted from their contacts: mail from them doesn't bring them back. */
+export async function ignoreContacts(account: string, emails: string[]): Promise<void> {
+  const mine = account.toLowerCase();
+  const list = [...new Set(emails.map((email) => email.trim().toLowerCase()).filter(Boolean))];
+  if (list.length === 0) return;
+  await db.transaction("rw", db.contacts, async () => {
+    const existing = await db.contacts.bulkGet(list.map((email) => keyOf(account, email)));
+    await db.contacts.bulkPut(
+      list.map((email, i) => ({
+        lastUsed: 0,
+        useCount: 0,
+        ...existing[i],
+        id: keyOf(account, email),
+        account: mine,
+        email,
+        saved: true,
+        ignored: true,
+      })),
+    );
+  });
+}
+
+const lastSeen = (c: Pick<ContactRecord, "lastUsed" | "lastReceived">) => Math.max(c.lastUsed, c.lastReceived ?? 0);
+
+/** Someone to suggest: from the address books, or from mail. */
+export type SuggestedContact = Pick<ContactRecord, "email" | "name" | "lastUsed" | "lastReceived">;
+
+/** Everyone of an account to suggest, each address once: a contact's own name goes before the one its mail had. */
+async function everyone(account: string): Promise<SuggestedContact[]> {
+  const mine = account.toLowerCase();
+  const [rows, cards] = await Promise.all([
+    db.contacts.where("account").equals(mine).toArray(),
+    db.address_cards.where("account").equals(mine).toArray(),
+  ]);
+  const people = new Map<string, SuggestedContact>();
+  for (const row of rows) if (!row.ignored) people.set(row.email, row);
+  for (const card of cards) {
+    for (const { value } of card.emails) {
+      const email = value.toLowerCase();
+      const known = people.get(email);
+      const name = card.name && card.name.toLowerCase() !== email ? card.name : known?.name;
+      people.set(email, { lastUsed: 0, ...known, email, name });
+    }
+  }
+  return [...people.values()];
+}
+
+/**
+ * Contacts of an account for the suggestion list. With no query: whom the user wrote to last, then who wrote to them
+ * last, then the rest of the address books. With a query: address/name matches, prefix matches ahead of the rest, in
+ * that same order.
  */
 export async function searchContacts(
   account: string,
   query = "",
   limit = 8
-): Promise<ContactRecord[]> {
+): Promise<SuggestedContact[]> {
   if (!account) return [];
-  const all = await db.contacts
-    .where("account")
-    .equals(account.toLowerCase())
-    .toArray();
+  const all = await everyone(account);
 
   const q = query.trim().toLowerCase();
-  const byRecent = (a: ContactRecord, b: ContactRecord) => b.lastUsed - a.lastUsed;
+  const byRecent = (a: SuggestedContact, b: SuggestedContact) =>
+    b.lastUsed - a.lastUsed ||
+    (b.lastReceived ?? 0) - (a.lastReceived ?? 0) ||
+    (a.name || a.email).localeCompare(b.name || b.email);
   if (!q) return all.sort(byRecent).slice(0, limit);
 
-  const score = (c: ContactRecord) => {
+  const score = (c: SuggestedContact) => {
     const name = (c.name ?? "").toLowerCase();
     if (c.email.startsWith(q) || name.startsWith(q)) return 0;
     if (name.split(/\s+/).some((w) => w.startsWith(q))) return 1;
@@ -92,8 +233,4 @@ export async function searchContacts(
     .sort((a, b) => a.s - b.s || byRecent(a.c, b.c))
     .slice(0, limit)
     .map((x) => x.c);
-}
-
-export async function removeContact(account: string, email: string) {
-  await db.contacts.delete(keyOf(account, email));
 }
