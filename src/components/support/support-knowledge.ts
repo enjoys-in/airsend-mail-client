@@ -1,4 +1,5 @@
 import type { KeywordRoute } from "@enjoys/react-chatbot-plugin";
+import { DESKTOP_RELEASE_URL, WINDOWS_APP_URL } from "@/constants/desktop";
 import { SUPPORT_EMAIL } from "@/lib/support";
 
 // What the support chat knows: one answer per topic, each linking to the page that helps. The flow (support-flow.ts)
@@ -215,7 +216,9 @@ export const TOPICS: Record<TopicId, Topic> = {
     title: "🖥️ Desktop app",
     lines: [
       "The AirSend desktop app signs in with your AirSend account (**Sign in with AirSend**), so there's no separate password to set up.",
-      "Its download isn't listed in the web app yet: ask our team and we'll send you the build for your system.",
+      `**Windows 10 or 11 (64-bit)**: [download the app](${WINDOWS_APP_URL}), extract the whole zip and open **airsend-mail.exe**. ` +
+        "It isn't code-signed yet, so if Windows shows a warning, choose **More info**, then **Run anyway**.",
+      `What's new: [release notes](${DESKTOP_RELEASE_URL}). There is no download for macOS or Linux yet.`,
       `Prefer your own mail app? See ${link("IMAP & SMTP", "/docs/imap-smtp")}.`,
     ],
   },

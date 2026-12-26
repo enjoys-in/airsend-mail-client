@@ -20,6 +20,7 @@ import {
   Tag,
   Clock,
   Zap,
+  Download,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { CHANGE_LOGS } from "./data";
 import { APP_VERSION } from "@/constants/version";
+import { WINDOWS_APP_URL } from "@/constants/desktop";
 
 // Suite Products Quick Links
 const SUITE_PRODUCTS = [
@@ -123,6 +125,9 @@ export default function ChangelogPage() {
   // Helper to extract product link if an improvement refers to one of our suite features
   const getProductPill = (text: string) => {
     const lower = text.toLowerCase();
+    if (lower.includes("desktop app")) {
+      return { name: "Download for Windows", href: WINDOWS_APP_URL, icon: Download, color: "text-sky-400 bg-sky-500/10 border-sky-500/20" };
+    }
     if (lower.includes("task") || lower.includes("ticket")) {
       return { name: "Open Tasks", href: "/v2/tasks", icon: CheckSquare, color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" };
     }

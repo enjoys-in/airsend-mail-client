@@ -1,9 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
+import { DESKTOP_RELEASE_URL, WINDOWS_APP_URL } from "@/constants/desktop";
 
 export const HeroSection = () => {
     return (
@@ -67,8 +69,31 @@ export const HeroSection = () => {
                             Mailbox
                         </Button>
                     </Link>
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="lg"
+                        className="rounded-full text-black text-base md:text-lg w-full md:w-auto dark:text-gray-200"
+                    >
+                        <a href={WINDOWS_APP_URL}>
+                            <Download aria-hidden="true" />
+                            Download Windows app
+                        </a>
+                    </Button>
 
                 </motion.div>
+
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                    For 64-bit Windows 10 and 11. Extract the zip and open airsend-mail.exe.{" "}
+                    <a
+                        href={DESKTOP_RELEASE_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100"
+                    >
+                        Release notes
+                    </a>
+                </p>
 
             </div>
 
