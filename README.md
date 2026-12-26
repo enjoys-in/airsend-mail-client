@@ -1,3 +1,17 @@
+# AirSend Mail
+
+The AirSend web client: mail, calendar, contacts, files, Workspace chat and meetings.
+
+## Desktop app
+
+**[Download AirSend Desktop 2.12.0 for Windows](https://github.com/enjoys-in/airsend-mail-client/releases/tag/desktop-v2.12.0)** (64-bit Windows 10 or 11)
+
+Extract the whole zip and open `airsend-mail.exe`. It isn't code-signed yet, so if Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**.
+
+Desktop releases are tagged `desktop-v<version>`, and the app tells you when a new one is out. It is a modified version of [Flectar Mail](https://github.com/flectar/mail), licensed under AGPL-3.0; open an issue here to get its source code.
+
+## Web client
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started
