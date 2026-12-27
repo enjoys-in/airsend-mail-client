@@ -62,7 +62,7 @@ export function SidebarFooter() {
   return (
     <div className="border-t border-[#e5e7eb] px-3 py-2 text-[10px] leading-[1.35] text-[#6b7280] dark:border-[#2b2c30] dark:text-[#7c7e84]">
       <div className="font-medium text-[#374151] dark:text-[#a6a8ae]">
-        AirSend Desktop v2.12.0
+        AirSend Desktop v2.12.1
       </div>
       <div>Powered by Enjoys</div>
     </div>

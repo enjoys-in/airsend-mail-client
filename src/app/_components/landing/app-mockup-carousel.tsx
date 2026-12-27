@@ -141,7 +141,7 @@ export function AppMockupCarousel() {
         </span>
         <div>
           <div className="text-[11px] font-semibold text-[#0f0f10] dark:text-white">
-            AirSend Desktop v2.12.0
+            AirSend Desktop v2.12.1
           </div>
           <div className="text-[10px] font-normal text-[#827e85] dark:text-[#9c9aa2]">
             Mail · Calendar · Meet · Chat

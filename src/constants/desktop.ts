@@ -7,4 +7,4 @@ const RELEASES = "https://github.com/enjoys-in/airsend-mail-client/releases/late
 export const DESKTOP_RELEASE_URL = RELEASES
 
 /** Starts the download of the Windows app (64-bit setup installer). */
-export const WINDOWS_APP_URL = "https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.0/airsend-mail-windows-x64-setup.exe"
+export const WINDOWS_APP_URL = "https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.1/airsend-mail-windows-x64-setup.exe"

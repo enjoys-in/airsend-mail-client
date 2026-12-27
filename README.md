@@ -4,11 +4,11 @@ The AirSend web client: mail, calendar, contacts, files, Workspace chat and meet
 
 ## Desktop app
 
-AirSend Desktop 2.12.0 for 64-bit Windows 10 or 11:
+AirSend Desktop 2.12.1 for 64-bit Windows 10 or 11:
 
-- **[Installer (setup.exe)](https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.0/airsend-mail-windows-x64-setup.exe)**
-- [Zip](https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.0/airsend-mail-windows-x64.zip), which runs without installing: extract the whole folder and open `airsend-mail.exe`
-- [Release notes](https://github.com/enjoys-in/airsend-mail-client/releases/tag/desktop-v2.12.0)
+- **[Installer (setup.exe)](https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.1/airsend-mail-windows-x64-setup.exe)**
+- [Zip](https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.1/airsend-mail-windows-x64.zip), which runs without installing: extract the whole folder and open `airsend-mail.exe`
+- [Release notes](https://github.com/enjoys-in/airsend-mail-client/releases/tag/desktop-v2.12.1)
 
 It isn't code-signed yet, so if Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**.
 
