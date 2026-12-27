@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { JSONContent } from "@tiptap/core";
 import { collectInlineImages, docToPlainText, fontStack, isDocEmpty, RAW_BLOCK_NODE, serializeEmailHtml } from "./email-serializer";
 import { htmlToPlainText, parseHtml } from "./html-tree";
-import { splitMailHtml } from "./mail-content";
+import { isImageSignature, signatureHtml, splitMailHtml } from "./mail-content";
 
 const doc = (...content: JSONContent[]): JSONContent => ({ type: "doc", content });
 const p = (...content: JSONContent[]): JSONContent => ({ type: "paragraph", content });
@@ -215,5 +215,12 @@ const src = `<div a='1'>x<br/>y</div>`;
 const [div] = parseHtml(src);
 assert.ok(div.type === "element");
 assert.equal(src.slice(div.innerStart, div.innerEnd), "x<br/>y");
+
+// a drawn / uploaded signature (a bare data: URL) is an image, not text
+const png = "data:image/png;base64,iVBORw0KGgo=";
+assert.equal(signatureHtml(png), `<img src="${png}" alt="Signature" style="max-width:100%;max-height:96px;">`);
+assert.equal(signatureHtml(signatureHtml(png)), signatureHtml(png), "already an image: unchanged");
+assert.equal(signatureHtml("<b>Me</b>"), "<b>Me</b>");
+for (const text of ["", null, undefined, "Me", `${png}"><script>alert(1)</script>`]) assert.equal(isImageSignature(text), false);
 
 console.log("email-serializer: ok");

@@ -17,6 +17,7 @@ import type { ISignature } from "@/lib/types/get-user-settings-response"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { isImageSignature } from "@/lib/mail/editor/mail-content"
 
 /* ------------------------------------------------------------------ */
 /*  Validation helpers                                                 */
@@ -418,7 +419,7 @@ function SignatureCreator({ email }: { email: string }) {
                   <Label className="text-xs sm:text-sm font-medium">Formatted Text Editor</Label>
                   <div className="rounded-xl border border-border/70 overflow-hidden bg-background">
                     <SignatureEditor
-                      value={selected.line || ""}
+                      value={isImageSignature(selected.line) ? "" : selected.line || ""}
                       onChange={(value) => handleLineChange(value, "text")}
                     />
                   </div>

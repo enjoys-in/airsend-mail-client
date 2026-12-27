@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { airsendDB } from "@/db";
+import { isImageSignature, signatureHtml } from "@/lib/mail/editor/mail-content";
 import type { ISignature } from "@/lib/types/get-user-settings-response";
 
 export interface MailSignature {
@@ -14,6 +15,7 @@ export interface MailSignature {
 
 const htmlOf = (s: ISignature) => {
   const line = s.line ?? "";
+  if (isImageSignature(line)) return signatureHtml(line);
   // Text signatures are stored as typed: keep their line breaks.
   if (s.type === "text" && !/<[a-z][\s\S]*>/i.test(line)) {
     const esc = line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

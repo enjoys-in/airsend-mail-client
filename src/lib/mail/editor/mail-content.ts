@@ -11,6 +11,15 @@ export const SIGNATURE_ATTR = "data-airsend-signature";
 /** Marks the ☐/☑ glyph the serializer puts before a checklist item for clients that drop list styles. */
 export const CHECKBOX_GLYPH_ATTR = "data-airsend-checkbox";
 
+const IMAGE_DATA_URL = /^\s*data:image\/(png|jpe?g|gif|webp|bmp|svg\+xml);base64,[a-z0-9+/=\s]+$/i;
+
+/** A drawn or uploaded signature is stored as the image's bare data: URL. */
+export const isImageSignature = (line: string | null | undefined): boolean => IMAGE_DATA_URL.test(line ?? "");
+
+/** A signature's HTML: an image signature as an <img>, any other as it is. The API attaches the image on send. */
+export const signatureHtml = (line: string): string =>
+  isImageSignature(line) ? `<img src="${line.replace(/\s+/g, "")}" alt="Signature" style="max-width:100%;max-height:96px;">` : line;
+
 export interface SplitMailHtml {
   /** Editable part, for the editor to parse. */
   body: string;

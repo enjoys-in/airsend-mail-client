@@ -44,7 +44,7 @@ const QuotaComponent = () => {
     }, [currAccount?.email, setQuota]);
 
     // On mount: show the stored quota at once, then ask the API once per page load (the usage
-    // changes on other devices too; socket @@MAIL_USAGE deltas keep it current afterwards)
+    // changes on other devices too; the totals in socket @@MAIL_USAGE keep it current afterwards)
     useEffect(() => {
         if (!currAccount?.email) return
 
@@ -76,16 +76,16 @@ const QuotaComponent = () => {
     useEffect(() => {
         const updateQuota = async (value: string) => {
             try {
-                const delta = Number(JSON.parse(value))
-                if (!delta || isNaN(delta)) return
+                // The mailbox's new total in bytes (logs-worker), not the size of one mail: don't add it up
+                const totalUsage = Number(JSON.parse(value))
+                if (!Number.isFinite(totalUsage) || totalUsage < 0) return
 
                 // Read fresh quota from Zustand (not stale closure)
                 const currentQuota = useMailStore.getState().quota
                 if (!currentQuota) return
 
-                const totalUsage = Number(currentQuota.usage) + delta
                 const limit = Number(currentQuota.limit)
-                if (isNaN(totalUsage) || isNaN(limit) || limit === 0) return
+                if (isNaN(limit) || limit === 0) return
 
                 const quota_in_percent = (totalUsage / limit * 100).toFixed(2)
 

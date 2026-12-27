@@ -34,7 +34,7 @@ import {
   type InlineImagePart,
 } from "@/lib/mail/editor/email-serializer";
 import { htmlToPlainText } from "@/lib/mail/editor/html-tree";
-import { splitMailHtml } from "@/lib/mail/editor/mail-content";
+import { signatureHtml, splitMailHtml } from "@/lib/mail/editor/mail-content";
 import { createMailExtensions, resolveEmoji, type MentionContact } from "./extensions";
 import type { SlashItem } from "./extensions/slash-command";
 import { dropImageUpload, finishImageUpload } from "./extensions/mail-image";
@@ -150,7 +150,8 @@ const isBlankHtml = (html: string) => !/<(img|table|hr|ul|ol)\b/i.test(html) && 
 function loadHtml(editor: Editor, html: string) {
   const { body, quote, signature } = splitMailHtml(html || "");
   const content: JSONContent[] = [];
-  if (signature) content.push({ type: RAW_BLOCK_NODE, attrs: { kind: "signature", html: signature } });
+  // signatureHtml: drafts saved before image signatures were shown as images hold the bare data: URL
+  if (signature) content.push({ type: RAW_BLOCK_NODE, attrs: { kind: "signature", html: signatureHtml(signature) } });
   if (quote) content.push({ type: RAW_BLOCK_NODE, attrs: { kind: "quote", html: quote } });
   editor.commands.setContent(isBlankHtml(body) ? "<p></p>" : body, { emitUpdate: false });
   if (content.length) {
