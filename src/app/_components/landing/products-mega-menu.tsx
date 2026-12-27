@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDown,
   Mail,
+  Globe,
   Terminal,
   Calendar,
   BookOpen,
@@ -20,6 +21,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IMAP_WEB_URL } from "@/constants/imap-web";
 
 export interface ProductItem {
   id: string;
@@ -31,6 +33,12 @@ export interface ProductItem {
   group: "Mail & API" | "Collaboration" | "Productivity";
 }
 
+/** Products hosted outside this app open in a new tab. */
+const linkTarget = (route: string) =>
+  route.startsWith("http")
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
+
 export const PRODUCTS: ProductItem[] = [
   {
     id: "webmail",
@@ -40,6 +48,16 @@ export const PRODUCTS: ProductItem[] = [
       "End-to-end encrypted inbox, sieve filters, smart categorization & custom aliases.",
     route: "/v2/u/mail",
     icon: Mail,
+    group: "Mail & API",
+  },
+  {
+    id: "imap-web",
+    title: "IMAP Web Client",
+    tag: "TESTING",
+    description:
+      "Mail and calendar for any IMAP mailbox. Try the test version.",
+    route: IMAP_WEB_URL,
+    icon: Globe,
     group: "Mail & API",
   },
   {
@@ -184,6 +202,7 @@ export const ProductsMegaMenu = ({
                           <Link
                             key={product.id}
                             href={product.route}
+                            {...linkTarget(product.route)}
                             onClick={onClose}
                             onMouseEnter={() => setHoveredId(product.id)}
                             className="relative flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition-colors"
@@ -363,6 +382,7 @@ export const MobileProductsAccordion = ({
                       <Link
                         key={product.id}
                         href={product.route}
+                        {...linkTarget(product.route)}
                         onClick={onItemClick}
                         className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-xs transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
                       >
