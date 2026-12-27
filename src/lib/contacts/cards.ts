@@ -26,6 +26,9 @@ export interface ContactCard extends ContactFields {
   keys: { organization?: string; title?: string; note?: string };
 }
 
+/** The address book AirSend keeps people from the user's mail in; not saved by the user themselves. */
+export const COLLECTED_BOOK = "Collected contacts";
+
 export interface AddressBook {
   id: string;
   name: string;

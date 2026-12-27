@@ -1,4 +1,4 @@
-import { canReceive } from "@/lib/contacts/cards";
+import { canReceive, COLLECTED_BOOK } from "@/lib/contacts/cards";
 import { db, type ContactRecord } from ".";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -197,6 +197,52 @@ async function everyone(account: string): Promise<SuggestedContact[]> {
     }
   }
   return [...people.values()];
+}
+
+/**
+ * Those of `emails` the user doesn't know: not saved in an address book, and never written to. Someone who only wrote
+ * to the user counts as unknown, although they are suggested: a stranger's first mail doesn't make them a contact.
+ * `accounts`: the sending address and the signed-in account. When the store can't be read, nobody is unknown.
+ */
+export async function notInContacts(accounts: string[], emails: string[]): Promise<string[]> {
+  const mine = [...new Set(accounts.filter(Boolean).map((account) => account.toLowerCase()))];
+  const wanted = [...new Set(emails.map((email) => email.trim().toLowerCase()).filter(Boolean))];
+  if (mine.length === 0 || wanted.length === 0) return [];
+  try {
+    const known = new Set<string>();
+    const written = await db.contacts.bulkGet(mine.flatMap((account) => wanted.map((email) => keyOf(account, email))));
+    for (const contact of written) if (contact && contact.useCount > 0) known.add(contact.email);
+
+    const [books, cards] = await Promise.all([
+      db.address_books.where("account").anyOf(mine).toArray(),
+      db.address_cards.where("account").anyOf(mine).toArray(),
+    ]);
+    const collected = new Set(books.filter((book) => book.name === COLLECTED_BOOK).map((book) => `${book.account}|${book.id}`));
+    for (const card of cards) {
+      if (collected.has(`${card.account}|${card.bookId}`)) continue;
+      for (const { value } of card.emails) known.add(value.toLowerCase());
+    }
+
+    // Written to from another device, or by an inline reply: only the Sent copy tells
+    if (wanted.some((email) => !known.has(email))) {
+      const sent = await db.mails
+        .where("receipient")
+        .anyOfIgnoreCase(mine)
+        .filter((mail) => SENT_FOLDERS.has((mail.folder ?? "").toLowerCase()))
+        .limit(MAIL_SCAN)
+        .toArray();
+      for (const mail of sent) {
+        for (const raw of Array.isArray(mail.receipients) ? mail.receipients : []) {
+          const person = typeof raw === "string" ? parseRecipient(raw) : null;
+          if (person) known.add(person.email.toLowerCase());
+        }
+      }
+    }
+    return wanted.filter((email) => !known.has(email));
+  } catch (e) {
+    console.warn("notInContacts error:", e);
+    return [];
+  }
 }
 
 /**

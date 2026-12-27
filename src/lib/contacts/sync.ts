@@ -6,10 +6,10 @@
 import { db, type AddressBookRow, type AddressCardRow } from "@/db";
 import { collectFromStoredMails, contactsToSave, markSaved } from "@/db/contacts";
 import * as api from "./api";
-import { looksPersonal, type AddressBook, type ContactCard, type ContactsConfig } from "./cards";
+import { COLLECTED_BOOK, looksPersonal, type AddressBook, type ContactCard, type ContactsConfig } from "./cards";
 
 /** The address book for people collected from mail, apart from the user's own. */
-export const COLLECTED_BOOK = "Collected contacts";
+export { COLLECTED_BOOK };
 /** As many people as one sync adds to it. */
 const COLLECTED_AT_ONCE = 100;
 /** After a failure the next try waits at least this long, so an account the server doesn't know isn't asked every few minutes. */

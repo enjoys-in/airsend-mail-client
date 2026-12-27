@@ -12,6 +12,7 @@ import {
 import { ArrowLeft, Check, ChevronDown } from "lucide-react";
 import { MailEditor } from "./mail-editor/mail-editor";
 import ComposeFooter from "./ComposeFooter";
+import { ExternalRecipientsBanner } from "./ExternalRecipientsBanner";
 import RecipientChips, { avatarColor, parseEmailChip, type RecipientSuggestion } from "./RecipientChips";
 import { searchContacts, contactToRecipient } from "@/db/contacts";
 import { useAppSelector } from "@/store/hooks";
@@ -302,6 +303,11 @@ export function EmailComposer({
     };
   }, [toChips, ccChips, bccChips, subject, body, selectedAccount?.email, updateDraft]);
 
+  const recipients = React.useMemo(
+    () => [...toChips, ...ccChips, ...bccChips].filter((chip) => chip.isValid).map((chip) => chip.email),
+    [toChips, ccChips, bccChips]
+  );
+
   const fromInitial = (selectedAccount.name || selectedAccount.email || "U").charAt(0).toUpperCase();
 
   const fromPill = (
@@ -535,7 +541,14 @@ export function EmailComposer({
             setShowCc(true);
           }}
           footerElement={
-            footer ?? (
+            <>
+            <ExternalRecipientsBanner
+              from={selectedAccount.email}
+              account={reduxAccounts.currAccount?.email}
+              recipients={recipients}
+              className="mt-2"
+            />
+            {footer ?? (
               <ComposeFooter
                 accountEmail={selectedAccount.email}
                 onDiscardDraft={handleDiscardDraft}
@@ -553,7 +566,8 @@ export function EmailComposer({
                   ...(initialData?.thread_id ? { thread_id: initialData.thread_id } : {}),
                 }}
               />
-            )
+            )}
+            </>
           }
           defaultValue={initialData?.body || ""}
         />

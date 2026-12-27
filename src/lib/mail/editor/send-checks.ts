@@ -40,21 +40,24 @@ export const domainOf = (address: string) => addressOf(address).split("@")[1] ??
 /** True when `domain` is `base` or one of its subdomains. */
 const within = (domain: string, base: string) => domain === base || domain.endsWith(`.${base}`);
 
+/** Addresses among `recipients` outside the sender's own domain and the organisation's, each once. */
+export function externalRecipients(recipients: string[], from: string, internalDomains: string[] = []): string[] {
+  const own = [domainOf(from), ...internalDomains].map((d) => d.toLowerCase()).filter(Boolean);
+  if (own.length === 0) return [];
+  return [...new Set(recipients.map(addressOf))].filter((address) => {
+    const domain = domainOf(address);
+    return domain !== "" && !own.some((o) => within(domain, o));
+  });
+}
+
 export function sendWarnings(input: SendCheckInput): SendWarning[] {
   const warnings: SendWarning[] = [];
   if (input.uploading && input.uploading > 0) warnings.push({ kind: "uploading", count: input.uploading });
   if (input.attachmentCount === 0 && ATTACHMENT_HINT.test(input.bodyText)) warnings.push({ kind: "attachment" });
   if (!input.subject.trim()) warnings.push({ kind: "subject" });
 
-  const own = [domainOf(input.from), ...(input.internalDomains ?? [])].map((d) => d.toLowerCase()).filter(Boolean);
-  if (own.length) {
-    const external = new Set<string>();
-    for (const r of input.recipients) {
-      const d = domainOf(r);
-      if (d && !own.some((o) => within(d, o))) external.add(d);
-    }
-    if (external.size) warnings.push({ kind: "external", domains: [...external].sort() });
-  }
+  const external = new Set(externalRecipients(input.recipients, input.from, input.internalDomains).map(domainOf));
+  if (external.size) warnings.push({ kind: "external", domains: [...external].sort() });
   if (input.hasUnreviewedAi) warnings.push({ kind: "ai" });
   return warnings;
 }

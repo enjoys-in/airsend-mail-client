@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { addressOf, describeWarning, domainOf, sendWarnings } from "./send-checks";
+import { addressOf, describeWarning, domainOf, externalRecipients, sendWarnings } from "./send-checks";
 
 const base = { subject: "Hello", bodyText: "Hi there", attachmentCount: 0, recipients: ["bob@acme.com"], from: "Ann <ann@acme.com>" };
 const kinds = (input: Parameters<typeof sendWarnings>[0]) => sendWarnings(input).map((w) => w.kind);
@@ -27,6 +27,9 @@ assert.equal(describeWarning(ext[0]), "It goes outside your organisation, to gma
 assert.deepEqual(kinds({ ...base, recipients: ["p@partner.io"], internalDomains: ["partner.io"] }), []);
 // a look-alike domain is not a subdomain
 assert.deepEqual(kinds({ ...base, recipients: ["p@notacme.com"] }), ["external"]);
+
+assert.deepEqual(externalRecipients(["Bob <BOB@gmail.com>", "bob@gmail.com", "c@eu.acme.com", "p@partner.io", "typing"], base.from, ["partner.io"]), ["bob@gmail.com"]);
+assert.deepEqual(externalRecipients(["bob@gmail.com"], ""), []);
 
 // AI text and uploads
 assert.deepEqual(kinds({ ...base, hasUnreviewedAi: true, uploading: 2 }), ["uploading", "ai"]);

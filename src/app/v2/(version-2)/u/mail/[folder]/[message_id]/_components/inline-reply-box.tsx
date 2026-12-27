@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useRef, useEffect, type KeyboardEvent } from "react";
+import React, { useState, useCallback, useRef, useEffect, useMemo, type KeyboardEvent } from "react";
 import {
     Forward,
     ExternalLink,
@@ -26,6 +26,7 @@ import { AxiosError } from "axios";
 import { airsendDB } from "@/db";
 import { useDefaultReplyFrom } from "@/lib/mail/from-options";
 import { MailEditor, useHtmlEditor, isServerAttachmentId } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
+import { ExternalRecipientsBanner } from "@/app/v2/(version-2)/u/compose/_components/ExternalRecipientsBanner";
 import { formatShortcut } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/toolbar-parts";
 import {
     type ReplyMode,
@@ -343,6 +344,11 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
         }
     }, [selectedMail, currAccount, replyFrom, displayName, toChips, ccChips, subject, mode, handleDiscard]);
 
+    const recipients = useMemo(
+        () => [...toChips, ...ccChips].filter((chip) => chip.isValid).map((chip) => chip.email),
+        [toChips, ccChips]
+    );
+
     if (!selectedMail) return null;
 
     // ── Collapsed state: action buttons ──────────────────────────
@@ -420,7 +426,17 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 accountEmail={currAccount?.email}
                 tabId={`inline-${selectedMail.message_id}`}
                 className="px-2 pb-1"
-                footerElement={<InlineReplyFooter mode={mode} sending={sending} onSwitch={(m) => activate(m)} onSend={handleSend} />}
+                footerElement={
+                    <>
+                        <ExternalRecipientsBanner
+                            from={replyFrom?.email || currAccount?.email || ""}
+                            account={currAccount?.email}
+                            recipients={recipients}
+                            className="mt-2"
+                        />
+                        <InlineReplyFooter mode={mode} sending={sending} onSwitch={(m) => activate(m)} onSend={handleSend} />
+                    </>
+                }
             />
         </div>
     );
