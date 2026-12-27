@@ -11,7 +11,6 @@ import {
   type SlashCommand,
 } from "@enjoys/react-chatbot-plugin";
 import {
-  Bot,
   Bug,
   CalendarDays,
   CreditCard,
@@ -34,6 +33,7 @@ import { useState, type ComponentType, type ReactNode } from "react";
 import { ANNOUNCEMENT, NewsPage, NewsTab } from "./support-news";
 import { recentConversations } from "./support-storage";
 import { ticketsTab } from "./support-tickets";
+import { AirsendLogo, AirsendMark } from "@/components/shared/airsend-logo";
 
 // The messenger shell around the support chat: a Home screen (greeting, announcement, recent conversations and a
 // card per AirSend area), a bottom tab bar (Home / Messages / My tickets / News), slash commands and a popup above the
@@ -42,7 +42,9 @@ import { ticketsTab } from "./support-tickets";
 export const BOT_NAME = "AirSend Support";
 export const REPLY_TIME = "We usually reply within a day";
 
-export const botAvatar = <Bot className="size-4 text-white" aria-hidden />;
+export const botAvatar = (
+  <AirsendMark className="size-4 text-white dark:text-[#0a0a0c]" />
+);
 
 const icon = (node: ReactNode) => (
   <span className="flex items-center [&_svg]:size-5" aria-hidden>
@@ -123,10 +125,11 @@ export interface SupportHomeOptions {
 
 export function supportHomeScreen({ firstName, email, dark }: SupportHomeOptions): HomeScreenConfig {
   return {
-    // AirSend wordmark above the greeting; the header bar keeps the name and reply time.
-    logo: dark ? "/navbar-logo.png" : "/navbar-logo-light.png",
-    logoHeight: 22,
-    background: "linear-gradient(180deg, color-mix(in srgb, #2563eb 12%, var(--cb-bg)) 0%, var(--cb-bg) 55%)",
+    // Reusable vector AirSend pinwheel mark + wordmark above the greeting.
+    logo: <AirsendLogo size="sm" />,
+    background: dark
+      ? "linear-gradient(155deg, #1b1520 0%, #13131b 38%, #0d0d11 72%)"
+      : "linear-gradient(155deg, #fef5ec 0%, #f7f3fc 38%, #fafafa 72%)",
     greeting: firstName ? `Hi ${firstName} 👋` : "Hi there 👋",
     tagline: "How can we help?",
     status: {

@@ -27,7 +27,6 @@ import {
   HardDrive,
 } from "lucide-react";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 
 const SUITE_ITEMS = [
   { title: "Tasks & Tickets", href: "/v2/tasks", icon: <CheckSquare className="h-4 w-4 text-emerald-400" /> },
@@ -66,17 +65,18 @@ export default function DocsMobileNav() {
   return (
     <div className="md:hidden mb-6">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 bg-neutral-200/60 dark:bg-white/10 backdrop-blur-sm rounded-lg"
+        className="flex items-center gap-2 rounded-full border border-black/[0.09] bg-white px-3.5 py-2 text-xs font-medium text-[#0f0f10] dark:border-white/[0.1] dark:bg-[#131318] dark:text-[#f5f4f6]"
       >
         {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         Docs Menu &amp; Suite Apps
       </button>
 
       {open && (
-        <div className="mt-3 p-4 bg-white/95 dark:bg-[#12141a]/95 backdrop-blur-md rounded-xl border border-neutral-200 dark:border-white/10 shadow-xl space-y-4">
+        <div className="mt-3 space-y-4 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-xl dark:border-white/[0.1] dark:bg-[#131318]">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-2 block mb-2">
+            <span className="mb-2 block px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#827e85]">
               Suite Products (v2.9)
             </span>
             <div className="grid grid-cols-2 gap-1">
@@ -85,7 +85,7 @@ export default function DocsMobileNav() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-2.5 py-1.5 text-xs rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5"
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-normal text-[#3d3a40] hover:bg-black/[0.04] dark:text-[#d4d2d8] dark:hover:bg-white/[0.06]"
                 >
                   {item.icon}
                   <span className="truncate">{item.title}</span>
@@ -94,8 +94,8 @@ export default function DocsMobileNav() {
             </div>
           </div>
 
-          <div className="border-t border-neutral-200 dark:border-white/10 pt-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-2 block mb-2">
+          <div className="border-t border-black/[0.07] pt-3 dark:border-white/[0.08]">
+            <span className="mb-2 block px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#827e85]">
               Documentation &amp; API
             </span>
             <div className="space-y-0.5">
@@ -105,10 +105,10 @@ export default function DocsMobileNav() {
                   href={item.href}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "flex items-center gap-2.5 px-2.5 py-1.5 text-xs rounded-lg transition-colors",
+                    "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors",
                     isActive(item.href)
-                      ? "bg-blue-500/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-medium"
-                      : "text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5"
+                      ? "bg-black/[0.06] font-medium text-[#0f0f10] dark:bg-white/[0.09] dark:text-white"
+                      : "font-normal text-[#5f5d60] hover:bg-black/[0.04] hover:text-[#0f0f10] dark:text-[#a2a0a6] dark:hover:bg-white/[0.05] dark:hover:text-white"
                   )}
                 >
                   {item.icon}

@@ -4,47 +4,47 @@ import MainPricing from "./_components/MainPricing";
 import PricingPage from "./_components/NewPlans";
 import CompetionPricing from "./_components/CompetionPricing";
 import ComparePlanDetails from "./_components/ComparePlanDetails";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SUPPORT_EMAIL } from "@/lib/support";
+import { FILE_SIZE_LIMIT, MESSAGE_SIZE_LIMIT, PLANS } from "./_components/plans";
 import Link from "next/link";
-import { ArrowRight, HelpCircle, Sparkles, Workflow } from "lucide-react";
+import { ArrowRight, HelpCircle, Workflow } from "lucide-react";
 
 export const metadata = pageMetadata("pricing");
 
 const FAQS = [
   {
     q: "Can I connect multiple custom domains?",
-    a: "Yes. Even our Free tier supports up to 10 domains, and Startup/Scaler tiers support 25 to 50 domains with full automated DNS validation for MX, SPF, DKIM, and DMARC.",
+    a: `Yes, on every paid plan: ${PLANS.startup.name} includes ${PLANS.startup.domains} domains, ${PLANS.scaler.name} ${PLANS.scaler.domains} and ${PLANS.professional.name} ${PLANS.professional.domains}, and ${PLANS.teams.name} has no domain limit. ${PLANS.free.name} includes ${PLANS.free.domains}. We check the MX, SPF, DKIM and DMARC records of each one.`,
   },
   {
-    q: "How are Tasks, Files, Workspace, and Meet included?",
-    a: "Starting in v2.9.0, Airsend bundles ticket management (Tasks), cloud drive storage (Files), Slack + Teams style chat (Workspace), and Google Meet-grade video conferencing directly into your plan with no separate per-seat license fees.",
+    q: "How does mailbox storage work?",
+    a: `Every mailbox gets the storage of your plan, from ${PLANS.free.storage} on ${PLANS.free.name} to ${PLANS.teams.storage} on ${PLANS.teams.name}. It holds mail and attachments, and one message can be up to ${MESSAGE_SIZE_LIMIT}.`,
   },
   {
-    q: "What does the AI Meeting Bot do?",
-    a: "The AI Meeting Bot joins scheduled or instant Airsend Meet calls, produces real-time transcriptions, summarizes discussions, and automatically logs action items directly into your Tasks boards.",
+    q: "Does Files use my mailbox storage?",
+    a: `No. Your organization connects its own storage (S3-compatible, Google Drive or Telegram), so Files has no quota from us. One file can be up to ${FILE_SIZE_LIMIT}, or less if your storage provider allows less.`,
   },
   {
-    q: "When will Workflows & Automation be available?",
-    a: "Workflows is currently in active preview (Upcoming) and will roll out to all Scaler, Professional, and Teams tier users with visual low-code DAG pipelines, webhooks, and multi-service connectors.",
+    q: "Which apps are included?",
+    a: `Mail, Calendar, Tasks, Files and Airsend Meet come with every plan. Workspace team chat starts with ${PLANS.scaler.name}. There are no per-seat fees.`,
   },
   {
-    q: "Is there any lock-in or setup fee?",
-    a: "No setup fees, no hidden costs. You can switch between monthly and discounted annual billing or cancel at any time directly from your billing settings.",
+    q: "How do I upgrade, switch or cancel?",
+    a: "Email us or write to us in the support chat, and our team changes your plan. There is no setup fee and you can cancel at any time.",
   },
   {
-    q: "Do you offer migration support from Google Workspace or Office 365?",
-    a: "Yes! Our team provides automated IMAP migration tools and one-on-one DNS onboarding assistance to ensure zero email downtime during switchover.",
+    q: "Can I move from Google Workspace or Office 365?",
+    a: "Yes. The import tool copies your existing mail over IMAP, and we can help you with the DNS records.",
   },
 ];
 
 export default function Pricing() {
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0c0e12] text-neutral-900 dark:text-neutral-100">
+    <div className="min-h-screen bg-[#fafafa] text-[#0f0f10] dark:bg-[#0a0a0c] dark:text-[#f5f4f6]">
       {/* 1. Core Plans Hero + Tiers */}
       <PricingPage />
 
-      {/* 2. Pay As You Grow / Flexible Scale */}
+      {/* 2. Teams and custom plans */}
       <MainPricing />
 
       {/* 3. Detailed Matrix Feature Comparison */}
@@ -54,62 +54,64 @@ export default function Pricing() {
       <CompetionPricing />
 
       {/* 5. Workflows Teaser Banner */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-[85rem] mx-auto">
-        <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-gradient-to-r from-amber-500/10 via-[#141210] to-[#0c0e12] p-8 md:p-12">
-          <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-4">
-              <Workflow className="size-3.5" /> Upcoming Feature
-            </div>
-            <h3 className="text-2xl md:text-3xl font-bold text-neutral-900 dark:text-white">
-              Visual Workflow Automation &amp; DAG Pipelines
-            </h3>
-            <p className="mt-3 text-sm md:text-base text-neutral-600 dark:text-neutral-400">
-              Trigger automated tasks across emails, webhooks, Slack channels, and database jobs with zero code. All Scaler and Professional accounts will receive early access upon release.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-4 items-center">
-              <Button asChild className="bg-amber-500 hover:bg-amber-600 text-neutral-950 font-semibold shadow-md">
-                <Link href="/v2/features">
-                  Explore Roadmap <ArrowRight className="size-4 ml-1.5" />
+      <section className="border-b border-black/[0.06] bg-[#fafafa] py-16 md:py-20 dark:border-white/[0.06] dark:bg-[#0a0a0c]">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl border border-black/[0.08] bg-[#f4f1f2] p-8 md:p-12 dark:border-white/[0.1] dark:bg-[#13131b]">
+            <div
+              aria-hidden="true"
+              className="landing-grid-bg landing-grid-mask-soft pointer-events-none absolute inset-0"
+            />
+            <div className="relative z-10 max-w-2xl">
+              <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#6d55c7]/25 bg-[#6d55c7]/10 px-3 py-1 text-[11px] font-medium text-[#6d55c7] dark:border-[#9580ff]/30 dark:bg-[#9580ff]/12 dark:text-[#b7a7ff]">
+                <Workflow className="size-3.5" /> Upcoming Feature
+              </div>
+              <h3 className="text-2xl font-semibold tracking-[-0.03em] text-[#0f0f10] md:text-3xl dark:text-white">
+                Visual Workflow Automation &amp; DAG Pipelines
+              </h3>
+              <p className="mt-3 text-[15px] font-normal leading-relaxed text-[#5f5d60] dark:text-[#a2a0a6]">
+                Build automations across email, webhooks and your other tools without code. It is not available yet.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/features"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0f0f10] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#26262a] dark:bg-[#f5f4f6] dark:text-[#0a0a0c] dark:hover:bg-white"
+                >
+                  <span>Explore Features</span>
+                  <ArrowRight className="size-3.5" />
                 </Link>
-              </Button>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Included in your subscription at no extra cost.
-              </span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. Production SaaS FAQ Section */}
-      <section className="py-16 md:py-24 border-t border-neutral-200/60 dark:border-white/5 bg-neutral-50/50 dark:bg-[#0b0d11]">
-        <div className="max-w-[85rem] px-4 sm:px-6 lg:px-8 mx-auto">
-          <div className="max-w-2xl mx-auto text-center mb-12">
-            <Badge
-              variant="outline"
-              className="mb-3 px-3 py-1 text-xs font-semibold tracking-wider uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
-            >
+      {/* 6. Pricing FAQ Section */}
+      <section className="bg-white py-16 md:py-24 dark:bg-[#0d0d11]">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-[#f4f1f2] px-3 py-1 text-[11px] font-medium text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#a2a0a6]">
               Frequently Asked Questions
-            </Badge>
-            <h2 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            </span>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#0f0f10] dark:text-white">
               Got questions? We&apos;ve got answers.
             </h2>
-            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-              Everything you need to know about billing, quotas, and suite capabilities.
+            <p className="mt-2 text-sm font-normal text-[#5f5d60] dark:text-[#a2a0a6]">
+              Billing, limits and what each plan includes.
             </p>
           </div>
 
-          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FAQS.map((faq, idx) => (
+          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-2">
+            {FAQS.map((faq) => (
               <div
-                key={idx}
-                className="rounded-2xl p-6 bg-white dark:bg-[#12141a] border border-neutral-200 dark:border-white/10 shadow-xs flex flex-col justify-between"
+                key={faq.q}
+                className="flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#fafafa] p-6 dark:border-white/[0.09] dark:bg-[#111117]"
               >
                 <div>
-                  <h4 className="text-base font-semibold text-neutral-900 dark:text-white flex items-start gap-2">
-                    <HelpCircle className="size-4 text-blue-500 shrink-0 mt-1" />
+                  <h4 className="flex items-start gap-2.5 text-[15px] font-semibold tracking-[-0.015em] text-[#0f0f10] dark:text-white">
+                    <HelpCircle className="mt-0.5 size-4 shrink-0 text-[#6d55c7] dark:text-[#9580ff]" />
                     <span>{faq.q}</span>
                   </h4>
-                  <p className="mt-2.5 text-xs md:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed pl-6">
+                  <p className="mt-2.5 pl-6 text-[13px] font-normal leading-relaxed text-[#5f5d60] dark:text-[#a2a0a6]">
                     {faq.a}
                   </p>
                 </div>
@@ -117,11 +119,13 @@ export default function Pricing() {
             ))}
           </div>
 
-          {/* Contact Support CTA */}
-          <div className="mt-12 text-center text-xs text-neutral-500 dark:text-neutral-400">
-            Have a custom question or need enterprise SLA terms?{" "}
-            <a href="mailto:support@airsend.com" className="text-blue-600 dark:text-blue-400 font-medium hover:underline">
-              Talk to our infrastructure team &rarr;
+          <div className="mt-12 text-center text-xs font-normal text-[#827e85]">
+            Have another question?{" "}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="font-medium text-[#0f0f10] underline decoration-black/25 underline-offset-4 hover:decoration-[#0f0f10] dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
+            >
+              Email us &rarr;
             </a>
           </div>
         </div>

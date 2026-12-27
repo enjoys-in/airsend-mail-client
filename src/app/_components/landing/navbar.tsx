@@ -1,15 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { NavItem } from "@/lib/types";
-import { Button } from "@/components/ui/button";
 import { useAppSelector } from "@/store/hooks";
 import { useClickAway } from "@/hooks/use-click-away";
 import { cn } from "@/lib/utils";
+import { LandingThemeToggle } from "./theme-toggle";
+import { AirsendLogo } from "./airsend-logo";
 import {
   ProductsMegaMenu,
   MobileProductsAccordion,
@@ -25,6 +26,10 @@ const data: NavItem[] = [
     label: "Features",
   },
   {
+    route: "/docs",
+    label: "Docs",
+  },
+  {
     route: "/about",
     label: "About",
   },
@@ -35,19 +40,30 @@ const data: NavItem[] = [
 ];
 
 export const Navbar = () => {
+  const pathname = usePathname() ?? "";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
   const [isMobileProductsOpen, setIsMobileProductsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navContainerRef = useRef<HTMLDivElement>(null);
 
   const { currAccount } = useAppSelector((state) => state.accounts);
 
+  const isRouteActive = (route: string) =>
+    !route.startsWith("http") &&
+    (pathname === route || pathname.startsWith(`${route}/`));
+
+  const isProductsRouteActive = [
+    "/change-logs",
+    "/how-we-handle-mails",
+  ].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-    if (isMenuOpen) {
-      setIsMobileProductsOpen(false);
-    }
+    setIsMenuOpen((prev) => {
+      if (prev) setIsMobileProductsOpen(false);
+      return !prev;
+    });
   };
 
   const handleMouseEnter = () => {
@@ -74,6 +90,15 @@ export const Navbar = () => {
   });
 
   useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsProductsOpen(false);
@@ -91,32 +116,30 @@ export const Navbar = () => {
   }, []);
 
   const menuVariants = {
-    closed: { opacity: 0, y: -10, transition: { duration: 0.2 } },
-    open: { opacity: 1, y: 0, transition: { duration: 0.2 } },
+    closed: { opacity: 0, y: -8, transition: { duration: 0.16 } },
+    open: { opacity: 1, y: 0, transition: { duration: 0.18 } },
   };
 
   return (
-    <nav className="relative mx-auto flex items-center justify-center bg-transparent px-4 pt-3 md:pt-6">
+    <nav
+      className={cn(
+        "relative w-full border-b transition-all duration-200",
+        scrolled
+          ? "border-black/[0.08] bg-[#fafafa]/85 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0a0a0c]/80"
+          : "border-black/[0.05] bg-[#fafafa]/70 backdrop-blur-md dark:border-white/[0.05] dark:bg-[#0a0a0c]/65"
+      )}
+    >
       <div
         ref={navContainerRef}
-        className="relative flex items-center rounded-full border-secondary/30 border-[1px] bg-[#31343cfe] max-w-[92vw] md:max-w-4xl pl-3 pr-0.5 py-0.5 shadow-lg backdrop-blur-md"
+        className="relative mx-auto flex h-12 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8"
       >
-        <Link
-          href="/"
-          className="pr-3 pl-1 md:border-r-2 md:border-secondary flex items-center shrink-0"
-        >
-          <Image
-            src="/navbar-logo.png"
-            height={64}
-            width={180}
-            alt="logo"
-            className="h-9 w-auto"
-          />
+        {/* Left: Vector Pinwheel Mark + Wordmark */}
+        <Link href="/" aria-label="Airsend home" className="group/logo flex shrink-0 items-center">
+          <AirsendLogo size="sm" />
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5 ml-auto">
-          {/* Products Mega Menu Trigger (Beside Pricing) */}
+        {/* Center: Clean Editorial Links */}
+        <div className="hidden md:flex items-center gap-1">
           <div
             className="relative"
             onMouseEnter={handleMouseEnter}
@@ -126,69 +149,63 @@ export const Navbar = () => {
               type="button"
               onClick={() => setIsProductsOpen((prev) => !prev)}
               className={cn(
-                "flex items-center gap-1.5 px-3 py-2 rounded-full hover:scale-105 text-sm lg:text-base text-white transition-all duration-150 cursor-pointer select-none",
-                isProductsOpen && "bg-white/10"
+                "flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[#5f5d60] transition-colors hover:bg-black/[0.04] hover:text-[#0f0f10] dark:text-[#a2a0a6] dark:hover:bg-white/[0.06] dark:hover:text-white",
+                (isProductsOpen || isProductsRouteActive) &&
+                  "bg-black/[0.06] text-[#0f0f10] dark:bg-white/[0.1] dark:text-white"
               )}
               aria-expanded={isProductsOpen}
             >
               <span>Products</span>
               <ChevronDown
                 className={cn(
-                  "w-3.5 h-3.5 text-neutral-400 transition-transform duration-200",
-                  isProductsOpen && "rotate-180 text-white"
+                  "h-3.5 w-3.5 transition-transform duration-200",
+                  isProductsOpen && "rotate-180"
                 )}
               />
             </button>
           </div>
 
-          {/* Pricing, Features, About, Github */}
-          {data.map(({ route, label }) => (
-            <Link
-              key={label}
-              href={route}
-              className="px-3 py-2 rounded-full hover:scale-105 text-sm lg:text-base text-white transition-all duration-150"
-            >
-              {label}
-            </Link>
-          ))}
+          {data.map(({ route, label }) => {
+            const active = isRouteActive(route);
+            return (
+              <Link
+                key={label}
+                href={route}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors",
+                  active
+                    ? "bg-black/[0.06] text-[#0f0f10] dark:bg-white/[0.1] dark:text-white"
+                    : "text-[#5f5d60] hover:bg-black/[0.04] hover:text-[#0f0f10] dark:text-[#a2a0a6] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </div>
 
-          <Link href={currAccount ? "/v2/u/mail/inbox" : "/v2"}>
-            <Button className="min-w-[80px] rounded-full bg-[#5a61ff] py-2 dark:text-white dark:bg-pink-500 hover:bg-blue-500 text-sm font-medium truncate max-w-[120px]">
-              {currAccount ? currAccount.name : "Login"}
-            </Button>
+        {/* Right: Theme Switcher & Auth CTA */}
+        <div className="hidden md:flex items-center gap-2.5">
+          <LandingThemeToggle />
+          <Link
+            href={currAccount ? "/v2/u/mail/inbox" : "/v2"}
+            className="inline-flex h-7 max-w-[140px] items-center justify-center truncate rounded-full bg-[#0f0f10] px-3.5 text-[12.5px] font-medium text-white transition-all hover:bg-[#26262a] dark:bg-[#f5f4f6] dark:text-[#0a0a0c] dark:hover:bg-white"
+          >
+            {currAccount ? currAccount.name : "Login"}
           </Link>
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <div className="md:hidden flex items-center ml-auto">
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 md:hidden">
+          <LandingThemeToggle />
           <button
+            type="button"
             onClick={toggleMenu}
-            className="text-white focus:outline-none p-2 hover:bg-gray-700 rounded-full transition-colors"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-black/10 bg-white/80 text-neutral-800 transition-colors hover:bg-neutral-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200 dark:hover:bg-white/[0.1]"
             aria-label="Toggle menu"
           >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              {isMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16m-7 6h7"
-                />
-              )}
-            </svg>
+            {isMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
 
@@ -199,53 +216,61 @@ export const Navbar = () => {
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         />
+
+        {/* Mobile Menu Drawer */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              className="absolute left-3 right-3 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-black/[0.09] bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-white/[0.1] dark:bg-[#131318]/95 md:hidden"
+              initial="closed"
+              animate="open"
+              exit="closed"
+              variants={menuVariants}
+            >
+              <div className="flex flex-col space-y-1">
+                <MobileProductsAccordion
+                  isOpen={isMobileProductsOpen}
+                  onToggle={() => setIsMobileProductsOpen((prev) => !prev)}
+                  onItemClick={() => {
+                    setIsMenuOpen(false);
+                    setIsMobileProductsOpen(false);
+                  }}
+                />
+
+                {data.map(({ route, label }) => {
+                  const active = isRouteActive(route);
+                  return (
+                    <Link
+                      key={label}
+                      href={route}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "block rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-black/[0.06] text-[#0f0f10] dark:bg-white/[0.1] dark:text-white"
+                          : "text-[#3d3a40] hover:bg-black/[0.04] hover:text-[#0f0f10] dark:text-[#d4d2d8] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                      )}
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
+
+                <div className="pt-2">
+                  <Link
+                    href={currAccount ? "/v2/u/mail/inbox" : "/v2"}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex h-10 w-full items-center justify-center rounded-full bg-[#0f0f10] text-sm font-medium text-white transition-colors hover:bg-[#26262a] dark:bg-[#f5f4f6] dark:text-[#0a0a0c] dark:hover:bg-white"
+                  >
+                    {currAccount ? currAccount.name : "Login"}
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-
-      {/* Mobile Menu Drawer */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            className="md:hidden absolute top-full left-1/2 -translate-x-1/2 max-w-sm w-[92vw] bg-[#31343cfe] border-secondary/30 border-[1px] rounded-2xl mt-2 px-4 py-4 shadow-xl z-50 backdrop-blur-xl"
-            initial="closed"
-            animate="open"
-            exit="closed"
-            variants={menuVariants}
-          >
-            <div className="flex flex-col space-y-2">
-              {/* Products Accordion for Mobile */}
-              <MobileProductsAccordion
-                isOpen={isMobileProductsOpen}
-                onToggle={() => setIsMobileProductsOpen((prev) => !prev)}
-                onItemClick={() => {
-                  setIsMenuOpen(false);
-                  setIsMobileProductsOpen(false);
-                }}
-              />
-
-              {/* Regular Navigation Links */}
-              {data.map(({ route, label }) => (
-                <Link
-                  key={label}
-                  href={route}
-                  className="block px-4 py-2 rounded-lg text-white hover:bg-gray-700 hover:text-blue-400 transition-colors text-sm font-medium"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {label}
-                </Link>
-              ))}
-
-              <Link
-                href={currAccount ? "/v2/u/mail/inbox" : "/v2"}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <Button className="w-full rounded-full bg-blue-700 dark:text-white dark:bg-pink-500 hover:bg-blue-500 text-sm font-medium py-2">
-                  {currAccount ? currAccount.name : "Login"}
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </nav>
   );
 };

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/components/ui/use-toast"
 import { API } from "@/lib/api/handler"
-import { LogoImage } from "@/components/logo-image"
+import { AirsendLogo } from "@/components/shared/airsend-logo"
 import { useRouter, useSearchParams } from "next/navigation"
 
 import { setCurrAccount } from "@/store/slices/account"
@@ -415,8 +415,8 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
             <form onSubmit={handleSubmit}>
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col items-center gap-2">
-                        <div className="flex items-center justify-center rounded-md">
-                            <LogoImage />
+                        <div className="group/logo flex items-center justify-center rounded-md">
+                            <AirsendLogo size="lg" />
                         </div>
                         <h1 className="text-xl font-bold dark:text-gray-50">Welcome</h1>
                     </div>

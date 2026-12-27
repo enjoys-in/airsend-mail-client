@@ -1,32 +1,50 @@
 import type { ChatStyle, ChatTheme } from "@enjoys/react-chatbot-plugin";
 
-// The support chat in AirSend's colours (globals.css: zinc neutrals, 0.5rem controls), through the plugin's theme
-// API. The accent stays AirSend blue, so the launcher is the same blue bubble in light and dark.
+// Support chat styled to match the Upstream × Cadence landing design system
+// (crisp monochrome obsidian/off-white neutrals, hairline borders, high contrast in light & dark).
 
-const ACCENT = "#2563eb";
-
-/** globals.css tokens, as hex (the plugin derives contrast from real colours, not CSS variables). */
 const TOKENS = {
-  light: { surface: "#ffffff", ink: "#09090b", muted: "#f4f4f5", border: "#e4e4e7" },
-  // The plugin paints its dark panel #14161A; the header matches it so the window reads as one surface.
-  dark: { surface: "#14161a", ink: "#fafafa", muted: "#27272a", border: "#27272a" },
+  light: {
+    primary: "#0f0f10",
+    primaryInk: "#fafafa",
+    surface: "#ffffff",
+    ink: "#0f0f10",
+    muted: "#f4f1f2",
+    border: "#e6e4e7",
+    windowShadow:
+      "0 2px 6px rgba(15,15,16,0.05), 0 22px 54px -18px rgba(15,15,16,0.2)",
+    launcherShadow:
+      "0 1px 2px rgba(15,15,16,0.08), 0 10px 24px -8px rgba(15,15,16,0.32)",
+  },
+  dark: {
+    primary: "#f5f4f6",
+    primaryInk: "#0a0a0c",
+    surface: "#0d0d11",
+    ink: "#f5f4f6",
+    muted: "#17171f",
+    border: "#262630",
+    windowShadow:
+      "0 0 0 1px rgba(255,255,255,0.03) inset, 0 24px 60px -16px rgba(0,0,0,0.85)",
+    launcherShadow:
+      "0 0 0 1px rgba(255,255,255,0.1) inset, 0 12px 28px -10px rgba(0,0,0,0.85)",
+  },
 } as const;
 
 export function supportTheme(dark: boolean): ChatTheme {
   const t = dark ? TOKENS.dark : TOKENS.light;
   return {
     mode: dark ? "dark" : "light",
-    primaryColor: ACCENT,
+    primaryColor: t.primary,
     headerBg: t.surface,
     headerText: t.ink,
     bubbleBg: t.muted,
     bubbleText: t.ink,
-    userBubbleBg: ACCENT,
-    userBubbleText: "#ffffff",
-    // The page's own font (Plus Jakarta Sans on <body>).
+    userBubbleBg: t.primary,
+    userBubbleText: t.primaryInk,
+    // Inherits Plus Jakarta Sans from <body>.
     fontFamily: "inherit",
-    borderRadius: "16px",
-    // Phones: keep a margin on every side instead of overflowing the screen.
+    borderRadius: "18px",
+    // Keep a clean margin on mobile screens.
     windowWidth: "min(400px, calc(100vw - 40px))",
     windowHeight: "min(680px, calc(100dvh - 120px))",
   };
@@ -35,7 +53,24 @@ export function supportTheme(dark: boolean): ChatTheme {
 export function supportStyle(dark: boolean): ChatStyle {
   const t = dark ? TOKENS.dark : TOKENS.light;
   return {
-    window: { border: `1px solid ${t.border}` },
-    header: { borderBottom: `1px solid ${t.border}` },
+    window: {
+      border: `1px solid ${t.border}`,
+      boxShadow: t.windowShadow,
+      backgroundColor: t.surface,
+    },
+    header: {
+      borderBottom: `1px solid ${t.border}`,
+      backgroundColor: t.surface,
+    },
+    launcher: {
+      backgroundColor: t.primary,
+      color: t.primaryInk,
+      border: `1px solid ${t.border}`,
+      boxShadow: t.launcherShadow,
+    },
+    inputArea: {
+      borderTop: `1px solid ${t.border}`,
+      backgroundColor: t.surface,
+    },
   };
 }

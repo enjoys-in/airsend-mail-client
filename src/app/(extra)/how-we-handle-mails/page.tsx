@@ -1,9 +1,10 @@
 import { pageMetadata } from "@/lib/meta/MetaTags";
+import { PixelMosaic } from "@/app/_components/landing/pixel-mosaic";
 import { 
   Server, ShieldCheck, Zap, Lock, Filter, ArrowRightLeft, 
   ArrowDownToLine, EyeOff, MailCheck, Send, Layers, 
   HardDrive, Globe, Webhook, Fingerprint, CalendarClock,
-  ArrowRight, ArrowDown, ArrowUp, Smartphone, Database, Mail, Activity, Radio, Component
+  ArrowDown, ArrowUp, Database, Radio, Component
 } from 'lucide-react';
 import React from 'react';
 
@@ -11,16 +12,34 @@ export const metadata = pageMetadata("howWeHandleMails");
 
 export default function HowWeHandleMailsPage() {
   return (
-    <div className="container mx-auto px-4 py-16 md:py-24 max-w-5xl">
-      <div className="text-center mb-16">
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-indigo-600 dark:from-blue-400 dark:to-indigo-500">
-          How We Handle Emails
-        </h1>
-        <p className="text-lg md:text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl mx-auto">
-          A deeply engineered architecture designed for extreme performance, rigorous security, and uncompromising privacy. Every message is processed through a robust, multi-stage pipeline.
-        </p>
-      </div>
+    <div className="bg-[#fafafa] text-[#0f0f10] dark:bg-[#0a0a0c] dark:text-[#f5f4f6]">
+      <section className="relative overflow-hidden border-b border-black/[0.06] dark:border-white/[0.06]">
+        <div
+          aria-hidden="true"
+          className="landing-grid-bg landing-grid-mask-hero pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-40"
+        >
+          <PixelMosaic variant="top" className="h-full w-full px-1" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#fafafa] dark:to-[#0a0a0c]" />
+        </div>
 
+        <div className="relative z-10 mx-auto max-w-5xl px-4 pb-16 pt-16 text-center sm:px-6 md:pb-20 md:pt-24">
+          <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-[#f4f1f2] px-3 py-1 text-[11px] font-medium text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#a2a0a6]">
+            Architecture &amp; Security
+          </span>
+          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.045em] text-[#0f0f10] md:text-6xl dark:text-[#f5f4f6]">
+            How We Handle Emails
+          </h1>
+          <p className="mx-auto mt-4 max-w-3xl text-base font-normal leading-relaxed text-[#5f5d60] md:text-lg dark:text-[#a2a0a6]">
+            A deeply engineered architecture designed for extreme performance, rigorous security, and uncompromising privacy. Every message is processed through a robust, multi-stage pipeline.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-5xl px-4 py-16 md:py-24">
       <div className="space-y-20">
         
         {/* Architecture Overview */}
@@ -60,7 +79,7 @@ export default function HowWeHandleMailsPage() {
           <p className="text-neutral-600 dark:text-neutral-400 mb-8 text-lg">
             Incoming emails pass through four stringent, specialized stages to guarantee fast routing, accurate spam detection, and protocol compliance.
           </p>
-          <div className="bg-white dark:bg-neutral-900 rounded-xl p-8 border border-neutral-200 dark:border-neutral-800 shadow-sm">
+          <div className="rounded-3xl border border-black/[0.08] bg-white p-8 dark:border-white/[0.09] dark:bg-[#111117]">
             <ul className="space-y-10 relative">
               <li className="relative">
                 <h3 className="text-xl font-bold mb-3 flex items-center gap-3">
@@ -151,7 +170,7 @@ export default function HowWeHandleMailsPage() {
             <h2 className="text-3xl font-bold">Privacy & Anti-Spam Protection</h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white dark:bg-neutral-900 rounded-xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm flex gap-4">
+            <div className="flex gap-4 rounded-3xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.09] dark:bg-[#111117]">
               <EyeOff className="w-8 h-8 text-green-500 flex-shrink-0" />
               <div>
                 <h3 className="text-xl font-bold mb-2">Tracking Protection</h3>
@@ -160,7 +179,7 @@ export default function HowWeHandleMailsPage() {
                 </p>
               </div>
             </div>
-            <div className="bg-white dark:bg-neutral-900 rounded-xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm flex gap-4">
+            <div className="flex gap-4 rounded-3xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.09] dark:bg-[#111117]">
               <MailCheck className="w-8 h-8 text-green-500 flex-shrink-0" />
               <div>
                 <h3 className="text-xl font-bold mb-2">Multi-vector Spam Defense</h3>
@@ -246,18 +265,19 @@ export default function HowWeHandleMailsPage() {
         </section>
 
       </div>
+      </div>
     </div>
   );
 }
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
-    <div className="bg-white dark:bg-neutral-900/50 p-6 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-blue-500/50 transition-colors">
-      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg flex items-center justify-center mb-4">
+    <div className="rounded-3xl border border-black/[0.08] bg-white p-6 transition-colors hover:border-black/[0.16] dark:border-white/[0.09] dark:bg-[#111117] dark:hover:border-white/[0.18]">
+      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-black/[0.07] bg-[#f4f1f2] text-[#0f0f10] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#f5f4f6]">
         {icon}
       </div>
-      <h3 className="text-xl font-bold mb-2 text-neutral-900 dark:text-white">{title}</h3>
-      <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">{description}</p>
+      <h3 className="mb-2 text-lg font-semibold tracking-[-0.02em] text-[#0f0f10] dark:text-white">{title}</h3>
+      <p className="text-sm font-normal leading-relaxed text-[#5f5d60] dark:text-[#a2a0a6]">{description}</p>
     </div>
   );
 }
@@ -265,7 +285,7 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 function ArchitectureFlow() {
   return (
     <div className="w-full">
-      <div className="bg-white dark:bg-neutral-900/50 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-8 py-16 overflow-x-auto shadow-sm relative mb-8">
+      <div className="relative mb-8 overflow-x-auto rounded-3xl border border-black/[0.08] bg-white p-8 py-16 dark:border-white/[0.09] dark:bg-[#111117]">
         <div className="min-w-[900px] flex flex-col items-center relative gap-0">
           
           {/* Top: Browser UI */}
@@ -343,7 +363,7 @@ function ArchitectureFlow() {
       </div>
 
       {/* Explanatory blocks */}
-      <div className="grid md:grid-cols-2 gap-8 bg-neutral-50 dark:bg-neutral-900/40 p-6 sm:p-8 rounded-2xl border border-neutral-100 dark:border-neutral-800 mb-12">
+      <div className="mb-12 grid gap-8 rounded-3xl border border-black/[0.08] bg-[#f4f1f2]/70 p-6 sm:p-8 md:grid-cols-2 dark:border-white/[0.08] dark:bg-[#121218]">
         <div>
            <h3 className="text-lg font-bold mb-3 flex items-center gap-2"><Globe className="w-5 h-5 text-blue-500"/> Shared Frontend UI</h3>
            <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">

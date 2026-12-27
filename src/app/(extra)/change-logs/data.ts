@@ -5,7 +5,7 @@ export const CHANGE_LOGS = [
         color: "from-amber-500 via-orange-600 to-rose-600",
         versionNumber: "2.12.0",
         improvements: [
-            "Windows Desktop App — Airsend is now an app for 64-bit Windows 10 and 11: mail with offline reading, calendar, contacts, files, Workspace chat, and calls and meetings in one window. Download it from the home page, extract the zip and open airsend-mail.exe; if Windows shows a warning, choose More info, then Run anyway, as the app isn't code-signed yet",
+            "Windows Desktop App — Airsend is now an app for 64-bit Windows 10 and 11: mail with offline reading, calendar, contacts, files, Workspace chat, and calls and meetings in one window. Download and run airsend-mail-windows-x64-setup.exe from the home page; if Windows shows a warning, choose More info, then Run anyway, as the app isn't code-signed yet",
             "Files, Redesigned — Files now looks and works like your mailbox: a sidebar with My files, Shared with me, Shared by me, Recent, Starred, Photos & videos and Trash, breadcrumbs, a familiar file list, sort and type filters that are remembered, and a menu button on phones",
             "Viewer, Thumbnails & Details — Open images, videos, PDFs and documents in the built-in viewer, see thumbnails in the list, and check an item's details in a side panel",
             "Sharing & Public Links — Share files and folders with people as viewers, or with anyone who has the link, with an optional expiry date and password; a link opens a public page with previews and ZIP download, and shared items are marked in the list",

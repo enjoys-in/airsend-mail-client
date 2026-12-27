@@ -28,7 +28,7 @@ export const PAGES = {
     path: "/",
     title: "Airsend – Email, Calendar, Tasks & Meet in One Workspace",
     description:
-      "Privacy-first email with custom domains, disposable mailboxes and campaigns — plus calendar, tasks, files, team chat and video meetings in one workspace.",
+      "Privacy-first custom-domain email — plus calendar, contacts, tasks, files, Workspace chat and video meetings in one place.",
     label: "Email · Calendar · Tasks · Files · Meet",
     priority: 1,
     changeFrequency: "weekly",
@@ -56,7 +56,7 @@ export const PAGES = {
     path: "/pricing",
     title: "Pricing Plans & Comparison",
     description:
-      "Transparent pricing for Airsend: Mail, Tasks, Files, Workspace, Meet and the AI Meeting Bot, with a Free tier, Startup, Scaler and Professional plans.",
+      "Transparent pricing for Airsend: Mail, Tasks, Files, Workspace and Meet, with a Free tier and Startup, Scaler, Professional and Teams plans.",
     keywords: ["airsend pricing", "email hosting pricing", "free email hosting", "business email plans"],
     label: "Pricing",
     priority: 0.9,
@@ -103,6 +103,15 @@ export const PAGES = {
     path: "/terms",
     title: "Terms & Conditions",
     description: "The terms and conditions for using Airsend.",
+    label: "Legal",
+    priority: 0.3,
+    changeFrequency: "yearly",
+  },
+  refundPolicy: {
+    path: "/refund-policy",
+    title: "Refund Policy",
+    description:
+      "Airsend's cancellation and 14-day refund policy for paid subscriptions, upgrades, and billing inquiries.",
     label: "Legal",
     priority: 0.3,
     changeFrequency: "yearly",

@@ -10,7 +10,7 @@ import { fetchMyTickets, rateSupport, type SupportTicket, type TicketStatus } fr
 // answered ticket asks for a 1-5 rating of the answer (POST /api/v1/support/ratings), once.
 
 const STATUS: Record<TicketStatus, { label: string; className: string }> = {
-  open: { label: "Open", className: "bg-[color-mix(in_srgb,#2563eb_14%,transparent)] text-[#2563eb]" },
+  open: { label: "Open", className: "bg-[color-mix(in_srgb,#6d55c7_14%,transparent)] text-[#6d55c7] dark:bg-[color-mix(in_srgb,#9580ff_18%,transparent)] dark:text-[#b2a1ff]" },
   answered: { label: "Answered", className: "bg-[color-mix(in_srgb,#16a34a_16%,transparent)] text-[#15803d]" },
   closed: { label: "Closed", className: "bg-[var(--cb-hover)] text-[var(--cb-ink-muted)]" },
 };

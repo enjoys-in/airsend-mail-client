@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { Check, X, Sparkles, Zap, Shield, ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Sparkles, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { PLANS, formatInr } from "./plans";
 
 interface Competitor {
   name: string;
@@ -24,14 +24,14 @@ const COMPARISON_DATA: Competitor[] = [
   {
     name: "Airsend Suite",
     badge: "All-in-One",
-    plan_name: "Startup / Scaler",
-    monthlyCost: "₹29 / mo",
-    domains: "Up to 50",
-    mailboxes: "Unlimited",
-    perDayEmail: "600 – 1,000+",
-    storage: "25 – 50 GB+",
-    suiteCollab: "Included (Workspace + Meet + Tasks + Files)",
-    workflows: "Upcoming (Included)",
+    plan_name: PLANS.startup.name,
+    monthlyCost: `${formatInr(PLANS.startup.monthly)} / mo`,
+    domains: PLANS.startup.domains,
+    mailboxes: PLANS.startup.mailboxes,
+    perDayEmail: `${PLANS.startup.emailsPerDay} per mailbox`,
+    storage: `${PLANS.startup.storage} per mailbox`,
+    suiteCollab: "Meet, Tasks & Files included (Workspace from Scaler)",
+    workflows: "Upcoming",
     highlight: true,
   },
   {
@@ -93,107 +93,146 @@ const COMPARISON_DATA: Competitor[] = [
 
 export const CompetionPricing = () => {
   return (
-    <section className="relative py-16 md:py-24 bg-white dark:bg-[#0c0e12] overflow-hidden">
-      {/* Background glow for SaaS aesthetic */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-blue-600/5 blur-[120px] pointer-events-none rounded-full" />
-
-      <div className="max-w-[85rem] px-4 sm:px-6 lg:px-8 mx-auto relative z-10">
-        {/* Section Heading */}
-        <div className="max-w-3xl mx-auto text-center mb-14">
-          <Badge
-            variant="outline"
-            className="mb-3 px-3 py-1 text-xs font-semibold tracking-wider uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
-          >
+    <section className="relative border-b border-black/[0.06] bg-white py-16 md:py-24 dark:border-white/[0.06] dark:bg-[#0d0d11]">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-[#f4f1f2] px-3 py-1 text-[11px] font-medium text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#a2a0a6]">
             Market Comparison
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
+          </span>
+          <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#0f0f10] sm:text-4xl dark:text-white">
             Why teams choose Airsend over legacy providers
           </h2>
-          <p className="mt-3 text-base text-neutral-600 dark:text-neutral-400">
+          <p className="mt-3 text-[15px] font-normal text-[#5f5d60] dark:text-[#a2a0a6]">
             Stop paying per-seat tax across 5 different subscriptions. Get mail delivery, Slack-style workspace, Google Meet-grade calls, tasks, files, and upcoming workflows in one unified hub.
           </p>
         </div>
 
-        {/* Matrix comparison cards grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {COMPARISON_DATA.map((item, idx) => (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {COMPARISON_DATA.map((item) => (
             <div
-              key={idx}
-              className={`relative rounded-2xl p-6 transition-all duration-300 flex flex-col justify-between ${
+              key={item.name}
+              className={cn(
+                "relative flex flex-col justify-between rounded-3xl border p-6 transition-all",
                 item.highlight
-                  ? "bg-gradient-to-b from-blue-600/10 via-[#11141c] to-[#0e1015] border-2 border-blue-500/40 shadow-2xl shadow-blue-500/10 ring-1 ring-blue-500/20"
-                  : "bg-white/80 dark:bg-[#111317]/80 backdrop-blur-md border border-neutral-200 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-sm"
-              }`}
+                  ? "ld-shadow-elevated border-black/[0.15] bg-[#0f0f10] text-[#f5f4f6] dark:border-white/[0.2] dark:bg-[#161620]"
+                  : "border-black/[0.08] bg-[#fafafa] text-[#0f0f10] hover:border-black/[0.16] dark:border-white/[0.09] dark:bg-[#111117] dark:text-[#f5f4f6] dark:hover:border-white/[0.16]"
+              )}
             >
               {item.highlight && (
                 <div className="absolute -top-3 left-6">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider bg-blue-600 text-white px-3 py-1 rounded-full shadow-md">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#0f0f10] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-white dark:bg-[#f5f4f6] dark:text-[#0a0a0c]">
                     <Sparkles className="size-3" /> {item.badge}
                   </span>
                 </div>
               )}
 
               <div>
-                {/* Header */}
-                <div className="flex items-start justify-between gap-2 mb-4">
+                <div className="mb-4 flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-lg font-bold text-neutral-900 dark:text-white flex items-center gap-2">
+                    <h3
+                      className={cn(
+                        "text-lg font-semibold tracking-[-0.02em]",
+                        item.highlight ? "text-white" : "text-[#0f0f10] dark:text-white"
+                      )}
+                    >
                       {item.name}
                     </h3>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p
+                      className={cn(
+                        "text-xs font-normal",
+                        item.highlight ? "text-[#9c9aa2]" : "text-[#827e85]"
+                      )}
+                    >
                       Tier: {item.plan_name}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <div className={`text-base font-bold ${item.highlight ? "text-blue-500 dark:text-blue-400" : "text-neutral-900 dark:text-white"}`}>
-                      {item.monthlyCost}
-                    </div>
+                  <div
+                    className={cn(
+                      "text-right text-sm font-semibold",
+                      item.highlight ? "text-emerald-400" : "text-[#0f0f10] dark:text-white"
+                    )}
+                  >
+                    {item.monthlyCost}
                   </div>
                 </div>
 
-                {/* Features breakdown */}
-                <div className="space-y-3 pt-3 border-t border-neutral-100 dark:border-white/5 text-xs">
-                  <div className="flex justify-between items-center">
-                    <span className="text-neutral-500 dark:text-neutral-400">Custom Domains</span>
-                    <span className="font-medium text-neutral-900 dark:text-neutral-200">{item.domains}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-neutral-500 dark:text-neutral-400">Mailboxes</span>
-                    <span className="font-medium text-neutral-900 dark:text-neutral-200">{item.mailboxes}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-neutral-500 dark:text-neutral-400">Daily Email Volume</span>
-                    <span className="font-medium text-neutral-900 dark:text-neutral-200">{item.perDayEmail}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-neutral-500 dark:text-neutral-400">Storage Included</span>
-                    <span className="font-medium text-neutral-900 dark:text-neutral-200">{item.storage}</span>
-                  </div>
-                  <div className="flex justify-between items-start gap-2 pt-2 border-t border-neutral-100 dark:border-white/5">
-                    <span className="text-neutral-500 dark:text-neutral-400">Team Collab Suite</span>
-                    <span className={`text-right font-medium ${item.highlight ? "text-emerald-500 dark:text-emerald-400" : "text-neutral-700 dark:text-neutral-300"}`}>
+                <div
+                  className={cn(
+                    "space-y-3 border-t pt-4 text-xs",
+                    item.highlight
+                      ? "border-white/10"
+                      : "border-black/[0.07] dark:border-white/[0.08]"
+                  )}
+                >
+                  {[
+                    ["Custom Domains", item.domains],
+                    ["Mailboxes", item.mailboxes],
+                    ["Daily Email Volume", item.perDayEmail],
+                    ["Storage Included", item.storage],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex items-center justify-between gap-2">
+                      <span className={item.highlight ? "text-[#9c9aa2]" : "text-[#5f5d60] dark:text-[#9c9aa2]"}>
+                        {label}
+                      </span>
+                      <span className={cn("font-medium", item.highlight ? "text-white" : "text-[#0f0f10] dark:text-[#e2e0e6]")}>
+                        {value}
+                      </span>
+                    </div>
+                  ))}
+                  <div
+                    className={cn(
+                      "flex items-start justify-between gap-2 border-t pt-2.5",
+                      item.highlight ? "border-white/10" : "border-black/[0.06] dark:border-white/[0.07]"
+                    )}
+                  >
+                    <span className={item.highlight ? "text-[#9c9aa2]" : "text-[#5f5d60] dark:text-[#9c9aa2]"}>
+                      Team Collab Suite
+                    </span>
+                    <span
+                      className={cn(
+                        "text-right font-medium",
+                        item.highlight
+                          ? "text-emerald-400"
+                          : "text-[#3d3a40] dark:text-[#c7c5cc]"
+                      )}
+                    >
                       {item.suiteCollab}
                     </span>
                   </div>
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="text-neutral-500 dark:text-neutral-400">Workflows &amp; Automation</span>
-                    <span className={`text-right font-medium ${item.highlight ? "text-amber-500 dark:text-amber-400" : "text-neutral-500 dark:text-neutral-400"}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className={item.highlight ? "text-[#9c9aa2]" : "text-[#5f5d60] dark:text-[#9c9aa2]"}>
+                      Workflows &amp; Automation
+                    </span>
+                    <span
+                      className={cn(
+                        "text-right font-medium",
+                        item.highlight
+                          ? "text-[#c0b3ff]"
+                          : "text-[#827e85] dark:text-[#9c9aa2]"
+                      )}
+                    >
                       {item.workflows}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Bottom CTA / Status */}
-              <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-white/5">
+              <div
+                className={cn(
+                  "mt-6 border-t pt-4",
+                  item.highlight ? "border-white/10" : "border-black/[0.06] dark:border-white/[0.07]"
+                )}
+              >
                 {item.highlight ? (
-                  <Button asChild className="w-full bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/25">
-                    <Link href="/auth/register">
-                      Get Started with Airsend <ArrowRight className="size-4 ml-1.5" />
-                    </Link>
-                  </Button>
+                  <Link
+                    href="/h-panel"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-white text-[13px] font-medium text-[#0f0f10] transition-colors hover:bg-[#f0eef0]"
+                  >
+                    <span>Get Started with Airsend</span>
+                    <ArrowRight className="size-3.5" />
+                  </Link>
                 ) : (
-                  <div className="text-center text-xs text-neutral-400 dark:text-neutral-500 py-1">
+                  <div className="py-1.5 text-center text-xs font-normal text-[#827e85]">
                     Requires multiple separate add-ons
                   </div>
                 )}

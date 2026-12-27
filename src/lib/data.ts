@@ -180,7 +180,7 @@ export const FOOTER_LINKS = [
       links: [
         { name: "About us", href: "/about" },
         { name: "Terms", href: "/terms" },
-        { name: "Refund Policy", href: "#", badge: "Upcoming" },
+        { name: "Refund Policy", href: "/refund-policy" },
         { name: "Privacy Policy", href: "/privacy-policy" },
         // { name: "Newsroom", href: "#" },
         // { name: "Sitemap", href: "#" },

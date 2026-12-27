@@ -1,170 +1,154 @@
 import React from "react";
-import { Check, X, Sparkles, ArrowRight } from "lucide-react";
+import { Check, Sparkles, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { SUPPORT_EMAIL } from "@/lib/support";
+import { cn } from "@/lib/utils";
+import { PLANS, formatInr, planLimits } from "./plans";
 
-interface PricingPlan {
+interface LargePlan {
   title: string;
   description: string;
   popular: boolean;
-  price: {
-    amount: number;
-    currency: string;
-    billingCycle: string;
-  };
-  features: {
-    name: string;
-    available: boolean;
-  }[];
+  /** INR a month; null: priced on request. */
+  monthly: number | null;
+  features: string[];
   terms: string[];
-  cta: {
-    text: string;
-    primary?: boolean;
-  };
+  cta: { text: string; href: string };
 }
 
-const PAY_AS_YOU_GO: PricingPlan[] = [
+const LARGE_PLANS: LargePlan[] = [
   {
-    title: "Professional On-Demand",
-    description: "Everything a small startup or growing team needs with flexible monthly scaling.",
+    title: PLANS.teams.name,
+    description: PLANS.teams.description,
     popular: true,
-    price: {
-      amount: 149.99,
-      currency: "INR",
-      billingCycle: "monthly",
-    },
-    features: [
-      { name: "Up to 10-50 team members", available: true },
-      { name: "Calendar & Scheduling with RSVP", available: true },
-      { name: "Workspace Team Chat & Voice Lounges", available: true },
-      { name: "Airsend Meet & AI Meeting Bot", available: true },
-      { name: "Tasks Ticket Kanban & Cloud Files", available: true },
-      { name: "Workflows & Automations (Upcoming)", available: true },
-      { name: "Reports & Advanced Deliverability Analytics", available: false },
-      { name: "Dedicated IP Whitelist & Relay Cluster", available: false },
-    ],
-    terms: ["3 days free trial", "No credit card required", "Instant setup"],
-    cta: {
-      text: "Start free trial",
-      primary: true,
-    },
+    monthly: PLANS.teams.monthly,
+    features: [...planLimits(PLANS.teams), ...PLANS.teams.extras],
+    terms: ["No setup fee", "Cancel anytime"],
+    cta: { text: PLANS.teams.cta, href: "/h-panel" },
   },
   {
-    title: "Teams Custom Scale",
-    description: "For growing businesses needing enterprise governance and high-volume limits.",
+    title: "Custom",
+    description: "For volumes or setups that don't fit a standard plan.",
     popular: false,
-    price: {
-      amount: 260.99,
-      currency: "INR",
-      billingCycle: "monthly",
-    },
+    monthly: null,
     features: [
-      { name: "Up to 50-100+ team members", available: true },
-      { name: "Service desk & ticket queue management", available: true },
-      { name: "Custom domain branding & whitelabeling", available: true },
-      { name: "Unlimited AI Meeting Bot hours", available: true },
-      { name: "Dedicated relay & IP warm-up support", available: true },
-      { name: "Priority 24/7 engineering response", available: true },
-      { name: "Workflows & DAG Automation (Upcoming)", available: true },
-      { name: "Comprehensive audit logging & retention", available: true },
+      "Mailboxes and storage sized to your team",
+      "Higher daily sending limits",
+      "Higher API rate limits",
+      "Multi-organization setups",
+      "Your own relay servers",
+      "Support terms agreed with you",
     ],
-    terms: ["1 day free setup trial", "No credit card required", "Custom SLA"],
-    cta: {
-      text: "Scale with Teams",
-      primary: false,
-    },
+    terms: ["Quoted by email"],
+    cta: { text: "Talk to us", href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Airsend custom plan")}` },
   },
 ];
 
 export const PricingCard = () => {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      {PAY_AS_YOU_GO.map((plan, index) => (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {LARGE_PLANS.map((plan) => (
         <div
-          key={index}
-          className={`relative rounded-2xl p-6 md:p-8 flex flex-col justify-between transition-all duration-300 ${
+          key={plan.title}
+          className={cn(
+            "relative flex flex-col justify-between rounded-3xl border p-7 transition-all md:p-8",
             plan.popular
-              ? "bg-gradient-to-b from-blue-600/10 via-[#12151d] to-[#0d0f14] border-2 border-blue-500/40 shadow-2xl shadow-blue-500/10 ring-1 ring-blue-500/20"
-              : "bg-white/80 dark:bg-[#111317]/80 backdrop-blur-md border border-neutral-200 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20 shadow-lg"
-          }`}
+              ? "ld-shadow-elevated border-black/[0.15] bg-[#0f0f10] text-[#f5f4f6] dark:border-white/[0.2] dark:bg-[#161620]"
+              : "border-black/[0.08] bg-[#f4f1f2]/70 text-[#0f0f10] dark:border-white/[0.09] dark:bg-[#121218] dark:text-[#f5f4f6]"
+          )}
         >
           {plan.popular && (
-            <div className="absolute -top-3.5 right-6">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider bg-blue-600 text-white px-3 py-1 rounded-full shadow-md">
-                <Sparkles className="size-3" /> Most Popular
+            <div className="absolute -top-3 right-6">
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#0f0f10] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-white dark:bg-[#f5f4f6] dark:text-[#0a0a0c]">
+                <Sparkles className="size-3" /> For larger teams
               </span>
             </div>
           )}
 
           <div>
-            <div className="mb-4">
-              <h3 className="text-2xl font-bold text-neutral-900 dark:text-white">
-                {plan.title}
-              </h3>
-              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-                {plan.description}
-              </p>
-            </div>
+            <h3
+              className={cn(
+                "text-2xl font-semibold tracking-[-0.03em]",
+                plan.popular ? "text-white" : "text-[#0f0f10] dark:text-white"
+              )}
+            >
+              {plan.title}
+            </h3>
+            <p
+              className={cn(
+                "mt-1.5 text-sm font-normal",
+                plan.popular ? "text-[#b2b0b8]" : "text-[#5f5d60] dark:text-[#9c9aa2]"
+              )}
+            >
+              {plan.description}
+            </p>
 
             <div className="mt-6 flex items-baseline gap-1">
-              <span className="text-5xl font-extrabold tracking-tight text-neutral-900 dark:text-white">
-                ₹{Math.floor(plan.price.amount)}
+              <span
+                className={cn(
+                  "text-5xl font-semibold tracking-[-0.04em]",
+                  plan.popular ? "text-white" : "text-[#0f0f10] dark:text-white"
+                )}
+              >
+                {plan.monthly === null ? "Let's talk" : formatInr(plan.monthly)}
               </span>
-              <span className="text-lg font-semibold text-neutral-600 dark:text-neutral-400">
-                .{(plan.price.amount % 1).toFixed(2).split(".")[1]}
-              </span>
-              <span className="ml-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-                {plan.price.currency} / {plan.price.billingCycle}
+              <span
+                className={cn(
+                  "ml-2 text-xs font-normal",
+                  plan.popular ? "text-[#9c9aa2]" : "text-[#827e85]"
+                )}
+              >
+                {plan.monthly === null ? "Priced for your setup" : "INR / month"}
               </span>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-neutral-100 dark:border-white/5 space-y-3">
-              {plan.features.map((feature, i) => (
-                <div key={i} className="flex items-center gap-3 text-sm">
-                  {feature.available ? (
-                    <span className="shrink-0 size-5 flex justify-center items-center rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                      <Check className="size-3 stroke-[2.5]" />
-                    </span>
-                  ) : (
-                    <span className="shrink-0 size-5 flex justify-center items-center rounded-full text-neutral-400 dark:text-neutral-600">
-                      <X className="size-3.5" />
-                    </span>
-                  )}
-                  <span
-                    className={
-                      feature.available
-                        ? "text-neutral-800 dark:text-neutral-200"
-                        : "text-neutral-400 dark:text-neutral-500 line-through"
-                    }
-                  >
-                    {feature.name}
+            <div
+              className={cn(
+                "mt-7 space-y-3 border-t pt-6",
+                plan.popular ? "border-white/10" : "border-black/[0.07] dark:border-white/[0.08]"
+              )}
+            >
+              {plan.features.map((feature) => (
+                <div key={feature} className="flex items-center gap-3 text-sm font-normal">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 dark:text-emerald-400">
+                    <Check className="size-3 stroke-[2.5]" />
+                  </span>
+                  <span className={plan.popular ? "text-[#e5e3ea]" : "text-[#2c2a2f] dark:text-[#d8d6dd]"}>
+                    {feature}
                   </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-neutral-100 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-xs text-neutral-500 dark:text-neutral-400 flex flex-wrap gap-x-3 gap-y-1">
+          <div
+            className={cn(
+              "mt-8 flex flex-col items-center justify-between gap-4 border-t pt-6 sm:flex-row",
+              plan.popular ? "border-white/10" : "border-black/[0.07] dark:border-white/[0.08]"
+            )}
+          >
+            <div
+              className={cn(
+                "flex flex-wrap gap-x-3 gap-y-1 text-xs font-normal",
+                plan.popular ? "text-[#9c9aa2]" : "text-[#5f5d60] dark:text-[#9c9aa2]"
+              )}
+            >
               {plan.terms.map((term, idx) => (
-                <span key={idx} className="flex items-center gap-1">
-                  &bull; {term}
-                </span>
+                <span key={idx}>&bull; {term}</span>
               ))}
             </div>
-            <Button
-              asChild
-              className={`w-full sm:w-auto px-6 ${
-                plan.cta.primary
-                  ? "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/25"
-                  : "bg-neutral-800 hover:bg-neutral-700 text-white dark:bg-white/10 dark:hover:bg-white/20"
-              }`}
+            <Link
+              href={plan.cta.href}
+              className={cn(
+                "inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full px-6 text-[13px] font-medium transition-colors sm:w-auto",
+                plan.popular
+                  ? "bg-white text-[#0f0f10] hover:bg-[#f0eef0]"
+                  : "bg-[#0f0f10] text-white hover:bg-[#26262a] dark:bg-[#f5f4f6] dark:text-[#0a0a0c] dark:hover:bg-white"
+              )}
             >
-              <Link href="/auth/register">
-                {plan.cta.text} <ArrowRight className="size-4 ml-1.5" />
-              </Link>
-            </Button>
+              <span>{plan.cta.text}</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
           </div>
         </div>
       ))}

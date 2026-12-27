@@ -1,14 +1,15 @@
-import Image from 'next/image'
-import React from 'react'
+import Image from "next/image";
+import React from "react";
+import { AirsendLogo } from "@/components/shared/airsend-logo";
 
 export const LogoImage = ({ w = 256 }: { w?: number }) => {
+  const size = w <= 140 ? "sm" : w >= 360 ? "lg" : "md";
   return (
-    <div>
-      <Image className="logo hidden dark:block" src="/navbar-logo.png" alt="logo" width={w} height={w} style={{ width: "auto", height: "auto" }} />
-      <Image className="logo dark:hidden" src="/navbar-logo-light.png" alt="logo" width={w} height={w} style={{ width: "auto", height: "auto" }} />
+    <div className="group/logo inline-flex items-center">
+      <AirsendLogo size={size} />
     </div>
-  )
-}
+  );
+};
 
 export const FavIcon = ({ w = 32 }: { w?: number }) => {
   return (
@@ -19,5 +20,5 @@ export const FavIcon = ({ w = 32 }: { w?: number }) => {
       width={w}
       height={w}
     />
-  )
-}
+  );
+};

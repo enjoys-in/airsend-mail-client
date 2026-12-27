@@ -1,14 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDown,
   Mail,
   Terminal,
-  Send,
-  ShieldCheck,
-  Users,
   Calendar,
   BookOpen,
   Sparkles,
@@ -19,6 +17,7 @@ import {
   MessagesSquare,
   Video,
   Bot,
+  LayoutGrid,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -29,65 +28,19 @@ export interface ProductItem {
   description: string;
   route: string;
   icon: React.ComponentType<{ className?: string }>;
-  iconBg: string;
-  iconColor: string;
+  group: "Mail & API" | "Collaboration" | "Productivity";
 }
 
 export const PRODUCTS: ProductItem[] = [
   {
-    id: "tasks",
-    title: "Task & Ticket Management",
-    tag: "TICKETS",
+    id: "webmail",
+    title: "Webmail Client",
+    tag: "ENCRYPTED",
     description:
-      "Manage tickets, agile Kanban boards, issue workflows, priorities, and custom tags.",
-    route: "/v2/tasks",
-    icon: CheckSquare,
-    iconBg: "bg-emerald-500/10 border-emerald-500/20",
-    iconColor: "text-emerald-400",
-  },
-  {
-    id: "files",
-    title: "Files & Cloud Storage",
-    tag: "STORAGE",
-    description:
-      "Upload and organize files, instant media previews, tagging, secure sharing, and bring-your-own storage.",
-    route: "/v2/files",
-    icon: FolderSync,
-    iconBg: "bg-amber-500/10 border-amber-500/20",
-    iconColor: "text-amber-400",
-  },
-  {
-    id: "workspace",
-    title: "Workspace (Slack + Teams)",
-    tag: "COLLAB",
-    description:
-      "Real-time channels, direct messages, voice lounges, threads, and team presence.",
-    route: "/v2/workspace",
-    icon: MessagesSquare,
-    iconBg: "bg-indigo-500/10 border-indigo-500/20",
-    iconColor: "text-indigo-400",
-  },
-  {
-    id: "meet",
-    title: "Airsend Meet",
-    tag: "GOOGLE MEET",
-    description:
-      "Google Meet-grade HD video calling, screen sharing, lobby room, and dynamic tiles.",
-    route: "/v2/workspace/calls",
-    icon: Video,
-    iconBg: "bg-rose-500/10 border-rose-500/20",
-    iconColor: "text-rose-400",
-  },
-  {
-    id: "meeting-bot",
-    title: "Meeting Bot",
-    tag: "AI ASSISTANT",
-    description:
-      "Autonomous bot to attend meetings, transcribe live audio & record action items.",
-    route: "/v2/workspace/calls",
-    icon: Bot,
-    iconBg: "bg-purple-500/10 border-purple-500/20",
-    iconColor: "text-purple-400",
+      "End-to-end encrypted inbox, sieve filters, smart categorization & custom aliases.",
+    route: "/v2/u/mail",
+    icon: Mail,
+    group: "Mail & API",
   },
   {
     id: "calendar",
@@ -97,19 +50,7 @@ export const PRODUCTS: ProductItem[] = [
       "CalDAV-synced schedules, event invites, inbox RSVPs, timezone coordination, and AI assistant connectors.",
     route: "/v2/calender",
     icon: Calendar,
-    iconBg: "bg-pink-500/10 border-pink-500/20",
-    iconColor: "text-pink-400",
-  },
-  {
-    id: "webmail",
-    title: "Webmail Client",
-    tag: "ENCRYPTED",
-    description:
-      "End-to-end encrypted inbox, sieve filters, smart categorization & custom aliases.",
-    route: "/v2/u/mail",
-    icon: Mail,
-    iconBg: "bg-blue-500/10 border-blue-500/20",
-    iconColor: "text-blue-400",
+    group: "Mail & API",
   },
   {
     id: "api",
@@ -119,9 +60,71 @@ export const PRODUCTS: ProductItem[] = [
       "High-deliverability REST API, webhooks, and custom SMTP relay for transactional emails.",
     route: "/docs/getting-started",
     icon: Terminal,
-    iconBg: "bg-cyan-500/10 border-cyan-500/20",
-    iconColor: "text-cyan-400",
+    group: "Mail & API",
   },
+  {
+    id: "workspace",
+    title: "Workspace (Slack + Teams)",
+    tag: "COLLAB",
+    description:
+      "Real-time channels, direct messages, voice lounges, threads, and team presence.",
+    route: "/v2/workspace",
+    icon: MessagesSquare,
+    group: "Collaboration",
+  },
+  {
+    id: "meet",
+    title: "Airsend Meet",
+    tag: "GOOGLE MEET",
+    description:
+      "Google Meet-grade HD video calling, screen sharing, lobby room, and dynamic tiles.",
+    route: "/v2/workspace/calls",
+    icon: Video,
+    group: "Collaboration",
+  },
+  {
+    id: "meeting-bot",
+    title: "Meeting Bot",
+    tag: "AI ASSISTANT",
+    description:
+      "Autonomous bot to attend meetings, transcribe live audio & record action items.",
+    route: "/v2/workspace/calls",
+    icon: Bot,
+    group: "Collaboration",
+  },
+  {
+    id: "tasks",
+    title: "Task & Ticket Management",
+    tag: "TICKETS",
+    description:
+      "Manage tickets, agile Kanban boards, issue workflows, priorities, and custom tags.",
+    route: "/v2/tasks",
+    icon: CheckSquare,
+    group: "Productivity",
+  },
+  {
+    id: "files",
+    title: "Files & Cloud Storage",
+    tag: "STORAGE",
+    description:
+      "Upload and organize files, instant media previews, tagging, secure sharing, and bring-your-own storage.",
+    route: "/v2/files",
+    icon: FolderSync,
+    group: "Productivity",
+  },
+];
+
+const GROUP_ORDER: ProductItem["group"][] = [
+  "Mail & API",
+  "Collaboration",
+  "Productivity",
+];
+
+const PLATFORM_LINKS = [
+  { label: "Docs & API", href: "/docs", icon: BookOpen, desc: "Guides & references" },
+  { label: "Changelog", href: "/change-logs", icon: Sparkles, desc: "Latest releases" },
+  { label: "Security", href: "/how-we-handle-mails", icon: Shield, desc: "Architecture & PGP" },
+  { label: "All Features", href: "/features", icon: LayoutGrid, desc: "Full suite overview" },
 ];
 
 interface ProductsMegaMenuProps {
@@ -137,93 +140,174 @@ export const ProductsMegaMenu = ({
   onMouseEnter,
   onMouseLeave,
 }: ProductsMegaMenuProps) => {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, y: 8, scale: 0.98 }}
+          initial={{ opacity: 0, y: -6, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 6, scale: 0.98 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
+          exit={{ opacity: 0, y: -4, scale: 0.99 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           onMouseEnter={onMouseEnter}
-          onMouseLeave={onMouseLeave}
-          className="hidden md:block absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50 w-[800px] max-w-[95vw]"
+          onMouseLeave={() => {
+            setHoveredId(null);
+            onMouseLeave?.();
+          }}
+          className="hidden md:block absolute left-4 right-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 top-full z-50 pt-2"
         >
-          {/* Card Container with solid opaque background */}
-          <div
-            style={{ backgroundColor: "#1a1d26" }}
-            className="rounded-2xl border border-white/10 bg-[#1a1d26] p-5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95)] text-white"
-          >
-            {/* 2-Column Grid */}
-            <div className="grid grid-cols-2 gap-2.5">
-              {PRODUCTS.map((product) => (
-                <Link
-                  key={product.id}
-                  href={product.route}
-                  onClick={onClose}
-                  className="group/item flex items-start gap-3.5 p-3 rounded-xl transition-all duration-150 hover:bg-white/[0.06] hover:scale-[1.01]"
-                >
+          {/* Vercel-style clean architectural panel spanning the exact nav inner width */}
+          <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.04),0_20px_50px_-14px_rgba(15,15,16,0.16)] dark:border-white/[0.1] dark:bg-[#0d0d11] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)_inset,0_24px_60px_-14px_rgba(0,0,0,0.88)]">
+            <div className="grid grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_215px]">
+              {/* 3 Calm Product Columns */}
+              {GROUP_ORDER.map((groupName, colIdx) => {
+                const items = PRODUCTS.filter((p) => p.group === groupName);
+                return (
                   <div
+                    key={groupName}
                     className={cn(
-                      "p-2.5 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover/item:scale-110",
-                      product.iconBg
+                      "p-4",
+                      colIdx > 0 && "lg:border-l lg:border-black/[0.05] lg:dark:border-white/[0.06]",
+                      colIdx === 1 && "border-l border-black/[0.05] dark:border-white/[0.06]",
+                      colIdx === 2 && "border-t border-black/[0.05] lg:border-t-0 dark:border-white/[0.06]"
                     )}
                   >
-                    <product.icon className={cn("w-5 h-5", product.iconColor)} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-white group-hover/item:text-blue-400 transition-colors">
-                        {product.title}
-                      </span>
-                      {product.tag && (
-                        <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/10">
-                          {product.tag}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-neutral-400 line-clamp-2 mt-1 leading-relaxed">
-                      {product.description}
+                    <p className="mb-2.5 px-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#827e85] dark:text-[#78757f]">
+                      {groupName}
                     </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
 
-            {/* Platform Quick Links Footer */}
-            <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between gap-4 text-xs text-neutral-400">
-              <div className="flex items-center gap-2 font-medium text-neutral-300">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                <span>Airsend Platform</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <Link
-                  href="/docs"
-                  onClick={onClose}
-                  className="flex items-center gap-1.5 hover:text-white transition-colors"
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Docs & API</span>
-                  <ArrowUpRight className="w-3 h-3 text-neutral-500" />
-                </Link>
-                <Link
-                  href="/change-logs"
-                  onClick={onClose}
-                  className="flex items-center gap-1.5 hover:text-white transition-colors"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Changelog</span>
-                  <ArrowUpRight className="w-3 h-3 text-neutral-500" />
-                </Link>
-                <Link
-                  href="/how-we-handle-mails"
-                  onClick={onClose}
-                  className="flex items-center gap-1.5 hover:text-white transition-colors"
-                >
-                  <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Security</span>
-                  <ArrowUpRight className="w-3 h-3 text-neutral-500" />
-                </Link>
+                    <div className="space-y-0.5">
+                      {items.map((product) => {
+                        const isHovered = hoveredId === product.id;
+                        return (
+                          <Link
+                            key={product.id}
+                            href={product.route}
+                            onClick={onClose}
+                            onMouseEnter={() => setHoveredId(product.id)}
+                            className="relative flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition-colors"
+                          >
+                            {/* Gliding Vercel-smooth hover backdrop */}
+                            {isHovered && (
+                              <motion.span
+                                layoutId="mega-menu-hover-pill"
+                                transition={{
+                                  type: "spring",
+                                  stiffness: 480,
+                                  damping: 36,
+                                  mass: 0.6,
+                                }}
+                                className="absolute inset-0 -z-0 rounded-xl bg-[#f4f3f5] dark:bg-white/[0.055]"
+                              />
+                            )}
+
+                            <span
+                              className={cn(
+                                "relative z-10 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150",
+                                isHovered
+                                  ? "border-black/[0.14] bg-white text-[#0f0f10] shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-white/[0.18] dark:bg-[#191922] dark:text-white"
+                                  : "border-black/[0.07] bg-[#fafafa] text-[#5f5d60] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-[#9c9aa2]"
+                              )}
+                            >
+                              <product.icon className="h-4 w-4" />
+                            </span>
+
+                            <div className="relative z-10 min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={cn(
+                                    "truncate text-[13px] font-medium transition-colors",
+                                    isHovered
+                                      ? "text-[#0f0f10] dark:text-white"
+                                      : "text-[#1f1e22] dark:text-[#e5e3ea]"
+                                  )}
+                                >
+                                  {product.title}
+                                </span>
+                                <ArrowUpRight
+                                  className={cn(
+                                    "h-3.5 w-3.5 shrink-0 text-[#5f5d60] transition-all duration-150 dark:text-[#a2a0a6]",
+                                    isHovered
+                                      ? "translate-x-0 translate-y-0 opacity-100"
+                                      : "-translate-x-0.5 translate-y-0.5 opacity-0"
+                                  )}
+                                />
+                              </div>
+                              <p className="mt-0.5 line-clamp-2 text-[12px] font-normal leading-[1.45] text-[#727078] dark:text-[#8d8a93]">
+                                {product.description}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Subtle Right Rail: Platform Links */}
+              <div className="flex flex-col justify-between border-l border-t border-black/[0.06] bg-[#fafafa] p-4 lg:border-t-0 dark:border-white/[0.07] dark:bg-[#111117]">
+                <div>
+                  <p className="mb-2.5 px-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#827e85] dark:text-[#78757f]">
+                    Platform
+                  </p>
+                  <div className="space-y-0.5">
+                    {PLATFORM_LINKS.map((item) => {
+                      const isHovered = hoveredId === `plat-${item.label}`;
+                      return (
+                        <Link
+                          key={item.label}
+                          href={item.href}
+                          onClick={onClose}
+                          onMouseEnter={() => setHoveredId(`plat-${item.label}`)}
+                          className="relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors"
+                        >
+                          {isHovered && (
+                            <motion.span
+                              layoutId="mega-menu-hover-pill"
+                              transition={{
+                                type: "spring",
+                                stiffness: 480,
+                                damping: 36,
+                                mass: 0.6,
+                              }}
+                              className="absolute inset-0 -z-0 rounded-lg bg-black/[0.045] dark:bg-white/[0.06]"
+                            />
+                          )}
+                          <item.icon
+                            className={cn(
+                              "relative z-10 h-3.5 w-3.5 shrink-0 transition-colors",
+                              isHovered
+                                ? "text-[#0f0f10] dark:text-white"
+                                : "text-[#727078] dark:text-[#8d8a93]"
+                            )}
+                          />
+                          <div className="relative z-10 min-w-0 flex-1">
+                            <div
+                              className={cn(
+                                "text-[13px] font-medium leading-tight",
+                                isHovered
+                                  ? "text-[#0f0f10] dark:text-white"
+                                  : "text-[#2c2a2f] dark:text-[#d8d6dd]"
+                              )}
+                            >
+                              {item.label}
+                            </div>
+                            <div className="text-[11px] font-normal text-[#827e85] dark:text-[#7c7983]">
+                              {item.desc}
+                            </div>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center gap-2 border-t border-black/[0.06] px-2.5 pt-3 text-[11px] font-medium text-[#5f5d60] dark:border-white/[0.07] dark:text-[#9c9aa2]">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span>Airsend Platform</span>
+                </div>
               </div>
             </div>
           </div>
@@ -245,61 +329,55 @@ export const MobileProductsAccordion = ({
   onItemClick,
 }: MobileProductsAccordionProps) => {
   return (
-    <div className="rounded-xl overflow-hidden bg-white/5 border border-white/10">
+    <div className="overflow-hidden rounded-xl border border-black/[0.07] bg-[#f4f1f2]/60 dark:border-white/[0.08] dark:bg-white/[0.03]">
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm font-medium text-white hover:bg-white/5 transition-colors"
+        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-medium text-[#0f0f10] transition-colors hover:bg-black/[0.03] dark:text-white dark:hover:bg-white/[0.04]"
       >
-        <span className="flex items-center gap-2">
-          <span>Products</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
-            8 Apps
-          </span>
-        </span>
+        <span>Products</span>
         <ChevronDown
           className={cn(
-            "w-4 h-4 text-neutral-400 transition-transform duration-200",
-            isOpen && "rotate-180 text-white"
+            "h-4 w-4 text-[#5f5d60] transition-transform duration-200 dark:text-[#a2a0a6]",
+            isOpen && "rotate-180"
           )}
         />
       </button>
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-white/5 px-2 py-2 space-y-1"
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden border-t border-black/[0.06] dark:border-white/[0.07]"
           >
-            {PRODUCTS.map((product) => (
-              <Link
-                key={product.id}
-                href={product.route}
-                onClick={onItemClick}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs text-neutral-300 hover:text-white transition-colors"
-              >
-                <div
-                  className={cn(
-                    "p-1.5 rounded-md border shrink-0",
-                    product.iconBg
-                  )}
-                >
-                  <product.icon
-                    className={cn("w-3.5 h-3.5", product.iconColor)}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-white truncate">
-                    {product.title}
+            <div className="space-y-3 p-2.5">
+              {GROUP_ORDER.map((groupName) => (
+                <div key={groupName}>
+                  <p className="mb-1 px-2 text-[10px] font-medium uppercase tracking-[0.06em] text-[#827e85]">
+                    {groupName}
+                  </p>
+                  <div className="space-y-0.5">
+                    {PRODUCTS.filter((p) => p.group === groupName).map((product) => (
+                      <Link
+                        key={product.id}
+                        href={product.route}
+                        onClick={onItemClick}
+                        className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-xs transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+                      >
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/[0.07] bg-white text-[#5f5d60] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-[#a2a0a6]">
+                          <product.icon className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="truncate font-medium text-[#0f0f10] dark:text-white">
+                          {product.title}
+                        </span>
+                      </Link>
+                    ))}
                   </div>
-                  <div className="text-[10px] text-neutral-400 truncate">
-                    {product.tag}
-                  </div>
                 </div>
-              </Link>
-            ))}
+              ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,0 +1,172 @@
+/* Scoped Upstream × Cadence design tokens & typography hygiene for the landing page.
+ * Overrides legacy global rules in globals.css (`body { font-weight: 600 }`, `h1 { color: #333 }`)
+ * without affecting h-panel, webmail, docs, or other routes.
+ */
+
+/* Ensure `position: sticky` works reliably across landing, docs sidebars, TOC rails,
+ * and FAQ headers — global `overflow-x: hidden` on html/body turns them into scroll
+ * containers that break sticky pinning in Chromium/Brave. Scoped to `.landing-shell` pages only.
+ */
+html:has(.landing-shell),
+html:has(.landing-shell) body {
+  overflow-x: clip;
+}
+
+.landing-shell {
+  --ld-bg: #fafafa;
+  --ld-bg-alt: #f4f1f2;
+  --ld-surface: #ffffff;
+  --ld-surface-muted: #f2f1f3;
+  --ld-ink: #0f0f10;
+  --ld-ink-secondary: #5f5d60;
+  --ld-ink-muted: #827e85;
+  --ld-border: rgba(15, 15, 16, 0.085);
+  --ld-border-strong: rgba(15, 15, 16, 0.16);
+  --ld-grid: rgba(15, 15, 16, 0.045);
+  --ld-cta-bg: #0f0f10;
+  --ld-cta-ink: #fafafa;
+  --ld-contrast-bg: #0f0f10;
+  --ld-contrast-ink: #f5f4f6;
+  --ld-contrast-muted: #a09ea2;
+  --ld-contrast-border: rgba(255, 255, 255, 0.1);
+  --ld-accent-coral: #e84c45;
+  --ld-accent-violet: #6d55c7;
+  --ld-accent-emerald: #1f7a4c;
+
+  background-color: var(--ld-bg);
+  color: var(--ld-ink);
+  color-scheme: light;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+}
+
+.dark .landing-shell {
+  color-scheme: dark;
+  --ld-bg: #0a0a0c;
+  --ld-bg-alt: #0f0f13;
+  --ld-surface: #131318;
+  --ld-surface-muted: #191920;
+  --ld-ink: #f5f4f6;
+  --ld-ink-secondary: #a2a0a6;
+  --ld-ink-muted: #727078;
+  --ld-border: rgba(255, 255, 255, 0.085);
+  --ld-border-strong: rgba(255, 255, 255, 0.17);
+  --ld-grid: rgba(255, 255, 255, 0.04);
+  --ld-cta-bg: #f5f4f6;
+  --ld-cta-ink: #0a0a0c;
+  --ld-contrast-bg: #15151c;
+  --ld-contrast-ink: #f5f4f6;
+  --ld-contrast-muted: #9e9ca4;
+  --ld-contrast-border: rgba(255, 255, 255, 0.12);
+  --ld-accent-coral: #f0645e;
+  --ld-accent-violet: #9580ff;
+  --ld-accent-emerald: #34d399;
+}
+
+:where(.landing-shell) h1,
+:where(.landing-shell) h2,
+:where(.landing-shell) h3,
+:where(.landing-shell) h4 {
+  color: inherit;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+:where(.landing-shell) p,
+:where(.landing-shell) li,
+:where(.landing-shell) span,
+:where(.landing-shell) a,
+:where(.landing-shell) button {
+  font-weight: inherit;
+}
+
+/* Subtle architectural graph-paper grid inspired by Upstream */
+.landing-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--ld-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ld-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.landing-grid-mask-hero {
+  -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 24%, #000 32%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 72% at 50% 24%, #000 32%, transparent 100%);
+}
+
+.landing-grid-mask-soft {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+/* Upstream pastel mosaic band (light & dark tuned palettes) */
+.mosaic-tile {
+  border-radius: 6px;
+  background-color: var(--tile-light);
+  opacity: var(--tile-opacity, 0.55);
+  transition: opacity 0.4s ease;
+}
+
+.dark .mosaic-tile {
+  background-color: var(--tile-dark);
+  opacity: var(--tile-dark-opacity, 0.42);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ld-blink-cursor {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .ld-cursor {
+    animation: ld-blink-cursor 1.05s step-end infinite;
+  }
+}
+
+.ld-hairline-card {
+  background-color: var(--ld-surface);
+  border: 1px solid var(--ld-border);
+}
+
+.ld-surface-alt {
+  background-color: var(--ld-bg-alt);
+}
+
+.ld-shadow-elevated {
+  box-shadow:
+    0 1px 2px rgba(15, 15, 16, 0.04),
+    0 12px 32px -12px rgba(15, 15, 16, 0.08),
+    0 32px 64px -24px rgba(15, 15, 16, 0.06);
+}
+
+.dark .ld-shadow-elevated {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 18px 44px -18px rgba(0, 0, 0, 0.72),
+    0 42px 84px -28px rgba(0, 0, 0, 0.6);
+}
+
+/* Clean thin scrollbars inside mockups, code panels, and changelog tables */
+.landing-shell *::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.landing-shell *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.landing-shell *::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 15, 16, 0.16);
+  border-radius: 9999px;
+}
+
+.landing-shell *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(15, 15, 16, 0.28);
+}
+
+.dark .landing-shell *::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.dark .landing-shell *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+}

@@ -1,123 +1,86 @@
-"use client"
+"use client";
 
-import { motion, AnimatePresence } from "framer-motion"
-import { ChevronDown, Check } from 'lucide-react'
-import Link from "next/link"
-import { useState } from "react"
-
-import { faqs } from "./faq-data"
+import { motion, AnimatePresence } from "framer-motion";
+import { Plus, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { faqs } from "./faq-data";
+import { cn } from "@/lib/utils";
 
 export default function FAQ() {
-  const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
   return (
-    <div className="bg-gradient-to-b dark:from-[#1d1e24fe] dark:to-[#09090a]  bg-neutral-100 relative overflow-hidden">
-
-      <svg
-        className="absolute bottom-0 left-0 right-0 w-full h-48 md:h-64 lg:h-96"
-        viewBox="0 0 1440 320"
-        preserveAspectRatio="none"
-      >
-        <path
-          className="fill-neutral-200 dark:fill-zinc-900"
-
-          d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,224C672,213,768,171,864,149.3C960,128,1056,128,1152,149.3C1248,171,1344,213,1392,234.7L1440,256L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-        ></path>
-      </svg>
-
-      <div className="relative z-10 w-full max-w-4xl mx-auto px-4 py-12 md:py-24">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-4 flex items-center gap-2"
-        >
-          <div className="h-8 w-8 rounded-full bg-blue-500/10 flex items-center justify-center">
-            <Check className="h-4 w-4 text-blue-400" />
-          </div>
-          <span className="text-blue-400 font-semibold">FAQ</span>
-        </motion.div>
-
-        <motion.h2
-          className="text-4xl md:text-5xl lg:text-6xl font-bold dark:text-neutral-200 text-neutral-600 mb-12"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          Frequently Asked Questions
-        </motion.h2>
-
-        <motion.div
-          className="space-y-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-        >
-          {faqs.map((faq, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
-              className="group"
-            >
-              <motion.div
-                className={`
-                  border border-blue-900/30 rounded-none overflow-hidden backdrop-blur-sm
-                  ${expandedIndex === index ? 'bg-neutral-900/20' : 'bg-neutral-900/10'}
-                `}
-              >
-                <button
-                  onClick={() => setExpandedIndex(expandedIndex === index ? null : index)}
-                  className="w-full p-6 flex items-center justify-between text-left  dark:text-zinc-300 text-zinc-500 hover:text-blue-300 transition-colors"
+    <section className="relative border-b border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#0d0d11]">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-28 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Upstream Sticky Left Title Column */}
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-24">
+              <span className="inline-flex items-center rounded-full border border-black/[0.09] bg-[#f4f1f2] px-3 py-1 text-[11px] font-medium text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#a2a0a6]">
+                FAQ
+              </span>
+              <h2 className="mt-4 text-4xl font-semibold leading-[1.06] tracking-[-0.04em] text-[#0f0f10] sm:text-5xl dark:text-[#f5f4f6]">
+                Frequently Asked Questions
+              </h2>
+              <div className="mt-6">
+                <Link
+                  href="/faq"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[0.12] bg-white px-5 text-[13px] font-medium text-[#0f0f10] transition-colors hover:border-black/25 hover:bg-[#f4f1f2] dark:border-white/[0.14] dark:bg-[#131318] dark:text-[#f5f4f6] dark:hover:border-white/25 dark:hover:bg-[#1b1b23]"
                 >
-                  <span className="text-lg md:text-xl font-medium ">{faq.question}</span>
-                  <motion.div
-                    animate={{ rotate: expandedIndex === index ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="ml-4"
-                  >
-                    <ChevronDown className="w-5 h-5 text-blue-400" />
-                  </motion.div>
-                </button>
+                  <span>View All</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
 
-                <AnimatePresence>
-                  {expandedIndex === index && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="overflow-hidden"
+          {/* Right Clean Hairline Accordion */}
+          <div className="divide-y divide-black/[0.08] border-y border-black/[0.08] lg:col-span-7 dark:divide-white/[0.08] dark:border-white/[0.08]">
+            {faqs.map((faq, index) => {
+              const isOpen = expandedIndex === index;
+              return (
+                <div key={faq.question}>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedIndex(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:opacity-80"
+                  >
+                    <span className="text-[15px] font-medium leading-snug text-[#0f0f10] sm:text-base dark:text-[#f5f4f6]">
+                      {faq.question}
+                    </span>
+                    <span
+                      className={cn(
+                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-[#fafafa] text-[#0f0f10] transition-transform duration-200 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#f5f4f6]",
+                        isOpen && "rotate-45"
+                      )}
                     >
-                      <div className="px-6 pb-6">
-                        <motion.p
-                          className="dark:text-zinc-300 text-zinc-500 text-base md:text-lg"
-                          initial={{ y: -10, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          transition={{ duration: 0.3 }}
-                        >
+                      <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: "easeOut" }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pb-5 pr-8 text-[14px] font-normal leading-relaxed text-[#5f5d60] dark:text-[#a2a0a6]">
                           {faq.answer}
-                        </motion.p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            </motion.div>
-          ))}
-        </motion.div>
-        <div className="flex justify-center mt-4">
-          <Link className="inline-flex items-center gap-x-2 bg-neutral-200 border border-gray-200 text-sm text-gray-800 p-1 ps-3 rounded-full transition hover:border-gray-300 focus:outline-hidden focus:border-gray-300 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-200 dark:hover:border-neutral-600 dark:focus:border-neutral-600" href="/faq">
-            View All
-            <span className="py-1.5 px-2.5 inline-flex justify-center items-center gap-x-2 rounded-full bg-gray-200 font-semibold text-sm text-gray-600 dark:bg-neutral-700 dark:text-neutral-400">
-              <svg className="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
-            </span>
-          </Link>
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
-
-    </div>
-  )
+    </section>
+  );
 }
-

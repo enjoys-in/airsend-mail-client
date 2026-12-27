@@ -87,7 +87,7 @@ export function PageNav({ sections }: { sections: Section[] }) {
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-16 z-20 -mx-4 border-b border-neutral-200/70 dark:border-white/10 bg-neutral-50/85 dark:bg-[#18181B]/85 px-4 backdrop-blur-md md:-mx-8 md:px-8 xl:hidden"
+      className="sticky top-12 z-20 -mx-4 border-b border-black/[0.07] bg-[#fafafa]/85 px-4 backdrop-blur-md md:-mx-8 md:px-8 xl:hidden dark:border-white/[0.08] dark:bg-[#0a0a0c]/85"
     >
       <div ref={barRef} className="flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sections.map((s) => (

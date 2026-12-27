@@ -8,7 +8,7 @@ export const SiteConfig = {
     url: "https://airsend.in",
     // Kept under 160 characters: that is where Google cuts the snippet. Mirrors the landing page hero + feature suite.
     description:
-        "Privacy-first email with custom domains, disposable mailboxes and campaigns — plus calendar, tasks, files, team chat and video meetings in one workspace.",
+        "Privacy-first custom-domain email — plus calendar, contacts, tasks, files, Workspace chat and video meetings in one place.",
     tagline: "Secure Email, Calendar & Workspace — All in One",
     /** Brand colour. Used for the browser UI colour and the Discord embed stripe (Discord reads `theme-color`). */
     themeColor: "#5a61ff",

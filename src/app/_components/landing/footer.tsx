@@ -1,53 +1,63 @@
 import Link from "next/link";
-import Image from "next/image";
-import { FOOTER_LINKS, SITE_METADATA } from "@/lib/data";
-import { Badge } from "@/components/ui/badge";
+import { FOOTER_LINKS } from "@/lib/data";
 import { FooterCopyright } from "./footer-copyright";
-import { SideOverlay } from "./side-overlay";
 import { TermsLink } from "./term-link";
+import { PixelMosaic } from "./pixel-mosaic";
+import { AirsendLogo } from "./airsend-logo";
 
 export const Footer = () => {
-
-
     return (
-        <footer>
-            <div className="mt-auto relative w-full py-10 px-4 sm:px-6 lg:px-8 bg-gradient-to-b dark:from-[#18181B] dark:to-[#0b0b0c] bg-[#E5E5E5]">
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 mb-10">
-                    <div className="col-span-full hidden lg:col-span-1 lg:block">
-                        <Image className="hidden dark:block" alt="airsend-logo" src={"/navbar-logo.png"} width={512} height={512} />
-                        <Image alt="airsend-logo" className="dark:hidden block" src={"/navbar-logo-light.png"} width={512} height={512} />
-
-
+        <footer className="relative overflow-hidden border-t border-black/[0.07] bg-[#fafafa] text-[#0f0f10] dark:border-white/[0.07] dark:bg-[#0a0a0c] dark:text-[#f5f4f6]">
+            <div className="relative z-10 mx-auto max-w-[1200px] px-4 pb-8 pt-14 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-6">
+                    <div className="col-span-2 lg:col-span-2">
+                        <Link href="/" aria-label="Airsend home" className="group/logo inline-flex items-center">
+                            <AirsendLogo size="lg" />
+                        </Link>
+                        <div className="mt-4">
+                            <TermsLink />
+                        </div>
                     </div>
-                    {FOOTER_LINKS.map((item, index) => (
-                        <div key={index + item.title}>
-                            <h4 className="text-xs font-semibold text-gray-900 uppercase dark:text-neutral-100">
+
+                    {FOOTER_LINKS.map((item) => (
+                        <div key={item.title}>
+                            <h4 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#827e85] dark:text-[#7a7780]">
                                 {item.title}
                             </h4>
-                            <div className="mt-3 grid space-y-3 text-sm">
+                            <ul className="mt-4 space-y-2.5 text-[13px] font-normal">
                                 {item.links.map((link) => (
-                                    <div key={link.name}>
+                                    <li key={link.name} className="flex items-center gap-2">
                                         <Link
-                                            className="inline-flex gap-x-2 text-gray-600 hover:text-gray-800 focus:outline-hidden focus:text-gray-800 dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus:text-neutral-200"
+                                            className="text-[#5f5d60] transition-colors hover:text-[#0f0f10] dark:text-[#a2a0a6] dark:hover:text-white"
                                             href={link.href}
                                         >
                                             {link.name}
                                         </Link>
                                         {link?.badge && (
-                                            <Badge className="mx-2 inline pl-2 text-blue-600 dark:text-blue-500 cursor-default bg-blue-200 dark:bg-blue-200">
+                                            <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-[#f4f1f2] px-2 py-0.5 text-[10px] font-medium text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#d4d2d8]">
                                                 {link.badge}
-                                            </Badge>
+                                            </span>
                                         )}
-                                    </div>
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
                         </div>
                     ))}
                 </div>
-                <TermsLink />
+
+                <div className="mt-12 border-t border-black/[0.07] pt-6 dark:border-white/[0.07]">
+                    <FooterCopyright />
+                </div>
             </div>
-            <SideOverlay />
-            <FooterCopyright />
+
+            {/* Signature Upstream pastel/twilight pixel-mosaic edge */}
+            <div className="relative h-28 w-full overflow-hidden">
+                <div
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-[#fafafa] to-transparent dark:from-[#0a0a0c]"
+                    aria-hidden="true"
+                />
+                <PixelMosaic variant="footer" className="h-full w-full px-1 pb-1" />
+            </div>
         </footer>
     );
 };

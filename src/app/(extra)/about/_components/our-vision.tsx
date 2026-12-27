@@ -1,65 +1,50 @@
-"use client"
-import React from 'react'
-import { useEffect, useRef } from "react"
-import { motion, useInView, useAnimation } from "framer-motion"
+"use client";
 
-const Section = ({ children }: { children: React.ReactNode }) => {
-    const ref = useRef(null)
-    const isInView = useInView(ref, { once: true })
-    const mainControls = useAnimation()
+import React from "react";
+import { motion } from "framer-motion";
 
-    useEffect(() => {
-        if (isInView) {
-            mainControls.start("visible")
-        }
-    }, [isInView, mainControls])
-
-    return (
-        <motion.section
-            ref={ref}
-            variants={{
-                hidden: { opacity: 0, y: 75 },
-                visible: { opacity: 1, y: 0 },
-            }}
-            initial="hidden"
-            animate={mainControls}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="mb-4"
-        >
-            {children}
-        </motion.section>
-    )
-}
-export const ListCard = ({ heading, subheading, item }: { heading: string, subheading?: string, item?: { title: string, description: string }[] }) => {
-    return (
-
-        <div className="max-w-2xl mx-auto">
-
-            <Section>
-                <h2 className="text-3xl text-gray-800 font-bold lg:text-4xl dark:text-white">
-                    {heading}
-                </h2>
-                {subheading && <p className="mt-3 text-gray-800 dark:text-neutral-400">{subheading}</p>}
-
-            </Section>
-            {item && item.map((item, index) => (
-                <Section key={item.title}>
-                    <div>
-                        <div className="  ">
-                            <div className="flex flex-col">
-                                <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-neutral-200">
-                                    {item.title}
-                                </h3>
-                                <p className="mt-1 text-gray-600 dark:text-neutral-400">
-                                    {item.description}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </Section>
-            ))}
-
+export const ListCard = ({
+  heading,
+  subheading,
+  item,
+}: {
+  heading: string;
+  subheading?: string;
+  item?: { title: string; description: string }[];
+}) => {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+      className="border-b border-black/[0.07] pb-10 last:border-b-0 last:pb-0 dark:border-white/[0.08]"
+    >
+      <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#0f0f10] sm:text-3xl dark:text-white">
+        {heading}
+      </h2>
+      {subheading && (
+        <p className="mt-3 text-[15px] font-normal leading-7 text-[#5f5d60] dark:text-[#a2a0a6]">
+          {subheading}
+        </p>
+      )}
+      {item && item.length > 0 && (
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {item.map((entry) => (
+            <div
+              key={entry.title}
+              className="rounded-2xl border border-black/[0.07] bg-[#fafafa] p-4 dark:border-white/[0.08] dark:bg-[#131319]"
+            >
+              <h3 className="text-sm font-semibold text-[#0f0f10] dark:text-white">
+                {entry.title}
+              </h3>
+              <p className="mt-1 text-xs font-normal leading-relaxed text-[#5f5d60] dark:text-[#a2a0a6]">
+                {entry.description}
+              </p>
+            </div>
+          ))}
         </div>
-
-    )
-}
+      )}
+    </motion.section>
+  );
+};

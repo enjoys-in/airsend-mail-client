@@ -1,95 +1,130 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/meta/MetaTags";
+import { LegalPageShell } from "../_components/legal-page-shell";
 
+export const dynamic = "force-static";
 export const metadata = pageMetadata("terms");
 
 export default function TermsAndConditions() {
-
   return (
-    <>
-      <div className="relative overflow-hidden pt-4 bg-neutral-200 dark:bg-neutral-900">
-        <svg className="absolute -bottom-20 start-1/2 w-[1900px] transform -translate-x-1/2" width="2745" height="488" viewBox="0 0 2745 488" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0.5 330.864C232.505 403.801 853.749 527.683 1482.69 439.719C2111.63 351.756 2585.54 434.588 2743.87 487" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 308.873C232.505 381.81 853.749 505.692 1482.69 417.728C2111.63 329.765 2585.54 412.597 2743.87 465.009" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 286.882C232.505 359.819 853.749 483.701 1482.69 395.738C2111.63 307.774 2585.54 390.606 2743.87 443.018" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 264.891C232.505 337.828 853.749 461.71 1482.69 373.747C2111.63 285.783 2585.54 368.615 2743.87 421.027" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 242.9C232.505 315.837 853.749 439.719 1482.69 351.756C2111.63 263.792 2585.54 346.624 2743.87 399.036" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 220.909C232.505 293.846 853.749 417.728 1482.69 329.765C2111.63 241.801 2585.54 324.633 2743.87 377.045" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 198.918C232.505 271.855 853.749 395.737 1482.69 307.774C2111.63 219.81 2585.54 302.642 2743.87 355.054" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 176.927C232.505 249.864 853.749 373.746 1482.69 285.783C2111.63 197.819 2585.54 280.651 2743.87 333.063" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 154.937C232.505 227.873 853.749 351.756 1482.69 263.792C2111.63 175.828 2585.54 258.661 2743.87 311.072" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 132.946C232.505 205.882 853.749 329.765 1482.69 241.801C2111.63 153.837 2585.54 236.67 2743.87 289.082" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 110.955C232.505 183.891 853.749 307.774 1482.69 219.81C2111.63 131.846 2585.54 214.679 2743.87 267.091" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 88.9639C232.505 161.901 853.749 285.783 1482.69 197.819C2111.63 109.855 2585.54 192.688 2743.87 245.1" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 66.9729C232.505 139.91 853.749 263.792 1482.69 175.828C2111.63 87.8643 2585.54 170.697 2743.87 223.109" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 44.9819C232.505 117.919 853.749 241.801 1482.69 153.837C2111.63 65.8733 2585.54 148.706 2743.87 201.118" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 22.991C232.505 95.9276 853.749 219.81 1482.69 131.846C2111.63 43.8824 2585.54 126.715 2743.87 179.127" className="stroke-neutral-700/50" stroke="currentColor" />
-          <path d="M0.5 1C232.505 73.9367 853.749 197.819 1482.69 109.855C2111.63 21.8914 2585.54 104.724 2743.87 157.136" className="stroke-neutral-700/50" stroke="currentColor" />
-        </svg>
-        <div className="relative z-10">
-          <div className="max-w-5xl mx-auto px-4 xl:px-0 pt-24 lg:pt-32 pb-24">
-            <h1 className="font-semibold dark:text-neutral-100 text-neutral-900 text-5xl md:text-6xl">
-              <span className="text-[#ff0] ">Terms & Conditions:</span> Airsend
-            </h1>
-            <div className="max-w-4xl">
-              <p className="mt-5 text-neutral-600  text-lg">
-                Welcome to Airsend. Please read these terms and conditions carefully before using our services.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <LegalPageShell
+      eyebrow="Legal · Last updated December 27, 2026"
+      title="Terms & Conditions: Airsend"
+      subtitle="Welcome to Airsend. Please read these terms and conditions carefully before using our services."
+    >
+      <section>
+        <h2>1. Acceptance of Terms</h2>
+        <p>
+          By accessing or using Airsend (including the web application, desktop app, APIs, and suite
+          modules), you agree to abide by these Terms and Conditions. If you do not agree, please refrain
+          from using our services.
+        </p>
+      </section>
 
+      <section>
+        <h2>2. Use of Services</h2>
+        <p>
+          Airsend provides custom domain email hosting, IMAP/SMTP access, CalDAV/CardDAV calendar and
+          contacts syncing, and integrated collaboration tools including Tasks, Files (including
+          organization-connected S3, Google Drive, or Telegram storage), Workspace chat, Airsend Meet
+          video calls, Meeting Bot transcription, desktop apps, and optional AI assistant (MCP) connectors.
+          Custom domain email services require DNS verification and adherence to service guidelines.
+        </p>
+      </section>
 
-      <div className=" flex flex-col items-center py-10 px-4 md:px-20 bg-neutral-200 dark:bg-neutral-900 text-gray-900 dark:text-gray-100">
-        <div className="w-full max-w-3xl p-6 ">
+      <section>
+        <h2>3. Account Responsibilities &amp; Security</h2>
+        <p>
+          If you register for an Airsend account, you are responsible for maintaining the confidentiality of
+          your passwords, API keys, app passwords, passkeys, two-factor backup codes, and any activity that
+          occurs under your account. Organization administrators are responsible for managing member roles,
+          shared mailbox permissions, and third-party storage credentials connected to their workspace.
+        </p>
+      </section>
 
-          <div className=" w-full   p-2">
+      <section>
+        <h2>4. Prohibited Activities</h2>
+        <p>
+          - Using Airsend for spam, unsolicited bulk mail, phishing, malware distribution, or illegal activities.
+          <br />- Attempting to bypass security controls, rate limits, or access unauthorized data.
+          <br />- Disrupting the service, spoofing sender identities, or engaging in harmful activities.
+          <br />
+          <strong>Note:</strong> Spamming, bulk mailing, mass mailing, phishing, or any unauthorized email
+          activity is strictly prohibited. Violations may result in account suspension, IP bans, or permanent
+          restrictions.
+        </p>
+      </section>
 
-            <h2 className="text-xl font-semibold mt-6 mb-2">1. Acceptance of Terms</h2>
-            <p>
-              By accessing or using Airsend, you agree to abide by these Terms and Conditions. If you do not agree, please refrain from using our services.
-            </p>
+      <section>
+        <h2>5. AI Connectors &amp; Third-Party Integrations</h2>
+        <p>
+          When you connect Airsend Mail or Calendar to third-party AI assistants (such as Claude or ChatGPT
+          via MCP), external email clients, or your own storage providers, you authorize the permissions you
+          select during sign-in. You may revoke connected apps and personal API keys at any time from
+          Settings. Third-party services are governed by their own terms and privacy policies.
+        </p>
+      </section>
 
-            <h2 className="text-xl font-semibold mt-6 mb-2">2. Use of Services</h2>
-            <p>
-              Airsend offers temporary email services and custom domain mail solutions. Temporary email accounts are automatically deleted after a set period. Custom domain email services require authentication and adherence to service guidelines.
-            </p>
+      <section>
+        <h2>6. Billing, Cancellations &amp; Refunds</h2>
+        <p>
+          Paid subscriptions renew according to your selected billing cycle (monthly, quarterly, or annual)
+          and may be cancelled at any time. Refund eligibility is governed by our{" "}
+          <Link
+            href="/refund-policy"
+            className="font-medium text-[#0f0f10] underline decoration-black/25 underline-offset-4 hover:decoration-[#0f0f10] dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
+          >
+            Refund Policy
+          </Link>
+          .
+        </p>
+      </section>
 
-            <h2 className="text-xl font-semibold mt-6 mb-2">3. Account Responsibilities</h2>
-            <p>
-              If you register for a Airsend account, you are responsible for maintaining the confidentiality of your credentials and for any activity that occurs under your account.
-            </p>
+      <section>
+        <h2>7. Privacy &amp; Data Handling</h2>
+        <p>
+          Airsend respects your privacy. Details on what data we collect, how it is protected, and your
+          rights are set out in our{" "}
+          <Link
+            href="/privacy-policy"
+            className="font-medium text-[#0f0f10] underline decoration-black/25 underline-offset-4 hover:decoration-[#0f0f10] dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </section>
 
-            <h2 className="text-xl font-semibold mt-6 mb-2">4. Prohibited Activities</h2>
-            <p>
-              - Using Airsend for spam, phishing, or illegal activities.
-              <br />- Attempting to bypass security features or access unauthorized data.
-              <br />- Disrupting the service or engaging in harmful activities.
-              <br /><strong>Note:</strong> Spamming, bulk mailing, mass mailing, phishing, or any unauthorized email activity is strictly prohibited. Violations may result in account suspension, IP bans, or permanent restrictions.
-            </p>
+      <section>
+        <h2>8. Termination of Service</h2>
+        <p>
+          We reserve the right to suspend or terminate any account that violates these terms without prior
+          notice.
+        </p>
+      </section>
 
-            <h2 className="text-xl font-semibold mt-6 mb-2">5. Privacy & Data Handling</h2>
-            <p>
-              Airsend respects your privacy. We collect minimal data necessary for service functionality and use cookies for session management. Temporary emails are automatically deleted, and we do not share user data with third parties.
-            </p>
+      <section>
+        <h2>9. Limitation of Liability</h2>
+        <p>
+          Airsend is provided &quot;as is&quot; without any warranties. We are not liable for data loss,
+          service interruptions, or damages arising from the use of our service.
+        </p>
+      </section>
 
-            <h2 className="text-xl font-semibold mt-6 mb-2">6. Termination of Service</h2>
-            <p>
-              We reserve the right to suspend or terminate any account that violates these terms without prior notice.
-            </p>
-
-            <h2 className="text-xl font-semibold mt-6 mb-2">7. Limitation of Liability</h2>
-            <p>
-              Airsend is provided "as is" without any warranties. We are not liable for data loss, service interruptions, or damages arising from the use of our service.
-            </p>
-
-            <h2 className="text-xl font-semibold mt-6 mb-2">8. Changes to Terms</h2>
-            <p>
-              We may update these terms at any time. Continued use of Airsend after changes indicates acceptance of the revised terms.
-            </p>
-          </div>
-        </div>
-      </div>
-    </>
+      <section>
+        <h2>10. Changes to Terms</h2>
+        <p>
+          We may update these terms at any time. Continued use of Airsend after changes indicates acceptance
+          of the revised terms. For questions, contact{" "}
+          <a
+            href="mailto:su@enjoys.in"
+            className="font-medium text-[#0f0f10] underline decoration-black/25 underline-offset-4 hover:decoration-[#0f0f10] dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
+          >
+            su@enjoys.in
+          </a>
+          .
+        </p>
+      </section>
+    </LegalPageShell>
   );
 }

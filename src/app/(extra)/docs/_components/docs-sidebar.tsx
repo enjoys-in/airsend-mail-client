@@ -24,7 +24,6 @@ import {
   Video,
   Bot,
   Workflow,
-  Sparkles,
   HardDrive,
 } from "lucide-react";
 import { useState } from "react";
@@ -237,15 +236,15 @@ export default function DocsSidebar() {
   };
 
   return (
-    <aside className="hidden md:block w-72 shrink-0 border-r border-neutral-200/70 dark:border-white/10 bg-white/80 dark:bg-[#0e1015]/95 backdrop-blur-md overflow-y-auto h-[calc(100vh-4rem)] sticky top-16 custom-scrollbar">
-      <nav className="p-4 space-y-6">
+    <aside className="sticky top-12 hidden h-[calc(100dvh-3rem)] w-72 shrink-0 self-start overflow-y-auto overscroll-contain border-r border-black/[0.07] bg-[#fafafa]/95 backdrop-blur-md custom-scrollbar md:block dark:border-white/[0.08] dark:bg-[#0a0a0c]/95">
+      <nav className="space-y-6 p-4">
         {/* Section 1: Suite Products */}
         <div>
-          <div className="flex items-center justify-between px-2 mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <div className="mb-2 flex items-center justify-between px-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#827e85]">
               Suite Products
             </span>
-            <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-blue-500/30 text-blue-500">
+            <Badge variant="outline" className="border-black/[0.1] px-1.5 py-0 text-[9px] text-[#5f5d60] dark:border-white/[0.12] dark:text-[#a2a0a6]">
               v2.9
             </Badge>
           </div>
@@ -254,7 +253,7 @@ export default function DocsSidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg transition-colors text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5"
+                className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-normal text-[#3d3a40] transition-colors hover:bg-black/[0.04] hover:text-[#0f0f10] dark:text-[#b6b4bc] dark:hover:bg-white/[0.06] dark:hover:text-white"
               >
                 <div className="flex items-center gap-2.5">
                   {item.icon}
@@ -263,10 +262,10 @@ export default function DocsSidebar() {
                 {item.badge && (
                   <span
                     className={cn(
-                      "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border",
+                      "rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider",
                       item.badgeVariant === "amber"
-                        ? "bg-amber-500/10 text-amber-500 border-amber-500/30"
-                        : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                        ? "border-[#6d55c7]/25 bg-[#6d55c7]/10 text-[#6d55c7] dark:border-[#9580ff]/30 dark:text-[#b7a7ff]"
+                        : "border-black/[0.08] bg-[#f4f1f2] text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#d4d2d8]"
                     )}
                   >
                     {item.badge}
@@ -279,7 +278,7 @@ export default function DocsSidebar() {
 
         {/* Section 2: Core Documentation */}
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2 px-2">
+          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#827e85]">
             Documentation &amp; API
           </p>
           <div className="space-y-0.5">
@@ -289,10 +288,10 @@ export default function DocsSidebar() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-2.5 px-2.5 py-1.5 text-xs rounded-lg flex-1 transition-colors",
+                      "flex flex-1 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors",
                       isActive(item.href)
-                        ? "bg-blue-500/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-medium"
-                        : "text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5"
+                        ? "bg-black/[0.06] font-medium text-[#0f0f10] dark:bg-white/[0.09] dark:text-white"
+                        : "font-normal text-[#5f5d60] hover:bg-black/[0.04] hover:text-[#0f0f10] dark:text-[#a2a0a6] dark:hover:bg-white/[0.05] dark:hover:text-white"
                     )}
                   >
                     {item.icon}
@@ -300,25 +299,26 @@ export default function DocsSidebar() {
                   </Link>
                   {item.children && (
                     <button
+                      type="button"
                       onClick={() => toggleExpand(item.href)}
-                      className="p-1 rounded hover:bg-neutral-200/50 dark:hover:bg-white/5"
+                      className="rounded p-1 hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
                       aria-label="Toggle Subsections"
                     >
                       {expanded[item.href] || isActive(item.href) ? (
-                        <ChevronDown className="h-3 w-3 text-neutral-400" />
+                        <ChevronDown className="h-3 w-3 text-[#827e85]" />
                       ) : (
-                        <ChevronRight className="h-3 w-3 text-neutral-400" />
+                        <ChevronRight className="h-3 w-3 text-[#827e85]" />
                       )}
                     </button>
                   )}
                 </div>
                 {item.children && (expanded[item.href] || isActive(item.href)) && (
-                  <div className="ml-5 mt-1 space-y-0.5 border-l border-neutral-200 dark:border-white/10 pl-2">
+                  <div className="ml-5 mt-1 space-y-0.5 border-l border-black/[0.08] pl-2 dark:border-white/[0.1]">
                     {item.children.map((child) => (
                       <Link
                         key={child.href}
                         href={child.href}
-                        className="block px-2 py-1 text-[11px] text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors rounded"
+                        className="block rounded px-2 py-1 text-[11px] font-normal text-[#5f5d60] transition-colors hover:text-[#0f0f10] dark:text-[#9c9aa2] dark:hover:text-white"
                       >
                         {child.title}
                       </Link>

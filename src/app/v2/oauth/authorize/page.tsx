@@ -1,24 +1,28 @@
-"use client"
+"use client";
 
-import React, { Suspense, useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-    AlertCircle,
-    ArrowLeftRight,
-    Bot,
-    CalendarDays,
-    CheckCircle2,
-    Globe,
-    KeyRound,
-    Loader2,
-    Mail,
-    ShieldCheck,
-} from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { LogoImage } from "@/components/logo-image"
-import { McpApi, type McpConsentRequest, errorMessage, isUnauthorized, signInUrl } from "@/lib/api/mcp"
+  AlertCircle,
+  ArrowLeftRight,
+  Bot,
+  CalendarDays,
+  CheckCircle2,
+  Globe,
+  KeyRound,
+  Loader2,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AirsendLogo } from "@/components/shared/airsend-logo";
+import {
+  McpApi,
+  type McpConsentRequest,
+  errorMessage,
+  isUnauthorized,
+  signInUrl,
+} from "@/lib/api/mcp";
 
 /**
  * OAuth consent for MCP clients (Claude, ChatGPT, ...): airsend-api's /oauth/authorize sends the
@@ -26,259 +30,389 @@ import { McpApi, type McpConsentRequest, errorMessage, isUnauthorized, signInUrl
  * answers with the client's redirect URL (with a code, or access_denied).
  */
 export default function Page() {
-    return (
-        <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-slate-50 px-4 py-8 text-slate-900 dark:bg-[#0c0e12] dark:text-neutral-100 md:p-10">
-            {/* Ambient radial glow matching the v2 SaaS aesthetic */}
-            <div className="pointer-events-none fixed inset-0 overflow-hidden">
-                <div className="absolute -top-[18%] left-1/2 h-[520px] w-[780px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#5a61ff]/20 via-indigo-500/10 to-transparent blur-[130px] dark:from-[#5a61ff]/25 dark:via-indigo-600/15" />
-                <div className="absolute -bottom-[15%] right-[10%] h-[420px] w-[420px] rounded-full bg-purple-600/10 blur-[130px]" />
-            </div>
+  return (
+    <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#fafafa] px-4 py-12 text-[#0f0f10] dark:bg-[#09090d] dark:text-[#f5f4f6] sm:px-6 md:py-16">
+      <OAuthBackdrop />
+      <div className="relative z-10 w-full max-w-[540px]">
+        <Suspense fallback={<Spinner />}>
+          <Consent />
+        </Suspense>
+      </div>
+    </div>
+  );
+}
 
-            <div className="relative z-10 w-full max-w-md">
-                <Suspense fallback={<Spinner />}>
-                    <Consent />
-                </Suspense>
-            </div>
-        </div>
-    )
+function OAuthBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div
+        className="absolute inset-0 opacity-60 dark:opacity-50"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(120,120,140,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,120,140,0.08) 1px, transparent 1px)",
+          backgroundSize: "52px 52px",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 78% 72% at 50% 45%, #000 30%, transparent 100%)",
+          maskImage:
+            "radial-gradient(ellipse 78% 72% at 50% 45%, #000 30%, transparent 100%)",
+        }}
+      />
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 h-full w-full"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <radialGradient id="oa-violet" cx="18%" cy="18%" r="48%">
+            <stop offset="0%" stopColor="#6d55c7" stopOpacity="0.3" />
+            <stop offset="55%" stopColor="#8b5cf6" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#6d55c7" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="oa-coral" cx="84%" cy="16%" r="44%">
+            <stop offset="0%" stopColor="#f0645e" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#f0645e" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="oa-sky" cx="76%" cy="84%" r="50%">
+            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="oa-wave" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#6366f1" stopOpacity="0.18" />
+            <stop offset="55%" stopColor="#a855f7" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#ec4899" stopOpacity="0.1" />
+          </linearGradient>
+        </defs>
+        <g className="opacity-65 dark:opacity-100">
+          <rect width="1440" height="900" fill="url(#oa-violet)" />
+          <rect width="1440" height="900" fill="url(#oa-coral)" />
+          <rect width="1440" height="900" fill="url(#oa-sky)" />
+        </g>
+        <path
+          d="M-120 640 C 200 490, 440 800, 760 590 C 1050 400, 1220 580, 1560 390 L 1560 960 L -120 960 Z"
+          fill="url(#oa-wave)"
+          className="opacity-45 dark:opacity-55"
+        />
+        <g
+          fill="none"
+          stroke="currentColor"
+          className="text-black/[0.045] dark:text-white/[0.05]"
+        >
+          <circle cx="720" cy="450" r="280" strokeWidth="1" />
+          <circle cx="720" cy="450" r="390" strokeWidth="1" strokeDasharray="4 8" />
+        </g>
+      </svg>
+    </div>
+  );
 }
 
 const ACCESS: Record<string, { title: string; items: string[] }> = {
-    // Mail access is listed per permission below (the user picks them)
-    mail: { title: "Airsend Mail", items: [] },
-    // "Sign in with AirSend" (e.g. the desktop app): the API scopes are listed as permissions below
-    api: { title: "AirSend account", items: ["Stay signed in on this device until you remove its access"] },
-    calendar: {
-        title: "Airsend Calendar",
-        items: [
-            "See your calendars, events and their attendees",
-            "Create, change and delete events (attendees are emailed)",
-            "Check when people who share their availability with you are busy",
-        ],
-    },
-}
+  mail: { title: "Airsend Mail", items: [] },
+  api: {
+    title: "AirSend account",
+    items: ["Stay signed in on this device until you remove its access"],
+  },
+  calendar: {
+    title: "Airsend Calendar",
+    items: [
+      "See your calendars, events and their attendees",
+      "Create, change and delete events (attendees are emailed)",
+      "Check when people who share their availability with you are busy",
+    ],
+  },
+};
 
 function Consent() {
-    const searchParams = useSearchParams()
-    const requestId = searchParams.get("request_id") ?? ""
-    const [request, setRequest] = useState<McpConsentRequest | null>(null)
-    const [error, setError] = useState<string | null>(null)
-    const [busy, setBusy] = useState<"allow" | "deny" | null>(null)
-    // Mail permissions the user allows (starts from each permission's default: read-only)
-    const [allowed, setAllowed] = useState<Set<string>>(new Set())
+  const searchParams = useSearchParams();
+  const requestId = searchParams.get("request_id") ?? "";
+  const [request, setRequest] = useState<McpConsentRequest | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<"allow" | "deny" | null>(null);
+  const [allowed, setAllowed] = useState<Set<string>>(new Set());
 
-    useEffect(() => {
-        // Coming back from login adds ?token=; it must not stay in the address bar or history.
-        if (searchParams.has("token")) {
-            const url = new URL(window.location.href)
-            url.searchParams.delete("token")
-            window.history.replaceState(null, "", url.toString())
-        }
-        if (!requestId) {
-            setError("This link is incomplete. Start connecting again from the app.")
-            return
-        }
-        McpApi.getConsentRequest(requestId)
-            .then((res) => {
-                setRequest(res.data.result)
-                setAllowed(new Set((res.data.result.permissions ?? []).filter((p) => p.default).map((p) => p.id)))
-            })
-            .catch((err) => {
-                if (isUnauthorized(err)) {
-                    window.location.href = signInUrl(`/v2/oauth/authorize?request_id=${encodeURIComponent(requestId)}`)
-                    return
-                }
-                setError(errorMessage(err, "This request has expired. Start connecting again from the app."))
-            })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [requestId])
-
-    const decide = async (approved: boolean) => {
-        setBusy(approved ? "allow" : "deny")
-        try {
-            const choices = request?.permissions?.length ? [...allowed] : undefined
-            const res = await McpApi.decideConsentRequest(requestId, approved, choices)
-            window.location.assign(res.data.result.redirect)
-        } catch (err) {
-            setBusy(null)
-            setError(errorMessage(err, "Could not complete the request. Start connecting again from the app."))
-        }
+  useEffect(() => {
+    if (searchParams.has("token")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("token");
+      window.history.replaceState(null, "", url.toString());
     }
+    if (!requestId) {
+      setError("This link is incomplete. Start connecting again from the app.");
+      return;
+    }
+    McpApi.getConsentRequest(requestId)
+      .then((res) => {
+        setRequest(res.data.result);
+        setAllowed(
+          new Set(
+            (res.data.result.permissions ?? [])
+              .filter((p) => p.default)
+              .map((p) => p.id)
+          )
+        );
+      })
+      .catch((err) => {
+        if (isUnauthorized(err)) {
+          window.location.href = signInUrl(
+            `/v2/oauth/authorize?request_id=${encodeURIComponent(requestId)}`
+          );
+          return;
+        }
+        setError(
+          errorMessage(
+            err,
+            "This request has expired. Start connecting again from the app."
+          )
+        );
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestId]);
 
-    if (error) {
-        return (
-            <Shell>
-                <div className="flex flex-col items-center gap-3 py-2 text-center">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400">
-                        <AlertCircle className="h-5 w-5" />
-                    </div>
-                    <h1 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
-                        Cannot connect
-                    </h1>
-                    <p className="text-sm leading-relaxed text-slate-600 dark:text-neutral-400">{error}</p>
-                </div>
-            </Shell>
+  const decide = async (approved: boolean) => {
+    setBusy(approved ? "allow" : "deny");
+    try {
+      const choices = request?.permissions?.length ? [...allowed] : undefined;
+      const res = await McpApi.decideConsentRequest(requestId, approved, choices);
+      window.location.assign(res.data.result.redirect);
+    } catch (err) {
+      setBusy(null);
+      setError(
+        errorMessage(
+          err,
+          "Could not complete the request. Start connecting again from the app."
         )
+      );
     }
-    if (!request) return <Spinner />
+  };
 
-    const access = ACCESS[request.scope] ?? { title: request.resource, items: ["Use this Airsend service on your behalf"] }
-    const permissions = request.permissions ?? []
-    const ScopeIcon = request.scope === "mail" ? Mail : request.scope === "api" ? KeyRound : CalendarDays
-    const togglePermission = (id: string, on: boolean) =>
-        setAllowed((prev) => {
-            const next = new Set(prev)
-            if (on) next.add(id)
-            else next.delete(id)
-            return next
-        })
+  if (error) {
     return (
-        <Shell>
-            {/* Visual app <-> Airsend bridge + heading */}
-            <div className="flex flex-col items-center gap-3 text-center">
-                <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-neutral-200">
-                        <Bot className="h-4 w-4" />
-                    </div>
-                    <ArrowLeftRight className="h-3.5 w-3.5 text-slate-400 dark:text-neutral-500" />
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#5a61ff]/30 bg-[#5a61ff]/15 text-[#5a61ff] dark:text-indigo-400">
-                        <ScopeIcon className="h-4 w-4" />
-                    </div>
-                </div>
+      <Shell>
+        <div className="flex flex-col items-center gap-4 py-6 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#e84c45]/25 bg-[#e84c45]/10 text-[#c93730] dark:border-[#f0645e]/30 dark:text-[#f07d77]">
+            <AlertCircle className="h-5 w-5" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-xl font-semibold tracking-[-0.025em] text-[#0f0f10] dark:text-white">
+              Cannot connect
+            </h1>
+            <p className="max-w-sm text-sm leading-relaxed text-[#5f5d60] dark:text-[#a2a0a6]">
+              {error}
+            </p>
+          </div>
+        </div>
+      </Shell>
+    );
+  }
 
-                <h1 className="text-xl font-semibold leading-snug tracking-tight text-slate-900 dark:text-white">
-                    Allow <span className="break-all text-[#5a61ff] dark:text-indigo-400">{request.client_name}</span> to use your {access.title}?
-                </h1>
+  if (!request) return <Spinner />;
 
-                <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-neutral-300">
-                    <span className="shrink-0">Signed in as</span>
-                    <span className="truncate font-medium text-slate-900 dark:text-white">{request.email}</span>
-                </div>
-            </div>
+  const access = ACCESS[request.scope] ?? {
+    title: request.resource,
+    items: ["Use this Airsend service on your behalf"],
+  };
+  const permissions = request.permissions ?? [];
+  const ScopeIcon =
+    request.scope === "mail"
+      ? Mail
+      : request.scope === "api"
+        ? KeyRound
+        : CalendarDays;
 
-            {/* Permissions block */}
-            <div className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-neutral-300">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#5a61ff]/25 bg-[#5a61ff]/10 text-[#5a61ff] dark:text-indigo-400">
-                        <ScopeIcon className="h-3.5 w-3.5" />
+  const togglePermission = (id: string, on: boolean) =>
+    setAllowed((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  return (
+    <Shell>
+      {/* Bridge Header */}
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-black/[0.08] bg-[#fafafa] text-[#3d3a40] dark:border-white/[0.1] dark:bg-[#1a1a22] dark:text-[#d8d6dd]">
+            <Bot className="h-5 w-5" strokeWidth={1.65} />
+          </div>
+          <ArrowLeftRight className="h-4 w-4 text-[#827e85]" strokeWidth={1.65} />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-black/[0.1] bg-[#0f0f10] text-white dark:border-white/[0.15] dark:bg-[#f5f4f6] dark:text-[#0a0a0c]">
+            <ScopeIcon className="h-5 w-5" strokeWidth={1.7} />
+          </div>
+        </div>
+
+        <h1 className="max-w-md text-2xl font-semibold leading-[1.2] tracking-[-0.03em] text-[#0f0f10] dark:text-white">
+          Allow{" "}
+          <span className="break-all underline decoration-black/20 underline-offset-4 dark:decoration-white/25">
+            {request.client_name}
+          </span>{" "}
+          to use your {access.title}?
+        </h1>
+
+        <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-black/[0.08] bg-[#f4f1f2] px-3.5 py-1.5 text-xs text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#a2a0a6]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+          <span className="shrink-0">Signed in as</span>
+          <span className="truncate font-medium text-[#0f0f10] dark:text-white">
+            {request.email}
+          </span>
+        </div>
+      </div>
+
+      {/* Permissions Section */}
+      <div className="rounded-2xl border border-black/[0.08] bg-[#fafafa] p-5 sm:p-6 dark:border-white/[0.09] dark:bg-[#15151d]">
+        <div className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5f5d60] dark:text-[#a2a0a6]">
+          <ScopeIcon className="h-3.5 w-3.5" />
+          <span>It will be able to</span>
+        </div>
+
+        <div className="space-y-4">
+          {permissions.length > 0 && (
+            <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+              {permissions.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <Checkbox
+                    id={`perm-${p.id}`}
+                    className="mt-0.5"
+                    checked={allowed.has(p.id)}
+                    onCheckedChange={(v) => togglePermission(p.id, v === true)}
+                  />
+                  <label
+                    htmlFor={`perm-${p.id}`}
+                    className="flex-1 cursor-pointer space-y-0.5 leading-snug"
+                  >
+                    <span className="block text-sm font-medium text-[#0f0f10] dark:text-white">
+                      {p.label}
                     </span>
-                    It will be able to
-                </div>
-                {permissions.length > 0 && (
-                    <ul className="space-y-2.5 text-sm text-slate-700 dark:text-neutral-300">
-                        {permissions.map((p) => (
-                            <li key={p.id} className="flex items-start gap-2.5">
-                                <Checkbox
-                                    id={`perm-${p.id}`}
-                                    className="mt-0.5"
-                                    checked={allowed.has(p.id)}
-                                    onCheckedChange={(v) => togglePermission(p.id, v === true)}
-                                />
-                                <label htmlFor={`perm-${p.id}`} className="cursor-pointer leading-snug">
-                                    <span className="font-medium text-slate-900 dark:text-white">{p.label}</span>
-                                    {p.description && <span className="block text-xs text-slate-500 dark:text-neutral-400">{p.description}</span>}
-                                </label>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                <ul className="space-y-2.5 text-sm text-slate-700 dark:text-neutral-300">
-                    {access.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                            <span className="leading-snug">{item}</span>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
-            {/* App & redirect verification details */}
-            <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 rounded-xl border border-slate-200/80 bg-white/60 px-4 py-3 text-sm dark:border-white/10 dark:bg-white/[0.02]">
-                <dt className="text-xs font-medium text-slate-500 dark:text-neutral-400">App</dt>
-                <dd className="flex min-w-0 items-center justify-end gap-2">
-                    <span className="truncate font-medium text-slate-900 dark:text-white">{request.client_name}</span>
-                    {request.first_party ? (
-                        <Badge
-                            variant="outline"
-                            className="shrink-0 border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
-                            title="An app made by Airsend"
-                        >
-                            Airsend app
-                        </Badge>
-                    ) : (
-                        <Badge
-                            variant="outline"
-                            className="shrink-0 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300"
-                            title="The app chose this name itself"
-                        >
-                            self-reported
-                        </Badge>
+                    {p.description && (
+                      <span className="block text-xs font-normal leading-relaxed text-[#5f5d60] dark:text-[#9c9aa2]">
+                        {p.description}
+                      </span>
                     )}
-                </dd>
-                <dt className="text-xs font-medium text-slate-500 dark:text-neutral-400">Returns to</dt>
-                <dd
-                    className="flex min-w-0 items-center justify-end gap-1.5 font-mono text-xs text-slate-800 dark:text-neutral-200"
-                    title={request.redirect_uri}
-                >
-                    <Globe className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-neutral-500" />
-                    <span className="truncate">{request.redirect_host}</span>
-                </dd>
-            </dl>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
 
-            {/* Revocation & trust note */}
-            <div className="flex items-start gap-2.5 rounded-lg border border-slate-200/70 bg-slate-100/60 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:border-white/[0.07] dark:bg-white/[0.02] dark:text-neutral-400">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                    Only allow apps you started connecting yourself. You can remove access any time in{" "}
-                    <span className="font-medium text-slate-800 dark:text-neutral-200">Settings → AI connectors</span>.
-                </span>
-            </div>
+          {access.items.length > 0 && (
+            <ul className="space-y-3">
+              {access.items.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 text-sm font-normal leading-relaxed text-[#2c2a2f] dark:text-[#d8d6dd]"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
 
-            {/* Decision actions */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
-                <Button
-                    variant="outline"
-                    size="lg"
-                    className="h-11 rounded-xl border-slate-200 bg-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                    disabled={busy !== null}
-                    onClick={() => decide(false)}
-                >
-                    {busy === "deny" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Deny
-                </Button>
-                <Button
-                    size="lg"
-                    className="h-11 rounded-xl bg-[#5a61ff] font-medium text-white shadow-lg shadow-[#5a61ff]/25 hover:bg-[#4b52eb] dark:bg-[#5a61ff] dark:text-white dark:hover:bg-[#6a70ff]"
-                    disabled={busy !== null || (permissions.length > 0 && allowed.size === 0)}
-                    onClick={() => decide(true)}
-                >
-                    {busy === "allow" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Allow
-                </Button>
-            </div>
-        </Shell>
-    )
+      {/* App & Redirect Verification */}
+      <dl className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl border border-black/[0.08] bg-white text-sm dark:divide-white/[0.07] dark:border-white/[0.09] dark:bg-[#101016]">
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt className="text-xs font-medium text-[#827e85]">App</dt>
+          <dd className="flex min-w-0 items-center gap-2">
+            <span className="truncate font-medium text-[#0f0f10] dark:text-white">
+              {request.client_name}
+            </span>
+            {request.first_party ? (
+              <span
+                title="An app made by Airsend"
+                className="shrink-0 rounded-full border border-emerald-600/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-400/25 dark:text-emerald-300"
+              >
+                Airsend app
+              </span>
+            ) : (
+              <span
+                title="The app chose this name itself"
+                className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:border-amber-400/25 dark:text-amber-300"
+              >
+                self-reported
+              </span>
+            )}
+          </dd>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt className="text-xs font-medium text-[#827e85]">Returns to</dt>
+          <dd
+            title={request.redirect_uri}
+            className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-[#2c2a2f] dark:text-[#d8d6dd]"
+          >
+            <Globe className="h-3.5 w-3.5 shrink-0 text-[#827e85]" />
+            <span className="truncate">{request.redirect_host}</span>
+          </dd>
+        </div>
+      </dl>
+
+      {/* Revocation & Trust Notice */}
+      <div className="flex items-start gap-3 rounded-xl border border-black/[0.06] bg-[#f4f1f2]/60 px-4 py-3 text-xs leading-relaxed text-[#5f5d60] dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-[#a2a0a6]">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <span>
+          Only allow apps you started connecting yourself. You can remove access any
+          time in{" "}
+          <span className="font-medium text-[#0f0f10] dark:text-white">
+            Settings → AI connectors
+          </span>
+          .
+        </span>
+      </div>
+
+      {/* Decision Actions */}
+      <div className="grid grid-cols-2 gap-3 pt-1">
+        <button
+          type="button"
+          disabled={busy !== null}
+          onClick={() => decide(false)}
+          className="inline-flex h-11 items-center justify-center rounded-full border border-black/[0.12] bg-white text-sm font-medium text-[#0f0f10] transition-colors hover:border-black/25 hover:bg-[#f4f1f2] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.14] dark:bg-[#171720] dark:text-[#f5f4f6] dark:hover:border-white/25 dark:hover:bg-[#1f1f2b]"
+        >
+          {busy === "deny" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Deny
+        </button>
+
+        <button
+          type="button"
+          disabled={busy !== null || (permissions.length > 0 && allowed.size === 0)}
+          onClick={() => decide(true)}
+          className="inline-flex h-11 items-center justify-center rounded-full bg-[#0f0f10] text-sm font-medium text-white transition-colors hover:bg-[#26262a] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#f5f4f6] dark:text-[#0a0a0c] dark:hover:bg-white"
+        >
+          {busy === "allow" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Allow
+        </button>
+      </div>
+    </Shell>
+  );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-    return (
-        <div className="relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-2xl shadow-slate-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-[#14161d]/90 dark:shadow-black/60 sm:p-7">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#5a61ff]/60 to-transparent" />
-            <div className="mx-auto w-32">
-                <LogoImage w={128} />
-            </div>
-            {children}
-        </div>
-    )
+  return (
+    <div className="flex flex-col gap-7 rounded-3xl border border-black/[0.08] bg-white/90 p-7 shadow-[0_2px_8px_rgba(15,15,16,0.04),0_26px_68px_-24px_rgba(15,15,16,0.16)] backdrop-blur-xl sm:p-10 dark:border-white/[0.1] dark:bg-[#111116]/90 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.03)_inset,0_28px_74px_-24px_rgba(0,0,0,0.85)]">
+      <div className="flex items-center justify-between border-b border-black/[0.06] pb-5 dark:border-white/[0.07]">
+        <AirsendLogo size="md" />
+        <span className="rounded-full border border-black/[0.08] bg-[#f4f1f2] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#a2a0a6]">
+          Authorization
+        </span>
+      </div>
+      {children}
+    </div>
+  );
 }
 
 function Spinner() {
-    return (
-        <Shell>
-            <div className="flex flex-col items-center justify-center gap-3 py-10">
-                <Loader2 className="h-6 w-6 animate-spin text-[#5a61ff] dark:text-indigo-400" />
-                <p className="text-xs text-slate-500 dark:text-neutral-400">Loading authorization request...</p>
-            </div>
-        </Shell>
-    )
+  return (
+    <Shell>
+      <div className="flex flex-col items-center justify-center gap-3 py-14">
+        <Loader2 className="h-6 w-6 animate-spin text-[#0f0f10] dark:text-white" />
+        <p className="text-xs font-normal text-[#827e85]">
+          Loading authorization request...
+        </p>
+      </div>
+    </Shell>
+  );
 }

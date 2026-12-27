@@ -22,6 +22,7 @@ import {
 } from "./support-shell";
 import { legacyHistoryKey, supportConversationsKey } from "./support-storage";
 import { supportStyle, supportTheme } from "./support-theme";
+import { AirsendMark } from "@/components/shared/airsend-logo";
 
 // Help & support chat on every page: public site and signed-in app. The launcher sits bottom right with a popup; the
 // window has a Home screen, the conversation list (Messages) and News (support-shell.tsx), topic answers
@@ -157,6 +158,7 @@ function SupportChatWidget() {
       fallbackMessage={fallback}
       plugins={plugins}
       botAvatar={botAvatar}
+      launcherIcon={<AirsendMark className="size-6" />}
       markdown={MARKDOWN}
       slashCommands={supportSlashCommands}
       enableSearch
@@ -169,7 +171,14 @@ function SupportChatWidget() {
       inputPlaceholder="Type a message…"
       customizeChat={{
         header: {
-          config: { title: BOT_NAME, subtitle: REPLY_TIME, showClose: true, showMinimize: true, showRestart: true },
+          config: {
+            title: BOT_NAME,
+            subtitle: REPLY_TIME,
+            avatar: dark ? "/airsend-mark-badge-dark.svg" : "/airsend-mark-badge.svg",
+            showClose: true,
+            showMinimize: true,
+            showRestart: true,
+          },
         },
         branding: {
           config: {

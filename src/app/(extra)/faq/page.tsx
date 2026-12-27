@@ -1,114 +1,84 @@
 import { pageMetadata } from "@/lib/meta/MetaTags";
-import React from 'react'
-
-const page = () => {
-    return (
-        <>
-            {/* FAQ */}
-            <div className="max-w-[85rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
-                {/* Title */}
-                <div className="max-w-2xl mx-auto mb-10 lg:mb-14">
-                    <h2 className="text-2xl font-bold md:text-4xl md:leading-tight dark:text-white">You might be wondering...</h2>
-                </div>
-                {/* End Title */}
-
-                <div className="max-w-2xl mx-auto divide-y divide-gray-200 dark:divide-neutral-700">
-                    <div className="py-8 first:pt-0 last:pb-0">
-                        <div className="flex gap-x-5">
-                            <svg className="shrink-0 mt-1 size-6 text-gray-500 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
-
-                            <div className="grow">
-                                <h3 className="md:text-lg font-semibold text-gray-800 dark:text-neutral-200">
-                                    Can I cancel at anytime?
-                                </h3>
-                                <p className="mt-1 text-gray-500 dark:text-neutral-500">
-                                    Yes, you can cancel anytime no questions are asked while you cancel but we would highly appreciate if you will give us some feedback.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="py-8 first:pt-0 last:pb-0">
-                        <div className="flex gap-x-5">
-                            <svg className="shrink-0 mt-1 size-6 text-gray-500 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
-
-                            <div className="grow">
-                                <h3 className="md:text-lg font-semibold text-gray-800 dark:text-neutral-200">
-                                    My team has credits. How do we use them?
-                                </h3>
-                                <p className="mt-1 text-gray-500 dark:text-neutral-500">
-                                    Once your team signs up for a subscription plan. This is where we sit down, grab a cup of coffee and dial in the details.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="py-8 first:pt-0 last:pb-0">
-                        <div className="flex gap-x-5">
-                            <svg className="shrink-0 mt-1 size-6 text-gray-500 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
-
-                            <div className="grow">
-                                <h3 className="md:text-lg font-semibold text-gray-800 dark:text-neutral-200">
-                                    How does Airsend's pricing work?
-                                </h3>
-                                <p className="mt-1 text-gray-500 dark:text-neutral-500">
-                                    Our subscriptions are tiered. Understanding the task at hand and ironing out the wrinkles is key.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="py-8 first:pt-0 last:pb-0">
-                        <div className="flex gap-x-5">
-                            <svg className="shrink-0 mt-1 size-6 text-gray-500 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
-
-                            <div className="grow">
-                                <h3 className="md:text-lg font-semibold text-gray-800 dark:text-neutral-200">
-                                    How secure is Airsend?
-                                </h3>
-                                <p className="mt-1 text-gray-500 dark:text-neutral-500">
-                                    Protecting the data you trust to Airsend is our first priority. This part is really crucial in keeping the project in line to completion.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="py-8 first:pt-0 last:pb-0">
-                        <div className="flex gap-x-5">
-                            <svg className="shrink-0 mt-1 size-6 text-gray-500 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
-
-                            <div className="grow">
-                                <h3 className="md:text-lg font-semibold text-gray-800 dark:text-neutral-200">
-                                    How do I get access to a theme I purchased?
-                                </h3>
-                                <p className="mt-1 text-gray-500 dark:text-neutral-500">
-                                    If you lose the link for a theme you purchased, don't panic! We've got you covered. You can login to your account, tap your avatar in the upper right corner, and tap Purchases. If you didn't create a login or can't remember the information, you can use our handy Redownload page, just remember to use the same email you originally made your purchases with.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="py-8 first:pt-0 last:pb-0">
-                        <div className="flex gap-x-5">
-                            <svg className="shrink-0 mt-1 size-6 text-gray-500 dark:text-neutral-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
-
-                            <div className="grow">
-                                <h3 className="md:text-lg font-semibold text-gray-800 dark:text-neutral-200">
-                                    Upgrade License Type
-                                </h3>
-                                <p className="mt-1 text-gray-500 dark:text-neutral-500">
-                                    There may be times when you need to upgrade your license from the original type you purchased and we have a solution that ensures you can apply your original purchase cost to the new license purchase.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {/* End FAQ */}
-        </>
-    )
-}
+import { HelpCircle } from "lucide-react";
+import { PixelMosaic } from "@/app/_components/landing/pixel-mosaic";
 
 export const metadata = pageMetadata("faq");
 
-export default page
+const FAQ_ITEMS = [
+  {
+    q: "Can I cancel at anytime?",
+    a: "Yes, you can cancel anytime no questions are asked while you cancel but we would highly appreciate if you will give us some feedback.",
+  },
+  {
+    q: "My team has credits. How do we use them?",
+    a: "Once your team signs up for a subscription plan. This is where we sit down, grab a cup of coffee and dial in the details.",
+  },
+  {
+    q: "How does Airsend's pricing work?",
+    a: "Our subscriptions are tiered. Understanding the task at hand and ironing out the wrinkles is key.",
+  },
+  {
+    q: "How secure is Airsend?",
+    a: "Protecting the data you trust to Airsend is our first priority. This part is really crucial in keeping the project in line to completion.",
+  },
+  {
+    q: "How do I get access to a theme I purchased?",
+    a: "If you lose the link for a theme you purchased, don't panic! We've got you covered. You can login to your account, tap your avatar in the upper right corner, and tap Purchases. If you didn't create a login or can't remember the information, you can use our handy Redownload page, just remember to use the same email you originally made your purchases with.",
+  },
+  {
+    q: "Upgrade License Type",
+    a: "There may be times when you need to upgrade your license from the original type you purchased and we have a solution that ensures you can apply your original purchase cost to the new license purchase.",
+  },
+];
+
+export default function FaqPage() {
+  return (
+    <div className="bg-[#fafafa] text-[#0f0f10] dark:bg-[#0a0a0c] dark:text-[#f5f4f6]">
+      <section className="relative overflow-hidden border-b border-black/[0.06] dark:border-white/[0.06]">
+        <div
+          aria-hidden="true"
+          className="landing-grid-bg landing-grid-mask-hero pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 opacity-40"
+        >
+          <PixelMosaic variant="top" className="h-full w-full px-1" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#fafafa] dark:to-[#0a0a0c]" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 pb-16 pt-16 sm:px-6 md:pb-20 md:pt-24 lg:px-8">
+          <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-[#f4f1f2] px-3 py-1 text-[11px] font-medium text-[#5f5d60] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#a2a0a6]">
+            FAQ
+          </span>
+          <h1 className="mt-4 max-w-2xl text-4xl font-semibold leading-[1.06] tracking-[-0.04em] text-[#0f0f10] sm:text-5xl dark:text-[#f5f4f6]">
+            You might be wondering...
+          </h1>
+        </div>
+      </section>
+
+      <section className="bg-white dark:bg-[#0d0d11]">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+          <div className="max-w-3xl divide-y divide-black/[0.08] border-y border-black/[0.08] dark:divide-white/[0.08] dark:border-white/[0.08]">
+            {FAQ_ITEMS.map((item) => (
+              <div key={item.q} className="flex gap-4 py-7">
+                <HelpCircle
+                  className="mt-0.5 size-5 shrink-0 text-[#827e85] dark:text-[#78757f]"
+                  strokeWidth={1.65}
+                />
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold tracking-[-0.015em] text-[#0f0f10] md:text-lg dark:text-white">
+                    {item.q}
+                  </h2>
+                  <p className="mt-2 text-[15px] font-normal leading-7 text-[#5f5d60] dark:text-[#a2a0a6]">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

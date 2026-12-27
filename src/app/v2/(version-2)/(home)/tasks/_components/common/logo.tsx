@@ -1,5 +1,6 @@
 import { Link } from "../../_lib/navigation";
 import useProjectStore from "../../_store/project";
+import { AirsendLogo } from "@/components/shared/airsend-logo";
 
 type LogoProps = {
   className?: string;
@@ -14,18 +15,9 @@ export function Logo({ className = "" }: LogoProps) {
         setProject(undefined);
       }}
       to="/dashboard"
-      className={`w-auto ${className}`}
+      className={`group/logo inline-flex w-auto items-center ${className}`}
     >
-      <img
-        src="/airsend-logo-light.png"
-        alt="AirSend"
-        className="h-6 w-auto dark:hidden"
-      />
-      <img
-        src="/airsend-logo-black.png"
-        alt="AirSend"
-        className="hidden h-6 w-auto dark:block"
-      />
+      <AirsendLogo size="sm" />
     </Link>
   );
 }

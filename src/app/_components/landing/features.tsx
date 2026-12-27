@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   CheckSquare,
   FileText,
@@ -12,10 +13,11 @@ import {
   ArrowRight,
   Sparkles,
   CheckCircle2,
+  Folder,
+  Mic,
+  Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 const SUITE_TABS = [
   {
@@ -26,9 +28,9 @@ const SUITE_TABS = [
     desc: "Manage customer tickets, sprint backlogs, and bug fixes with customizable Kanban boards, priorities, and workflow states.",
     route: "/v2/tasks",
     icon: CheckSquare,
-    badgeColor: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-    color: "text-emerald-400",
-    bgGradient: "from-emerald-500/20 via-emerald-600/10 to-transparent",
+    accent: "text-emerald-700 dark:text-emerald-400",
+    badgeClass:
+      "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/25",
     bullets: [
       "Kanban boards with real-time ticket reordering",
       "Priority matrix: Urgent, High, Medium, Low",
@@ -43,9 +45,9 @@ const SUITE_TABS = [
     desc: "Upload files securely with fast multi-file queues, in-browser document previews, organized directory hierarchies, password-protected share links, and your own S3, Google Drive or Telegram storage.",
     route: "/v2/files",
     icon: FileText,
-    badgeColor: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-    color: "text-amber-400",
-    bgGradient: "from-amber-500/20 via-amber-600/10 to-transparent",
+    accent: "text-amber-700 dark:text-amber-400",
+    badgeClass:
+      "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-300 dark:border-amber-400/25",
     bullets: [
       "Drag-and-drop uploads with upload verification",
       "Instant preview for PDFs, images, docs, and audio",
@@ -60,9 +62,9 @@ const SUITE_TABS = [
     desc: "The collaboration of Slack combined with the enterprise power of Microsoft Teams: public & private channels, direct messages, and presence.",
     route: "/v2/workspace",
     icon: Layers,
-    badgeColor: "bg-indigo-500/15 text-indigo-400 border-indigo-500/30",
-    color: "text-indigo-400",
-    bgGradient: "from-indigo-500/20 via-indigo-600/10 to-transparent",
+    accent: "text-indigo-700 dark:text-indigo-400",
+    badgeClass:
+      "bg-indigo-500/10 text-indigo-700 border-indigo-500/20 dark:text-indigo-300 dark:border-indigo-400/25",
     bullets: [
       "Team channels, direct messages, and threads",
       "Voice lounges for quick spontaneous syncs",
@@ -77,9 +79,9 @@ const SUITE_TABS = [
     desc: "Instant meetings or scheduled video conferences with screen sharing, participant tile grid, green room preview, and interactive whiteboard.",
     route: "/v2/workspace/calls",
     icon: Video,
-    badgeColor: "bg-rose-500/15 text-rose-400 border-rose-500/30",
-    color: "text-rose-400",
-    bgGradient: "from-rose-500/20 via-rose-600/10 to-transparent",
+    accent: "text-rose-700 dark:text-rose-400",
+    badgeClass:
+      "bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-300 dark:border-rose-400/25",
     bullets: [
       "Instant room generation with 10-character code",
       "Dynamic speaker grid, HD video, and screen sharing",
@@ -94,9 +96,9 @@ const SUITE_TABS = [
     desc: "Invite your AI Meeting Bot to attend scheduled calls, transcribe discussions live, capture key decisions, and compile action items automatically.",
     route: "/v2/workspace/calls",
     icon: Bot,
-    badgeColor: "bg-purple-500/15 text-purple-400 border-purple-500/30",
-    color: "text-purple-400",
-    bgGradient: "from-purple-500/20 via-purple-600/10 to-transparent",
+    accent: "text-violet-700 dark:text-violet-400",
+    badgeClass:
+      "bg-violet-500/10 text-violet-700 border-violet-500/20 dark:text-violet-300 dark:border-violet-400/25",
     bullets: [
       "1-click invite to any active or scheduled meeting",
       "Live transcription with accurate speaker labels",
@@ -111,9 +113,9 @@ const SUITE_TABS = [
     desc: "Full CalDAV-backed calendar with timezone adjustments, event reminders, upcoming meetings list in mail, 1-click email RSVP buttons, and AI connectors for Claude & ChatGPT.",
     route: "/v2/calender",
     icon: Calendar,
-    badgeColor: "bg-pink-500/15 text-pink-400 border-pink-500/30",
-    color: "text-pink-400",
-    bgGradient: "from-pink-500/20 via-pink-600/10 to-transparent",
+    accent: "text-pink-700 dark:text-pink-400",
+    badgeClass:
+      "bg-pink-500/10 text-pink-700 border-pink-500/20 dark:text-pink-300 dark:border-pink-400/25",
     bullets: [
       "RSVP directly from emails without opening message",
       "Multi-timezone scheduling and repeating event rules",
@@ -122,34 +124,179 @@ const SUITE_TABS = [
   },
 ];
 
+function SuiteMiniMock({ id }: { id: string }) {
+  if (id === "tasks") {
+    return (
+      <div className="grid grid-cols-3 gap-2.5">
+        {[
+          { col: "To Do", items: ["DNS check", "SMTP quota"] },
+          { col: "Active", items: ["IMAP sync"] },
+          { col: "Done", items: ["DKIM rotation", "Shared inbox"] },
+        ].map((group) => (
+          <div
+            key={group.col}
+            className="rounded-xl border border-black/[0.06] bg-[#fafafa] p-2.5 dark:border-white/[0.07] dark:bg-[#101016]"
+          >
+            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#827e85]">
+              {group.col}
+            </div>
+            <div className="space-y-1.5">
+              {group.items.map((item) => (
+                <div
+                  key={item}
+                  className="rounded-lg border border-black/[0.06] bg-white px-2 py-1.5 text-[11px] font-medium text-[#2c2a2f] dark:border-white/[0.07] dark:bg-[#181822] dark:text-[#e2e0e6]"
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (id === "files") {
+    return (
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {[
+          { name: "Brand Assets", meta: "S3 Bucket" },
+          { name: "Invoices", meta: "Google Drive" },
+          { name: "Release Notes.pdf", meta: "Shared link" },
+        ].map((file) => (
+          <div
+            key={file.name}
+            className="flex items-center gap-2.5 rounded-xl border border-black/[0.06] bg-[#fafafa] p-3 dark:border-white/[0.07] dark:bg-[#101016]"
+          >
+            <Folder className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="min-w-0">
+              <div className="truncate text-[11px] font-medium text-[#0f0f10] dark:text-white">
+                {file.name}
+              </div>
+              <div className="truncate text-[10px] text-[#827e85]">{file.meta}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (id === "workspace") {
+    return (
+      <div className="space-y-2 rounded-xl border border-black/[0.06] bg-[#fafafa] p-3 dark:border-white/[0.07] dark:bg-[#101016]">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#827e85]">
+          #engineering
+        </div>
+        <div className="rounded-lg border border-black/[0.05] bg-white px-3 py-2 text-[11px] text-[#3d3a40] dark:border-white/[0.06] dark:bg-[#181822] dark:text-[#d4d2d8]">
+          <span className="font-semibold text-[#0f0f10] dark:text-white">Riya</span>{" "}
+          Shared the updated deliverability report in Files.
+        </div>
+        <div className="rounded-lg border border-black/[0.05] bg-white px-3 py-2 text-[11px] text-[#3d3a40] dark:border-white/[0.06] dark:bg-[#181822] dark:text-[#d4d2d8]">
+          <span className="font-semibold text-[#0f0f10] dark:text-white">Arjun</span>{" "}
+          Joining voice lounge in 2 min.
+        </div>
+      </div>
+    );
+  }
+
+  if (id === "meet") {
+    return (
+      <div className="grid grid-cols-3 gap-2.5">
+        {["AK", "RS", "MK"].map((init, i) => (
+          <div
+            key={init}
+            className="flex h-20 flex-col items-center justify-center rounded-xl border border-black/[0.06] bg-[#fafafa] dark:border-white/[0.07] dark:bg-[#101016]"
+          >
+            <span
+              className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-semibold",
+                i === 0
+                  ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                  : i === 1
+                    ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+              )}
+            >
+              {init}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (id === "meeting-bot") {
+    return (
+      <div className="space-y-2 rounded-xl border border-black/[0.06] bg-[#fafafa] p-3 dark:border-white/[0.07] dark:bg-[#101016]">
+        <div className="flex items-center justify-between text-[10px] font-medium text-[#827e85]">
+          <span className="inline-flex items-center gap-1.5 text-violet-700 dark:text-violet-400">
+            <Mic className="h-3 w-3" /> Live transcript
+          </span>
+          <span>Action items captured</span>
+        </div>
+        <div className="rounded-lg border border-black/[0.05] bg-white px-3 py-2 text-[11px] text-[#3d3a40] dark:border-white/[0.06] dark:bg-[#181822] dark:text-[#d4d2d8]">
+          &bull; Finalize custom domain DNS verification flow before Friday.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#fafafa] p-3 dark:border-white/[0.07] dark:bg-[#101016]">
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-500/12 text-pink-700 dark:text-pink-400">
+          <Clock className="h-4 w-4" />
+        </span>
+        <div>
+          <div className="text-[12px] font-medium text-[#0f0f10] dark:text-white">
+            Product Roadmap Sync
+          </div>
+          <div className="text-[10px] text-[#827e85]">Thu · 10:30 AM · CalDAV</div>
+        </div>
+      </div>
+      <div className="flex items-center gap-1.5 text-[10px] font-medium">
+        <span className="rounded-full bg-emerald-500/12 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">
+          Accept
+        </span>
+        <span className="rounded-full border border-black/[0.08] px-2.5 py-1 text-[#5f5d60] dark:border-white/[0.1] dark:text-[#a2a0a6]">
+          Maybe
+        </span>
+      </div>
+    </div>
+  );
+}
+
 const Features = () => {
   const [activeTab, setActiveTab] = useState<string>("tasks");
   const current = SUITE_TABS.find((t) => t.id === activeTab) || SUITE_TABS[0];
 
   return (
-    <div className="max-w-[85rem] px-4 py-12 sm:px-6 lg:px-8 mx-auto">
-      <div className="rounded-3xl border border-white/10 bg-[#12141a]/95 p-6 sm:p-12 lg:p-16 backdrop-blur-2xl shadow-2xl relative overflow-hidden">
-        {/* Subtle Ambient Background */}
-        <div className="pointer-events-none absolute -top-40 -right-40 w-96 h-96 bg-blue-600/10 rounded-full blur-[120px]" />
-
+    <section className="relative border-b border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#0d0d11]">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-28 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-2xl mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400 mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5 }}
+          className="max-w-2xl"
+        >
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.09] bg-[#f4f1f2] px-3 py-1 text-[11px] font-medium text-[#3d3a40] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#d4d2d8]">
+            <Sparkles className="h-3.5 w-3.5 text-[#6d55c7] dark:text-[#9580ff]" />
             <span>Unified Suite Features</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h2 className="mt-4 text-4xl font-semibold leading-[1.06] tracking-[-0.04em] text-[#0f0f10] sm:text-5xl dark:text-[#f5f4f6]">
             Everything your team needs, under one roof
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-2">
+          <p className="mt-4 text-[15px] font-normal leading-relaxed text-[#5f5d60] sm:text-base dark:text-[#a2a0a6]">
             Tasks, Files, Workspace, Google Meet-grade calls, Meeting Bot, and Calendar are deeply integrated.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Grid: Left Tab Buttons, Right Active Feature Preview Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Buttons List */}
-          <div className="lg:col-span-5 space-y-2">
+        {/* Upstream Vertical Hairline Tabs + Framed Right Preview */}
+        <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Left Vertical List */}
+          <div className="divide-y divide-black/[0.07] border-y border-black/[0.07] lg:col-span-4 dark:divide-white/[0.07] dark:border-white/[0.07]">
             {SUITE_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = tab.id === activeTab;
@@ -159,112 +306,119 @@ const Features = () => {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-all duration-200",
+                    "relative flex w-full items-center justify-between py-4 pl-3.5 pr-2 text-left transition-colors",
                     isActive
-                      ? "bg-white/[0.08] border-white/20 shadow-lg text-white"
-                      : "bg-transparent border-transparent hover:bg-white/[0.03] text-neutral-400 hover:text-white"
+                      ? "text-[#0f0f10] dark:text-white"
+                      : "text-[#727078] hover:text-[#0f0f10] dark:text-[#86838d] dark:hover:text-[#e2e0e6]"
                   )}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
+                  {isActive && (
+                    <motion.span
+                      layoutId="active-suite-indicator"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-[#0f0f10] dark:bg-white"
+                    />
+                  )}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Icon
                       className={cn(
-                        "p-2 rounded-lg border shrink-0 transition-colors",
-                        isActive
-                          ? "bg-blue-600 text-white border-blue-500"
-                          : "bg-white/5 text-neutral-400 border-white/10"
+                        "h-4 w-4 shrink-0 transition-colors",
+                        isActive ? tab.accent : "opacity-65"
                       )}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </div>
+                      strokeWidth={1.75}
+                    />
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold truncate">
+                      <div
+                        className={cn(
+                          "truncate text-[14px]",
+                          isActive ? "font-semibold" : "font-normal"
+                        )}
+                      >
                         {tab.title}
                       </div>
-                      <div className="text-[11px] text-neutral-500 truncate">
+                      <div className="text-[10px] font-medium tracking-[0.06em] text-[#827e85] dark:text-[#78757f]">
                         {tab.tag}
                       </div>
                     </div>
                   </div>
-                  <ChevronRightIcon active={isActive} />
                 </button>
               );
             })}
           </div>
 
-          {/* Right Active Preview Card */}
-          <div className="lg:col-span-7">
-            <div
-              className={cn(
-                "rounded-2xl border border-white/15 p-6 sm:p-8 bg-gradient-to-br shadow-xl transition-all duration-300",
-                current.bgGradient,
-                "bg-[#151720]/95"
-              )}
-            >
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <Badge className={cn("text-[10px] font-bold tracking-wider uppercase px-2 py-0.5", current.badgeColor)}>
-                  {current.tag}
-                </Badge>
-                <span className="text-[11px] text-neutral-400 font-mono">
-                  {current.route}
-                </span>
-              </div>
-
-              <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
-                {current.heading}
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6">
-                {current.desc}
-              </p>
-
-              {/* Bullet highlights */}
-              <div className="space-y-2.5 mb-8 border-t border-white/10 pt-4">
-                {current.bullets.map((b, i) => (
-                  <div key={i} className="flex items-center gap-2.5 text-xs text-neutral-300">
-                    <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-                    <span>{b}</span>
+          {/* Right Framed Preview Canvas */}
+          <div className="lg:col-span-8">
+            <div className="rounded-3xl border border-black/[0.07] bg-[#f4f1f2] p-5 sm:p-8 dark:border-white/[0.08] dark:bg-[#131319]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={current.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="ld-shadow-elevated rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-7 dark:border-white/[0.1] dark:bg-[#181821]"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em]",
+                        current.badgeClass
+                      )}
+                    >
+                      {current.tag}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#827e85]">
+                      {current.route}
+                    </span>
                   </div>
-                ))}
-              </div>
 
-              <div className="flex items-center gap-3">
-                <Button
-                  asChild
-                  className="h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs gap-2 shadow-md shadow-blue-600/25"
-                >
-                  <Link href={current.route}>
-                    Launch {current.title}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="ghost"
-                  className="h-10 px-4 rounded-xl text-neutral-300 hover:text-white hover:bg-white/5 text-xs"
-                >
-                  <Link href="/features">All Features</Link>
-                </Button>
-              </div>
+                  <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#0f0f10] dark:text-white">
+                    {current.heading}
+                  </h3>
+                  <p className="mt-2.5 text-[14px] font-normal leading-relaxed text-[#5f5d60] dark:text-[#a2a0a6]">
+                    {current.desc}
+                  </p>
+
+                  {/* Mini UI Preview */}
+                  <div className="mt-5">
+                    <SuiteMiniMock id={current.id} />
+                  </div>
+
+                  <ul className="mt-6 space-y-2 border-t border-black/[0.07] pt-5 dark:border-white/[0.08]">
+                    {current.bullets.map((b) => (
+                      <li
+                        key={b}
+                        className="flex items-center gap-2.5 text-[13px] font-normal text-[#3d3a40] dark:text-[#d0ced5]"
+                      >
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={current.route}
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#0f0f10] px-5 text-[13px] font-medium text-white transition-all hover:bg-[#26262a] dark:bg-[#f5f4f6] dark:text-[#0a0a0c] dark:hover:bg-white"
+                    >
+                      <span>Launch {current.title}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      href="/features"
+                      className="inline-flex h-10 items-center justify-center rounded-full px-4 text-[13px] font-medium text-[#5f5d60] transition-colors hover:bg-black/[0.04] hover:text-[#0f0f10] dark:text-[#a2a0a6] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                    >
+                      All Features
+                    </Link>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
-
-const ChevronRightIcon = ({ active }: { active: boolean }) => (
-  <svg
-    className={cn(
-      "w-4 h-4 transition-transform duration-200 shrink-0",
-      active ? "translate-x-1 text-blue-400" : "text-neutral-600 opacity-60"
-    )}
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-  </svg>
-);
 
 export default Features;

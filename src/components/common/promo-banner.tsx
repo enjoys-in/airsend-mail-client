@@ -1,43 +1,29 @@
+import Link from "next/link"
 import { APP_VERSION, RELEASE_HIGHLIGHT } from "@/constants/version"
 
 export default function PromoBanner() {
   return (
-    <div className="relative isolate sm:hidden md:flex flex items-center gap-x-6 overflow-hidden bg-gray-50 px-6 py-2.5 sm:px-3.5 sm:before:flex-1">
-      <div
-        className="absolute left-[max(-7rem,calc(50%-52rem))] top-1/2 -z-10 -translate-y-1/2 transform-gpu blur-2xl"
-        aria-hidden="true"
-      >
-        <div
-          className="aspect-[577/310] w-[36.0625rem] bg-gradient-to-r from-[#ff80b5] to-[#9089fc] opacity-30"
-          style={{
-            clipPath:
-              'polygon(74.8% 41.9%, 97.2% 73.2%, 100% 34.9%, 92.5% 0.4%, 87.5% 0%, 75% 28.6%, 58.5% 54.6%, 50.1% 56.8%, 46.9% 44%, 48.3% 17.4%, 24.7% 53.9%, 0% 27.9%, 11.9% 74.2%, 24.9% 54.1%, 68.6% 100%, 74.8% 41.9%)',
-          }}
-        />
-      </div>
-      <div
-        className="absolute left-[max(45rem,calc(50%+8rem))] top-1/2 -z-10 -translate-y-1/2 transform-gpu blur-2xl"
-        aria-hidden="true"
-      >
-        <div
-          className="aspect-[577/310] w-[36.0625rem] bg-gradient-to-r from-[#ff80b5] to-[#9089fc] opacity-30"
-          style={{
-            clipPath:
-              'polygon(74.8% 41.9%, 97.2% 73.2%, 100% 34.9%, 92.5% 0.4%, 87.5% 0%, 75% 28.6%, 58.5% 54.6%, 50.1% 56.8%, 46.9% 44%, 48.3% 17.4%, 24.7% 53.9%, 0% 27.9%, 11.9% 74.2%, 24.9% 54.1%, 68.6% 100%, 74.8% 41.9%)',
-          }}
-        />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-sm leading-6 text-gray-900">
-          <strong className="font-semibold">v{APP_VERSION}</strong>
-          <svg viewBox="0 0 2 2" className="mx-2 inline h-0.5 w-0.5 fill-current" aria-hidden="true">
-            <circle cx={1} cy={1} r={1} />
-          </svg>
-          {RELEASE_HIGHLIGHT}
-        </p>
-      </div>
-      <div className="flex flex-1 justify-end">
+    <div className="relative isolate flex items-center justify-center overflow-hidden border-b border-black/[0.06] bg-gradient-to-r from-[#fef6ee] via-[#f8f5fc] to-[#eef6fd] px-4 py-2 text-center dark:border-white/[0.07] dark:from-[#171214] dark:via-[#121118] dark:to-[#10151c]">
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs font-normal tracking-[-0.005em] text-[#3d3a40] dark:text-[#b9b6be]">
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-[#e84c45] dark:bg-[#f0645e]"
+            aria-hidden="true"
+          />
+          <strong className="font-semibold text-[#0f0f10] dark:text-white">
+            v{APP_VERSION}
+          </strong>
+        </span>
+        <span aria-hidden="true" className="text-black/25 dark:text-white/25">
+          ·
+        </span>
+        <span>{RELEASE_HIGHLIGHT}</span>
+        <Link
+          href="/change-logs"
+          className="font-medium text-[#0f0f10] underline decoration-black/25 underline-offset-4 transition-colors hover:decoration-[#0f0f10] dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
+        >
+          Read more
+        </Link>
       </div>
     </div>
   )
