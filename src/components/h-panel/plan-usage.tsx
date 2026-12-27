@@ -2,8 +2,7 @@
 
 import Link from "next/link"
 import { Panel } from "@/components/h-panel/kit"
-import { formatBytes } from "@/lib/utils"
-import { usageText, type AdminPlan } from "./use-plan"
+import { planSize, usageText, type AdminPlan } from "./use-plan"
 
 /** The admin's plan and what is used of it. */
 export function PlanUsage({ plan }: { plan: AdminPlan }) {
@@ -11,7 +10,7 @@ export function PlanUsage({ plan }: { plan: AdminPlan }) {
   const rows = [
     ["Domains", usageText(usage.domains, limits.domains)],
     ["Mailboxes", usageText(usage.mailboxes, limits.mailboxes)],
-    ["Storage per mailbox", formatBytes(limits.mailbox_size)],
+    ["Storage per mailbox", planSize(limits.mailbox_size)],
     ["Emails a day per mailbox", limits.emails_per_day.toLocaleString()],
   ]
   return (

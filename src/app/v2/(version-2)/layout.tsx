@@ -22,6 +22,7 @@ import { usePathname } from "next/navigation";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { featureForPath } from "@/lib/feature-gate";
 import { AccessDenied } from "./_components/access-denied";
+import { V2PageTitle } from "./_components/v2-page-title";
 import { PhoneProvider } from "./(home)/workspace/phone/_lib/phone-context";
 import MeetingWaitingRoom from "./(home)/workspace/_components/MeetingWaitingRoom";
 import PresenceSync from "./(home)/workspace/_components/PresenceSync";
@@ -112,6 +113,7 @@ function MainLayout({ children }: { children: ReactNode }) {
           <MeetingWaitingRoom enabled={canAccessWorkspace} />
           <PresenceSync enabled={canAccessWorkspace} />
           <SentMailToast />
+          <V2PageTitle denied={Boolean(gatedFeature && profileReady && !allowedByFeature[gatedFeature])} />
           {/* Every upload of the app (Files, workspace): here, outside the pages, so navigating never stops one. */}
           <UploadCenter email={email} />
         </Suspense>

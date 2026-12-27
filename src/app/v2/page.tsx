@@ -1,5 +1,8 @@
 import React, { Suspense } from "react";
+import { privateMetadata } from "@/lib/meta/MetaTags";
 import { LoginForm } from "./(version-2)/_components/auth/login-form";
+
+export const metadata = privateMetadata("Sign in");
 
 function LoginAbstractBackdrop() {
   return (

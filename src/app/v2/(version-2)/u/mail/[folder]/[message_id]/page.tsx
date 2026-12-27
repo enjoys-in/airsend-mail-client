@@ -1,9 +1,17 @@
 import React from 'react'
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { canonicalFolderRoute } from '@/lib/mail/mailbox-aliases'
+import { privateMetadata } from '@/lib/meta/MetaTags'
+import { formatMailFolderTitle } from '../../../../../_lib/v2-titles'
 import { MailDisplay } from './_components/display-body'
 import ClientDisplay from './_components/client-display'
 import MailBody from './_components/decoding-component'
+
+export async function generateMetadata({ params }: { params: Promise<{ folder: string }> }): Promise<Metadata> {
+  const { folder } = await params
+  return privateMetadata(formatMailFolderTitle(folder))
+}
 
 const page = async ({ params }: any) => {
   const { folder, message_id } = await params

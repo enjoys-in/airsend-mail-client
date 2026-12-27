@@ -18,11 +18,11 @@ import { DOMAIN_STATUS } from "@/lib/types/mail.interface"
 import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { formatBytes, mailboxSizeBytes } from '@/lib/utils'
+import { mailboxSizeBytes } from '@/lib/utils'
 import { Trash2Icon, Plus, Loader2 } from 'lucide-react'
 import { FormActions, NextSteps, PageHeader, PageShell, Section, SplitForm } from "@/components/h-panel/kit"
 import { PlanUsage } from "@/components/h-panel/plan-usage"
-import { useAdminPlan } from "@/components/h-panel/use-plan"
+import { planSize, useAdminPlan } from "@/components/h-panel/use-plan"
 
 const userSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -84,7 +84,7 @@ const Page = () => {
         try {
             const sizeBytes = mailboxSizeBytes(input.mailbox_size, selectedSize)
             if (plan && sizeBytes > plan.limits.mailbox_size) {
-                throw new Error(`Your ${plan.name} plan allows up to ${formatBytes(plan.limits.mailbox_size)} per mailbox.`)
+                throw new Error(`Your ${plan.name} plan allows up to ${planSize(plan.limits.mailbox_size)} per mailbox.`)
             }
             setIsSubmitting(true)
             if (!input.domain_name_id) {
@@ -273,7 +273,7 @@ const Page = () => {
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     {plan
-                                        ? `Leave blank or 0 for ${formatBytes(plan.limits.mailbox_size)}, the most your plan allows.`
+                                        ? `Leave blank or 0 for ${planSize(plan.limits.mailbox_size)}, the most your plan allows.`
                                         : "Leave blank or 0 for your plan's size."}
                                 </p>
                                 <FieldError message={errors.mailbox_size?.message} />

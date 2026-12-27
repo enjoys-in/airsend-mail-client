@@ -36,4 +36,10 @@ export function useAdminPlan(): AdminPlan | null {
   return plan
 }
 
+/** "550 MB", "1.2 GB" */
+export const planSize = (bytes: number) => {
+  const mb = bytes / 1024 / 1024
+  return mb >= 1024 ? `${Number((mb / 1024).toFixed(1))} GB` : `${Math.round(mb)} MB`
+}
+
 export const usageText = (used: number, limit: number | null) => (limit === null ? `${used}` : `${used} of ${limit}`)
