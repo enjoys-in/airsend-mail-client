@@ -1,9 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRight, Download, Smartphone } from "lucide-react";
 import Link from "next/link";
-import { DESKTOP_RELEASE_URL, WINDOWS_APP_URL } from "@/constants/desktop";
+import { ANDROID_APP_URL, DESKTOP_RELEASE_URL, WINDOWS_APP_URL } from "@/constants/desktop";
 import { PixelMosaic } from "./pixel-mosaic";
 import { AppMockupCarousel } from "./app-mockup-carousel";
 
@@ -48,7 +48,7 @@ export const HeroSection = () => {
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.18, ease: "easeOut" }}
-                    className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+                    className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap"
                 >
                     <Link
                         href="/h-panel"
@@ -72,6 +72,14 @@ export const HeroSection = () => {
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Download Windows app</span>
                     </a>
+
+                    <a
+                        href={ANDROID_APP_URL}
+                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-black/[0.12] bg-white px-5 text-sm font-medium text-[#0f0f10] transition-colors hover:border-black/25 hover:bg-[#f4f1f2] sm:w-auto dark:border-white/[0.14] dark:bg-[#131318] dark:text-[#f5f4f6] dark:hover:border-white/25 dark:hover:bg-[#1b1b23]"
+                    >
+                        <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Download Android app</span>
+                    </a>
                 </motion.div>
 
                 <motion.p
@@ -80,7 +88,7 @@ export const HeroSection = () => {
                     transition={{ duration: 0.45, delay: 0.25 }}
                     className="mt-4 text-xs font-normal text-[#827e85] dark:text-[#86838d]"
                 >
-                    For 64-bit Windows 10 and 11. Run setup.exe to install (if Windows shows a warning, choose More info, then Run anyway).{" "}
+                    Windows 10 and 11 (64-bit): run setup.exe; if Windows shows a warning, choose More info, then Run anyway. Android 8 or later: open the APK and allow your browser to install apps.{" "}
                     <a
                         href={DESKTOP_RELEASE_URL}
                         target="_blank"

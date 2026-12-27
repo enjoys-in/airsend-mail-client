@@ -12,7 +12,17 @@ AirSend Desktop 2.12.1 for 64-bit Windows 10 or 11:
 
 It isn't code-signed yet, so if Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**.
 
-Desktop releases are tagged `desktop-v<version>`, and the app tells you when a new one is out. It is a modified version of [Flectar Mail](https://github.com/flectar/mail), licensed under AGPL-3.0; open an issue here to get its source code.
+## Android app
+
+AirSend Mail 2.12.1 for Android 8 or later, on 64-bit (arm64) phones:
+
+- **[APK](https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.1/airsend-mail-android-arm64.apk)**: download it on the phone and open it
+
+It isn't on Google Play yet, so Android asks you to allow your browser to install apps the first time. To update, install the newer APK over the old one; your accounts and mail are kept.
+
+## Releases
+
+Releases are tagged `desktop-v<version>`, and the Windows app tells you when a new one is out. Both apps are a modified version of [Flectar Mail](https://github.com/flectar/mail), licensed under AGPL-3.0; open an issue here to get its source code.
 
 ## Web client
 

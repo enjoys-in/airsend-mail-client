@@ -1,5 +1,5 @@
 import type { KeywordRoute } from "@enjoys/react-chatbot-plugin";
-import { DESKTOP_RELEASE_URL, WINDOWS_APP_URL } from "@/constants/desktop";
+import { ANDROID_APP_URL, DESKTOP_RELEASE_URL, WINDOWS_APP_URL } from "@/constants/desktop";
 import { SUPPORT_EMAIL } from "@/lib/support";
 
 // What the support chat knows: one answer per topic, each linking to the page that helps. The flow (support-flow.ts)
@@ -213,12 +213,13 @@ export const TOPICS: Record<TopicId, Topic> = {
     ],
   },
   desktop: {
-    title: "🖥️ Desktop app",
+    title: "🖥️ Windows and Android apps",
     lines: [
-      "The AirSend desktop app signs in with your AirSend account (**Sign in with AirSend**), so there's no separate password to set up.",
+      "The AirSend app signs in with your AirSend account (**Sign in with AirSend**), so there's no separate password to set up.",
       `**Windows 10 or 11 (64-bit)**: [download and run the installer](${WINDOWS_APP_URL}) (**airsend-mail-windows-x64-setup.exe**); a portable zip is also available on the release page. ` +
         "It isn't code-signed yet, so if Windows shows a warning, choose **More info**, then **Run anyway**.",
-      `What's new: [release notes](${DESKTOP_RELEASE_URL}). There is no download for macOS or Linux yet.`,
+      `**Android 8 or later (64-bit phones)**: [download the APK](${ANDROID_APP_URL}) and open it. It isn't on Google Play yet, so Android asks you to allow your browser to install apps.`,
+      `What's new: [release notes](${DESKTOP_RELEASE_URL}). There is no download for macOS, Linux or iPhone yet.`,
       `Prefer your own mail app? See ${link("IMAP & SMTP", "/docs/imap-smtp")}.`,
     ],
   },
@@ -315,7 +316,7 @@ export function supportKeywords(): KeywordRoute[] {
     toStep(words("ai", "rewrite", "grammar", "translate", "tone", "ask ai"), "ai", 1),
     toStep(words("2fa", "two.factor", "totp", "authenticator", "passkeys?", "backup codes?", "security", "password"), "security", 1),
     toStep(words("caldav", "calendar", "events?", "invites?", "rsvp"), "calendar", 1),
-    toStep(words("desktop", "windows app", "mac app", "linux app", "download the app"), "desktop", 1),
+    toStep(words("desktop", "windows app", "mac app", "linux app", "download the app", "android app", "phone app", "mobile app", "apk"), "desktop", 1),
     toStep(words("pricing", "price", "plans?", "billing", "invoices?", "upgrade", "subscription", "payment"), "billing", 1),
     toStep(words("meetings?", "meet", "calls?", "video", "lobby", "workspace", "channels?", "direct messages?", "dms?"), "workspace"),
     toStep(words("files?", "uploads?", "downloads?", "share", "sharing"), "files"),
