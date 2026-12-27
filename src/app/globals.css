@@ -594,3 +594,8 @@ html:has(.hpanel-root) .font-medium { font-weight: 480; }
 :where(html:has(.hpanel-root)) h1 { color: inherit; }
 :where(html:has(.hpanel-root)) :is(th, label) { font-weight: 480; }
 :where(html:has(.hpanel-root)) :is(input, textarea, select, button) { font-weight: inherit; }
+
+/* The support chat steps aside for an open composer or inline reply; its conversation is kept */
+html:has([data-composer-root]) .support-chat {
+  display: none;
+}

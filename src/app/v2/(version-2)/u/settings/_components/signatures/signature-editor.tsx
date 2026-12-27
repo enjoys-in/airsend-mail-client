@@ -1,20 +1,91 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import {
   Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight,
-  List, ListOrdered, Link2, ImageIcon, Superscript, Subscript
+  List, ListOrdered, Link2, ImageIcon, Superscript, Subscript, Unlink
 } from "lucide-react"
+import { normalizeHref } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/link-form"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 interface SignatureEditorProps {
   value: string
   onChange: (value: string) => void
 }
 
+/** What the link or image box works on: the selection when it was opened, and the link the caret was in. */
+interface Target {
+  kind: "link" | "image"
+  range: Range
+  link: HTMLAnchorElement | null
+}
+
+function UrlForm({ target, onApply, onRemove }: {
+  target: Target
+  onApply: (url: string, text: string) => void
+  onRemove: () => void
+}) {
+  const isImage = target.kind === "image"
+  const [url, setUrl] = useState(target.link?.getAttribute("href") ?? "")
+  const [text, setText] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  // Nothing selected: the link needs a text of its own
+  const needsText = !isImage && !target.link && target.range.collapsed
+
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        e.stopPropagation() // events of a popover reach the form around the editor
+        const href = normalizeHref(url)
+        if (!href || (isImage && !/^https?:/i.test(href))) {
+          setError(isImage ? "Enter the web address of an image" : "Enter a web address, email or phone number")
+          return
+        }
+        onApply(href, text.trim())
+      }}
+    >
+      <div className="space-y-1">
+        <Label htmlFor="signature-url" className="text-xs">{isImage ? "Image address" : "Link"}</Label>
+        <Input
+          id="signature-url"
+          value={url}
+          onChange={(e) => {
+            setUrl(e.target.value)
+            setError(null)
+          }}
+          placeholder={isImage ? "https://example.com/logo.png" : "Web address, email or phone"}
+          className="h-8 text-xs"
+        />
+      </div>
+      {needsText && (
+        <div className="space-y-1">
+          <Label htmlFor="signature-link-text" className="text-xs">Text to show (optional)</Label>
+          <Input id="signature-link-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="My website" className="h-8 text-xs" />
+        </div>
+      )}
+      {error && <p role="alert" className="text-[11px] text-destructive">{error}</p>}
+      <div className="flex justify-end gap-2">
+        {target.link && (
+          <Button type="button" size="sm" variant="ghost" onClick={onRemove} className="h-8 gap-1.5 text-xs text-destructive hover:text-destructive">
+            <Unlink className="h-3.5 w-3.5" /> Remove
+          </Button>
+        )}
+        <Button type="submit" size="sm" className="h-8 text-xs">{isImage ? "Insert" : target.link ? "Save" : "Add link"}</Button>
+      </div>
+    </form>
+  )
+}
+
 export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null)
-  // Track the last value we emitted to avoid resetting innerHTML on our own changes
-  const lastEmittedRef = useRef(value)
+  // The last value we emitted, so our own changes don't reset innerHTML; null until the stored signature is shown
+  const lastEmittedRef = useRef<string | null>(null)
+  const [target, setTarget] = useState<Target | null>(null)
 
   // Clear contentEditable DOM on unmount to prevent React "removeChild" errors
   useEffect(() => {
@@ -23,6 +94,7 @@ export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
       if (editor) {
         while (editor.firstChild) editor.removeChild(editor.firstChild)
       }
+      lastEmittedRef.current = null
     }
   }, [])
 
@@ -62,42 +134,94 @@ export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
     }
   }
 
-  const applyLink = () => {
+  /** Remembers the selection (the end of the signature when there is none in it): the box takes the focus. */
+  const openTarget = (kind: Target["kind"]) => {
+    const editor = editorRef.current
+    if (!editor) return
     const selection = document.getSelection()
-    const range = selection?.getRangeAt(0)
-    if (!range || range.collapsed) return
-
-    const url = prompt("Enter URL/email/phone:")
-    if (!url) return
-
-    const anchor = document.createElement("a")
-    if (url.includes("@")) {
-      anchor.href = `mailto:${url}`
-    } else if (/^\+?\d+$/.test(url)) {
-      anchor.href = `tel:${url}`
-    } else {
-      anchor.href = url.startsWith("http") ? url : `https://${url}`
+    let range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null
+    if (!range || !editor.contains(range.commonAncestorContainer)) {
+      range = document.createRange()
+      range.selectNodeContents(editor)
+      range.collapse(false)
     }
+    const node = range.commonAncestorContainer
+    const link = (node instanceof Element ? node : node.parentElement)?.closest("a") ?? null
+    setTarget({ kind, range, link: link && editor.contains(link) ? link : null })
+  }
 
-    anchor.appendChild(range.extractContents())
-    range.insertNode(anchor)
-
+  /** Puts the caret after `node`, saves the change and closes the box. */
+  const finish = (node: Node) => {
+    setTarget(null)
+    updateContent()
+    editorRef.current?.focus()
+    const caret = document.createRange()
+    caret.setStartAfter(node)
+    caret.collapse(true)
+    const selection = document.getSelection()
     selection?.removeAllRanges()
-    selection?.addRange(range)
-    updateContent()
+    selection?.addRange(caret)
   }
 
-  const insertImage = () => {
-    const url = prompt("Enter image URL:")
-    if (!url) return
-
-    const img = document.createElement("img")
-    img.src = url
-    img.alt = "Image"
-    img.style.maxWidth = "100%"
-    editorRef.current?.appendChild(img)
-    updateContent()
+  const applyTarget = (url: string, text: string) => {
+    if (!target) return
+    const { kind, range, link } = target
+    if (kind === "image") {
+      const img = document.createElement("img")
+      img.src = url
+      img.alt = "Image"
+      img.style.maxWidth = "100%"
+      range.collapse(false)
+      range.insertNode(img)
+      return finish(img)
+    }
+    if (link) {
+      link.setAttribute("href", url)
+      return finish(link)
+    }
+    const anchor = document.createElement("a")
+    anchor.setAttribute("href", url)
+    if (range.collapsed) {
+      anchor.textContent = text || url.replace(/^(mailto|tel):/i, "")
+    } else {
+      anchor.appendChild(range.extractContents())
+      // a link can't hold other links: keep their text
+      anchor.querySelectorAll("a").forEach((inner) => inner.replaceWith(...inner.childNodes))
+    }
+    range.insertNode(anchor)
+    finish(anchor)
   }
+
+  const removeLink = () => {
+    const link = target?.link
+    if (!link) return
+    const last = link.lastChild
+    link.replaceWith(...link.childNodes)
+    if (last) finish(last)
+    else {
+      setTarget(null)
+      updateContent()
+    }
+  }
+
+  const urlButton = (kind: Target["kind"], label: string, icon: React.ReactNode) => (
+    <Popover open={target?.kind === kind} onOpenChange={(open) => (open ? openTarget(kind) : setTarget(null))}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          title={label}
+          aria-label={label}
+          onMouseDown={(e) => e.preventDefault()} // keep the text selected
+          className="p-1 hover:bg-gray-800 rounded"
+        >
+          {icon}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="end" className="w-72 p-3" onCloseAutoFocus={(e) => e.preventDefault()}>
+        {target?.kind === kind && <UrlForm target={target} onApply={applyTarget} onRemove={removeLink} />}
+      </PopoverContent>
+    </Popover>
+  )
 
   const wrapWith = (tag: keyof HTMLElementTagNameMap) => () => formatText(tag)
 
@@ -145,8 +269,8 @@ export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
 
           <div className="h-4 border-r border-gray-700 mx-1"></div>
 
-          <button onClick={applyLink} className="p-1 hover:bg-gray-800 rounded" type="button" ><Link2 className="h-4 w-4" /></button>
-          <button onClick={insertImage} className="p-1 hover:bg-gray-800 rounded" type="button" ><ImageIcon className="h-4 w-4" /></button>
+          {urlButton("link", "Link", <Link2 className="h-4 w-4" />)}
+          {urlButton("image", "Image", <ImageIcon className="h-4 w-4" />)}
         </div>
       </div>
     </div>

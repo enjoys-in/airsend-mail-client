@@ -14,23 +14,17 @@ import { useAppSelector } from "@/store/hooks";
 import { useSharedMailboxLists } from "@/hooks/use-shared-mailbox-lists";
 import type { SharedMailboxItem } from "@/store/mails";
 import { useSettingsStore } from "@/store/settings";
+import { buildFromOptions, type FromOption } from "./from-list";
 import { addressOf, canSendAs } from "./send-as";
 
 export { sendAsMailbox } from "./send-as";
+export type { FromOption } from "./from-list";
 
 const NO_SHARED: SharedMailboxItem[] = [];
 
-export interface FromOption {
-  email: string;
-  name: string;
-  kind: "account" | "alias" | "shared";
-}
-
-
 /**
- * Every From the user may pick: `accounts` (default: the signed-in ones), the current account's aliases
- * from its loaded settings, and the sidebar's shared mailboxes with send_as. Wildcard subdomains
- * ("*@*.domain") are patterns, not addresses, so they are not offered.
+ * Every From the user may pick: the current account and `accounts` (default: the signed-in ones), the current
+ * account's aliases from its loaded settings, and the sidebar's shared mailboxes with send_as.
  */
 export function useFromOptions(accounts?: Array<{ email: string; name: string }>): FromOption[] {
   const signedIn = useAppSelector((s) => s.accounts.accounts);
@@ -38,21 +32,16 @@ export function useFromOptions(accounts?: Array<{ email: string; name: string }>
   const aliases = useSettingsStore((s) => s.settings?.aliases);
   // Read live from IndexedDB (shared_mailboxes), like the sidebar
   const sharedMailboxes = useSharedMailboxLists(currAccount?.email)?.list ?? NO_SHARED;
-  const list = accounts ?? signedIn;
-  return useMemo(() => {
-    const seen = new Set<string>();
-    const out: FromOption[] = [];
-    const add = (email: string, name: string, kind: FromOption["kind"]) => {
-      const key = email.trim().toLowerCase();
-      if (!key || key.includes("*") || seen.has(key)) return;
-      seen.add(key);
-      out.push({ email: email.trim(), name, kind });
-    };
-    for (const a of list ?? []) add(a.email, a.name || "", "account");
-    for (const alias of Array.isArray(aliases) ? aliases : []) add(String(alias), currAccount?.name || "", "alias");
-    for (const box of sharedMailboxes) if (canSendAs(box)) add(box.owner_email, box.name || "", "shared");
-    return out;
-  }, [list, aliases, currAccount?.name, sharedMailboxes]);
+  return useMemo(
+    () =>
+      buildFromOptions({
+        current: currAccount,
+        accounts: accounts ?? signedIn,
+        aliases,
+        shared: sharedMailboxes.filter(canSendAs).map((box) => ({ email: box.owner_email, name: box.name })),
+      }),
+    [accounts, signedIn, currAccount, aliases, sharedMailboxes],
+  );
 }
 
 /**

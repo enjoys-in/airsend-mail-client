@@ -393,7 +393,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
                 variant="ghost"
                 onClick={undoSend}
                 title="Stop this message from going out"
-                className="inline-flex items-center justify-center gap-2 rounded-none text-xs sm:text-sm font-semibold h-8.5 px-3.5 bg-transparent text-primary-foreground hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/15 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-none text-xs sm:text-sm font-semibold h-8.5 px-3.5 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground active:bg-primary-foreground/20 transition-colors"
               >
                 <Undo2 size={14} />
                 <span>Undo · {secondsLeft}s</span>
@@ -405,7 +405,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
                 onClick={() => handleSend()}
                 disabled={sending}
                 title={`Send (${formatShortcut("Mod-Enter")})`}
-                className="inline-flex items-center justify-center gap-2 rounded-none text-xs sm:text-sm font-semibold h-8.5 px-3.5 bg-transparent text-primary-foreground hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/15 disabled:opacity-60 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-none text-xs sm:text-sm font-semibold h-8.5 px-3.5 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground active:bg-primary-foreground/20 disabled:opacity-60 transition-colors"
               >
                 {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                 <span>{sending ? "Sending..." : "Send Now"}</span>
@@ -418,7 +418,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
                 variant="ghost"
                 aria-label="More send options"
                 disabled={sending || !!pendingUntil}
-                className="inline-flex items-center justify-center rounded-none h-8.5 px-2 border-l border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-black/10 dark:hover:bg-white/10 active:bg-black/15 transition-colors"
+                className="inline-flex items-center justify-center rounded-none h-8.5 px-2 border-l border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground active:bg-primary-foreground/20 transition-colors"
               >
                 <ChevronDown size={14} />
               </Button>

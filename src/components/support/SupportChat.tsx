@@ -72,7 +72,10 @@ class SupportChatBoundary extends Component<{ children: ReactNode }, { failed: b
 export default function SupportChat() {
   return (
     <SupportChatBoundary>
-      <SupportChatWidget />
+      {/* Hidden while a message is being written (globals.css): the launcher covered the Send button */}
+      <div className="support-chat">
+        <SupportChatWidget />
+      </div>
     </SupportChatBoundary>
   );
 }

@@ -12,7 +12,6 @@ import { Fragment } from "react";
 
 import { useMailStore } from "@/store/mails";
 import { capitalCase } from "change-case";
-import { SyncButton } from "./syncButton";
 import { useParams, usePathname } from "next/navigation";
 import { useSettingsStore } from "@/store/settings";
 
@@ -28,8 +27,6 @@ const BreadcrumbInfo = React.memo(() => {
 
     const { emit } = useCustomEvent(CustomEventKey.SyncSettings);
     const pathname = usePathname();
-    const pattern = /^\/v2\/u\/mail\/(?!settings\/)[^\/]+\/[^\/]+$/;
-    const match = pathname.match(pattern);
 
     return (
         <Fragment>
@@ -65,7 +62,6 @@ const BreadcrumbInfo = React.memo(() => {
                     </BreadcrumbItem>
                 </BreadcrumbList>
             </Breadcrumb>
-            {pathname.includes("/v2/u/mail") && !match && <SyncButton />}
         </Fragment>
     );
 });
