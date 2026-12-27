@@ -1,11 +1,13 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
-import { ChevronDown, ChevronRight, Inbox, Mail, Send, FileText, Trash2, Archive, ShieldAlert, Folder, Users } from "lucide-react"
+import { ChevronDown, ChevronRight, Inbox, Mail, Send, FileText, Trash2, Archive, ShieldAlert, Folder, Users, RefreshCcw } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { setActiveMailbox, getActiveMailbox } from "@/lib/api/mailbox-context"
 import { useSharedMailboxLists } from "@/hooks/use-shared-mailbox-lists"
+import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
+import { refreshFolderIfChanged } from "@/db/mailbox-sync"
 import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
 import Badge from "@/components/common/badges"
@@ -40,6 +42,9 @@ export function SharedMailboxesSection() {
 
     const [sectionOpen, setSectionOpen] = useState(true)
     const [expandedBoxes, setExpandedBoxes] = useState<Record<string, boolean>>({})
+    /** "<mailbox>/<folder>" being refreshed */
+    const [syncing, setSyncing] = useState<string | null>(null)
+    const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail)
 
     // From IndexedDB through a live query (db/shared-mailboxes.ts): no request here. The list is
     // fetched at sign-in, on Sync and on @@SHARED_MAILBOX_UPDATED, and shows here as soon as it is written.
@@ -99,6 +104,22 @@ export function SharedMailboxesSection() {
         setSelectedMailbox(cleanPath)
         setExpandedBoxes((prev) => ({ ...prev, [box.owner_email]: true }))
         router.push(`/v2/u/mail/${cleanPath}`)
+    }
+
+    /** Refresh icon of a folder, as in the main mailbox: loads it again only when its counts on the server changed. */
+    const refreshFolder = async (box: SharedMailboxItem, folderPath: string) => {
+        setSyncing(`${box.owner_email}/${folderPath}`)
+        try {
+            const changed = await refreshFolderIfChanged(accountEmail, folderPath, box.owner_email)
+            const onScreen =
+                useMailStore.getState().activeSharedMailbox?.toLowerCase() === box.owner_email.toLowerCase() &&
+                pathnameRef.current.toLowerCase().split("/")[4] === folderPath
+            if (changed && onScreen) reloadOpenFolder()
+        } catch (error) {
+            console.log(error)
+        } finally {
+            setSyncing(null)
+        }
     }
 
     return (
@@ -163,26 +184,42 @@ export function SharedMailboxesSection() {
                                                 isBoxActive &&
                                                 (selectedMailbox === folderLower || pathname.includes(`/v2/u/mail/${folderLower}`))
 
+                                            const isSyncing = syncing === `${box.owner_email}/${folderLower}`
+
                                             return (
-                                                <button
-                                                    type="button"
+                                                <div
                                                     key={`${box.owner_email}-${folder.id}`}
-                                                    onClick={() => handleSelectSharedFolder(box, folderLower)}
                                                     className={cn(
-                                                        "flex items-center justify-between w-full h-7 px-2 rounded-md text-[12.5px] transition-colors",
+                                                        "group flex items-center gap-1 w-full h-7 px-2 rounded-md text-[12.5px] transition-colors",
                                                         isFolderSelected
                                                             ? "bg-accent text-accent-foreground font-medium"
                                                             : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
                                                     )}
                                                 >
-                                                    <span className="flex items-center gap-2 min-w-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleSelectSharedFolder(box, folderLower)}
+                                                        className="flex h-full min-w-0 flex-1 items-center gap-2 text-left"
+                                                    >
                                                         <FolderIcon path={folderLower} />
                                                         <span className="truncate">{mailboxTitle(folder)}</span>
-                                                    </span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Refresh ${mailboxTitle(folder)}`}
+                                                        disabled={isSyncing}
+                                                        onClick={() => void refreshFolder(box, folderLower)}
+                                                        className={cn(
+                                                            "shrink-0 rounded p-0.5 text-muted-foreground/50 opacity-0 transition duration-150 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100",
+                                                            isSyncing && "opacity-100",
+                                                        )}
+                                                    >
+                                                        <RefreshCcw size={12} className={isSyncing ? "animate-spin" : ""} />
+                                                    </button>
                                                     {folder.unread_count > 0 && (
                                                         <Badge text={String(folder.unread_count)} className="text-[10px]" />
                                                     )}
-                                                </button>
+                                                </div>
                                             )
                                         })}
                                     </div>

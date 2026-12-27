@@ -44,15 +44,18 @@ const NewMailRecived = () => {
             // when EventBridge's message.received handler already inserted it)
             await airsendDB.putItem("mails", obj)
             // Whoever wrote it is offered in To, Cc and Bcc from now on
-            const mailAccount = obj.receipient || airsendDB.getMailAccount()
-            if (mailAccount && contactsConfig(useSettingsStore.getState().settings?.calender_config?.contacts).collect) {
+            // (not from a mailbox shared with them: its correspondents aren't theirs)
+            const account = airsendDB.getMailAccount()
+            const mailAccount = obj.receipient || account
+            if (mailAccount && mailAccount.toLowerCase() === account?.toLowerCase() && contactsConfig(useSettingsStore.getState().settings?.calender_config?.contacts).collect) {
                 void collectFromMails(mailAccount, [obj])
             }
 
             // Only prepend to the mail list if the incoming mail belongs
-            // to the folder the user is currently viewing
-            const currentFolder = useMailStore.getState().selected_mailbox
-            if (currentFolder && obj.folder?.toLowerCase() === currentFolder.toLowerCase()) {
+            // to the mailbox (own or shared) and folder the user is currently viewing
+            const { selected_mailbox: currentFolder, activeSharedMailbox } = useMailStore.getState()
+            const onScreen = (activeSharedMailbox || account || "").toLowerCase() === (mailAccount || "").toLowerCase()
+            if (onScreen && currentFolder && obj.folder?.toLowerCase() === currentFolder.toLowerCase()) {
                 const currentEmails = useMailStore.getState().all_emails
                 // Dedupe: the Dexie live query may already have added this mail
                 setAllEmails([
@@ -65,9 +68,8 @@ const NewMailRecived = () => {
             // reads it live). Mail landing in Sent/Drafts/Trash is the user's own: it doesn't count as unread.
             const mailFolder = obj.folder || "INBOX"
             const unreadDelta = NO_UNREAD_FOLDERS.has(mailFolder.toLowerCase()) ? 0 : 1
-            const mailbox = obj.receipient || airsendDB.getMailAccount()
-            void shiftFolderCount(mailFolder, "total_count", 1, mailbox)
-                .then(() => shiftFolderCount(mailFolder, "unread_count", unreadDelta, mailbox))
+            void shiftFolderCount(mailFolder, "total_count", 1, mailAccount)
+                .then(() => shiftFolderCount(mailFolder, "unread_count", unreadDelta, mailAccount))
         }
         socket.on(SocketEventConstants.NEW_MAIL_RECEIVED, handleNewMail)
         const handleChangeToDefault = () => {

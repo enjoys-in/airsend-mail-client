@@ -266,26 +266,26 @@ export async function syncMailboxLists(email: string | null | undefined, opts: {
 }
 
 /**
- * The refresh icon of one of the account's own folders: ask the API for its total and unread, and
- * compare them with the stored ones. The same: nothing is written or loaded. Different: the counts are
+ * The refresh icon of one folder of the account, or of `mailbox` (a mailbox shared with it): ask the API
+ * for its total and unread, and compare them with the stored ones. The same: nothing is written or loaded. Different: the counts are
  * stored and the folder's list is marked stale, so it loads again on its next open (the caller reloads
  * it at once when it is on screen). Resolves with true when the folder changed.
  */
-export async function refreshFolderIfChanged(email: string | null | undefined, path: string): Promise<boolean> {
+export async function refreshFolderIfChanged(email: string | null | undefined, path: string, mailbox?: string | null): Promise<boolean> {
     const me = normEmail(email);
     if (!me || !path) return false;
+    const box = normEmail(mailbox) || me;
     const { API } = await import("@/lib/api/handler");
-    const { data } = await API.getMailboxUnReadCount(path, me);
+    const { data } = await API.getMailboxUnReadCount(path, box);
     if (!data?.success || !data.result) return false;
     const folder = path.toLowerCase();
-    const stored = await db.mailboxes
-        .where("account")
-        .equals(me)
-        .and((m) => (m.path ?? "").toLowerCase() === folder)
-        .first();
+    const inFolder = (f: { path?: string | null }) => (f.path ?? "").toLowerCase() === folder;
+    const stored = box === me
+        ? await db.mailboxes.where("account").equals(me).and(inFolder).first()
+        : await db.shared_mailbox_folders.where("[viewer+mailbox]").equals([me, box]).and(inFolder).first();
     if (sameCounts(stored, data.result)) return false;
-    await applyFolderCounts({ [path]: data.result }, me);
-    await markListStale(me, [path]);
+    await applyFolderCounts({ [path]: data.result }, box);
+    await markListStale(box, [path]);
     return true;
 }
 
