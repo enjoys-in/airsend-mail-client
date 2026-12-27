@@ -17,22 +17,9 @@ moment.updateLocale('en', {
       return isLowercase ? 'am' : 'AM';
   }
 });
-export function validateMailboxSize(value: number, unit: string) {
-  let sizeInBytes;
-
-  if (unit === "GB") {
-    sizeInBytes = value * 1024 * 1024 * 1024;
-  } else if (unit === "MB") {
-    sizeInBytes = value * 1024 * 1024;
-  } else {
-    throw new Error("Invalid unit, must be MB or GB");
-  }
-
-  if (sizeInBytes > 1024 * 1024 * 1024 * 1) {
-
-    return false;
-  }
-  return true;
+/** A mailbox size typed as a number and a unit, in bytes. */
+export function mailboxSizeBytes(value: number, unit: "MB" | "GB") {
+  return Math.round(value * 1024 * 1024 * (unit === "GB" ? 1024 : 1));
 }
 export async function loadUserImage(url: string) {
   const res = await fetch(url)

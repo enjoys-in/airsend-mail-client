@@ -142,6 +142,11 @@ export class API {
         return instance.delete(adminRoutes('/mail-events'))
     }
 
+    /** The admin's plan, its limits and what is used. */
+    static handleGetPlan() {
+        return instance.get(adminRoutes(`/plan`))
+    }
+
     // USER
     static handleAddUser(data: any) {
         return instance.post(adminRoutes(`/user`), data)

@@ -18,9 +18,11 @@ import { DOMAIN_STATUS } from "@/lib/types/mail.interface"
 import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { validateMailboxSize } from '@/lib/utils'
+import { formatBytes, mailboxSizeBytes } from '@/lib/utils'
 import { Trash2Icon, Plus, Loader2 } from 'lucide-react'
 import { FormActions, NextSteps, PageHeader, PageShell, Section, SplitForm } from "@/components/h-panel/kit"
+import { PlanUsage } from "@/components/h-panel/plan-usage"
+import { useAdminPlan } from "@/components/h-panel/use-plan"
 
 const userSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -29,7 +31,8 @@ const userSchema = z.object({
         .regex(/^[a-zA-Z0-9.-]+$/, "Username can only contain letters, numbers, dots, and hyphens"),
     domain_name_id: z.string(),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    mailbox_size: z.number().optional().default(0),
+    // An empty number field is NaN: the plan's size, like 0
+    mailbox_size: z.preprocess((v) => (typeof v === "number" && Number.isFinite(v) ? v : 0), z.number().min(0, "Mailbox size must be 0 or greater")),
     limit_per_minute: z.number().int().min(0, "Limit per minute must be 0 or greater").optional(),
     usage_alert: z.number().min(0).max(100, "Usage alert must be between 0 and 100").optional(),
     monthly_limit: z.number().int().min(0, "Monthly limit must be 0 or greater").optional(),
@@ -42,7 +45,7 @@ const userSchema = z.object({
 // zod 4: defaults make input and output differ, so the form is typed with both.
 type UserFormInput = z.input<typeof userSchema>
 type UserFormData = z.output<typeof userSchema>
-const sizes = ["MB", "GB"]
+const sizes = ["MB", "GB"] as const
 
 const FieldError = ({ message }: { message?: string }) =>
     message ? <p className="text-xs text-red-600 dark:text-red-400">{message}</p> : null
@@ -52,7 +55,9 @@ const Page = () => {
     const router = useRouter()
     const [myDomains, setMyDomains] = useState<any[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [selectedSize, setSelectedSize] = useState("MB")
+    const [selectedSize, setSelectedSize] = useState<(typeof sizes)[number]>("MB")
+    const plan = useAdminPlan()
+    const planFull = plan !== null && plan.limits.mailboxes !== null && plan.usage.mailboxes >= plan.limits.mailboxes
     const form = useForm<UserFormInput, unknown, UserFormData>({
         resolver: zodResolver(userSchema),
         defaultValues: {
@@ -77,8 +82,9 @@ const Page = () => {
 
     const handleAddUser = async (input: UserFormData) => {
         try {
-            if (!validateMailboxSize(input.mailbox_size, selectedSize)) {
-                throw new Error(`❌ Mailbox size exceeds limit is 1GB.`)
+            const sizeBytes = mailboxSizeBytes(input.mailbox_size, selectedSize)
+            if (plan && sizeBytes > plan.limits.mailbox_size) {
+                throw new Error(`Your ${plan.name} plan allows up to ${formatBytes(plan.limits.mailbox_size)} per mailbox.`)
             }
             setIsSubmitting(true)
             if (!input.domain_name_id) {
@@ -94,7 +100,7 @@ const Page = () => {
                 name: input.name,
                 password: input.password,
                 domain_name_id: selectedDomain.id,
-                mailbox_size: input.mailbox_size,
+                ...(sizeBytes > 0 ? { mailbox_size_bytes: sizeBytes } : {}),
                 limit_per_minute: input.limit_per_minute,
                 usage_alert: input.usage_alert,
                 ...(input.monthly_limit && input.monthly_limit > 0 ? { monthly_limit: input.monthly_limit } : {}),
@@ -138,6 +144,12 @@ const Page = () => {
 
     const aside = (
         <>
+            {plan && <PlanUsage plan={plan} />}
+            {planFull && (
+                <p className="text-sm text-red-600 dark:text-red-400">
+                    Your {plan.name} plan is full. Upgrade it or remove a mailbox to add another.
+                </p>
+            )}
             <NextSteps
                 steps={[
                     "The mailbox is created on the domain you pick, ready to sign in.",
@@ -149,7 +161,7 @@ const Page = () => {
                 <Button type="button" variant="outline" asChild>
                     <Link href="/h-panel/accounts">Cancel</Link>
                 </Button>
-                <Button type="submit" className="flex-1 gap-2" disabled={myDomains.length === 0 || isSubmitting}>
+                <Button type="submit" className="flex-1 gap-2" disabled={myDomains.length === 0 || isSubmitting || planFull}>
                     {isSubmitting ? (
                         <>
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -243,12 +255,14 @@ const Page = () => {
                                         id="mailbox_size"
                                         className="h-9 flex-1"
                                         type="number"
+                                        step="any"
+                                        min={0}
                                         placeholder="0"
                                         {...register("mailbox_size", { valueAsNumber: true })}
                                     />
-                                    <Select onValueChange={field => setSelectedSize(field)}>
+                                    <Select value={selectedSize} onValueChange={field => setSelectedSize(field as (typeof sizes)[number])}>
                                         <SelectTrigger className="h-9 w-24">
-                                            <SelectValue placeholder="Unit" defaultValue={selectedSize} />
+                                            <SelectValue placeholder="Unit" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {sizes.map((size: any) => (
@@ -257,7 +271,12 @@ const Page = () => {
                                         </SelectContent>
                                     </Select>
                                 </div>
-                                <p className="text-xs text-muted-foreground">Leave blank or 0 for unlimited.</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {plan
+                                        ? `Leave blank or 0 for ${formatBytes(plan.limits.mailbox_size)}, the most your plan allows.`
+                                        : "Leave blank or 0 for your plan's size."}
+                                </p>
+                                <FieldError message={errors.mailbox_size?.message} />
                             </div>
                         </div>
                     </Section>
