@@ -50,6 +50,7 @@ import { airsendDB } from "@/db";
 import { MailDropdown } from "./menu-dropdown";
 import type { MailMenuRequest } from "../../_components/mail-menu-items";
 import { removesMail, runMailAction } from "@/lib/mail/mail-actions";
+import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
 import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
@@ -239,6 +240,7 @@ const ClientDisplay = ({
                             email={senderEmail}
                             initials={formattedName(senderName)}
                             colorClass={getAvatarColor(senderName)}
+                            isSpam={canonicalSystemPath(selectedMail.folder) === "spam" || canonicalSystemPath(folder) === "spam"}
                         />
                     ) : (
                         <Avatar className="h-9 w-9">

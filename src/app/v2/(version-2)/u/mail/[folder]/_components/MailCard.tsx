@@ -14,6 +14,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { EmailContextMenu } from './EmailContextMenu';
 import { MailStatusIndicators } from './MailStatusIndicators';
 import { DomainFavicon, getAvatarColor } from './DomainFavicon';
+import { canonicalSystemPath } from '@/lib/mail/mailbox-aliases';
 import { InviteRsvpChip, hasCalendarAttachment } from './InviteRsvpChip';
 import { OtpChip } from '@/components/common/otp-card';
 import { detectOtp } from '@/lib/mail/otp-detector';
@@ -167,6 +168,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     email={decryptedFromEmail}
                                     initials={avatarInitials}
                                     colorClass={avatarColor}
+                                    isSpam={canonicalSystemPath(item.folder) === "spam" || canonicalSystemPath(params?.folder as string) === "spam"}
                                 />
                             ) : (
                                 <Avatar className={cn(isCompact ? "h-7 w-7" : "h-9 w-9", "transition-all")}>

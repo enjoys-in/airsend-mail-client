@@ -41,10 +41,13 @@ function loadImage(src: string): Promise<{ ok: boolean; width: number }> {
   });
 }
 
-async function findLogo(domain: string): Promise<string | null> {
-  const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
-  const icon = await loadImage(favicon);
-  if (icon.ok && isRealFavicon(icon.width)) return favicon;
+async function findFavicon(domain: string): Promise<string | null> {
+  const url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+  const icon = await loadImage(url);
+  return icon.ok && isRealFavicon(icon.width) ? url : null;
+}
+
+async function findBimiLogo(domain: string): Promise<string | null> {
   try {
     const response = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(`default._bimi.${domain}`)}&type=TXT`);
     const logo = response.ok ? bimiLogoUrl(await response.json()) : null;
@@ -54,14 +57,26 @@ async function findLogo(domain: string): Promise<string | null> {
   }
 }
 
-const logos = new Map<string, Promise<string | null>>();
+/** One lookup per domain and page load. */
+function once(find: (domain: string) => Promise<string | null>) {
+  const found = new Map<string, Promise<string | null>>();
+  return (domain: string) => {
+    let logo = found.get(domain);
+    if (!logo) {
+      logo = find(domain);
+      found.set(domain, logo);
+    }
+    return logo;
+  };
+}
+const favicon = once(findFavicon);
+const bimiLogo = once(findBimiLogo);
 
-/** The logo URL of a domain (already loaded, so it shows at once), or null. Never rejects. */
-export function senderLogo(domain: string): Promise<string | null> {
-  let logo = logos.get(domain);
-  if (!logo) {
-    logo = findLogo(domain);
-    logos.set(domain, logo);
-  }
-  return logo;
+/**
+ * The logo URL of a domain (already loaded, so it shows at once), or null. Never rejects.
+ * `bimi: false` (spam): the favicon only. It comes through Google; a BIMI logo loads from a server the sender
+ * chose, which would see the reader's IP address and that the mail was displayed.
+ */
+export async function senderLogo(domain: string, { bimi = true }: { bimi?: boolean } = {}): Promise<string | null> {
+  return (await favicon(domain)) ?? (bimi ? bimiLogo(domain) : null);
 }

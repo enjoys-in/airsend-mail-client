@@ -27,28 +27,30 @@ interface DomainFaviconProps {
     email: string
     initials: string
     colorClass: string
+    /** Mail in the spam folder: no BIMI logo, which would load from the sender's server. */
+    isSpam?: boolean
 }
 
 /**
  * The favicon of the sender's domain, or its BIMI logo. Shows the initials until one is found, and when the domain
  * has neither.
  */
-export const DomainFavicon = React.memo(({ email, initials, colorClass }: DomainFaviconProps) => {
+export const DomainFavicon = React.memo(({ email, initials, colorClass, isSpam = false }: DomainFaviconProps) => {
     const domain = React.useMemo(() => senderDomain(email), [email])
-    const [found, setFound] = useState<{ domain: string; logo: string | null } | null>(null)
+    const [found, setFound] = useState<{ domain: string; isSpam: boolean; logo: string | null } | null>(null)
 
     useEffect(() => {
         if (!domain) return
         let cancelled = false
-        senderLogo(domain).then((logo) => {
-            if (!cancelled) setFound({ domain, logo })
+        senderLogo(domain, { bimi: !isSpam }).then((logo) => {
+            if (!cancelled) setFound({ domain, isSpam, logo })
         })
         return () => {
             cancelled = true
         }
-    }, [domain])
+    }, [domain, isSpam])
 
-    const logo = found && found.domain === domain ? found.logo : null
+    const logo = found && found.domain === domain && found.isSpam === isSpam ? found.logo : null
 
     return (
         <Avatar className="h-9 w-9">
