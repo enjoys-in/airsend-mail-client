@@ -75,7 +75,7 @@ export const PLANS: Record<PlanId, Plan> = {
     cta: "Get Started with Startup",
     domains: "3",
     mailboxes: "10",
-    storage: "2 GB",
+    storage: "1.2 GB",
     emailsPerDay: "300",
     aliases: "Unlimited",
     organizations: "1",
