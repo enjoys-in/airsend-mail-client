@@ -35,7 +35,7 @@ export type McpConsentRequest = {
     email?: string
     /** Mail permissions, or for "api" (Sign in with AirSend) the API scopes asked for; empty for calendar. */
     permissions?: McpPermission[]
-    /** A built-in Airsend app (e.g. AirSend Desktop), not a self-registered client */
+    /** A built-in Airsend app (AirSend Desktop, AirSend Mobile), not a self-registered client */
     first_party?: boolean
     login_hint?: string
 }
