@@ -233,14 +233,15 @@ export function getStatusColor(status: DOMAIN_STATUS) {
       return "text-gray-600";
   }
 }
+/** Initials for an avatar, from a name, an address or "Name <address>". */
 export const formattedName = (name: string) => {
-  const nameParts = name.split(' ');
+  // The address part is not a name: "Windscribe <hello@...>" is WI, not W<
+  const plain = name.replace(/\s*<[^<>]*>\s*$/, '').trim() || name.replace(/[<>]/g, '').trim();
+  const nameParts = plain.split(/\s+/);
   if (nameParts.length > 1) {
-    const fname = name?.split(' ')[0]?.charAt(0).toUpperCase();
-    const lname = name?.split(' ')[1]?.charAt(0).toUpperCase();
-    return `${fname}${lname}`.toLocaleUpperCase();
+    return `${nameParts[0].charAt(0)}${nameParts[1].charAt(0)}`.toLocaleUpperCase();
   }
-  return name.slice(0, 2).toLocaleUpperCase();
+  return plain.slice(0, 2).toLocaleUpperCase();
 };
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

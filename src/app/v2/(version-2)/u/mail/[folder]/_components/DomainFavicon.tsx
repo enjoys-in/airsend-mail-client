@@ -5,6 +5,23 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { senderDomain, senderLogo } from "@/lib/mail/sender-logo"
 import { cn } from "@/lib/utils"
 
+/** Generate a stable pastel color from a string */
+export const getAvatarColor = (name: string) => {
+    const colors = [
+        "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+        "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+        "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+        "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+        "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+        "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
+        "bg-orange-500/15 text-orange-600 dark:text-orange-400",
+        "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+    ]
+    let hash = 0
+    for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash)
+    return colors[Math.abs(hash) % colors.length]
+}
+
 interface DomainFaviconProps {
     /** The sender, as an address or "Name <address>". */
     email: string

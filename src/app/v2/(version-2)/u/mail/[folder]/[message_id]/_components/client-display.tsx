@@ -16,8 +16,8 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
-import { cn, formatEmail } from "@/lib/utils";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn, filterNameAndEmail, formatEmail, formattedName } from "@/lib/utils";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -44,6 +44,7 @@ import {
 
 import { MailDisplaySkeleton, MailHeaderSkeleton } from "./mail-skeleton";
 import { useMailStore } from "@/store/mails";
+import { useSettingsStore } from "@/store/settings";
 import { airsendDB } from "@/db";
 
 import { MailDropdown } from "./menu-dropdown";
@@ -51,6 +52,7 @@ import type { MailMenuRequest } from "../../_components/mail-menu-items";
 import { removesMail, runMailAction } from "@/lib/mail/mail-actions";
 import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
+import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
 import { useMailActions, mailText } from "./use-mail-actions";
 import { useInboxLayout } from "@/hooks/use-inbox-layout";
 import { OtpCard } from "@/components/common/otp-card";
@@ -95,6 +97,11 @@ const ClientDisplay = ({
         () => (selectedMail ? mailText(selectedMail.from_email) : ""),
         [selectedMail?.from_email]
     );
+    // The same avatar as in the list: the sender's logo when the setting is on (not for our own mail), else initials
+    const showFavicon = useSettingsStore((s) => s.settings?.email_privacy?.show_sender_favicon ?? false);
+    const senderName = useMemo(() => (senderEmail ? filterNameAndEmail(senderEmail, senderEmail) : ""), [senderEmail]);
+    const isSentByMe =
+        !!selectedMail?.receipient && senderEmail.toLowerCase().includes(mailText(selectedMail.receipient).toLowerCase());
     const decryptedSubject = useMemo(
         () => (selectedMail ? mailText(selectedMail.subject) : ""),
         [selectedMail?.subject]
@@ -227,19 +234,19 @@ const ClientDisplay = ({
 
             <div className="flex flex-col lg:flex-row justify-between items-start md:px-4 pb-2 md:pl-1">
                 <div className="flex items-center text-sm flex-1 md:gap-2">
-                    <Avatar>
-                        <AvatarImage
-                            alt={formatEmail(
-                                senderEmail
-                            ).toLocaleUpperCase()}
+                    {showFavicon && !isSentByMe ? (
+                        <DomainFavicon
+                            email={senderEmail}
+                            initials={formattedName(senderName)}
+                            colorClass={getAvatarColor(senderName)}
                         />
-                        <AvatarFallback className="flex items-center justify-center h-10 w-10 bg-muted-foreground/50 dark:bg-muted/50 hover:rounded-xl rounded-full">
-                            {senderEmail &&
-                                formatEmail(
-                                    senderEmail
-                                ).toLocaleUpperCase()[0]}
-                        </AvatarFallback>
-                    </Avatar>
+                    ) : (
+                        <Avatar className="h-9 w-9">
+                            <AvatarFallback className={cn("text-xs font-semibold", getAvatarColor(senderName))}>
+                                {formattedName(senderName)}
+                            </AvatarFallback>
+                        </Avatar>
+                    )}
                     <div className="flex flex-col ml-2 md:ml-0">
                         <div className="flex flex-col sm:flex-row gap-2 align-text-bottom">
                             <div className="font-semibold">
