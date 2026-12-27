@@ -3,6 +3,15 @@
 import { useEffect, useState } from "react"
 import { API } from "@/lib/api/handler"
 
+/** What one mailbox gets (mailbox_size in bytes). A custom plan can change each of them. */
+export interface MailboxLimits {
+  mailbox_size: number
+  emails_per_day: number
+  emails_per_minute: number
+  api_send_per_min: number
+  api_get_per_min: number
+}
+
 /** GET /api/v1/admin/plan. null limit = no limit. */
 export interface AdminPlan {
   id: string
@@ -12,13 +21,12 @@ export interface AdminPlan {
     domains: number | null
     mailboxes: number | null
     organizations: number | null
-    /** Bytes per mailbox. */
-    mailbox_size: number
-    emails_per_day: number
-    api_send_per_min: number
-    api_get_per_min: number
-  }
+  } & MailboxLimits
   usage: { domains: number; mailboxes: number; organizations: number }
+  /** The plans this admin may give a mailbox, their own first. */
+  mailbox_plans: { id: string; name: string; limits: MailboxLimits }[]
+  /** The most a custom setting may be. */
+  custom_max: MailboxLimits
 }
 
 /** The signed-in admin's plan; null while loading and on an API without plans (then nothing about plans is shown). */

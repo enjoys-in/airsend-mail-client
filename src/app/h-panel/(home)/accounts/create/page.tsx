@@ -18,11 +18,11 @@ import { DOMAIN_STATUS } from "@/lib/types/mail.interface"
 import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { mailboxSizeBytes } from '@/lib/utils'
 import { Trash2Icon, Plus, Loader2 } from 'lucide-react'
 import { FormActions, NextSteps, PageHeader, PageShell, Section, SplitForm } from "@/components/h-panel/kit"
 import { PlanUsage } from "@/components/h-panel/plan-usage"
-import { planSize, useAdminPlan } from "@/components/h-panel/use-plan"
+import { MailboxPlanSection, emptyMailboxPlan, readMailboxPlan } from "@/components/h-panel/mailbox-plan"
+import { useAdminPlan } from "@/components/h-panel/use-plan"
 
 const userSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -31,9 +31,6 @@ const userSchema = z.object({
         .regex(/^[a-zA-Z0-9.-]+$/, "Username can only contain letters, numbers, dots, and hyphens"),
     domain_name_id: z.string(),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    // An empty number field is NaN: the plan's size, like 0
-    mailbox_size: z.preprocess((v) => (typeof v === "number" && Number.isFinite(v) ? v : 0), z.number().min(0, "Mailbox size must be 0 or greater")),
-    limit_per_minute: z.number().int().min(0, "Limit per minute must be 0 or greater").optional(),
     usage_alert: z.number().min(0).max(100, "Usage alert must be between 0 and 100").optional(),
     monthly_limit: z.number().int().min(0, "Monthly limit must be 0 or greater").optional(),
     thresold_limit: z.number().int().min(0, "Threshold cap must be 0 or greater").optional(),
@@ -45,7 +42,6 @@ const userSchema = z.object({
 // zod 4: defaults make input and output differ, so the form is typed with both.
 type UserFormInput = z.input<typeof userSchema>
 type UserFormData = z.output<typeof userSchema>
-const sizes = ["MB", "GB"] as const
 
 const FieldError = ({ message }: { message?: string }) =>
     message ? <p className="text-xs text-red-600 dark:text-red-400">{message}</p> : null
@@ -55,7 +51,7 @@ const Page = () => {
     const router = useRouter()
     const [myDomains, setMyDomains] = useState<any[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [selectedSize, setSelectedSize] = useState<(typeof sizes)[number]>("MB")
+    const [mailboxPlan, setMailboxPlan] = useState(emptyMailboxPlan)
     const plan = useAdminPlan()
     const planFull = plan !== null && plan.limits.mailboxes !== null && plan.usage.mailboxes >= plan.limits.mailboxes
     const form = useForm<UserFormInput, unknown, UserFormData>({
@@ -65,8 +61,6 @@ const Page = () => {
             username: "",
             password: "",
             domain_name_id: "",
-            mailbox_size: 0,
-            limit_per_minute: 0,
             usage_alert: 0,
             monthly_limit: 0,
             thresold_limit: 0,
@@ -82,10 +76,8 @@ const Page = () => {
 
     const handleAddUser = async (input: UserFormData) => {
         try {
-            const sizeBytes = mailboxSizeBytes(input.mailbox_size, selectedSize)
-            if (plan && sizeBytes > plan.limits.mailbox_size) {
-                throw new Error(`Your ${plan.name} plan allows up to ${planSize(plan.limits.mailbox_size)} per mailbox.`)
-            }
+            // Not on an API without plans
+            const chosenPlan = plan ? readMailboxPlan(plan, mailboxPlan) : {}
             setIsSubmitting(true)
             if (!input.domain_name_id) {
                 throw new Error("Domain name is required")
@@ -100,8 +92,7 @@ const Page = () => {
                 name: input.name,
                 password: input.password,
                 domain_name_id: selectedDomain.id,
-                ...(sizeBytes > 0 ? { mailbox_size_bytes: sizeBytes } : {}),
-                limit_per_minute: input.limit_per_minute,
+                ...chosenPlan,
                 usage_alert: input.usage_alert,
                 ...(input.monthly_limit && input.monthly_limit > 0 ? { monthly_limit: input.monthly_limit } : {}),
                 ...(input.thresold_limit && input.thresold_limit > 0 ? { thresold_limit: input.thresold_limit } : {}),
@@ -229,7 +220,7 @@ const Page = () => {
                         </div>
                     </Section>
 
-                    <Section title="Security and storage" description="Sign-in password and how much space the mailbox gets.">
+                    <Section title="Security" description="The password they sign in with.">
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="space-y-1.5">
                                 <Label htmlFor="password" className="text-sm">Password</Label>
@@ -247,54 +238,13 @@ const Page = () => {
                                 <p className="text-xs text-muted-foreground">At least 8 characters.</p>
                                 <FieldError message={errors.password?.message} />
                             </div>
-
-                            <div className="space-y-1.5">
-                                <Label htmlFor="mailbox_size" className="text-sm">Mailbox size</Label>
-                                <div className="flex flex-row gap-2">
-                                    <Input
-                                        id="mailbox_size"
-                                        className="h-9 flex-1"
-                                        type="number"
-                                        step="any"
-                                        min={0}
-                                        placeholder="0"
-                                        {...register("mailbox_size", { valueAsNumber: true })}
-                                    />
-                                    <Select value={selectedSize} onValueChange={field => setSelectedSize(field as (typeof sizes)[number])}>
-                                        <SelectTrigger className="h-9 w-24">
-                                            <SelectValue placeholder="Unit" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {sizes.map((size: any) => (
-                                                <SelectItem value={size} key={size}>{size}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <p className="text-xs text-muted-foreground">
-                                    {plan
-                                        ? `Leave blank or 0 for ${planSize(plan.limits.mailbox_size)}, the most your plan allows.`
-                                        : "Leave blank or 0 for your plan's size."}
-                                </p>
-                                <FieldError message={errors.mailbox_size?.message} />
-                            </div>
                         </div>
                     </Section>
 
-                    <Section title="Limits and alerts" description="Throttle sending and get warned before the mailbox fills up.">
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="limit_per_minute" className="text-sm">Limit per minute</Label>
-                                <Input
-                                    id="limit_per_minute"
-                                    className="h-9"
-                                    type="number"
-                                    {...register("limit_per_minute", { valueAsNumber: true })}
-                                />
-                                <p className="text-xs text-muted-foreground">0 for unlimited, max 60 per minute.</p>
-                                <FieldError message={errors.limit_per_minute?.message} />
-                            </div>
+                    {plan && <MailboxPlanSection plan={plan} state={mailboxPlan} onChange={setMailboxPlan} />}
 
+                    <Section title="Alerts and monthly cap" description="Get warned before the mailbox fills up.">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="space-y-1.5">
                                 <Label htmlFor="usage_alert" className="text-sm">Usage alert (%)</Label>
                                 <Input
@@ -313,10 +263,10 @@ const Page = () => {
                                     id="monthly_limit"
                                     className="h-9"
                                     type="number"
-                                    placeholder="0 (default 1000)"
+                                    placeholder="0"
                                     {...register("monthly_limit", { valueAsNumber: true })}
                                 />
-                                <p className="text-xs text-muted-foreground">0 to use default (1000 / mo). Users cannot increase this themselves.</p>
+                                <p className="text-xs text-muted-foreground">0 for the default from the plan. Users cannot increase this themselves.</p>
                                 <FieldError message={errors.monthly_limit?.message} />
                             </div>
 
@@ -326,10 +276,10 @@ const Page = () => {
                                     id="thresold_limit"
                                     className="h-9"
                                     type="number"
-                                    placeholder="0 (default 500)"
+                                    placeholder="0"
                                     {...register("thresold_limit", { valueAsNumber: true })}
                                 />
-                                <p className="text-xs text-muted-foreground">0 to use default (500). Users cannot increase this themselves.</p>
+                                <p className="text-xs text-muted-foreground">0 for half the monthly limit. Users cannot increase this themselves.</p>
                                 <FieldError message={errors.thresold_limit?.message} />
                             </div>
                         </div>

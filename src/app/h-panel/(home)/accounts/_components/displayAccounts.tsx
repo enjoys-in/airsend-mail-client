@@ -24,7 +24,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/components/ui/use-toast"
-import { HardDrive, Info, KeyRound, MoreHorizontal, Plus, Search, Trash2, UserCheck, Users } from 'lucide-react'
+import { Gauge, HardDrive, Info, KeyRound, MoreHorizontal, Plus, Search, Trash2, UserCheck, Users } from 'lucide-react'
 import { useState, useMemo, useCallback } from "react"
 import { API } from "@/lib/api/handler"
 import { formatBytes } from "@/lib/utils"
@@ -40,6 +40,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { ChangePlanForm } from "./changePlan"
 import { MailServerDetails } from "./mailServerDetails"
 import { ResetPasswordForm } from "./resetPassword"
 import { FetchAllUsersRootObject } from "./types"
@@ -66,6 +67,7 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
     const [isResetPasswordDialodOpen, setIsResetPasswordDialogOpen] = useState(false)
     const [isUserDeleteDialodOpen, setIsUserDeleteDialodOpen] = useState(false)
     const [showServerDetails, setShowServerDetails] = useState(false)
+    const [planUser, setPlanUser] = useState<FetchAllUsersRootObject | null>(null)
 
     const handleDeleteUser = useCallback(async () => {
         try {
@@ -99,6 +101,8 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
         const usage = users.reduce((sum, u) => sum + (+u.usage || 0), 0)
         return { total: users.length, active, usage }
     }, [users])
+
+    const hasPlans = users.some((user) => user.plan_name)
 
     const handleShowDetails = useCallback((user: FetchAllUsersRootObject) => {
         setShowServerDetails(true)
@@ -179,6 +183,7 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
                                 <TableHeader className="sticky top-0 z-10 bg-card">
                                     <TableRow className="hover:bg-transparent">
                                         <TableHead className="pl-5">User</TableHead>
+                                        {hasPlans && <TableHead>Plan</TableHead>}
                                         <TableHead>Usage</TableHead>
                                         <TableHead>Quota</TableHead>
                                         <TableHead>Status</TableHead>
@@ -199,6 +204,14 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
                                                     </div>
                                                 </div>
                                             </TableCell>
+                                            {hasPlans && (
+                                                <TableCell className="text-sm text-muted-foreground">
+                                                    <span className="inline-flex items-center gap-1.5">
+                                                        {user.plan_name}
+                                                        {user.plan_overrides && <Pill>custom</Pill>}
+                                                    </span>
+                                                </TableCell>
+                                            )}
                                             <TableCell className="text-sm text-muted-foreground">{formatBytes(+user.usage)}</TableCell>
                                             <TableCell className="text-sm text-muted-foreground">{quotaLabel(user.mailbox_size)}</TableCell>
                                             <TableCell>
@@ -217,6 +230,12 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
                                                             <Info className="mr-2 h-4 w-4" />
                                                             Server settings
                                                         </DropdownMenuItem>
+                                                        {hasPlans && (
+                                                            <DropdownMenuItem onClick={() => setPlanUser(user)}>
+                                                                <Gauge className="mr-2 h-4 w-4" />
+                                                                Change plan
+                                                            </DropdownMenuItem>
+                                                        )}
                                                         <DropdownMenuItem onClick={() => handleResetPassword(user)}>
                                                             <KeyRound className="mr-2 h-4 w-4" />
                                                             Reset password
@@ -244,6 +263,18 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
                     <MailServerDetails selectedAccount={selectedAccount as any} />
                 )}
             </div>
+
+            <Dialog open={planUser !== null} onOpenChange={(open) => !open && setPlanUser(null)}>
+                <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Change plan</DialogTitle>
+                        <DialogDescription>
+                            Storage and limits of {planUser?.email}. The new ones apply right away.
+                        </DialogDescription>
+                    </DialogHeader>
+                    {planUser && <ChangePlanForm user={planUser} onDone={() => setPlanUser(null)} />}
+                </DialogContent>
+            </Dialog>
 
             {selectedAccount && (
                 <Dialog open={isResetPasswordDialodOpen} onOpenChange={setIsResetPasswordDialogOpen}>

@@ -17,10 +17,6 @@ moment.updateLocale('en', {
       return isLowercase ? 'am' : 'AM';
   }
 });
-/** A mailbox size typed as a number and a unit, in bytes. */
-export function mailboxSizeBytes(value: number, unit: "MB" | "GB") {
-  return Math.round(value * 1024 * 1024 * (unit === "GB" ? 1024 : 1));
-}
 export async function loadUserImage(url: string) {
   const res = await fetch(url)
   const blob = await res.blob()

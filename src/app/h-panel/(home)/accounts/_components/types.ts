@@ -1,3 +1,5 @@
+import type { MailboxLimits } from "@/components/h-panel/use-plan"
+
 export interface User {
     name: string
     email: string
@@ -10,6 +12,11 @@ export interface FetchAllUsersRootObject {
     email: string;
     usage: string;
     mailbox_size: string;
+    /** Not sent by an API without plans. */
+    plan_name?: string;
+    plan?: string;
+    /** Settings changed on top of the plan (custom). */
+    plan_overrides?: Partial<MailboxLimits> | null;
     status: string;
     created_at: string;
     settings: {

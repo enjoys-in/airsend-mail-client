@@ -154,6 +154,9 @@ export class API {
     static handleGetAllUsers() {
         return instance.get(adminRoutes(`/users`))
     }
+    static handleChangeUserPlan(userid: string, data: { plan: string; custom?: object }) {
+        return instance.put(adminRoutes(`/user/${encodeURIComponent(userid)}/plan`), data)
+    }
     static handleDeleteUser(userid: string) {
         return instance.delete(adminRoutes(`/user/${userid}`))
     }
