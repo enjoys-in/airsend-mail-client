@@ -47,6 +47,8 @@ export default function PresenceSync({ enabled }: { enabled: boolean }) {
   const hydrate = useChatStore((s) => s.hydrateManualPresence);
   const setEffective = useChatStore((s) => s.setEffectiveStatus);
   const setOooStatus = useChatStore((s) => s.setOooStatus);
+  // A meeting or call joined in Workspace, from Join now until they leave
+  const inWorkspaceCall = useChatStore((s) => Boolean(s.activeCallId));
   const vacationSender = useSettingsStore((s) => s.settings?.vacationSender);
   const [fetchedTeamIds, setFetchedTeamIds] = useState<string[]>([]);
   const [oooTick, setOooTick] = useState(() => Date.now());
@@ -96,7 +98,7 @@ export default function PresenceSync({ enabled }: { enabled: boolean }) {
     };
   }, [enabled, email]);
 
-  const inCall = IN_CALL_PHASES.has(phone.state.phase) || caldevStatus === "in_call";
+  const inCall = IN_CALL_PHASES.has(phone.state.phase) || inWorkspaceCall || caldevStatus === "in_call";
   const inMeeting = useInCalendarMeeting(email) || caldevStatus === "in_meeting";
   const effective = resolvePresence(manual, inCall, inMeeting);
 

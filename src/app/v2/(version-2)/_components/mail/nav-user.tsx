@@ -2,6 +2,8 @@
 
 import React from "react"
 import { useChatStore } from "@/app/v2/(version-2)/(home)/workspace/_lib/chat-store"
+import { presenceDot, presenceLabel } from "@/app/v2/(version-2)/(home)/workspace/_lib/presence"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import {
   BadgeCheck,
   Bell,
@@ -50,6 +52,9 @@ export function NavUserV2() {
   const router = useRouter()
   const dispatch = useAppDispatch()
   const currAccount = useAppSelector(state => state.accounts.currAccount)
+  // The status others see: "In a call" during one, else the one chosen in Workspace
+  const { canAccessWorkspace } = useFeatureAccess()
+  const status = useChatStore((s) => s.effectiveStatus)
   const [mounted, setMounted] = React.useState(false)
   const [displayName, setDisplayName] = React.useState("")
   const [uploadingAvatar, setUploadingAvatar] = React.useState(false)
@@ -162,10 +167,17 @@ export function NavUserV2() {
                 size="lg"
                 className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground md:h-8 md:p-0"
               >
-                <Avatar className="h-8 w-8 rounded-lg">
-                  {avatarSrc ? <AvatarImage src={avatarSrc} alt={resolvedName} className="object-cover" /> : null}
-                  <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
-                </Avatar>
+                <span className="relative shrink-0" title={canAccessWorkspace ? presenceLabel(status) : undefined}>
+                  <Avatar className="h-8 w-8 rounded-lg">
+                    {avatarSrc ? <AvatarImage src={avatarSrc} alt={resolvedName} className="object-cover" /> : null}
+                    <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
+                  </Avatar>
+                  {canAccessWorkspace && (
+                    <span className={`absolute bottom-0 right-0 size-2.5 rounded-full ring-2 ring-sidebar ${presenceDot(status)}`}>
+                      <span className="sr-only">{presenceLabel(status)}</span>
+                    </span>
+                  )}
+                </span>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">{resolvedName}</span>
                   <span className="truncate text-xs text-muted-foreground">{resolvedEmail}</span>
@@ -191,6 +203,12 @@ export function NavUserV2() {
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">{resolvedName}</span>
                     <span className="truncate text-xs text-muted-foreground">{resolvedEmail}</span>
+                    {canAccessWorkspace && (
+                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <span className={`size-2 rounded-full ${presenceDot(status)}`} aria-hidden />
+                        {presenceLabel(status)}
+                      </span>
+                    )}
                     {resolvedTenant && (
                       <span className="truncate text-[10px] text-muted-foreground/70">{resolvedTenant}</span>
                     )}
