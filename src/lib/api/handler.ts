@@ -211,8 +211,12 @@ export class API {
     static handleMailEvents(data: MailEventData,folder:string) {
         return instance.patch(`/api/v1/update-mail-event?current_mailbox=${folder}&timestamp=${Date.now()}`, data)
     }
-    static getMailboxUnReadCount(current_mailbox: string) {
-        return instance.get(`/api/v1/get-mail-event?current_mailbox=${current_mailbox}`)
+    /** Total and unread of a folder. `mailbox`: whose folder it is (default: the mailbox on screen). */
+    static getMailboxUnReadCount(current_mailbox: string, mailbox?: string) {
+        return instance.get(
+            `/api/v1/get-mail-event?current_mailbox=${current_mailbox}`,
+            mailbox ? { headers: { "X-Mailbox-Email": mailbox } } : undefined,
+        )
     }
     static fetchUserFolderLabels(type?: MailLablesType) {
         return instance.get<ApiResponse<MailBoxListAPIResponse[]>>(`/api/v1/get-folder-labels?type=${type}`)

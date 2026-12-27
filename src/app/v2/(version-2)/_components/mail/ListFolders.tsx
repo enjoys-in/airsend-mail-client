@@ -16,7 +16,8 @@ import { systemMailboxLabel } from "@/lib/mail/mailbox-aliases";
 
 import { API } from "@/lib/api/handler";
 import { setActiveMailbox } from "@/lib/api/mailbox-context";
-import { applyFolderCounts } from "@/db/mailbox-sync";
+import { applyFolderCounts, refreshFolderIfChanged } from "@/db/mailbox-sync";
+import { useAppSelector } from "@/store/hooks";
 import { usePathname, useRouter } from "next/navigation";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
 
@@ -30,6 +31,8 @@ export function ListFolders() {
     const setSelectedMailbox = useMailStore((state) => state.setSelectedMailbox);
     const setError = useMailStore((state) => state.setError);
     const { listen } = useCustomEvent(CustomEventKey.SyncMailCounts);
+    const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail);
+    const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email);
 
     const pathname = usePathname();
     const router = useRouter();
@@ -49,6 +52,20 @@ export function ListFolders() {
             console.log(error);
         }
     }, []);
+
+    /** Refresh icon of a row: loads the folder again only when its counts on the server are not the stored ones. */
+    const refreshFolder = async (path: string) => {
+        setSyncingPath(path);
+        try {
+            const changed = await refreshFolderIfChanged(accountEmail, path);
+            const onScreen = !activeSharedMailbox && pathname.toLowerCase().split("/")[4] === path.toLowerCase();
+            if (changed && onScreen) reloadOpenFolder();
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setSyncingPath(null);
+        }
+    };
     // The list itself comes from IndexedDB through a live query (components/common/MailboxListsSync):
     // no request here, on mount or on navigation.
 
@@ -84,11 +101,7 @@ export function ListFolders() {
                             hovered={hoveredPath === folder?.path}
                             onHover={(on) => setHoveredPath(on ? folder?.path : null)}
                             syncing={syncingPath === folder?.path}
-                            onSync={async () => {
-                                setSyncingPath(folder?.path);
-                                await fetchMailboxData(folder?.path);
-                                setSyncingPath(null);
-                            }}
+                            onSync={() => void refreshFolder(folder?.path)}
                         />
                     );
                 })}
@@ -127,7 +140,7 @@ function MailboxRow({
     hovered?: boolean;
     onHover?: (on: boolean) => void;
     syncing?: boolean;
-    /** Refresh this row's counts (shown on hover). */
+    /** Refresh this folder if it changed on the server (shown on hover). */
     onSync?: () => void;
 }) {
     return (

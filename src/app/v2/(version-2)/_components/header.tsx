@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Bell, Settings } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area"
 import BreadcrumbInfo from "./breadcrumb"
+import { SyncAllButton } from "./syncButton"
 import Link from "next/link";
 import { setHeaderSlot } from "@/components/common/header-slot";
 
@@ -73,6 +74,7 @@ export const HeaderV2 = React.memo(() => {
 
                 {/* Right: actions */}
                 <div className="flex items-center gap-1">
+                    <SyncAllButton />
                     <HeaderIconBtn tooltip="Settings" href="/v2/u/settings">
                         <Settings className="h-4 w-4" />
                     </HeaderIconBtn>

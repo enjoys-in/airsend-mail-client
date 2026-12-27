@@ -92,6 +92,22 @@ export function withLocalRows<T extends WithId>(next: readonly T[], current: rea
   return local.length > 0 ? [...next, ...local] : [...next]
 }
 
+// ─── Did a folder change on the server? ───
+
+type Counts = { total_count?: number | string | null; unread_count?: number | string | null }
+
+/** True when both have the same total and unread. An unknown side (never stored) is never the same. */
+export function sameCounts(a: Counts | null | undefined, b: Counts | null | undefined): boolean {
+  if (!a || !b) return false
+  return (Number(a.total_count) || 0) === (Number(b.total_count) || 0) && (Number(a.unread_count) || 0) === (Number(b.unread_count) || 0)
+}
+
+/** Paths of the folders in `after` whose counts are not the ones in `before` (compared by path, any case). */
+export function changedFolders(before: readonly (Counts & { path: string })[], after: readonly (Counts & { path: string })[]): string[] {
+  const old = new Map(before.map((f) => [(f.path ?? "").toLowerCase(), f]))
+  return after.filter((f) => f.path && !sameCounts(old.get(f.path.toLowerCase()), f)).map((f) => f.path)
+}
+
 // ─── Shared mailboxes: tables `shared_mailboxes` and `shared_mailbox_folders` ───
 
 /** A mailbox shared with a signed-in account. Key [viewer+email]. Metadata only, never a token. */

@@ -11,7 +11,7 @@
  */
 import { airsendDB, db } from "@/db";
 import { useMailStore } from "@/store/mails";
-import { droppedIds, folderRowsTarget, normEmail, sortById, toMailboxRows, type MailboxRow } from "@/lib/mail/mailbox-rows";
+import { changedFolders, droppedIds, folderRowsTarget, normEmail, sameCounts, sortById, toMailboxRows, type MailboxRow } from "@/lib/mail/mailbox-rows";
 import type { MailBoxListAPIResponse } from "@/lib/types/MailBoxListResponse.interface";
 
 const LIST_MAX_AGE_MS = 30 * 60 * 1000;
@@ -262,6 +262,55 @@ export async function syncMailboxLists(email: string | null | undefined, opts: {
     const [own, shared] = await Promise.all([opts.guest ? Promise.resolve(true) : syncFolderLabels(me).then((r) => r !== null), syncSharedMailboxes(me)]);
     const ok = own && shared !== null;
     if (ok) await markMailboxesSynced(me);
+    return ok;
+}
+
+/**
+ * The refresh icon of one of the account's own folders: ask the API for its total and unread, and
+ * compare them with the stored ones. The same: nothing is written or loaded. Different: the counts are
+ * stored and the folder's list is marked stale, so it loads again on its next open (the caller reloads
+ * it at once when it is on screen). Resolves with true when the folder changed.
+ */
+export async function refreshFolderIfChanged(email: string | null | undefined, path: string): Promise<boolean> {
+    const me = normEmail(email);
+    if (!me || !path) return false;
+    const { API } = await import("@/lib/api/handler");
+    const { data } = await API.getMailboxUnReadCount(path, me);
+    if (!data?.success || !data.result) return false;
+    const folder = path.toLowerCase();
+    const stored = await db.mailboxes
+        .where("account")
+        .equals(me)
+        .and((m) => (m.path ?? "").toLowerCase() === folder)
+        .first();
+    if (sameCounts(stored, data.result)) return false;
+    await applyFolderCounts({ [path]: data.result }, me);
+    await markListStale(me, [path]);
+    return true;
+}
+
+/**
+ * Sync all: every folder list and count of the account, and of the mailboxes shared with it. A folder
+ * whose counts changed is marked stale, so its mails load again on its next open; the others keep
+ * their stored mails. The folder on screen is reloaded by the caller.
+ */
+export async function syncAllMail(email: string | null | undefined, opts: { guest?: boolean } = {}): Promise<boolean> {
+    const me = normEmail(email);
+    if (!me) return false;
+    const read = async () => {
+        const [own, shared] = await Promise.all([
+            db.mailboxes.where("account").equals(me).toArray(),
+            db.shared_mailbox_folders.where("viewer").equals(me).toArray(),
+        ]);
+        return [...own.map((f) => ({ ...f, mailbox: me })), ...shared];
+    };
+    const before = await read();
+    const ok = await syncMailboxLists(me, opts);
+    const after = await read();
+    for (const mailbox of new Set(after.map((f) => f.mailbox))) {
+        const of = (rows: typeof after) => rows.filter((f) => f.mailbox === mailbox);
+        await markListStale(mailbox, changedFolders(of(before), of(after)));
+    }
     return ok;
 }
 

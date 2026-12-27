@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import {
+  changedFolders,
+  sameCounts,
   compareById,
   droppedIds,
   folderRowsTarget,
@@ -163,5 +165,19 @@ applyUnreadEvent({ userId: "ME@x.com" }, "me@x.com", -2);
 assert.equal(ownInbox.unread_count, 2);
 // no account on screen: nothing changes
 assert.equal(syncEventCountsApply("me@x.com", ""), false);
+
+// ─── Refresh / Sync all: only folders whose counts differ are loaded again ───
+assert.equal(sameCounts({ total_count: 12, unread_count: 3 }, { total_count: 12, unread_count: 3 }), true);
+assert.equal(sameCounts({ total_count: "12", unread_count: null }, { total_count: 12, unread_count: 0 }), true);
+assert.equal(sameCounts({ total_count: 12, unread_count: 3 }, { total_count: 13, unread_count: 3 }), false);
+assert.equal(sameCounts({ total_count: 12, unread_count: 3 }, { total_count: 12, unread_count: 2 }), false);
+assert.equal(sameCounts(undefined, { total_count: 0, unread_count: 0 }), false);
+assert.deepEqual(
+  changedFolders(
+    [{ path: "INBOX", total_count: 5, unread_count: 1 }, { path: "sent", total_count: 2, unread_count: 0 }],
+    [{ path: "inbox", total_count: 5, unread_count: 1 }, { path: "sent", total_count: 3, unread_count: 0 }, { path: "new", total_count: 0, unread_count: 0 }],
+  ),
+  ["sent", "new"],
+);
 
 console.log("mailbox-rows: all cases passed");
