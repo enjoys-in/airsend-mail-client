@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 /* ---- defaults (used before API data arrives) ---- */
 const DEFAULT_CALENDAR: ICalenderConfig = {
   enable_calender: false,
-  calender_sync_interval: 15,
+  calender_sync_interval: 5,
   notifications: true,
   sharing: false,
   config: [],

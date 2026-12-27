@@ -20,7 +20,7 @@ import ContactsGeneral from "./contacts/contacts-general";
 /** What the calendar settings hold for an account that never opened them. */
 const NO_CALENDAR: ICalenderConfig = {
   enable_calender: false,
-  calender_sync_interval: 15,
+  calender_sync_interval: 5,
   notifications: true,
   sharing: false,
   config: [],

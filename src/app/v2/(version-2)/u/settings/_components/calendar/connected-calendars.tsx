@@ -37,6 +37,8 @@ import {
   syncSubscription,
   buildBackendConfigArray,
 } from "@/app/v2/(version-2)/(home)/calender/_lib/caldev-api";
+import { calendarSyncMinutes } from "@/app/v2/(version-2)/(home)/calender/_lib/sync-interval";
+import { useSettingsStore } from "@/store/settings";
 
 /* ---- validation ---- */
 function isValidUrl(str: string): boolean {
@@ -208,7 +210,11 @@ function ConnectedCalendars({ disabled, onConfigSync }: ConnectedCalendarsProps)
   /* ---- add a subscription ---- */
   const handleAddSubscription = useCallback(async (sourceUrl: string, displayName: string) => {
     try {
-      const result = await createSubscription({ source_url: sourceUrl, display_name: displayName });
+      const result = await createSubscription({
+        source_url: sourceUrl,
+        display_name: displayName,
+        sync_interval: calendarSyncMinutes(useSettingsStore.getState().settings?.calender_config?.calender_sync_interval) * 60,
+      });
       setSubscriptions((prev) => [...prev, result.subscription]);
       toast.success("Subscription added. Sync is running in the background.");
     } catch {

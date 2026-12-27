@@ -275,7 +275,7 @@ export const subscriptionSamples: CodeSample[] = [
     source_url: "https://calendar.google.com/calendar/ical/…/basic.ics",   // required
     display_name: "Public holidays",
     color: "#10B981",
-    sync_interval: 3600,            // seconds, minimum 300
+    sync_interval: 300,             // seconds, minimum 60
   }),
 })
 // 201 → { result: { subscription, calendar_id } }  (first sync runs in the background)`,

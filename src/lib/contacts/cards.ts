@@ -190,6 +190,7 @@ export function looksPersonal(email: string): boolean {
 }
 
 export const CONTACT_SYNC_OPTIONS = [
+  { value: "1", label: "Every minute" },
   { value: "5", label: "Every 5 minutes" },
   { value: "15", label: "Every 15 minutes" },
   { value: "30", label: "Every 30 minutes" },
@@ -212,7 +213,7 @@ export function contactsConfig(stored: Partial<ContactsConfig> | null | undefine
   const minutes = Number(stored?.sync_interval);
   return {
     enabled: stored?.enabled ?? true,
-    sync_interval: Number.isFinite(minutes) && minutes >= 5 ? minutes : 5,
+    sync_interval: Number.isFinite(minutes) && minutes >= 1 ? minutes : 5,
     collect: stored?.collect ?? true,
   };
 }

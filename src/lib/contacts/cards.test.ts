@@ -74,5 +74,6 @@ for (const email of ["asha@example.com", "asha.rao+work@example.com", "newsome@x
 assert.deepEqual(contactsConfig(undefined), { enabled: true, sync_interval: 5, collect: true });
 assert.deepEqual(contactsConfig({ enabled: false, sync_interval: 60 }), { enabled: false, sync_interval: 60, collect: true });
 assert.equal(contactsConfig({ sync_interval: 0 }).sync_interval, 5);
+assert.equal(contactsConfig({ sync_interval: 1 }).sync_interval, 1);
 
 console.log("contacts/cards ok");

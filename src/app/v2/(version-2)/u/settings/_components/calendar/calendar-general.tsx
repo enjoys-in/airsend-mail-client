@@ -24,17 +24,9 @@ import {
   ensureDefaultCalendar,
   fetchCalendarConfigArray,
 } from "@/app/v2/(version-2)/(home)/calender/_lib/caldev-api";
+import { CALENDAR_SYNC_OPTIONS, calendarSyncMinutes } from "@/app/v2/(version-2)/(home)/calender/_lib/sync-interval";
 import { useAppSelector } from "@/store/hooks";
 import { AppPasswordDialog } from "./app-passwords";
-
-const SYNC_INTERVAL_OPTIONS = [
-  { value: "5", label: "Every 5 minutes" },
-  { value: "15", label: "Every 15 minutes" },
-  { value: "30", label: "Every 30 minutes" },
-  { value: "60", label: "Every hour" },
-  { value: "360", label: "Every 6 hours" },
-  { value: "1440", label: "Every 24 hours" },
-] as const;
 
 interface CalendarGeneralProps {
   /** The mailbox these settings belong to. */
@@ -173,17 +165,17 @@ function CalendarGeneral({ email, local, onChange, onSave }: CalendarGeneralProp
 
       <SettingsSection
         title="Server Synchronization"
-        description="Frequency of background CalDAV sync loops"
+        description="Changes arrive live while Airsend is open; this also checks for them"
         icon={<RefreshCw className="size-4" />}
       >
         <SettingSelectRow
           label="Background sync interval"
-          description="How often events are synced between your local cache and the CalDAV server"
-          tooltip="How often to sync calendar events with the server"
-          value={String(local.calender_sync_interval || 15)}
+          description="How often your calendars, and the ones you subscribe to, are checked for changes"
+          tooltip="Subscribed calendars (Google, Outlook or any ICS link) are read again this often too"
+          value={String(calendarSyncMinutes(local.calender_sync_interval))}
           onValueChange={(v) => onChange("calender_sync_interval", Number(v))}
-          options={[...SYNC_INTERVAL_OPTIONS]}
-          placeholder="Every 15 minutes"
+          options={[...CALENDAR_SYNC_OPTIONS]}
+          placeholder="Every 5 minutes"
           disabled={!isEffectivelyEnabled}
           triggerClassName="sm:w-[190px]"
         />

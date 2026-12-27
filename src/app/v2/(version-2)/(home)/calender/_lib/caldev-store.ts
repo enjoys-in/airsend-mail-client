@@ -111,6 +111,8 @@ interface CalDevState {
     color?: string,
   ) => Promise<void>;
   removeSubscription: (id: string, deleteCalendar?: boolean) => Promise<void>;
+  /** Have the server read the subscriptions again every `seconds`, those that don't yet. */
+  setSubscriptionsInterval: (seconds: number) => Promise<void>;
   triggerSync: (id: string) => Promise<void>;
 
   // Live updates (SSE /jmap/eventsource — UI_GUIDE §10)
@@ -188,6 +190,9 @@ let lastEventSyncAt = 0; // ms timestamp of the last completed fetch/delta
 let syncRunning = false;
 let syncAgain = false;
 let syncDebounce: ReturnType<typeof setTimeout> | null = null;
+
+/** Subscriptions whose interval was already sent, as `id|seconds`. */
+const askedIntervals = new Set<string>();
 
 /** Above this many changed ids a full range refetch is cheaper than id lookups. */
 const MAX_DELTA_IDS = 100;
@@ -527,6 +532,24 @@ export const useCalDevStore = create<CalDevState>()((set, get) => ({
       get().fetchCalendars(true);
     } catch {
       toast.error("Failed to add subscription");
+    }
+  },
+
+  setSubscriptionsInterval: async (seconds) => {
+    // Each is asked once: a server that keeps another interval isn't asked again on every change.
+    const due = get().subscriptions.filter(
+      (sub) => sub.sync_interval !== seconds && !askedIntervals.has(`${sub.id}|${seconds}`),
+    );
+    due.forEach(({ id }) => askedIntervals.add(`${id}|${seconds}`));
+    for (const { id } of due) {
+      try {
+        const updated = await api.updateSubscription(id, { sync_interval: seconds });
+        set((s) => ({
+          subscriptions: s.subscriptions.map((sub) => (sub.id === id ? { ...sub, ...updated } : sub)),
+        }));
+      } catch {
+        // It keeps the interval it had; the next visit tries again
+      }
     }
   },
 

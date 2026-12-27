@@ -74,7 +74,7 @@ export const subscriptionFields: [string, string][] = [
   ["color", "Default #6B7280."],
   ["source_type", "Default ics_url; Google and Outlook feeds are detected automatically."],
   ["auth_type / auth_credentials", "none, basic, bearer or api_key — for protected feeds."],
-  ["sync_interval", "Seconds. Default 3600, minimum 300."],
+  ["sync_interval", "Seconds. Default 300, minimum 60."],
   ["calendar_id", "Leave empty to auto-create a read-only calendar."],
 ]
 
