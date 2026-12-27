@@ -190,7 +190,7 @@ export function SharedMailboxesSection() {
                                                 <div
                                                     key={`${box.owner_email}-${folder.id}`}
                                                     className={cn(
-                                                        "group flex items-center gap-1 w-full h-7 px-2 rounded-md text-[12.5px] transition-colors",
+                                                        "group/folder flex items-center gap-1 w-full h-7 px-2 rounded-md text-[12.5px] transition-colors",
                                                         isFolderSelected
                                                             ? "bg-accent text-accent-foreground font-medium"
                                                             : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
@@ -210,7 +210,7 @@ export function SharedMailboxesSection() {
                                                         disabled={isSyncing}
                                                         onClick={() => void refreshFolder(box, folderLower)}
                                                         className={cn(
-                                                            "shrink-0 rounded p-0.5 text-muted-foreground/50 opacity-0 transition duration-150 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100",
+                                                            "shrink-0 rounded p-0.5 text-muted-foreground/50 opacity-0 transition duration-150 hover:text-foreground focus-visible:opacity-100 group-hover/folder:opacity-100",
                                                             isSyncing && "opacity-100",
                                                         )}
                                                     >
