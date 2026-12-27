@@ -17,7 +17,7 @@ const ITEMS = [
   {
     icon: ShieldCheck,
     text: "Advanced email messaging security",
-    desc: "Their attention to detail and proactive communication make them a pleasure to work with. Our social media presence has never been stronger.",
+    desc: "Protect every mailbox with TLS encryption, SPF, DKIM, and DMARC authentication, two-factor authentication, passkeys, and server-side spam filtering.",
   },
 ];
 

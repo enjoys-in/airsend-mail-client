@@ -178,7 +178,7 @@ const PLATFORM_CAPABILITIES = [
       { title: "Transactional REST API", desc: "Modern developer-first API to send, queue, track, and parse messages." },
       { title: "Custom SMTP & IMAP Relay", desc: "Plug any client or server directly into our high-deliverability cluster." },
       { title: "Webhooks & Event Bridge", desc: "Real-time socket and HTTP webhooks for message events, delivery, and sync." },
-      { title: "Disposable Burner Inboxes", desc: "Create instant temporary inboxes via API or UI for test suites and privacy." },
+      { title: "Shared Mailboxes & Aliases", desc: "Manage team addresses, send-as aliases, and delegated access from one inbox." },
       { title: "MCP Server for AI Assistants", desc: "Connect Claude, ChatGPT, Claude Code or Cursor to your mail and calendar with secure sign-in or personal API keys." },
     ],
   },

@@ -195,12 +195,6 @@ const PLAN_DETAILS: PlanDetail[] = [
     values: { free: "-", startup: "true", scaler: "true", professional: "true", teams: "true" },
   },
   {
-    category: "Automation & Mail",
-    feature: "Campaigns",
-    tooltip: "Email campaigns to an audience",
-    values: all("Upcoming"),
-  },
-  {
     category: "Developer & API",
     feature: "SMTP & API Access",
     tooltip: "Send from your own apps over SMTP or the REST API",

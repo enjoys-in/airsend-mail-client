@@ -73,15 +73,15 @@ export const SiteConfig = {
         "SMTP relay service",
         "SMTP email provider",
 
-        // Temp mail & disposable email
-        "temporary email",
-        "temp mail generator",
-        "disposable email address",
-        "throwaway email",
-        "anonymous email service",
-        "free temporary inbox",
-        "burner email",
-        "10 minute mail",
+        // Desktop app & AI connectors (MCP)
+        "desktop email client",
+        "Windows email app",
+        "MCP email server",
+        "AI email connector",
+        "email for Claude and ChatGPT",
+        "shared mailboxes",
+        "send-as aliases",
+        "cloud file storage",
 
         // IMAP/SMTP/email client
         "IMAP email client",
@@ -105,19 +105,19 @@ export const SiteConfig = {
         "self-hosted email",
         "on-premise email server",
 
-        // Email marketing & campaigns
-        "email marketing tool",
-        "email marketing platform",
-        "newsletter platform",
-        "email campaign tool",
-        "bulk email sender",
-        "automated email sequences",
-        "email list management",
-        "email tracking and analytics",
-        "email campaign scheduler",
-        "marketing automation platform",
-        "drip email campaigns",
-        "email newsletter service",
+        // Files, meetings & team workspace
+        "business email hosting",
+        "team email workspace",
+        "S3 file storage",
+        "Google Drive integration",
+        "video meetings",
+        "HD video calls",
+        "real-time team chat",
+        "file sharing for teams",
+        "email logs and analytics",
+        "role-based access control",
+        "two-factor authentication email",
+        "passkey sign in",
 
         // Calendar & scheduling
         "CalDAV calendar",
@@ -152,5 +152,4 @@ export const SiteConfig = {
         "email DNS setup",
     ]
 }
- 
-  
+

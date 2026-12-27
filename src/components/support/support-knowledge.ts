@@ -216,7 +216,7 @@ export const TOPICS: Record<TopicId, Topic> = {
     title: "🖥️ Desktop app",
     lines: [
       "The AirSend desktop app signs in with your AirSend account (**Sign in with AirSend**), so there's no separate password to set up.",
-      `**Windows 10 or 11 (64-bit)**: [download the app](${WINDOWS_APP_URL}), extract the whole zip and open **airsend-mail.exe**. ` +
+      `**Windows 10 or 11 (64-bit)**: [download and run the installer](${WINDOWS_APP_URL}) (**airsend-mail-windows-x64-setup.exe**); a portable zip is also available on the release page. ` +
         "It isn't code-signed yet, so if Windows shows a warning, choose **More info**, then **Run anyway**.",
       `What's new: [release notes](${DESKTOP_RELEASE_URL}). There is no download for macOS or Linux yet.`,
       `Prefer your own mail app? See ${link("IMAP & SMTP", "/docs/imap-smtp")}.`,
@@ -326,7 +326,7 @@ export function supportKeywords(): KeywordRoute[] {
     ),
     reply(
       words("bulk", "campaigns?", "newsletters?", "marketing", "mass mail"),
-      `📣 Bulk sending: ${link("Bulk sending guide", "/docs/bulk-sending")} · ${link("Admin › Campaigns", "/h-panel/campaigns")}.`,
+      `📣 For high-volume sending limits and best practices, see the ${link("Bulk sending guide", "/docs/bulk-sending")}. Email campaigns aren't available in Airsend yet.`,
     ),
     reply(words("tasks?", "projects?", "kanban", "board", "todo"), `✅ Projects and tasks are in ${link("Tasks", "/v2/tasks")}.`),
     reply(

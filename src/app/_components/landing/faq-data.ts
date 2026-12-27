@@ -14,8 +14,8 @@ export const faqs: FAQItem[] = [
     answer: "In storage your organization connects: an Amazon S3 or S3-compatible bucket, Google Drive, or a Telegram group or channel, each with your organization's own credentials. Files lets you upload whole folders with resumable uploads, preview and search your files, share them with people or by link with an optional expiry date and password, and restore anything you delete from Trash for 30 days.",
   },
   {
-    question: "How do disposable mailboxes work?",
-    answer: "Disposable mailboxes provide temporary email addresses that automatically expire after a set period. They're perfect for testing, development, and protecting your primary email from potential spam. Our system ensures secure delivery while maintaining complete privacy.",
+    question: "Does Airsend have a desktop app?",
+    answer: "Yes. Airsend Desktop is available for 64-bit Windows 10 and 11 with mail and offline reading, calendar, contacts, files, Workspace chat, and calls and meetings in one window. Download and run airsend-mail-windows-x64-setup.exe from the home page (a portable zip is also on the release page). You can also connect Apple Mail, Outlook, or Thunderbird using IMAP and SMTP.",
   },
   {
     question: "Can I use my own domain for email?",
