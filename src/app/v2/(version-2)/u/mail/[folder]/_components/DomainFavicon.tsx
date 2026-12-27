@@ -1,40 +1,45 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { senderDomain, senderLogo } from "@/lib/mail/sender-logo"
 import { cn } from "@/lib/utils"
 
 interface DomainFaviconProps {
+    /** The sender, as an address or "Name <address>". */
     email: string
     initials: string
     colorClass: string
 }
 
 /**
- * Extracts domain from email and displays the domain's favicon.
- * Uses Google's favicon CDN (globally cached, no extra API needed).
- * Falls back to initials if image fails to load.
+ * The favicon of the sender's domain, or its BIMI logo. Shows the initials until one is found, and when the domain
+ * has neither.
  */
 export const DomainFavicon = React.memo(({ email, initials, colorClass }: DomainFaviconProps) => {
-    const [imgFailed, setImgFailed] = useState(false)
+    const domain = React.useMemo(() => senderDomain(email), [email])
+    const [found, setFound] = useState<{ domain: string; logo: string | null } | null>(null)
 
-    const domain = React.useMemo(() => {
-        const parts = email.split("@")
-        return parts.length > 1 ? parts[1]?.toLowerCase() : null
-    }, [email])
-
-    const faviconUrl = React.useMemo(() => {
-        if (!domain) return null
-        return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`
+    useEffect(() => {
+        if (!domain) return
+        let cancelled = false
+        senderLogo(domain).then((logo) => {
+            if (!cancelled) setFound({ domain, logo })
+        })
+        return () => {
+            cancelled = true
+        }
     }, [domain])
+
+    const logo = found && found.domain === domain ? found.logo : null
 
     return (
         <Avatar className="h-9 w-9">
-            {faviconUrl && !imgFailed && (
+            {logo && (
                 <AvatarImage
-                    src={faviconUrl}
+                    src={logo}
                     alt={domain ?? ""}
-                    onError={() => setImgFailed(true)}
+                    referrerPolicy="no-referrer"
                     className="object-contain p-1"
                 />
             )}
