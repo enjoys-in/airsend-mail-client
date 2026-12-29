@@ -132,7 +132,19 @@ const failedStep = (kind: SupportFormKind): FlowStep => ({
   quickReplies: [{ label: "🔄 Try again", value: "retry", next: `${kind}-send` }, MENU_REPLY],
 });
 
+/**
+ * The plugin (3.3.0) lays a form's saved draft over its defaults, and with no draft saved yet that draft holds
+ * `undefined` for every field: each defaultValue was wiped (Category showed "Select…", Reply to was empty, the hidden
+ * name was lost). Forms with defaults keep no draft until the plugin is fixed; the others still do.
+ */
+const keepDefaults = (step: FlowStep): FlowStep =>
+  step.form?.fields.some((f) => f.defaultValue !== undefined) ? { ...step, form: { ...step.form, persist: false } } : step;
+
 export function supportFormSteps(user: SupportUser): FlowStep[] {
+  return formSteps(user).map(keepDefaults);
+}
+
+function formSteps(user: SupportUser): FlowStep[] {
   const origin = typeof window === "undefined" ? "https://airsend.in" : window.location.origin;
   return [
     // ── Contact support (one step)

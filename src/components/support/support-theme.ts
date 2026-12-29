@@ -85,6 +85,28 @@ export function supportStyle(dark: boolean): ChatStyle {
 }
 
 /**
+ * Overrides for the plugin's forms (3.3.0), which hard-code a translucent white card, a black description and white
+ * text on the Submit button: in dark mode a grey card and a white button with white text. Theme colours instead, from
+ * the variables below. Rendered by SupportChat next to the chat, so they ship with it.
+ */
+export const SUPPORT_FORM_CSS = `
+.support-chat form {
+  background: var(--cb-bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.support-chat form > div[style*="0.45)"] {
+  color: var(--cb-ink-muted) !important;
+}
+.support-chat form button[type="submit"] {
+  color: var(--cb-primary-ink) !important;
+}
+.support-chat form :is(input, textarea, select)::placeholder {
+  color: var(--cb-ink-faint);
+}
+`;
+
+/**
  * The chat's CSS variables, set on an element around it. The plugin (3.3.0) reads them but never sets them, so without
  * these its form fields, cards and buttons fall back to light colours (white fields on the dark window). Our own step
  * components (support-forms.tsx, support-tickets.tsx) use them too.

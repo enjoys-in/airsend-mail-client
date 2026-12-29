@@ -595,24 +595,6 @@ html:has(.hpanel-root) .font-medium { font-weight: 480; }
 :where(html:has(.hpanel-root)) :is(th, label) { font-weight: 480; }
 :where(html:has(.hpanel-root)) :is(input, textarea, select, button) { font-weight: inherit; }
 
-/* The support chat's forms: the plugin (3.3.0) hard-codes a white card, a black description and white text on the
- * Submit button, which in dark mode left white fields and a white button with white text. Theme colours instead
- * (the variables come from support-theme.ts supportCssVars). */
-.support-chat form {
-  background: var(--cb-bg) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-.support-chat form > div[style*="0.45)"] {
-  color: var(--cb-ink-muted) !important;
-}
-.support-chat form button[type="submit"] {
-  color: var(--cb-primary-ink) !important;
-}
-.support-chat form :is(input, textarea, select)::placeholder {
-  color: var(--cb-ink-faint);
-}
-
 /* The support chat steps aside for an open composer or inline reply; its conversation is kept */
 html:has([data-composer-root]) .support-chat {
   display: none;

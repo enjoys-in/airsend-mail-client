@@ -21,7 +21,7 @@ import {
   supportSlashCommands,
 } from "./support-shell";
 import { legacyHistoryKey, supportConversationsKey } from "./support-storage";
-import { supportCssVars, supportStyle, supportTheme } from "./support-theme";
+import { SUPPORT_FORM_CSS, supportCssVars, supportStyle, supportTheme } from "./support-theme";
 import { AirsendMark } from "@/components/shared/airsend-logo";
 
 // Help & support chat on every page: public site and signed-in app. The launcher sits bottom right with a popup; the
@@ -150,6 +150,7 @@ function SupportChatWidget() {
   return (
     // The chat's colours for its forms and step components (it reads these variables but doesn't set them)
     <div style={cssVars} data-theme={dark ? "dark" : "light"}>
+      <style>{SUPPORT_FORM_CSS}</style>
       <ChatBot
         // A new sign-in starts a fresh conversation with that user's details filled in.
         key={`${email || "guest"}:${aiOn ? "ai" : "flow"}`}
