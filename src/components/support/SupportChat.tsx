@@ -21,7 +21,7 @@ import {
   supportSlashCommands,
 } from "./support-shell";
 import { legacyHistoryKey, supportConversationsKey } from "./support-storage";
-import { supportStyle, supportTheme } from "./support-theme";
+import { supportCssVars, supportStyle, supportTheme } from "./support-theme";
 import { AirsendMark } from "@/components/shared/airsend-logo";
 
 // Help & support chat on every page: public site and signed-in app. The launcher sits bottom right with a popup; the
@@ -125,6 +125,7 @@ function SupportChatWidget() {
   const navigation = useMemo(() => supportNavigation(Boolean(email)), [email]);
   const theme = useMemo(() => supportTheme(dark), [dark]);
   const style = useMemo(() => supportStyle(dark), [dark]);
+  const cssVars = useMemo(() => supportCssVars(dark), [dark]);
   // Past conversations, listed on the Messages tab and kept per account (a different sign-in gets its own list).
   const conversations = useMemo<ConversationsConfig>(
     () => ({
@@ -147,51 +148,54 @@ function SupportChatWidget() {
   if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
 
   return (
-    <ChatBot
-      // A new sign-in starts a fresh conversation with that user's details filled in.
-      key={`${email || "guest"}:${aiOn ? "ai" : "flow"}`}
-      flow={flow}
-      homeScreen={home}
-      navigation={navigation}
-      actionHandlers={actions}
-      components={components}
-      conversations={conversations}
-      keywords={keywords}
-      greetingResponse={SUPPORT_GREETING}
-      fallbackMessage={fallback}
-      plugins={plugins}
-      botAvatar={botAvatar}
-      launcherIcon={<AirsendMark className="size-6" />}
-      markdown={MARKDOWN}
-      slashCommands={supportSlashCommands}
-      enableSearch
-      typingDelay={400}
-      enableEmoji
-      position="bottom-right"
-      zIndex={45}
-      theme={theme}
-      style={style}
-      inputPlaceholder="Type a message…"
-      customizeChat={{
-        header: {
-          config: {
-            title: BOT_NAME,
-            subtitle: REPLY_TIME,
-            avatar: dark ? "/airsend-mark-badge-dark.svg" : "/airsend-mark-badge.svg",
-            showClose: true,
-            showMinimize: true,
-            showRestart: true,
+    // The chat's colours for its forms and step components (it reads these variables but doesn't set them)
+    <div style={cssVars} data-theme={dark ? "dark" : "light"}>
+      <ChatBot
+        // A new sign-in starts a fresh conversation with that user's details filled in.
+        key={`${email || "guest"}:${aiOn ? "ai" : "flow"}`}
+        flow={flow}
+        homeScreen={home}
+        navigation={navigation}
+        actionHandlers={actions}
+        components={components}
+        conversations={conversations}
+        keywords={keywords}
+        greetingResponse={SUPPORT_GREETING}
+        fallbackMessage={fallback}
+        plugins={plugins}
+        botAvatar={botAvatar}
+        launcherIcon={<AirsendMark className="size-6" />}
+        markdown={MARKDOWN}
+        slashCommands={supportSlashCommands}
+        enableSearch
+        typingDelay={400}
+        enableEmoji
+        position="bottom-right"
+        zIndex={45}
+        theme={theme}
+        style={style}
+        inputPlaceholder="Type a message…"
+        customizeChat={{
+          header: {
+            config: {
+              title: BOT_NAME,
+              subtitle: REPLY_TIME,
+              avatar: dark ? "/airsend-mark-badge-dark.svg" : "/airsend-mark-badge.svg",
+              showClose: true,
+              showMinimize: true,
+              showRestart: true,
+            },
           },
-        },
-        branding: {
-          config: {
-            poweredBy: "Enjoys ChatBot",
-            poweredByUrl: "https://github.com/enjoys-in/react-chatbot-plugin",
-            showBranding: true,
+          branding: {
+            config: {
+              poweredBy: "Enjoys ChatBot",
+              poweredByUrl: "https://github.com/enjoys-in/react-chatbot-plugin",
+              showBranding: true,
+            },
           },
-        },
-        launcherNotification: { config: supportLauncherNotification },
-      }}
-    />
+          launcherNotification: { config: supportLauncherNotification },
+        }}
+      />
+    </div>
   );
 }

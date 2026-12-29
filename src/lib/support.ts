@@ -1,42 +1,12 @@
 // Support contact: where help requests go. Signed in, a request becomes a ticket on the API (POST
 // /api/v1/support/tickets: files, a ref like AS-1234, a status under My tickets). Signed out, or on an API without
-// tickets (404), it goes to the form-submit service the old "Report" tab used, which takes a type, a name, an email
-// and a description only.
+// tickets (404), it goes to POST /api/v1/support/contact, which mails it to the support address (no sign-in, no
+// files, nothing stored). The old external service (https://airsend.in/api/support) is gone.
 
 import { isAxiosError } from "axios";
 import { instance } from "@/lib/api/api.instance";
 
 export const SUPPORT_EMAIL = "mullayam06@outlook.com";
-export const SUPPORT_API_URL = "https://airsend.in/api/support";
-
-export type SupportRequestType = "report" | "bugs-issue" | "feature" | "suggestion" | "other";
-
-export const SUPPORT_REQUEST_TYPES: { value: SupportRequestType; label: string }[] = [
-  { value: "bugs-issue", label: "Bug / issue" },
-  { value: "report", label: "Report" },
-  { value: "feature", label: "Request a feature" },
-  { value: "suggestion", label: "Suggestion" },
-  { value: "other", label: "Other" },
-];
-
-export interface SupportRequest {
-  type: string;
-  name: string;
-  email: string;
-  description: string;
-}
-
-/** Sends a help request to the old external service; throws with the service's message when it is refused. */
-export async function submitSupportRequest(input: SupportRequest): Promise<void> {
-  const form = new FormData();
-  form.append("type", input.type);
-  form.append("name", input.name);
-  form.append("email", input.email);
-  form.append("description", input.description);
-  const res = await fetch(SUPPORT_API_URL, { method: "POST", body: form });
-  const body = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
-  if (!res.ok || !body?.success) throw new Error(body?.message || `Support request failed (${res.status})`);
-}
 
 // ── Tickets (apiv2 src/modules/support) ──────────────────────────────────────────────────────────────────────────
 
@@ -112,22 +82,11 @@ export function ticketFilesProblem(files: readonly File[]): string | null {
   return null;
 }
 
-/** The old service's type for a ticket type. */
-const legacyType = (t: TicketType): SupportRequestType => (t === "bug" ? "bugs-issue" : t === "feature" ? "feature" : "other");
-
-function legacyDescription(input: TicketRequest, files: readonly File[]): string {
-  const ctx = Object.entries(input.context)
-    .filter(([, v]) => v)
-    .map(([k, v]) => `${k}: ${v}`);
+/** The message a request without a ticket carries: what was typed, files it could not take, where it came from. */
+function contactDescription(input: TicketRequest, files: readonly File[]): string {
   return [
-    `[${input.type}] ${input.subject}`,
-    "",
     input.description,
-    ...(files.length ? ["", `${files.length} file(s) could not be attached: send them by email if they help.`] : []),
-    "",
-    "— Sent from the support chat —",
-    `Reply to: ${input.replyTo}`,
-    ...ctx,
+    ...(files.length ? ["", `${files.length} file(s) could not be attached: reply to this mail for them.`] : []),
   ].join("\n");
 }
 
@@ -141,8 +100,9 @@ function apiMessage(e: unknown, fallback: string): string {
 }
 
 /**
- * Sends a help request: a ticket on the API when signed in (with the files), else the old service. Returns the
- * ticket, or null when it went to the old service (no ref). Throws with a message when it is refused.
+ * Sends a help request: a ticket on the API when signed in (with the files), else a mail to the support address
+ * (POST /support/contact). Returns the ticket, or null when it was mailed (no ref). Throws with a message when it is
+ * refused.
  */
 export async function createSupportTicket(input: TicketRequest, files: readonly File[] = []): Promise<SupportTicket | null> {
   if (input.signedIn) {
@@ -160,17 +120,35 @@ export async function createSupportTicket(input: TicketRequest, files: readonly 
       if (!data?.success || !data?.result?.ticket) throw new Error(data?.message || "The ticket was not created");
       return data.result.ticket as SupportTicket;
     } catch (e) {
-      // An API without tickets: the old service below
+      // An API without tickets: mailed instead, below
       if (!(isAxiosError(e) && e.response?.status === 404)) throw new Error(apiMessage(e, "The ticket was not created"));
     }
   }
-  await submitSupportRequest({
-    type: legacyType(input.type),
-    name: input.name || input.replyTo.split("@")[0],
-    email: input.replyTo,
-    description: legacyDescription(input, files),
-  });
+  await sendSupportContact(input, files);
   return null;
+}
+
+/** A help request without a ticket, mailed to the support address by the API (no sign-in needed). */
+export async function sendSupportContact(input: TicketRequest, files: readonly File[] = []): Promise<void> {
+  const body = {
+    type: input.type,
+    ...(input.category ? { category: input.category } : {}),
+    subject: input.subject,
+    description: contactDescription(input, files),
+    reply_to: input.replyTo,
+    ...(input.name ? { name: input.name } : {}),
+    context: input.context,
+  };
+  try {
+    const { data } = await instance.post("/api/v1/support/contact", body);
+    if (!data?.success) throw new Error(data?.message || "Your message was not sent");
+  } catch (e) {
+    // An API from before /support/contact, or none reachable: say where to write instead
+    if (isAxiosError(e) && (!e.response || e.response.status === 404)) {
+      throw new Error(`Your message could not be sent. Email it to ${SUPPORT_EMAIL} instead.`);
+    }
+    throw new Error(apiMessage(e, "Your message was not sent"));
+  }
 }
 
 /** My tickets, newest first; null when this API has no tickets (404). */

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { ChatStyle, ChatTheme } from "@enjoys/react-chatbot-plugin";
 
 // Support chat styled to match the Upstream × Cadence landing design system
@@ -10,7 +11,11 @@ const TOKENS = {
     surface: "#ffffff",
     ink: "#0f0f10",
     muted: "#f4f1f2",
+    inkMuted: "#6c6a70",
+    inkFaint: "#a6a4aa",
     border: "#e6e4e7",
+    hover: "rgba(15,15,16,0.06)",
+    scrollbar: "rgba(15,15,16,0.18)",
     windowShadow:
       "0 2px 6px rgba(15,15,16,0.05), 0 22px 54px -18px rgba(15,15,16,0.2)",
     launcherShadow:
@@ -22,7 +27,11 @@ const TOKENS = {
     surface: "#0d0d11",
     ink: "#f5f4f6",
     muted: "#17171f",
+    inkMuted: "#a3a1ab",
+    inkFaint: "#6b6975",
     border: "#262630",
+    hover: "rgba(255,255,255,0.07)",
+    scrollbar: "rgba(255,255,255,0.18)",
     windowShadow:
       "0 0 0 1px rgba(255,255,255,0.03) inset, 0 24px 60px -16px rgba(0,0,0,0.85)",
     launcherShadow:
@@ -73,4 +82,29 @@ export function supportStyle(dark: boolean): ChatStyle {
       backgroundColor: t.surface,
     },
   };
+}
+
+/**
+ * The chat's CSS variables, set on an element around it. The plugin (3.3.0) reads them but never sets them, so without
+ * these its form fields, cards and buttons fall back to light colours (white fields on the dark window). Our own step
+ * components (support-forms.tsx, support-tickets.tsx) use them too.
+ */
+export function supportCssVars(dark: boolean): CSSProperties {
+  const t = dark ? TOKENS.dark : TOKENS.light;
+  return {
+    colorScheme: dark ? "dark" : "light",
+    "--cb-bg": t.surface,
+    "--cb-ink": t.ink,
+    "--cb-ink-muted": t.inkMuted,
+    "--cb-ink-faint": t.inkFaint,
+    "--cb-border": t.border,
+    "--cb-bubble-bg": t.muted,
+    "--cb-input-bg": t.muted,
+    "--cb-hover": t.hover,
+    "--cb-primary": t.primary,
+    "--cb-primary-ink": t.primaryInk,
+    "--cb-user-bubble-text": t.primaryInk,
+    "--cb-scrollbar": t.scrollbar,
+    "--cb-scrollbar-hover": t.inkFaint,
+  } as CSSProperties;
 }

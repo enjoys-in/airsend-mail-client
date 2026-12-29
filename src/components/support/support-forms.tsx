@@ -563,7 +563,7 @@ const button =
   "rounded-lg border border-[var(--cb-border)] px-3 py-1.5 text-[13px] text-[var(--cb-ink)] hover:bg-[var(--cb-hover)] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cb-primary)] disabled:opacity-50";
 const primary =
-  "rounded-lg bg-[var(--cb-primary)] px-3 py-1.5 text-[13px] font-medium text-white hover:opacity-90 " +
+  "rounded-lg bg-[var(--cb-primary)] px-3 py-1.5 text-[13px] font-medium text-[var(--cb-primary-ink)] hover:opacity-90 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cb-primary)] disabled:opacity-50";
 
 /** Buttons that lead on once; after a choice they stay disabled (the step is in the history). */
