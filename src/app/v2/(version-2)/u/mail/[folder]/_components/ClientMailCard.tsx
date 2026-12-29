@@ -118,7 +118,8 @@ const ClientMailCard = () => {
         const key = `${email.toLowerCase()}::${folder.toLowerCase()}`
         try {
             setLoading(true)
-            const { data } = await API.getAllMailData(`?is_refresh=${is_refresh}&folder=${folder}&page=1&limit=${API_PAGE_LIMIT}`)
+            // The list of the mailbox on screen, named in the request: never the one another part of the app (or tab) has open
+            const { data } = await API.getAllMailData(`?is_refresh=${is_refresh}&folder=${folder}&page=1&limit=${API_PAGE_LIMIT}`, email)
             if (!data.success) {
                 throw new Error("Error fetching emails")
             }
@@ -157,7 +158,7 @@ const ClientMailCard = () => {
                 }
             })
             // The sidebar counts come with the list: no separate count request
-            if (meta) await applyFolderCounts({ [folder]: { total_count: meta.total_messages, unread_count: meta.unread } })
+            if (meta) await applyFolderCounts({ [folder]: { total_count: meta.total_messages, unread_count: meta.unread } }, email)
             await markListSynced(email, folder)
             // The server says whether there is a page 2
             setExhausted((prev) => ({ ...prev, [key]: isFullFolder }))
@@ -195,7 +196,8 @@ const ClientMailCard = () => {
         setLoadingMore(true)
         try {
             const { data } = await API.getAllMailData(
-                `?is_refresh=1&folder=${folder}&page=${page}&limit=${API_PAGE_LIMIT}`
+                `?is_refresh=1&folder=${folder}&page=${page}&limit=${API_PAGE_LIMIT}`,
+                email,
             )
             if (!data.success) throw new Error("Error fetching emails")
             const { mails: results, meta } = readList(data.result)

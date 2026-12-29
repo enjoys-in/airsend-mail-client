@@ -1,25 +1,35 @@
 import Cookies from "js-cookie";
 
-export const ACTIVE_MAILBOX_COOKIE = "airsend_active_mailbox";
+// The mailbox this tab works in: a shared mailbox (its owner's address), or null for the account's own. Requests
+// name it in X-Mailbox-Email (api.instance). Kept per tab, in sessionStorage (a reload keeps the tab's choice):
+// it was a cookie, which every tab shares, so a tab showing its own inbox could fetch the shared mailbox another
+// tab had open, and file that mailbox's list and counts under its own.
+const STORAGE_KEY = "airsend:active-mailbox";
+/** The old cross-tab cookie, removed when found. */
+const LEGACY_COOKIE = "airsend_active_mailbox";
 
-let cachedMailbox: string | null = null;
+/** undefined: not read from sessionStorage yet. */
+let cachedMailbox: string | null | undefined;
 
 export function getActiveMailbox(): string | null {
-    if (cachedMailbox) return cachedMailbox;
+    if (cachedMailbox !== undefined) return cachedMailbox;
     if (typeof window === "undefined") return null;
-    const fromCookie = Cookies.get(ACTIVE_MAILBOX_COOKIE) || null;
-    cachedMailbox = fromCookie;
-    return fromCookie;
+    try {
+        cachedMailbox = sessionStorage.getItem(STORAGE_KEY) || null;
+    } catch {
+        cachedMailbox = null;
+    }
+    if (Cookies.get(LEGACY_COOKIE)) Cookies.remove(LEGACY_COOKIE, { path: "/" });
+    return cachedMailbox;
 }
 
 export function setActiveMailbox(email: string | null) {
     cachedMailbox = email ? email.trim().toLowerCase() : null;
     if (typeof window === "undefined") return;
-    if (cachedMailbox) {
-        Cookies.set(ACTIVE_MAILBOX_COOKIE, cachedMailbox, { path: "/", sameSite: "lax" });
-    } else {
-        Cookies.remove(ACTIVE_MAILBOX_COOKIE, { path: "/" });
-    }
+    try {
+        if (cachedMailbox) sessionStorage.setItem(STORAGE_KEY, cachedMailbox);
+        else sessionStorage.removeItem(STORAGE_KEY);
+    } catch { }
 }
 
 export function shouldAttachMailboxHeader(url?: string): boolean {

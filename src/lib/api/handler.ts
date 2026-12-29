@@ -54,8 +54,9 @@ export class API {
     static getSingleMailData(id: string) {
         return instance.get(`/api/v1/get-mail/${id}`)
     }
-    static getAllMailData(query: string = "") {
-        return instance.get(`/api/v1/get-mails${query}`)
+    /** `mailbox`: the mailbox whose list this is (own address or a shared one), whatever mailbox the tab has open. */
+    static getAllMailData(query: string = "", mailbox?: string | null) {
+        return instance.get(`/api/v1/get-mails${query}`, mailbox ? { headers: { "X-Mailbox-Email": mailbox } } : undefined)
     }
 
     static handleGoogleLogin() {

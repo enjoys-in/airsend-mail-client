@@ -65,7 +65,7 @@ export function SharedMailboxesSection() {
         // Data of a mailbox no longer listed is dropped by the sync (db/shared-mailboxes.ts).
         const confirmed = !!shared?.synced
 
-        // Restore cookie-selected shared mailbox or auto-open first shared mailbox for guests
+        // Restore the shared mailbox this tab had open (per tab, lib/api/mailbox-context) or auto-open the first one for guests
         const cookieMailbox = getActiveMailbox()
         const matched = cookieMailbox
             ? list.find((m) => m.owner_email.toLowerCase() === cookieMailbox.toLowerCase())
