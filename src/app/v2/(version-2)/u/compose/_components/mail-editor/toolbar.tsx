@@ -47,9 +47,10 @@ import { useHtmlEditor } from "./mail-editor";
 import { ColorGrid, HIGHLIGHT_COLORS, TEXT_COLORS, Tip, ToolButton, ToolSeparator, formatShortcut } from "./toolbar-parts";
 import { LinkForm } from "./link-form";
 import { AiToolsMenu } from "./ai/ai-tools-menu";
+import { COMPOSE_FONTS } from "@/lib/mail/compose-fonts";
 
-export const FONTS = ["Inter", "Arial", "Helvetica", "Verdana", "Tahoma", "Trebuchet MS", "Segoe UI", "Roboto", "Georgia", "Times New Roman", "Garamond", "Courier New"];
-export const FONT_SIZES = ["10px", "12px", "13px", "14px", "16px", "18px", "20px", "24px", "28px", "32px"];
+export const FONTS: readonly string[] = COMPOSE_FONTS;
+export const FONT_SIZES = ["10px", "12px", "13px", "14px", "15px", "16px", "18px", "20px", "24px", "28px", "32px"];
 
 const BLOCK_TYPES = [
   { id: "p", label: "Normal text", className: "text-xs" },

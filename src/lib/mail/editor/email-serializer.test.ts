@@ -19,6 +19,7 @@ assert.ok(wrapped.startsWith(`<div data-airsend-body="1" style="font-family:Inte
 assert.ok(wrapped.includes("font-size:14px"));
 assert.equal(body(wrapped), `<p style="margin:0;">Hi</p>`);
 assert.equal(fontStack("Times New Roman"), "'Times New Roman', Times, serif");
+assert.equal(fontStack("Calibri"), "Calibri, Carlito, 'Segoe UI', Arial, sans-serif", "Outlook's default, with a fallback");
 assert.equal(fontStack("My Font"), "'My Font', sans-serif");
 assert.equal(fontStack(`x"><script>`), "xscript, sans-serif");
 

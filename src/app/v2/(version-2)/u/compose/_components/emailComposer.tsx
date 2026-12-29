@@ -14,6 +14,7 @@ import { MailEditor } from "./mail-editor/mail-editor";
 import ComposeFooter from "./ComposeFooter";
 import { ExternalRecipientsBanner } from "./ExternalRecipientsBanner";
 import RecipientChips, { avatarColor, parseEmailChip, type RecipientSuggestion } from "./RecipientChips";
+import { spaceEndsRecipient, splitRecipients } from "./recipient-split";
 import { searchContacts, contactToRecipient } from "@/db/contacts";
 import { useAppSelector } from "@/store/hooks";
 import { airsendDB } from "@/db";
@@ -21,6 +22,7 @@ import { useDraftAutoSave } from "@/lib/event-bridge/useDraftAutoSave";
 import { useSettingsStore } from "@/store/settings";
 import { useMailStore } from "@/store/mails";
 import { pickFrom, useFromOptions, type FromOption } from "@/lib/mail/from-options";
+import { COMPOSE_DEFAULT_FONT, COMPOSE_DEFAULT_FONT_SIZE } from "@/lib/mail/compose-fonts";
 import { cn } from "@/lib/utils";
 import { storedAttachment } from "./mail-editor/use-attachments";
 
@@ -122,8 +124,9 @@ export function EmailComposer({
 
   // Settings font preferences
   const settingsComposing = useSettingsStore((s) => s.settings?.composing);
-  const resolvedFont = explicitDefaultFont || settingsComposing?.default_font || "Inter";
-  const resolvedFontSize = explicitDefaultFontSize || (settingsComposing?.default_font_size ? `${settingsComposing.default_font_size}px` : "14px");
+  // The same defaults Settings › Mail appearance shows (lib/mail/compose-fonts)
+  const resolvedFont = explicitDefaultFont || settingsComposing?.default_font || COMPOSE_DEFAULT_FONT;
+  const resolvedFontSize = explicitDefaultFontSize || `${Number(settingsComposing?.default_font_size) || COMPOSE_DEFAULT_FONT_SIZE}px`;
 
   // ─── Draft Auto-Save ───
   const {
@@ -192,26 +195,38 @@ export function EmailComposer({
     return emailRegex.test(email) || namedEmailRegex.test(email);
   }
 
-  const addChip = useCallback((email: string, type: "to" | "cc" | "bcc") => {
-    if (!email.trim()) return;
+  /** Adds what was typed or pasted as chips: one per recipient (recipient-split), none twice in the field. */
+  const addChip = useCallback((text: string, type: "to" | "cc" | "bcc") => {
+    const emails = splitRecipients(text);
+    if (emails.length === 0) return;
 
-    const newChip: EmailChip = {
-      id: `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      email: email.trim(),
-      isValid: validateEmail(email.trim()),
+    const append = (prev: EmailChip[]) => {
+      const seen = new Set(prev.map((chip) => parseEmailChip(chip.email).address.toLowerCase()));
+      const added: EmailChip[] = [];
+      for (const email of emails) {
+        const key = parseEmailChip(email).address.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        added.push({
+          id: `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          email,
+          isValid: validateEmail(email),
+        });
+      }
+      return added.length ? [...prev, ...added] : prev;
     };
 
     switch (type) {
       case "to":
-        setToChips((prev) => [...prev, newChip]);
+        setToChips(append);
         setToInput("");
         break;
       case "cc":
-        setCcChips((prev) => [...prev, newChip]);
+        setCcChips(append);
         setCcInput("");
         break;
       case "bcc":
-        setBccChips((prev) => [...prev, newChip]);
+        setBccChips(append);
         setBccInput("");
         break;
     }
@@ -235,7 +250,8 @@ export function EmailComposer({
     (e: KeyboardEvent<HTMLInputElement>, type: "to" | "cc" | "bcc") => {
       const input = e.currentTarget.value;
 
-      if (e.key === "Enter" || e.key === " " || e.key === ",") {
+      // A space ends an address but not a name ("John Doe <john@x.com>" can be typed)
+      if (e.key === "Enter" || e.key === "," || e.key === ";" || (e.key === " " && spaceEndsRecipient(input))) {
         e.preventDefault();
         if (input.trim()) {
           addChip(input, type);

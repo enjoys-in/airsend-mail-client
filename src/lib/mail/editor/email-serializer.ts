@@ -62,6 +62,7 @@ const FONT_STACKS: Record<string, string> = {
   roboto: "Roboto, 'Segoe UI', Helvetica, Arial, sans-serif",
   "segoe ui": "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
   arial: "Arial, Helvetica, sans-serif",
+  calibri: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif",
   helvetica: "Helvetica, Arial, sans-serif",
   verdana: "Verdana, Geneva, sans-serif",
   tahoma: "Tahoma, Verdana, sans-serif",

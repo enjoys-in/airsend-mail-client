@@ -14,32 +14,28 @@ import {
 import { Paintbrush, Layout, Type, Columns, Rows, Maximize2, Minimize2, Check, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import {
+  COMPOSE_DEFAULT_FONT,
+  COMPOSE_DEFAULT_FONT_SIZE,
+  COMPOSE_FONT_PRESETS,
+  COMPOSE_FONT_SIZES,
+  COMPOSE_FONTS,
+  fontSizeLabel,
+  presetOf,
+} from "@/lib/mail/compose-fonts";
 
 /* ---- defaults ---- */
 const DEFAULT_COMPOSING: IComposingSettings = {
   composer_mode: "normal",
   conversations_per_page: 50,
   text_direction: "ltr",
-  default_font: "Arial",
-  default_font_size: 14,
+  default_font: COMPOSE_DEFAULT_FONT,
+  default_font_size: COMPOSE_DEFAULT_FONT_SIZE,
 };
 
-const FONT_OPTIONS = [
-  { value: "Arial", label: "Arial" },
-  { value: "Times New Roman", label: "Times New Roman" },
-  { value: "Calibri", label: "Calibri" },
-  { value: "Georgia", label: "Georgia" },
-  { value: "Helvetica", label: "Helvetica" },
-  { value: "Verdana", label: "Verdana" },
-];
+const FONT_OPTIONS = COMPOSE_FONTS.map((f) => ({ value: f, label: f }));
 
-const FONT_SIZE_OPTIONS = [
-  { value: "12", label: "12 px" },
-  { value: "14", label: "14 px" },
-  { value: "16", label: "16 px" },
-  { value: "18", label: "18 px" },
-  { value: "20", label: "20 px" },
-];
+const FONT_SIZE_OPTIONS = COMPOSE_FONT_SIZES.map((px) => ({ value: String(px), label: fontSizeLabel(px) }));
 
 const CONVERSATION_OPTIONS = [
   { value: "25", label: "25 conversations" },
@@ -240,6 +236,31 @@ export default function MailAppearance({ email }: { email: string }) {
             <p className="text-xs text-muted-foreground">
               Applied automatically to newly composed emails
             </p>
+            {/* One click to the font Gmail or Outlook sends by default */}
+            <div className="flex flex-wrap gap-1.5 pt-1.5" role="group" aria-label="Font presets">
+              {COMPOSE_FONT_PRESETS.map((p) => {
+                const on = presetOf(composing.default_font, Number(composing.default_font_size)) === p;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setComposing((prev) => ({ ...prev, default_font: p.font, default_font_size: p.size }));
+                      markDirty();
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
+                      on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    {on && <Check className="h-3 w-3" />}
+                    <span className="font-medium" style={{ fontFamily: p.font }}>{p.label}</span>
+                    <span className="opacity-70">· {p.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="flex-1 sm:flex-none">

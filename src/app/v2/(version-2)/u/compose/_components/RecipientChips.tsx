@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { hasRecipientSeparator } from "./recipient-split";
 
 export type Chip = {
   id: string;
@@ -249,6 +250,14 @@ export default function RecipientChips({
           disabled={disabled}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
+          // A pasted list becomes one chip per address (the composer splits it, recipient-split). Read from the
+          // clipboard: an email input drops line breaks, which would glue a one-per-line list together.
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData("text");
+            if (!hasRecipientSeparator(pasted)) return;
+            e.preventDefault();
+            handleBlur(`${inputValue} ${pasted}`, type);
+          }}
           autoComplete="off"
           onFocus={() => setFocused(true)}
           onKeyDown={onInputKeyDown}
