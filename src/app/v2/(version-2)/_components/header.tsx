@@ -1,9 +1,6 @@
 import React from "react"
 import { Separator } from "@/components/ui/separator"
-import {
-    SidebarInput,
-    SidebarTrigger,
-} from "@/components/ui/sidebar"
+import { SidebarTrigger } from "@/components/ui/sidebar"
 import {
     Tooltip,
     TooltipContent,
@@ -58,20 +55,12 @@ export const HeaderV2 = React.memo(() => {
                     <BreadcrumbInfo />
                 </div>
 
-                {/* Module breadcrumb/actions (Files, Tasks) portal in here; when it has content it
-                    replaces the mail search below. */}
+                {/* Module breadcrumb/actions (Files, Tasks) portal in here. (No mail search: the app has none, the
+                    box searched nothing.) */}
                 <div
                     ref={setHeaderSlot}
-                    className="flex min-w-0 flex-1 items-center pl-2 empty:hidden [&:not(:empty)~[data-host-search]]:hidden"
+                    className="flex min-w-0 flex-1 items-center pl-2 empty:hidden"
                 />
-
-                {/* Center: search */}
-                <div data-host-search className="hidden md:flex items-center mx-auto w-full max-w-md">
-                    <SidebarInput
-                        placeholder="Search mail..."
-                        className="h-8 rounded-lg bg-muted/40 border-0 focus-visible:ring-1 focus-visible:ring-ring/30 placeholder:text-muted-foreground/50 text-sm"
-                    />
-                </div>
 
                 {/* Right: actions */}
                 <div className="flex items-center gap-1">

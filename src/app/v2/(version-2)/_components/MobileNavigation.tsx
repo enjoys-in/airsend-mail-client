@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Mail, CalendarDays, Layers, CheckSquare, Video } from "lucide-react";
+import { Mail, CalendarDays, Layers, CheckSquare, Video, CircleUser } from "lucide-react";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { Skeleton } from "@/components/ui/skeleton";
 import React from "react";
@@ -50,6 +50,13 @@ const tabs: TabItem[] = [
     href: "/v2/workspace/calls",
     matchPath: "/v2/workspace/calls",
     featureKey: "canAccessMeet",
+  },
+  // The account's settings (the desktop header's Settings button): on phones the header is gone, so the bar has it
+  {
+    label: "Profile",
+    icon: CircleUser,
+    href: "/v2/u/settings",
+    matchPath: "/v2/u/settings",
   },
 ];
 
