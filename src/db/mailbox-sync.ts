@@ -13,6 +13,9 @@ import { airsendDB, db } from "@/db";
 import { useMailStore } from "@/store/mails";
 import { changedFolders, droppedIds, folderRowsTarget, normEmail, sameCounts, sortById, toMailboxRows, type MailboxRow } from "@/lib/mail/mailbox-rows";
 import type { MailBoxListAPIResponse } from "@/lib/types/MailBoxListResponse.interface";
+import { canonicalMailboxPath } from "@/lib/mail/mailbox-aliases";
+import { getActiveMailbox } from "@/lib/api/mailbox-context";
+import { CustomEventKey } from "@/hooks/use-custom-event";
 
 const LIST_MAX_AGE_MS = 30 * 60 * 1000;
 
@@ -166,7 +169,21 @@ export async function applyMailActionResult(opts: {
         await (shared ? markListStale(shared, destinations) : markCurrentListStale(destinations));
     }
     await applyFolderCounts(result?.counts);
+    if (removesMail && ids.length > 0) refreshSharedQuotaAfterTrash(currentFolder);
     return ids;
+}
+
+/**
+ * Mail taken out of a shared mailbox's trash (deleted for good, or restored): the storage bar asks for that
+ * mailbox's quota again (QuotaComponent). Its usage changes reach only the owner's socket; the account's own
+ * bar follows its socket and needs nothing here. The mailbox is the one the request went to (the tab's).
+ */
+function refreshSharedQuotaAfterTrash(currentFolder: string) {
+    if (typeof window === "undefined") return;
+    if ((canonicalMailboxPath(currentFolder.toLowerCase()) ?? "") !== "deleted") return;
+    const mailbox = normEmail(getActiveMailbox());
+    if (!mailbox || mailbox === normEmail(airsendDB.getMailAccount())) return;
+    window.dispatchEvent(new CustomEvent(CustomEventKey.RefreshQuota, { detail: { mailbox } }));
 }
 
 /** Shared access to `mailbox` was removed: its mails and list state go from this browser. */
