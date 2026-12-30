@@ -204,7 +204,7 @@ const ClientDisplay = ({
                     variant="ghost"
                     className={cn(
                         "bg-muted-foreground/50 dark:bg-muted/50 hover:rounded-xl rounded-full",
-                        isColumnSplit && "md:hidden"
+                        isColumnSplit && "lg:hidden"
                     )}
                     onClick={() => router.push(`/v2/u/mail/${folder}`)}
                 >

@@ -19,16 +19,17 @@ export function MailSplitWrapper({ children }: { children: React.ReactNode }) {
         return <div className="w-full flex-1 min-w-0">{children}</div>
     }
 
-    // Column Split View:
+    // Column Split View (two panes from lg: below that the sidebar leaves too little width, so one pane at a time,
+    // as on phones):
     // When on [folder] (no message_id in URL):
     // Left pane is {children} (ClientMailCard), Right pane is Empty Reading Pane on desktop
     if (!hasMessageId) {
         return (
             <div className="flex w-full h-[calc(100vh-80px)] overflow-hidden">
-                <div className="w-full md:w-[380px] lg:w-[440px] xl:w-[480px] shrink-0 md:border-r border-border/50 h-full overflow-y-auto no-scrollbar">
+                <div className="w-full lg:w-[300px] xl:w-[380px] 2xl:w-[440px] shrink-0 lg:border-r border-border/50 h-full overflow-y-auto no-scrollbar">
                     {children}
                 </div>
-                <div className="hidden md:flex flex-1 flex-col items-center justify-center p-8 text-center bg-muted/5 select-none border-t border-border/30">
+                <div className="hidden lg:flex flex-1 flex-col items-center justify-center p-8 text-center bg-muted/5 select-none border-t border-border/30">
                     <div className="size-16 rounded-3xl bg-muted/60 border border-border/60 flex items-center justify-center mb-4 text-muted-foreground/40 shadow-2xs">
                         <Mail className="size-8 stroke-[1.5]" />
                     </div>
@@ -47,7 +48,7 @@ export function MailSplitWrapper({ children }: { children: React.ReactNode }) {
     // Left pane is ClientMailCard on desktop, Right pane is {children} (the message detail)
     return (
         <div className="flex w-full h-[calc(100vh-80px)] overflow-hidden">
-            <div className="hidden md:block md:w-[380px] lg:w-[440px] xl:w-[480px] shrink-0 md:border-r border-border/50 h-full overflow-y-auto no-scrollbar">
+            <div className="hidden lg:block lg:w-[300px] xl:w-[380px] 2xl:w-[440px] shrink-0 lg:border-r border-border/50 h-full overflow-y-auto no-scrollbar">
                 <Suspense fallback={null}>
                     <ClientMailCard />
                 </Suspense>

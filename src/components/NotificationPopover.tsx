@@ -27,7 +27,7 @@ function NotificationPopover() {
           <TooltipContent>Notifications</TooltipContent>
         </Tooltip>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] h-[500px] flex ">
+      <PopoverContent className="w-[400px] max-w-[calc(100vw-1rem)] h-[500px] max-h-[calc(100dvh-5rem)] flex ">
         <ScrollArea >
           <Notifications />
         </ScrollArea>

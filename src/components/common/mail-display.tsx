@@ -171,7 +171,7 @@ const MailDisplay = ({ emailData, isMuted, index, totalEmails, demo }: any) => {
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent
-                      className="w-[420px] rounded-lg border p-3 shadow-lg"
+                      className="w-[420px] max-w-[calc(100vw-1rem)] rounded-lg border p-3 shadow-lg"
                       onBlur={(e) => {
                         if (!triggerRef.current?.contains(e.relatedTarget)) {
                           setOpenDetailsPopover(false);

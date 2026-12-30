@@ -26,7 +26,7 @@ export function MyDrawer({ triggerButton, children, title, description, width, o
                 {triggerButton}
             </DrawerTrigger>
             <DrawerContent>
-                <div className="mx-auto w-[580px]">
+                <div className="mx-auto w-full max-w-[580px]">
                     <DrawerHeader className="text-center">
                         <DrawerTitle>{title}</DrawerTitle>
                         {description && <DrawerDescription>description</DrawerDescription>}

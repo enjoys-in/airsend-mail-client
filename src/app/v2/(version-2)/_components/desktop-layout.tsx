@@ -15,9 +15,11 @@ import { ComposerWindows } from "./mail/composeMail";
 export default function DesktopLayoutV2({ children }: { children: React.ReactNode }) {
     return (
         <SidebarProvider
+            // Narrower on tablets and small laptops, so the page next to the sidebar keeps room
+            className="[--app-sidebar-width:320px] xl:[--app-sidebar-width:360px]"
             style={
                 {
-                    "--sidebar-width": "360px",
+                    "--sidebar-width": "var(--app-sidebar-width)",
                 } as React.CSSProperties
             }
         >
