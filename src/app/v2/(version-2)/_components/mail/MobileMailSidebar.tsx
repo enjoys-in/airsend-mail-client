@@ -42,6 +42,7 @@ import { AccountSwitcherV2 } from "./AccountSwitcher";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 import { NextMeetingCard } from "./NextMeetingCard";
+import { MailboxCount } from "./MailboxCount";
 import { mailboxTitle, reservedMailboxMessage } from "@/lib/mail/mailbox-aliases";
 import { toast } from "sonner";
 
@@ -410,18 +411,7 @@ function MobileMailboxRow({
     >
       <Icon className="size-4 shrink-0" />
       <span className="truncate text-xs capitalize">{label}</span>
-      {count > 0 && (
-        <span
-          className={cn(
-            "ml-auto text-[10px] font-medium tabular-nums",
-            unread
-              ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
-              : "text-muted-foreground",
-          )}
-        >
-          {count}
-        </span>
-      )}
+      <MailboxCount count={count} unread={unread} className="ml-auto" />
     </Link>
   );
 }

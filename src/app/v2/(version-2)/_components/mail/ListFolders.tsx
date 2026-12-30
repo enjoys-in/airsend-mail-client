@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 
-import Badge from "@/components/common/badges";
+import { MailboxCount } from "./MailboxCount";
 import { RefreshCcw } from "lucide-react";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
 
@@ -180,16 +180,7 @@ function MailboxRow({
                         <RefreshCcw size={12} className={syncing ? "animate-spin" : ""} />
                     </button>
                 )}
-                {(count ?? 0) > 0 && (
-                    <span className={cn(
-                        "text-[11px] tabular-nums min-w-[1.25rem] text-center",
-                        unread
-                            ? "rounded-full bg-primary/15 px-1.5 font-semibold text-primary"
-                            : "text-muted-foreground/50"
-                    )}>
-                        {count}
-                    </span>
-                )}
+                <MailboxCount count={count} unread={unread} />
             </div>
         </div>
     );

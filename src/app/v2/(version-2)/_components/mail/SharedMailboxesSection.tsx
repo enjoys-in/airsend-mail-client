@@ -10,7 +10,7 @@ import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
 import { refreshFolderIfChanged } from "@/db/mailbox-sync"
 import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
-import Badge from "@/components/common/badges"
+import { MailboxCount, mailboxCountOf } from "./MailboxCount"
 import { mailboxTitle } from "@/lib/mail/mailbox-aliases"
 
 const ROLE_BADGE: Record<SharedMailboxRole, string> = {
@@ -160,9 +160,7 @@ export function SharedMailboxesSection() {
                                     <div className="min-w-0 flex-1" title={box.shared_by ? `Shared by ${box.shared_by_name || box.shared_by}` : undefined}>
                                         <div className="text-[12.5px] truncate">{box.name || box.owner_email}</div>
                                     </div>
-                                    {box.unread_count > 0 && (
-                                        <Badge text={String(box.unread_count)} className="text-[10px]" />
-                                    )}
+                                    <MailboxCount count={box.unread_count} unread />
                                 </button>
 
                                 {isOpen && (
@@ -216,9 +214,7 @@ export function SharedMailboxesSection() {
                                                     >
                                                         <RefreshCcw size={12} className={isSyncing ? "animate-spin" : ""} />
                                                     </button>
-                                                    {folder.unread_count > 0 && (
-                                                        <Badge text={String(folder.unread_count)} className="text-[10px]" />
-                                                    )}
+                                                    <MailboxCount {...mailboxCountOf(folder)} />
                                                 </div>
                                             )
                                         })}
