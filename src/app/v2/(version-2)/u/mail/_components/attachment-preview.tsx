@@ -4,7 +4,8 @@ import React from "react"
 import { ChevronLeft, ChevronRight, Download, X } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
-import { TEXT_PREVIEW_LIMIT, viewerMimeType, type AttachmentKind } from "@/lib/mail/attachment-kind"
+import { needsPdfFallback, TEXT_PREVIEW_LIMIT, viewerMimeType, type AttachmentKind } from "@/lib/mail/attachment-kind"
+import { PdfPages } from "./pdf-pages"
 
 /** An attachment as the viewer gets it: its bytes (postal-mime gives an ArrayBuffer), name, type and kind. */
 export interface PreviewItem {
@@ -42,13 +43,19 @@ export function AttachmentPreview({
 }) {
   const item = index !== null ? items[index] : undefined
   const count = items.length
+  // No PDF viewer in this browser (Chrome on Android, the Android app's WebView): pdf.js draws the pages instead
+  const drawPdf = React.useMemo(() => typeof navigator !== "undefined" && needsPdfFallback(navigator), [])
+  const pdfBytes = React.useMemo(
+    () => (item && item.kind === "pdf" && drawPdf ? attachmentBytes(item.content) : null),
+    [item, drawPdf],
+  )
 
   // The open attachment's bytes as a blob URL (images and PDFs), released when another opens or the viewer closes.
   // The type is the viewer's, never the mail's: a file labelled text/html is never given to the browser as HTML.
   const url = React.useMemo(() => {
-    if (!item || item.kind === "text") return null
+    if (!item || item.kind === "text" || (item.kind === "pdf" && drawPdf)) return null
     return URL.createObjectURL(new Blob([attachmentBytes(item.content) as BlobPart], { type: viewerMimeType(item.kind, item.mimeType) }))
-  }, [item])
+  }, [item, drawPdf])
   React.useEffect(() => () => {
     if (url) URL.revokeObjectURL(url)
   }, [url])
@@ -113,6 +120,9 @@ export function AttachmentPreview({
               )}
               {item.kind === "pdf" && url && (
                 <iframe src={url} title={item.name} className="h-full w-full border-0 bg-white" />
+              )}
+              {item.kind === "pdf" && pdfBytes && (
+                <PdfPages key={index ?? 0} bytes={pdfBytes} name={item.name} onDownload={() => onDownload(item)} />
               )}
               {item.kind === "text" && (
                 <pre className="h-full w-full overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[13px] leading-relaxed text-foreground">

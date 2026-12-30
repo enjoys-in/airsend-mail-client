@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { attachmentKind, viewerMimeType } from "./attachment-kind";
+import { attachmentKind, needsPdfFallback, viewerMimeType } from "./attachment-kind";
 
 // By MIME type
 assert.equal(attachmentKind("image/png", "x.bin"), "image");
@@ -24,5 +24,16 @@ assert.equal(viewerMimeType("pdf", "text/html"), "application/pdf");
 assert.equal(viewerMimeType("text", "text/html"), "text/plain");
 assert.equal(viewerMimeType("image", "image/png"), "image/png");
 assert.equal(viewerMimeType("image", "application/octet-stream"), "image/*");
+
+// needsPdfFallback: no built-in PDF viewer, or Android (its WebView shows a PDF frame blank)
+const desktopChrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
+const androidChrome = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36";
+const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+assert.equal(needsPdfFallback({ pdfViewerEnabled: true, userAgent: desktopChrome }), false);
+assert.equal(needsPdfFallback({ pdfViewerEnabled: false, userAgent: androidChrome }), true);
+assert.equal(needsPdfFallback({ pdfViewerEnabled: true, userAgent: androidChrome }), true, "an Android WebView can claim a viewer it lacks");
+assert.equal(needsPdfFallback({ userAgent: iphone }), false);
+assert.equal(needsPdfFallback({ pdfViewerEnabled: false, userAgent: desktopChrome }), true, "a desktop with its PDF viewer turned off");
+assert.equal(needsPdfFallback(null), false);
 
 console.log("attachment-kind.test: ok");

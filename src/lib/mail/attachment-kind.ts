@@ -34,3 +34,14 @@ export function viewerMimeType(kind: Exclude<AttachmentKind, null>, mimeType: st
   const mime = (mimeType ?? "").toLowerCase().split(";")[0].trim()
   return mime.startsWith("image/") ? mime : "image/*"
 }
+
+/**
+ * Whether the browser can't show a PDF inside the page, so the viewer draws the pages itself (pdf.js) instead of an
+ * <iframe>: when it says it has no PDF viewer (navigator.pdfViewerEnabled false, as Chrome on Android does), and on
+ * Android in any case (its WebView, the Android app, shows a PDF frame blank whatever it says).
+ */
+export function needsPdfFallback(nav: { pdfViewerEnabled?: boolean; userAgent?: string } | null | undefined): boolean {
+  if (!nav) return false
+  if (nav.pdfViewerEnabled === false) return true
+  return /\bAndroid\b/i.test(nav.userAgent ?? "")
+}
