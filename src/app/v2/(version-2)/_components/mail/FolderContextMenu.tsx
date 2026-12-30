@@ -109,6 +109,7 @@ export function FolderContextMenu({
   const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox)
   const pathname = usePathname()
   const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail)
+  const { emit: refreshQuota } = useCustomEvent<{ mailbox: string }>(CustomEventKey.RefreshQuota)
   const { modeOf, setMode } = useFolderCountDisplay(account)
   const [pending, setPending] = useState<Pending>(null)
   const [name, setName] = useState("")
@@ -176,6 +177,9 @@ export function FolderContextMenu({
   const confirmEmpty = () => run(async () => {
     const count = await emptyFolder(target, path)
     if (onScreen()) reloadOpenFolder()
+    // Emptied for good: the storage it held is free now. The own bar also hears it from the socket; a shared
+    // mailbox's usage reaches only its owner's socket, so the bar asks again
+    if (path === "deleted") refreshQuota({ mailbox: target.mailbox })
     if (path === "deleted") return `Trash emptied: ${count} mail${count === 1 ? "" : "s"} deleted`
     return `${count} mail${count === 1 ? "" : "s"} moved to Trash`
   }, "Could not empty the folder")

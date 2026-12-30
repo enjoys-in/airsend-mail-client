@@ -9,6 +9,8 @@ export enum CustomEventKey {
     MailEvents = 'mail-events',
     /** Reload the current user's assigned tasks (badges, workspace tasks, hub). */
     RefreshMyTasks = 'refresh-my-tasks',
+    /** Mail was deleted for good: the storage bar asks for the quota of { mailbox } again. */
+    RefreshQuota = 'refresh-quota',
 }
 
 type Callback<T> = (data: T) => void;

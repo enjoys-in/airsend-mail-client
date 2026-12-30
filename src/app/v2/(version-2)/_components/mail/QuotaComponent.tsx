@@ -35,6 +35,7 @@ const QuotaComponent = () => {
     const { socket } = useSockets()
     const currAccount = useAppSelector(state => state.accounts.currAccount)
     const { listen } = useCustomEvent(CustomEventKey.SyncMail);
+    const { listen: listenQuota } = useCustomEvent<{ mailbox?: string }>(CustomEventKey.RefreshQuota);
 
     const own = normEmail(currAccount?.email);
     const shared = normEmail(activeSharedMailbox);
@@ -81,6 +82,17 @@ const QuotaComponent = () => {
         setSharedQuota(sharedQuotas.get(shared) ?? null);
         void fetchSharedQuota(shared);
     }, [viewingShared, shared, fetchSharedQuota]);
+
+    // Mail deleted for good in a mailbox (Empty in the trash): its quota again, if it is the own one or the one open
+    useEffect(() => listenQuota((detail) => {
+        const box = normEmail(detail?.mailbox);
+        if (!box || box === own) {
+            void fetchQuotaFromAPI();
+            return;
+        }
+        if (box === normEmail(useMailStore.getState().activeSharedMailbox)) void fetchSharedQuota(box);
+        else sharedQuotas.delete(box);
+    }), [listenQuota, own, fetchQuotaFromAPI, fetchSharedQuota]);
 
     // On mount: show the stored quota at once, then ask the API once per page load (the usage
     // changes on other devices too; the totals in socket @@MAIL_USAGE keep it current afterwards)
