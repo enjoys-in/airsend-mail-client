@@ -48,34 +48,63 @@ export function MailIframe({ html, sender }: { html: string; sender?: string }) 
     [html, showImages]
   );
 
+  /**
+   * The frame is as tall as the mail, so the page scrolls it and the frame never shows a scrollbar of its own.
+   * <body> with its margins and whatever overflows it; not the document's scrollHeight, which never reports less
+   * than the frame's own height, so the frame could grow but never shrink back.
+   */
   const calculateAndSetHeight = useCallback(() => {
-    if (!iframeRef.current?.contentWindow?.document.body) return;
-
-    const body = iframeRef.current.contentWindow.document.body;
-    const boundingRectHeight = body.getBoundingClientRect().height;
-    const scrollHeight = body.scrollHeight;
-
-    // Use the larger of the two values to ensure all content is visible
-    setHeight(Math.max(boundingRectHeight, scrollHeight));
-  }, [iframeRef, setHeight]);
+    const doc = iframeRef.current?.contentWindow?.document;
+    if (!doc?.body) return;
+    const body = doc.body;
+    const style = doc.defaultView?.getComputedStyle(body);
+    const margins = style ? parseFloat(style.marginTop) + parseFloat(style.marginBottom) : 0;
+    const content = Math.max(
+      body.scrollHeight + margins,
+      body.getBoundingClientRect().height + margins,
+    );
+    setHeight((current) => (Math.abs(current - Math.ceil(content)) > 1 ? Math.ceil(content) : current));
+  }, []);
 
   useEffect(() => {
-    if (!iframeRef.current) return;
+    const frame = iframeRef.current;
+    if (!frame) return;
     const url = URL.createObjectURL(
       new Blob([iframeDoc], { type: "text/html" })
     );
-    iframeRef.current.src = url;
-    const handler = async () => {
-      if (iframeRef.current?.contentWindow?.document.body) {
-        calculateAndSetHeight();
-        fixNonReadableColors(iframeRef.current.contentWindow.document.body);
-        guardExternalLinks(iframeRef.current.contentWindow.document);
-      }
-      setTimeout(calculateAndSetHeight, 500);
+    frame.src = url;
+    // Follows the mail as it grows or shrinks after loading: remote images and the web font arriving, a quote
+    // opened, the reading pane made wider or narrower
+    let observer: ResizeObserver | null = null;
+    let frameRequest = 0;
+    const remeasure = () => {
+      cancelAnimationFrame(frameRequest);
+      frameRequest = requestAnimationFrame(calculateAndSetHeight);
     };
-    iframeRef.current.onload = handler;
+    frame.onload = () => {
+      const win = frame.contentWindow;
+      const doc = win?.document;
+      if (!win || !doc?.body) return;
+      fixNonReadableColors(doc.body);
+      guardExternalLinks(doc);
+      calculateAndSetHeight();
+      // The frame's own ResizeObserver: its document's elements
+      const Observer = (win as unknown as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver ?? ResizeObserver;
+      observer?.disconnect();
+      observer = new Observer(remeasure);
+      observer.observe(doc.documentElement);
+      observer.observe(doc.body);
+      // An image that loads (or fails) late changes the height before any resize is reported on some browsers
+      doc.addEventListener("load", remeasure, true);
+      doc.addEventListener("error", remeasure, true);
+      doc.addEventListener("toggle", remeasure, true);
+      void doc.fonts?.ready.then(remeasure);
+    };
 
     return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(frameRequest);
+      frame.onload = null;
       URL.revokeObjectURL(url);
     };
   }, [iframeDoc, calculateAndSetHeight]);
@@ -125,8 +154,8 @@ export function MailIframe({ html, sender }: { html: string; sender?: string }) 
 
       {renderMode === "iframe" ? (
         <iframe
-          onClick={calculateAndSetHeight}
           height={height}
+          scrolling="no"
           ref={iframeRef}
           className={cn(
             "w-full flex-1 overflow-hidden transition-opacity duration-200"

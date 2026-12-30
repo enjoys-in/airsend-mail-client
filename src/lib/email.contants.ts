@@ -68,6 +68,17 @@ export const EMAIL_HTML_TEMPLATE = `
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
       <style>
+        /* The frame is sized to the mail (mail-iframe): the mail never scrolls inside it, and a mail that sets
+           html/body to the frame's height can't keep it from growing. Wide mails still scroll sideways. */
+        html {
+          height: auto !important;
+          min-height: 0 !important;
+          overflow-y: hidden !important;
+        }
+        body {
+          min-height: 0 !important;
+          overflow-x: auto;
+        }
         body {
           margin: 0;
           padding: 16px;

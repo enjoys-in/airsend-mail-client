@@ -17,7 +17,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { cn, filterNameAndEmail, formatEmail, formattedName } from "@/lib/utils";
+import { cn, filterNameAndEmail, formattedName } from "@/lib/utils";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -62,6 +62,8 @@ import { isThreadUnread } from "@/lib/mail/thread-row";
 import { useInboxLayout } from "@/hooks/use-inbox-layout";
 import { OtpCard } from "@/components/common/otp-card";
 import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/mail/otp-detector";
+import { loadRawMail } from "@/lib/mail/load-raw-mail";
+import { mailedByDomain, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
 
 const ClientDisplay = ({
     folder,
@@ -115,6 +117,26 @@ const ClientDisplay = ({
         () => (selectedMail ? mailText(selectedMail.receipient) : ""),
         [selectedMail?.receipient]
     );
+    // From the raw mail the body loads too (cached): "mailed-by", the envelope sender's domain (Return-Path), and
+    // "reply-to", where a reply goes (Reply-To, else the sender)
+    const [rawFields, setRawFields] = useState<{ id: string; mailedBy: string | null; replyTo: string[] } | null>(null);
+    useEffect(() => {
+        let cancelled = false;
+        loadRawMail(message_id)
+            .then((raw) => {
+                if (!cancelled) setRawFields({ id: message_id, mailedBy: mailedByDomain(raw), replyTo: replyToAddresses(raw) });
+            })
+            .catch(() => { if (!cancelled) setRawFields({ id: message_id, mailedBy: null, replyTo: [] }); });
+        return () => { cancelled = true; };
+    }, [message_id]);
+    const shownFields = rawFields?.id === message_id ? rawFields : null;
+    const mailedByShown = shownFields?.mailedBy ?? null;
+    // The sender's name and address, apart (the header used to show them run together)
+    const sender = useMemo(() => nameAndAddress(senderEmail), [senderEmail]);
+    const replyToShown = shownFields?.replyTo.length ? shownFields.replyTo.join(", ") : sender.address;
+    // Mail in Sent (or sent by the account): no verified tick, no reply-to
+    const inSent =
+        isSentByMe || canonicalSystemPath(selectedMail?.folder) === "sent" || canonicalSystemPath(folder) === "sent";
     const decryptedRecipients = useMemo(
         () => {
             if (!selectedMail?.receipients) return [];
@@ -256,12 +278,15 @@ const ClientDisplay = ({
                     )}
                     <div className="flex flex-col ml-2 md:ml-0">
                         <div className="flex flex-col sm:flex-row gap-2 align-text-bottom">
-                            <div className="flex items-center gap-1 font-semibold">
-                                {senderEmail &&
-                                    formatEmail(
-                                        senderEmail
-                                    )}
-                                {senderEmail && isVerifiedSender(selectedMail.tags, canonicalSystemPath(selectedMail.folder) === "spam" || canonicalSystemPath(folder) === "spam") && (
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+                                {sender.name && <span className="font-semibold">{sender.name}</span>}
+                                {sender.address && (
+                                    <span className={cn(sender.name ? "font-normal text-muted-foreground" : "font-semibold")}>
+                                        {sender.name ? `<${sender.address}>` : sender.address}
+                                    </span>
+                                )}
+                                {/* On the right of the address; never on mail in Sent or Spam */}
+                                {senderEmail && !inSent && isVerifiedSender(selectedMail.tags, canonicalSystemPath(selectedMail.folder) === "spam" || canonicalSystemPath(folder) === "spam") && (
                                     <VerifiedSenderTick from={senderEmail} />
                                 )}
                             </div>
@@ -292,17 +317,30 @@ const ClientDisplay = ({
                                             </Button>
                                         </TooltipTrigger>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-[450px] max-w-[90vw] px-4 sm:px-6 md:px-8 lg:px-10 overflow-hidden">
+                                    {/* Under the chevron, from its left edge (centered, the wide box reached far to the left);
+                                        it stays on screen near the edges, and goes above only when there's no room below */}
+                                    <PopoverContent
+                                        side="bottom"
+                                        align="start"
+                                        sideOffset={6}
+                                        collisionPadding={12}
+                                        className="w-[450px] max-w-[calc(100vw-24px)] px-4 sm:px-6 overflow-hidden"
+                                    >
                                         <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 px-2 py-4 text-sm min-w-0">
                                             <div className="text-right text-muted-foreground">from:</div>
                                             <div className="truncate">
-                                                <strong>
-                                                    {senderEmail &&
-                                                        formatEmail(
-                                                            senderEmail
-                                                        )}
-                                                </strong>
+                                                {sender.name && <strong>{sender.name} </strong>}
+                                                <span className={sender.name ? "text-muted-foreground" : "font-semibold"}>
+                                                    {sender.name ? `<${sender.address}>` : sender.address}
+                                                </span>
                                             </div>
+
+                                            {!inSent && replyToShown && (
+                                                <>
+                                                    <div className="text-right text-muted-foreground">reply-to:</div>
+                                                    <div className="break-all">{replyToShown}</div>
+                                                </>
+                                            )}
 
                                             <div className="text-right text-muted-foreground">to:</div>
                                             <div className="break-all">
@@ -319,8 +357,12 @@ const ClientDisplay = ({
                                             <div className="text-right text-muted-foreground">subject:</div>
                                             <div className="line-clamp-2 break-all">{decryptedSubject}</div>
 
-                                            <div className="text-right text-muted-foreground">mailed-by:</div>
-                                            <div>{(decryptedRecipient || "").split("@")[1] || ""}</div>
+                                            {mailedByShown && (
+                                                <>
+                                                    <div className="text-right text-muted-foreground">mailed-by:</div>
+                                                    <div className="truncate">{mailedByShown}</div>
+                                                </>
+                                            )}
 
                                             <div className="text-right text-muted-foreground">security:</div>
                                             <div className="flex items-center gap-1">
