@@ -1,4 +1,7 @@
+"use client";
+
 import React, { Fragment } from "react";
+import { usePathname, useParams } from "next/navigation";
 import { X, Minus, Maximize2, Minimize2, Pen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,18 +10,80 @@ import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { useSettingsStore } from "@/store/settings";
 import { useMailStore } from "@/store/mails";
 
-export default function MultiTabSystem() {
+/** Composing from a shared mailbox needs Send As; your own mailboxes always can. */
+function useCanCompose() {
     const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox);
     const activeSharedRole = useMailStore((s) => s.activeSharedRole);
-    const canCompose = !activeSharedMailbox || activeSharedRole === "send_as";
+    return !activeSharedMailbox || activeSharedRole === "send_as";
+}
 
-    const {     
+const NO_SEND_AS = "Read/Manage permission only — Send As required to compose from this shared mailbox";
+
+/** The mail sidebar's Compose button (tablet and desktop: the sidebar is hidden on phones). */
+export default function ComposeButton() {
+    const canCompose = useCanCompose();
+    const createTab = useMultiTabStore((s) => s.createTab);
+    return (
+        <Button
+            onClick={() => createTab()}
+            disabled={!canCompose}
+            title={!canCompose ? NO_SEND_AS : undefined}
+            className="flex items-center justify-center gap-2 w-full h-9 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 shadow-sm transition-all duration-150 disabled:opacity-50"
+        >
+            <Pen className="h-3.5 w-3.5" />
+            <span>Compose</span>
+        </Button>
+    );
+}
+
+/**
+ * Phones only: a floating Compose button on the mail list (the sidebar with the Compose button is hidden there).
+ * Not on an open message (it would cover the reply box) nor while a composer is open. `data-mobile-compose`
+ * lets the support chat launcher move up above it (globals.css).
+ */
+export function MobileComposeButton() {
+    const canCompose = useCanCompose();
+    const params = useParams();
+    const createTab = useMultiTabStore((s) => s.createTab);
+    const composing = useMultiTabStore((s) => s.visibleTabs.length > 0);
+    const hasMinimized = useMultiTabStore((s) => s.minimizedTabs.length > 0);
+    if (params?.message_id || composing || !canCompose) return null;
+    return (
+        <Button
+            data-mobile-compose=""
+            data-raised={hasMinimized ? "" : undefined}
+            onClick={() => createTab()}
+            aria-label="Compose"
+            className={cn(
+                "fixed right-5 z-40 h-14 gap-2 rounded-2xl px-5 text-sm font-semibold shadow-lg md:hidden",
+                // Above the minimized composer tabs, which sit on the bottom edge
+                hasMinimized ? "bottom-[calc(3.25rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom))]",
+            )}
+        >
+            <Pen className="size-4" />
+            <span>Compose</span>
+        </Button>
+    );
+}
+
+/** Routes where composer windows are open: the mail views, as before (leaving mail closes them). */
+function isMailRoute(pathname: string) {
+    return pathname.includes("/v2/u/mail") || pathname.includes("/v2/u/compose") || pathname.startsWith("/v2/u/scheduled");
+}
+
+/**
+ * The open composer windows (new mail, reply, forward, a scheduled draft). Mounted in the app shell, not in the mail
+ * sidebar, so they show at every width: the sidebar is hidden on phones, and the windows hid with it. On phones a
+ * window fills the screen.
+ */
+export function ComposerWindows() {
+    const pathname = usePathname() ?? "";
+    const {
         setFocusedTab,
         tabs,
         visibleTabs,
         minimizedTabs,
         fullscreenTab,
-        createTab,
         closeTab,
         minimizeTab,
         restoreTab,
@@ -30,19 +95,10 @@ export default function MultiTabSystem() {
         || "normal";
     const isPreferredMaximized = composerLayout === "maximized";
 
+    if (!isMailRoute(pathname)) return null;
+
     return (
         <Fragment>
-            {/* Compose button */}
-            <Button
-                onClick={() => createTab()}
-                disabled={!canCompose}
-                title={!canCompose ? "Read/Manage permission only — Send As required to compose from this shared mailbox" : undefined}
-                className="flex items-center justify-center gap-2 w-full h-9 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 shadow-sm transition-all duration-150 disabled:opacity-50"
-            >
-                <Pen className="h-3.5 w-3.5" />
-                <span>Compose</span>
-            </Button>
-
             {/* Backdrop for focused modal mode */}
             {isPreferredMaximized && visibleTabs.length > 0 && !fullscreenTab && (
                 <div
@@ -56,7 +112,7 @@ export default function MultiTabSystem() {
                 "fixed z-50 flex items-end gap-2",
                 isPreferredMaximized && visibleTabs.length > 0 && !fullscreenTab
                     ? "inset-0 pointer-events-none flex items-center justify-center p-4 sm:p-8"
-                    : "bottom-0 right-4"
+                    : "bottom-0 right-4 max-sm:left-2 max-sm:right-2 max-sm:flex-wrap max-sm:justify-end"
             )}>
                 {/* Minimized tabs */}
                 {minimizedTabs.map((tabId) => {
@@ -90,11 +146,13 @@ export default function MultiTabSystem() {
                                     ? "fixed inset-2 sm:inset-4 z-[60] mt-12 sm:mt-14 rounded-2xl border"
                                     : isModalCentered
                                         ? "w-full max-w-3xl h-[85vh] max-h-[780px] rounded-2xl border shadow-2xl"
-                                        : "w-full sm:w-[620px] md:w-[680px] h-[80vh] min-h-[500px] max-h-[760px] rounded-t-2xl rounded-b-none border-b-0"
+                                        : "w-full sm:w-[620px] md:w-[680px] h-[80vh] min-h-[500px] max-h-[760px] rounded-t-2xl rounded-b-none border-b-0",
+                                // Phones: every open window fills the screen
+                                "max-sm:fixed max-sm:inset-0 max-sm:z-[60] max-sm:m-0 max-sm:h-[100dvh] max-sm:min-h-0 max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pb-[env(safe-area-inset-bottom)]"
                             )}
                         >
                             {/* Tab Header */}
-                            <div className="bg-card/95 backdrop-blur-md border-b border-border/70 flex justify-between items-center h-10 px-3.5 shrink-0 select-none text-foreground">
+                            <div className="bg-card/95 backdrop-blur-md border-b border-border/70 flex justify-between items-center h-10 max-sm:h-12 px-3.5 shrink-0 select-none text-foreground">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <span className="size-2 rounded-full bg-primary/70 shrink-0" />
                                     <span className="text-xs sm:text-sm font-semibold tracking-tight truncate text-foreground">
@@ -106,7 +164,7 @@ export default function MultiTabSystem() {
                                         size="icon"
                                         variant="ghost"
                                         onClick={() => toggleFullscreen(tab.id)}
-                                        className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted/70 rounded-lg transition-colors"
+                                        className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted/70 rounded-lg transition-colors max-sm:hidden"
                                         title={isFullscreen ? "Restore window" : "Maximize"}
                                     >
                                         {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -115,19 +173,19 @@ export default function MultiTabSystem() {
                                         size="icon"
                                         variant="ghost"
                                         onClick={() => minimizeTab(tab.id)}
-                                        className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted/70 rounded-lg transition-colors"
+                                        className="h-7 w-7 max-sm:h-9 max-sm:w-9 text-muted-foreground hover:text-foreground hover:bg-muted/70 rounded-lg transition-colors"
                                         title="Minimize"
                                     >
-                                        <Minus className="w-3.5 h-3.5" />
+                                        <Minus className="w-3.5 h-3.5 max-sm:size-4" />
                                     </Button>
                                     <Button
                                         size="icon"
                                         variant="ghost"
                                         onClick={() => closeTab(tab.id)}
-                                        className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+                                        className="h-7 w-7 max-sm:h-9 max-sm:w-9 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
                                         title="Close"
                                     >
-                                        <X className="w-3.5 h-3.5" />
+                                        <X className="w-3.5 h-3.5 max-sm:size-4" />
                                     </Button>
                                 </div>
                             </div>

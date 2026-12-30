@@ -599,3 +599,23 @@ html:has(.hpanel-root) .font-medium { font-weight: 480; }
 html:has([data-composer-root]) .support-chat {
   display: none;
 }
+
+/* Phones: the mail list's floating Compose button (MobileComposeButton) takes the bottom-right corner, so the support
+ * chat launcher and its notification bubble move up above it. While the chat is open the Compose button steps aside. */
+@media (max-width: 767.98px) {
+  html:has([data-mobile-compose]) .support-chat button[aria-label="Open chat"] {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+  }
+  html:has([data-mobile-compose][data-raised]) .support-chat button[aria-label="Open chat"] {
+    bottom: calc(7.75rem + env(safe-area-inset-bottom)) !important;
+  }
+  html:has([data-mobile-compose]) .support-chat [data-cb-launcher-notification] {
+    bottom: calc(10.5rem + env(safe-area-inset-bottom)) !important;
+  }
+  html:has([data-mobile-compose][data-raised]) .support-chat [data-cb-launcher-notification] {
+    bottom: calc(12.75rem + env(safe-area-inset-bottom)) !important;
+  }
+  html:has(.support-chat button[aria-label="Close chat"]) [data-mobile-compose] {
+    display: none;
+  }
+}

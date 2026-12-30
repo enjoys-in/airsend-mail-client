@@ -18,7 +18,7 @@ import QuotaComponent from "./QuotaComponent"
 import ShowMeetings from "./ShowMeetings"
 import { NextMeetingCard } from "./NextMeetingCard"
 import { AccountSwitcherV2 } from "./AccountSwitcher"
-import MultiTabSystem from "./composeMail"
+import ComposeButton from "./composeMail"
 import { useMailStore } from "@/store/mails"
 import { useFeatureAccess } from "@/hooks/use-feature-access"
 import Link from "next/link"
@@ -57,7 +57,7 @@ export function Mailboxes() {
         </SidebarGroup>
       </SidebarContent>
       <div className="flex items-center w-full p-2 border-t border-border/40">
-        <MultiTabSystem />
+        <ComposeButton />
       </div>
       <SidebarFooter className="border-t border-border/40 gap-1 py-2">
         <QuotaComponent />

@@ -34,6 +34,7 @@ import { loadRawMail } from "@/lib/mail/load-raw-mail";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 import { ScheduleSendDialog } from "@/app/v2/(version-2)/u/compose/_components/ScheduleSendDialog";
 import { MobileMailSidebar } from "@/app/v2/(version-2)/_components/mail/MobileMailSidebar";
+import { MobileComposeButton } from "@/app/v2/(version-2)/_components/mail/composeMail";
 
 const STATUS: Record<ScheduledMail["status"], { label: string; className: string }> = {
   scheduled: { label: "Scheduled", className: "bg-primary/10 text-primary border-primary/20" },
@@ -302,6 +303,7 @@ export function ScheduledMailsView() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <MobileComposeButton />
     </div>
   );
 }
