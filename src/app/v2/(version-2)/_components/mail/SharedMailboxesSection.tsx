@@ -34,7 +34,8 @@ function FolderIcon({ path }: { path: string }) {
     return <Folder size={14} />
 }
 
-export function SharedMailboxesSection() {
+/** onNavigate: a shared folder was opened (the phone menu closes its sheet). */
+export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void } = {}) {
     const router = useRouter()
     const currAccount = useAppSelector((s) => s.accounts.currAccount)
     const pathname = usePathname()
@@ -115,6 +116,7 @@ export function SharedMailboxesSection() {
         setSelectedMailbox(cleanPath)
         setExpandedBoxes((prev) => ({ ...prev, [box.owner_email]: true }))
         router.push(`/v2/u/mail/${cleanPath}`)
+        onNavigate?.()
     }
 
     /** Refresh icon of a folder, as in the main mailbox: loads it again only when its counts on the server changed. */

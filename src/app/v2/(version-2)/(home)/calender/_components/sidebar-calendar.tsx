@@ -32,6 +32,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarProvider,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -698,7 +699,13 @@ export default function SidebarCalendar({ className, variant = "sidebar", onNavi
 /** The desktop panel in the app sidebar (hidden on phones), or a plain column for the phone sheet. */
 function PanelFrame({ sheet, children }: { sheet: boolean; children: React.ReactNode }) {
   if (sheet) {
-    return <div className="flex h-full min-h-0 flex-1 flex-col bg-sidebar text-sidebar-foreground">{children}</div>;
+    // The phone layout has no SidebarProvider (only the desktop one does), and SidebarMenuButton & co. throw without
+    // one: opening the sheet showed the error page. A provider of its own for the sheet.
+    return (
+      <SidebarProvider className="h-full min-h-0 flex-col">
+        <div className="flex h-full min-h-0 flex-1 flex-col bg-sidebar text-sidebar-foreground">{children}</div>
+      </SidebarProvider>
+    );
   }
   return (
     <Sidebar collapsible="none" className="hidden flex-1 md:flex">

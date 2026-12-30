@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTheme } from "next-themes";
+import { usePathname } from "next/navigation";
 import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,9 @@ import {
 
 export function ModeToggle() {
     const { setTheme, theme } = useTheme();
+    // In the app the switch is in the headers (ThemeSwitchButton); this floating one is for the other pages
+    const pathname = usePathname() ?? "";
+    if (pathname.startsWith("/v2")) return null;
     return (
         <TooltipProvider disableHoverableContent >
             <Tooltip delayDuration={100}>

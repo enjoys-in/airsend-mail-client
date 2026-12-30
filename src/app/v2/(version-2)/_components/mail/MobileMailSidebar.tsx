@@ -45,6 +45,8 @@ import { NextMeetingCard } from "./NextMeetingCard";
 import { MailboxCount } from "./MailboxCount";
 import { mailboxTitle, reservedMailboxMessage } from "@/lib/mail/mailbox-aliases";
 import { toast } from "sonner";
+import { SharedMailboxesSection } from "./SharedMailboxesSection";
+import QuotaComponent from "./QuotaComponent";
 
 // Well-known folder icons
 const folderIconMap: Record<string, React.ElementType> = {
@@ -93,7 +95,8 @@ export function MobileMailSidebar() {
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-[300px] p-0 flex flex-col">
-        <SheetHeader className="border-b p-0">
+        {/* pr-10: room for the sheet's close button, which sat on the account switcher's arrow */}
+        <SheetHeader className="border-b p-0 pr-10">
           <SheetTitle className="sr-only">Mail</SheetTitle>
           <AccountSwitcherV2 />
         </SheetHeader>
@@ -368,8 +371,18 @@ export function MobileMailSidebar() {
                 </button>
               </CollapsibleContent>
             </Collapsible>
+
+            {/* Mailboxes shared with the account, as on desktop (nothing when none is shared) */}
+            <div className="-mx-2">
+              <SharedMailboxesSection onNavigate={() => setSheetOpen(false)} />
+            </div>
           </div>
         </ScrollArea>
+
+        {/* Storage of the mailbox open (the account's own, or the shared one), as in the desktop sidebar's footer */}
+        <div className="shrink-0 border-t border-border/40 px-3 py-2.5">
+          <QuotaComponent />
+        </div>
       </SheetContent>
     </Sheet>
   );

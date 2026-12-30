@@ -21,6 +21,7 @@ import BreadcrumbInfo from "./breadcrumb"
 import { SyncAllButton } from "./syncButton"
 import Link from "next/link";
 import { setHeaderSlot } from "@/components/common/header-slot";
+import { ThemeSwitchButton } from "@/components/themes/theme-switch-button";
 
 /** Icon button used in the header toolbar  */
 const HeaderIconBtn = React.memo(({ children, tooltip, href }: {
@@ -75,6 +76,7 @@ export const HeaderV2 = React.memo(() => {
                 {/* Right: actions */}
                 <div className="flex items-center gap-1">
                     <SyncAllButton />
+                    <ThemeSwitchButton />
                     <HeaderIconBtn tooltip="Settings" href="/v2/u/settings">
                         <Settings className="h-4 w-4" />
                     </HeaderIconBtn>

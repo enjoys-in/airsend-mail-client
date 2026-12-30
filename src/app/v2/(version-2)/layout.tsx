@@ -28,6 +28,7 @@ import MeetingWaitingRoom from "./(home)/workspace/_components/MeetingWaitingRoo
 import PresenceSync from "./(home)/workspace/_components/PresenceSync";
 import UploadCenter from "@/components/uploads/UploadCenter";
 import LinkConfirmDialog from "@/components/mail/LinkConfirmDialog";
+import { ComposerWindows } from "./_components/mail/composeMail";
 
 // NOTE: this must be a layout (not a template). A template remounts on every
 // navigation, which disconnected the socket, re-fetched the user/settings and
@@ -108,6 +109,9 @@ function MainLayout({ children }: { children: ReactNode }) {
           <div suppressHydrationWarning className="hidden md:flex flex-1 min-w-0 bg-[#111315]">
             <DesktopLayoutV2>{isMobile ? null : pageContent}</DesktopLayoutV2>
           </div>
+          {/* Composer windows: outside both layouts. In the desktop one they were inside a wrapper hidden on phones, so
+              Compose on a phone opened a window nobody could see */}
+          <ComposerWindows />
           <NewMailRecived />
           <MailboxListsSync />
           <NotificationRequest />

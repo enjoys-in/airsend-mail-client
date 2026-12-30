@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Mail, CalendarDays, Layers, Bell, CheckSquare, Video } from "lucide-react";
+import { Mail, CalendarDays, Layers, CheckSquare, Video } from "lucide-react";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { Skeleton } from "@/components/ui/skeleton";
 import React from "react";
@@ -50,12 +50,6 @@ const tabs: TabItem[] = [
     href: "/v2/workspace/calls",
     matchPath: "/v2/workspace/calls",
     featureKey: "canAccessMeet",
-  },
-  {
-    label: "Notifications",
-    icon: Bell,
-    href: "#",
-    matchPath: "/v2/notifications",
   },
 ];
 
