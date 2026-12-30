@@ -40,6 +40,12 @@ export function replyToAddresses(raw: string | null | undefined): string[] {
   return [...new Set(found.map((a) => a.toLowerCase()).filter((a) => ADDRESS.test(a)))];
 }
 
+/** Whether the mail is from `email` (the signed-in account): its From address, any case. */
+export function isFromAddress(from: string | null | undefined, email: string | null | undefined): boolean {
+  const own = (email ?? "").trim().toLowerCase();
+  return own !== "" && nameAndAddress(from).address.trim().toLowerCase() === own;
+}
+
 /** "Name <a@b.com>", '"Name" <a@b.com>', "<a@b.com>" or "a@b.com" as its name ("" when none) and address. */
 export function nameAndAddress(value: string | null | undefined): { name: string; address: string } {
   const text = (value ?? "").trim();

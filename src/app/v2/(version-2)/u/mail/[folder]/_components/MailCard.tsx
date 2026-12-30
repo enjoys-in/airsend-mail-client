@@ -1,7 +1,7 @@
 "use client"
 import { airsendDB } from '@/db';
 import React, { useCallback } from 'react'
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Star, Trash2, Archive, Flag, Mail, MailOpen, Clock, Pin, FolderInput, ShieldAlert } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +32,8 @@ import { cleanPreview, fullDate, labelsOf, rowDate, senderLabel } from '@/lib/ma
 import { folderTint } from '@/lib/mail/folder-menu';
 import { readSwipeSettings, swipeEffect, SWIPE_TONES, type SwipeAction, type SwipeSettings } from '@/lib/mail/swipe-actions';
 import { useRowSwipe } from './use-row-swipe';
+import { useOwnAvatar } from '@/hooks/use-own-avatar';
+import { isFromAddress } from '@/lib/mail/header-fields';
 
 /** The icon under a row sliding to run this swipe action. */
 const SWIPE_ICONS: Record<SwipeAction, React.ElementType | null> = {
@@ -175,6 +177,9 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     const senderText = React.useMemo(() => senderLabel(displayName), [displayName])
     const avatarInitials = React.useMemo(() => formattedName(displayName), [displayName])
     const avatarColor = React.useMemo(() => getAvatarColor(displayName), [displayName])
+    // The account's own mail (from its address) shows its profile picture, when it has one
+    const own = useOwnAvatar()
+    const ownPicture = own.url && isFromAddress(decryptedFromEmail, own.email) ? own.url : undefined
 
     const attachments = React.useMemo(() => {
         if (Array.isArray(item.hasAttachment)) return item.hasAttachment
@@ -290,7 +295,14 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             "transition-all duration-150",
                             (hovered || anyChecked) ? "opacity-0 scale-75" : "opacity-100 scale-100"
                         )}>
-                            {showFavicon && !isSentByMe ? (
+                            {ownPicture ? (
+                                <Avatar className={cn(isCompact ? "h-7 w-7" : "h-9 w-9", "transition-all")}>
+                                    <AvatarImage src={ownPicture} alt="You" className="object-cover" />
+                                    <AvatarFallback className={cn(isCompact ? "text-[10px]" : "text-xs", "font-semibold", avatarColor)}>
+                                        {avatarInitials}
+                                    </AvatarFallback>
+                                </Avatar>
+                            ) : showFavicon && !isSentByMe ? (
                                 <DomainFavicon
                                     email={decryptedFromEmail}
                                     initials={avatarInitials}

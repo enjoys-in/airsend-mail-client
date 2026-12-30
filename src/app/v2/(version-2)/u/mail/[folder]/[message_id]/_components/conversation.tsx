@@ -3,7 +3,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import moment from "moment";
 import { ChevronsUpDown } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useOwnAvatar } from "@/hooks/use-own-avatar";
+import { isFromAddress } from "@/lib/mail/header-fields";
 import { cn } from "@/lib/utils";
 import { API } from "@/lib/api/handler";
 import { airsendDB } from "@/db";
@@ -41,6 +43,7 @@ export default function Conversation({
 }) {
   const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox);
   const mailbox = (activeSharedMailbox || airsendDB.getMailAccount() || "").toLowerCase();
+  const own = useOwnAvatar();
   const [messages, setMessages] = useState<GetAllMailsPayload[] | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showAll, setShowAll] = useState(false);
@@ -116,6 +119,10 @@ export default function Conversation({
               )}
             >
               <Avatar className="mt-0.5 h-8 w-8 shrink-0">
+                {/* The account's own messages: its profile picture, when it has one */}
+                {own.url && isFromAddress(m.from_email, own.email) && (
+                  <AvatarImage src={own.url} alt="You" className="object-cover" />
+                )}
                 <AvatarFallback className={cn("text-xs font-semibold", getAvatarColor(from.name || from.address))}>{initial}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">

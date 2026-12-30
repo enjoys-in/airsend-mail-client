@@ -16,7 +16,8 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useOwnAvatar } from "@/hooks/use-own-avatar";
 import { cn, filterNameAndEmail, formattedName } from "@/lib/utils";
 import {
     AlertDialog,
@@ -63,7 +64,7 @@ import { useInboxLayout } from "@/hooks/use-inbox-layout";
 import { OtpCard } from "@/components/common/otp-card";
 import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/mail/otp-detector";
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
-import { mailedByDomain, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
+import { isFromAddress, mailedByDomain, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
 
 const ClientDisplay = ({
     folder,
@@ -133,6 +134,9 @@ const ClientDisplay = ({
     const mailedByShown = shownFields?.mailedBy ?? null;
     // The sender's name and address, apart (the header used to show them run together)
     const sender = useMemo(() => nameAndAddress(senderEmail), [senderEmail]);
+    // The account's own mail shows its profile picture, when it has one
+    const own = useOwnAvatar();
+    const ownPicture = own.url && isFromAddress(senderEmail, own.email) ? own.url : undefined;
     const replyToShown = shownFields?.replyTo.length ? shownFields.replyTo.join(", ") : sender.address;
     // Mail in Sent (or sent by the account): no verified tick, no reply-to
     const inSent =
@@ -262,7 +266,14 @@ const ClientDisplay = ({
 
             <div className="flex flex-col lg:flex-row justify-between items-start md:px-4 pb-2 md:pl-1">
                 <div className="flex items-center text-sm flex-1 md:gap-2">
-                    {showFavicon && !isSentByMe ? (
+                    {ownPicture ? (
+                        <Avatar className="h-9 w-9">
+                            <AvatarImage src={ownPicture} alt="You" className="object-cover" />
+                            <AvatarFallback className={cn("text-xs font-semibold", getAvatarColor(senderName))}>
+                                {formattedName(senderName)}
+                            </AvatarFallback>
+                        </Avatar>
+                    ) : showFavicon && !isSentByMe ? (
                         <DomainFavicon
                             email={senderEmail}
                             initials={formattedName(senderName)}

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mailedByDomain, nameAndAddress, replyToAddresses } from "./header-fields";
+import { isFromAddress, mailedByDomain, nameAndAddress, replyToAddresses } from "./header-fields";
 
 const mail = (headers: string) => `${headers}\r\n\r\nbody Return-Path: <x@body.example>\r\nReply-To: y@body.example`;
 
@@ -25,5 +25,12 @@ assert.deepEqual(nameAndAddress('"Windscribe" <noreply@windscribe.com>'), { name
 assert.deepEqual(nameAndAddress("<a@b.example>"), { name: "", address: "a@b.example" });
 assert.deepEqual(nameAndAddress("a@b.example"), { name: "", address: "a@b.example" });
 assert.deepEqual(nameAndAddress("a@b.example <a@b.example>"), { name: "", address: "a@b.example" });
+
+// isFromAddress: the From address, any case; never for no account
+assert.equal(isFromAddress("Mullayam <Mullayam@SaveIt.in>", "mullayam@saveit.in"), true);
+assert.equal(isFromAddress("mullayam@saveit.in", "mullayam@saveit.in"), true);
+assert.equal(isFromAddress("Other <other@saveit.in>", "mullayam@saveit.in"), false);
+assert.equal(isFromAddress("x@saveit.in", ""), false);
+assert.equal(isFromAddress(undefined, "a@b.example"), false);
 
 console.log("header-fields.test: ok");
