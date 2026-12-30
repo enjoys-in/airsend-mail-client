@@ -22,9 +22,13 @@ import { useInboxCategoryMode } from '@/hooks/use-inbox-category-mode'
 import { CATEGORY_LABELS, categoryOf, isCategorizedFolder } from '@/lib/mail/mail-categories'
 import { CategoryTabs, useInboxCategoryStore } from './CategoryTabs'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useSettingsStore } from '@/store/settings'
 
 /** Server default page size of GET /api/v1/get-mails (airsend-api MailDataController). */
-const API_PAGE_LIMIT = 50
+/** Conversations per page: Settings, Appearance (composing.conversations_per_page); the API takes 1 to 100. */
+const PAGE_SIZES = [25, 50, 100]
+const DEFAULT_PAGE_SIZE = 50
+const pageSizeOf = (value: unknown) => (PAGE_SIZES.includes(Number(value)) ? Number(value) : DEFAULT_PAGE_SIZE)
 
 /** Whole-folder totals sent with every page; pages are counted in threads (one row per thread). */
 type ListMeta = { page: number; limit: number; total_messages: number; unread: number; total_pages: number; has_more: boolean }
@@ -98,6 +102,10 @@ const ClientMailCard = () => {
     const loading = useMailStore((state) => state.loading)
     const setLoading = useMailStore((state) => state.setLoading)
     const { listen } = useCustomEvent(CustomEventKey.SyncMail)
+    // Read through a ref in the loaders below, so a change in Settings doesn't rebuild them
+    const pageSize = pageSizeOf(useSettingsStore((s) => s.settings?.composing?.conversations_per_page))
+    const pageSizeRef = useRef(pageSize)
+    pageSizeRef.current = pageSize
     const { listen: listenMailEvents } = useCustomEvent(CustomEventKey.MailEvents)
     const { emit: emitSyncMailCounts } = useCustomEvent(CustomEventKey.SyncMailCounts)
     // Select the primitive only — selecting the whole account object
@@ -133,7 +141,7 @@ const ClientMailCard = () => {
         try {
             setLoading(true)
             // The list of the mailbox on screen, named in the request: never the one another part of the app (or tab) has open
-            const { data } = await API.getAllMailData(`?is_refresh=${is_refresh}&folder=${folder}&page=1&limit=${API_PAGE_LIMIT}`, email)
+            const { data } = await API.getAllMailData(`?is_refresh=${is_refresh}&folder=${folder}&page=1&limit=${pageSizeRef.current}`, email)
             if (!data.success) {
                 throw new Error("Error fetching emails")
             }
@@ -141,13 +149,13 @@ const ClientMailCard = () => {
             // Normalize folder field to match URL param (case-insensitive Dexie fix)
             const normalized = results.map((m: any) => ({ ...m, folder: folder }))
             const freshIds = new Set(normalized.map((m: any) => m.message_id))
-            // /get-mails returns page 1 only: newest API_PAGE_LIMIT threads, ONE row
+            // /get-mails returns page 1 only: the newest page of threads (Settings: 25, 50 or 100), ONE row
             // per thread (latest message). So we may only prune cached mails that
             // fall inside the returned window and aren't part of a returned thread —
             // otherwise older cached mails / thread siblings would be wiped.
             const freshThreads = new Set(normalized.map(threadKey))
             const mailTime = (m: any) => new Date(m.timestamp || m.created_at || 0).getTime()
-            const isFullFolder = meta ? !meta.has_more : normalized.length < API_PAGE_LIMIT
+            const isFullFolder = meta ? !meta.has_more : normalized.length < pageSizeRef.current
             const oldestFresh = normalized.length > 0
                 ? Math.min(...normalized.map(mailTime))
                 : -Infinity
@@ -203,14 +211,14 @@ const ClientMailCard = () => {
      */
     const loadMore = useCallback(async (shownThreadKeys: Set<string>) => {
         if (!email || !viewKey || loadingMoreRef.current || fetchingRef.current) return
-        const page = Math.floor(shownThreadKeys.size / API_PAGE_LIMIT) + 1
+        const page = Math.floor(shownThreadKeys.size / pageSizeRef.current) + 1
         if (page < 2) return
         const key = viewKey
         loadingMoreRef.current = true
         setLoadingMore(true)
         try {
             const { data } = await API.getAllMailData(
-                `?is_refresh=1&folder=${folder}&page=${page}&limit=${API_PAGE_LIMIT}`,
+                `?is_refresh=1&folder=${folder}&page=${page}&limit=${pageSizeRef.current}`,
                 email,
             )
             if (!data.success) throw new Error("Error fetching emails")
@@ -219,7 +227,7 @@ const ClientMailCard = () => {
             const newThreads = normalized.filter((m) => !shownThreadKeys.has(threadKey(m))).length
             if (normalized.length > 0) await db.mails.bulkPut(normalized as any)
             // Last page reached, or nothing new came back (avoids re-requesting the same page)
-            const lastPage = meta ? !meta.has_more : results.length < API_PAGE_LIMIT
+            const lastPage = meta ? !meta.has_more : results.length < pageSizeRef.current
             if (lastPage || newThreads === 0) {
                 setExhausted((prev) => ({ ...prev, [key]: true }))
             }
@@ -438,7 +446,7 @@ const ClientMailCard = () => {
         [sortedEmails]
     )
     // A full page on screen and the server hasn't said "last page" yet
-    const hasMore = !!viewKey && !exhausted[viewKey] && sortedEmails.length >= API_PAGE_LIMIT
+    const hasMore = !!viewKey && !exhausted[viewKey] && sortedEmails.length >= pageSize
     const sentinelRef = useRef<HTMLDivElement>(null)
     const loadMoreRef = useRef<() => void>(() => { })
     useEffect(() => {
