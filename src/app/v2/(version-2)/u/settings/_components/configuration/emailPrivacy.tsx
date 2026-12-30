@@ -8,8 +8,9 @@ import {
   SettingsSection,
   SettingToggleRow,
 } from "../shared"
-import { Shield, EyeOff, Image as ImageIcon, Globe } from "lucide-react"
+import { Shield, EyeOff, Image as ImageIcon, Globe, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { readTrustedImageSenders, withoutTrustedImageSender } from "@/lib/mail/trusted-images"
 
 /**
  * Email Privacy settings — toggles save immediately on change.
@@ -20,12 +21,21 @@ function EmailPrivacy() {
 
   const handleChange = (field: "autoShowImages" | "block_email_tracking" | "show_sender_favicon", checked: boolean) => {
     const updated = {
+      // Keeps what this page doesn't show as a toggle (the trusted senders)
+      ...settings?.email_privacy,
       autoShowImages: settings?.email_privacy?.autoShowImages ?? false,
       block_email_tracking: settings?.email_privacy?.block_email_tracking ?? false,
       show_sender_favicon: settings?.email_privacy?.show_sender_favicon ?? false,
       [field]: checked,
     }
     save("email_privacy", updated)
+  }
+
+  // "Allow images from this sender" under a mail with hidden images adds to this list
+  const trusted = readTrustedImageSenders(settings?.email_privacy?.trusted_image_senders)
+  const untrust = (address: string) => {
+    if (!settings?.email_privacy) return
+    save("email_privacy", { ...settings.email_privacy, trusted_image_senders: withoutTrustedImageSender(trusted, address) })
   }
 
   return (
@@ -74,6 +84,32 @@ function EmailPrivacy() {
             checked={settings?.email_privacy?.show_sender_favicon ?? false}
             onCheckedChange={(v) => handleChange("show_sender_favicon", v)}
           />
+        </SettingsSection>
+
+        <SettingsSection
+          title="Senders whose images always load"
+          description='Added with "Allow images from this sender" under a mail with hidden images'
+          icon={<ImageIcon className="size-4" />}
+        >
+          {trusted.length === 0 ? (
+            <p className="text-sm text-muted-foreground">None yet.</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {trusted.map((address) => (
+                <li key={address} className="flex items-center gap-1 rounded-full border border-border bg-muted/40 py-0.5 pl-3 pr-1 text-xs">
+                  <span className="max-w-[16rem] truncate">{address}</span>
+                  <button
+                    type="button"
+                    aria-label={`Stop loading images from ${address}`}
+                    onClick={() => untrust(address)}
+                    className="rounded-full p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </SettingsSection>
       </div>
     </div>

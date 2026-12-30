@@ -53,6 +53,8 @@ const DecodingComponent = ({ folder, message_id, redirectOnMissing = true }: { f
     const router = useRouter()
     const [html, setHtml] = React.useState<string | null>(null);
     const [attachments, setAttachments] = React.useState<any[]>([]);
+    // The From address: "Allow images from this sender" under hidden images
+    const [sender, setSender] = React.useState<string | undefined>(undefined);
     // Calendar invitation (text/calendar part or .ics attachment), shown as a card
     const inviteIcs = React.useMemo(() => findCalendarPart(attachments), [attachments]);
 
@@ -77,6 +79,7 @@ const DecodingComponent = ({ folder, message_id, redirectOnMissing = true }: { f
                 const email = await PostalMime.parse(raw);
                 if (cancelled) return
                 setAttachments(email.attachments);
+                setSender(email.from?.address || undefined);
                 const detected = detectOtp(email.subject, email.text, email.html, email.from?.address);
                 if (detected) notifyOtpDiscovered(message_id, detected);
                 // A plain-text mail (no HTML part, as many newsletters) showed "No HTML content": its text, as HTML
@@ -96,7 +99,7 @@ const DecodingComponent = ({ folder, message_id, redirectOnMissing = true }: { f
         <div>
 
             {inviteIcs && <InviteCard ics={inviteIcs} />}
-            <MailIframe html={html} />
+            <MailIframe html={html} sender={sender} />
             {
                 attachments.length > 0 &&
                 <>

@@ -10,7 +10,12 @@ import { DynamicIframe } from "./dynamic-iframe";
 import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { useSettingsStore } from "@/store/settings";
 import { guardExternalLinks } from "@/lib/mail/confirm-links";
-export function MailIframe({ html }: { html: string }) {
+import { useAppSelector } from "@/store/hooks";
+import { useSettingsPersist } from "@/hooks/use-settings-persist";
+import { isTrustedImageSender, readTrustedImageSenders, withTrustedImageSender } from "@/lib/mail/trusted-images";
+
+/** `sender`: the From address, for "Allow images from this sender" (email_privacy.trusted_image_senders). */
+export function MailIframe({ html, sender }: { html: string; sender?: string }) {
   const {
     renderStyle,
     renderMode,
@@ -22,7 +27,18 @@ export function MailIframe({ html }: { html: string }) {
 
   // "Always show images" (Settings → Email privacy) loads remote images without asking
   const autoShowImages = useSettingsStore((s) => s.settings?.email_privacy?.autoShowImages ?? false);
-  const showImages = imagesEnabled || autoShowImages;
+  // Senders the user always loads images from
+  const privacy = useSettingsStore((s) => s.settings?.email_privacy);
+  const trusted = useMemo(() => readTrustedImageSenders(privacy?.trusted_image_senders), [privacy]);
+  const senderTrusted = isTrustedImageSender(trusted, sender);
+  const showImages = imagesEnabled || autoShowImages || senderTrusted;
+  const accountEmail = useAppSelector((s) => s.accounts.currAccount?.email);
+  const { save } = useSettingsPersist(accountEmail);
+  const trustSender = async () => {
+    if (!sender || !privacy) return;
+    await save("email_privacy", { ...privacy, trusted_image_senders: withTrustedImageSender(trusted, sender) });
+    toast.success(`Images from ${sender} will always load`);
+  };
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(400);
@@ -99,16 +115,11 @@ export function MailIframe({ html }: { html: string }) {
           >
             {imagesEnabled ? "Disable Images" : "Enable Images"}
           </button>
-          <button
-            onClick={() => {
-              toast.error(
-                "Images from this sender are blocked. Please enable them in settings."
-              );
-            }}
-            className="ml-2 cursor-pointer underline"
-          >
-            Allow images from this sender
-          </button>
+          {sender && (
+            <button onClick={() => void trustSender()} className="ml-2 cursor-pointer underline">
+              Allow images from this sender
+            </button>
+          )}
         </div>
       )}
 

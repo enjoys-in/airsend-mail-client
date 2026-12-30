@@ -72,6 +72,8 @@ export interface AccountSettings {
         autoShowImages: boolean;
         block_email_tracking: boolean;
         show_sender_favicon?: boolean;
+        /** Senders whose remote images always load (lib/mail/trusted-images). */
+        trusted_image_senders?: string[];
     };
 
     imap_config: {
