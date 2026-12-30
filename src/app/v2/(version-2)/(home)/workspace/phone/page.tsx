@@ -76,7 +76,8 @@ function PhoneWorkspace() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
+    // Scrolls inside the workspace's fixed-height frame (the stacked dialer and tabs are taller than a phone screen)
+    <div className="mx-auto min-h-0 w-full max-w-5xl flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex items-center gap-2">
           <Phone className="size-5 text-primary" />
@@ -90,7 +91,8 @@ function PhoneWorkspace() {
         )}
       </div>
 
-      <div className="grid gap-5 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {/* Two columns from xl: next to the sidebar a tablet has ~450px */}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <section className="rounded-xl border border-border/50 bg-card p-4" aria-label="Dialer">
           {inCall && !dialError ? (
             <ActiveCallPanel

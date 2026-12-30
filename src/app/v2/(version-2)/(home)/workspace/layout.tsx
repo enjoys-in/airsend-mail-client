@@ -12,10 +12,14 @@ import { MobileBottomActions } from "./_components/MobileBottomActions";
 import { useChatStore } from "./_lib/chat-store";
 import { useAppSelector } from "@/store/hooks";
 import { Boxes, Loader2 } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 const WorkspaceLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  const { sidePanelView, activeThreadMessageId } = useChatStore();
+  const { sidePanelView, activeThreadMessageId, setSidePanelView, closeThread } = useChatStore();
+  // From lg the thread and side panels sit beside the messages; below, they open in a sheet
+  const isLg = useMediaQuery("(min-width: 1024px)");
   const workspace = useAppSelector((s) => s.accounts?.currAccount?.workspace);
   const loading = useAppSelector((s) => s.accounts?.loading);
   const currAccount = useAppSelector((s) => s.accounts?.currAccount);
@@ -65,16 +69,44 @@ const WorkspaceLayout = ({ children }: { children: React.ReactNode }) => {
           </Suspense>
         </WorkspaceErrorBoundary>
 
-        {/* Mobile bottom quick actions */}
-        <MobileBottomActions />
+        {/* Mobile bottom quick actions (chat screens only: on calls, the phone page etc. they don't apply) */}
+        {/^\/v2\/workspace\/(c|dm)\//.test(pathname) && <MobileBottomActions />}
       </main>
 
-      {/* Right panels (thread or side panel) — desktop only */}
+      {/* Right panels (thread or side panel): beside the messages from lg (a w-80 panel next to the sidebar left a
+          tablet ~130px for messages) */}
       {!isLiveCallRoom && (
-        <div className="hidden md:contents">
+        <div className="hidden lg:contents">
           {showThread && <ThreadPanel />}
           {showSidePanel && <SidePanel />}
         </div>
+      )}
+
+      {/* Below lg: the same panels in a sheet, opened by the header buttons, "Reply in thread" or the bottom bar */}
+      {!isLiveCallRoom && !isLg && (
+        <Sheet
+          open={!!sidePanelView}
+          onOpenChange={(open) => {
+            if (open) return;
+            if (sidePanelView === "thread") closeThread();
+            setSidePanelView(null);
+          }}
+        >
+          <SheetContent side="right" className="flex w-full flex-col p-0 sm:max-w-sm [&>button]:z-10">
+            <SheetTitle className="sr-only">{sidePanelView === "thread" ? "Thread" : "Details"}</SheetTitle>
+            {sidePanelView === "thread" ? (
+              activeThreadMessageId ? (
+                <ThreadPanel />
+              ) : (
+                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                  No thread selected
+                </div>
+              )
+            ) : (
+              <SidePanel />
+            )}
+          </SheetContent>
+        </Sheet>
       )}
     </div>
   );

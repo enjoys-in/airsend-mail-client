@@ -31,6 +31,8 @@ export const metadata = createMetadata();
 // Browser UI colour (Android Chrome, Safari) and the stripe colour of Discord embeds, which reads `theme-color`.
 export const viewport: Viewport = {
   themeColor: SiteConfig.themeColor,
+  // Android: the on-screen keyboard shrinks the page, so message boxes pinned to the bottom stay above it
+  interactiveWidget: "resizes-content",
 };
 
 

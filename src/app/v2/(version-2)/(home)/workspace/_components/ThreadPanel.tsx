@@ -82,7 +82,7 @@ export default function ThreadPanel() {
   if (!parentMsg) return null;
 
   return (
-    <div className="flex h-full w-80 flex-col border-l border-border/40 bg-background">
+    <div className="flex h-full w-full flex-col border-l border-border/40 bg-background lg:w-80">
       {/* Header */}
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/40 px-4">
         <div className="flex items-center gap-2">

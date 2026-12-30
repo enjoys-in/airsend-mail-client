@@ -95,7 +95,7 @@ export default function MeetingWaitingRoom({ enabled }: { enabled: boolean }) {
   if (!enabled || waiting.length === 0) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-[60] flex w-80 flex-col gap-2" role="region" aria-label="People waiting to join your meetings" data-testid="meeting-waiting-room">
+    <div className="fixed inset-x-2 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-[60] flex flex-col gap-2 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-80" role="region" aria-label="People waiting to join your meetings" data-testid="meeting-waiting-room">
       {waiting.slice(0, 4).map((guest) => (
         <div key={guest.id} className="rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg" data-testid="meeting-waiting-guest">
           <div className="flex items-start gap-2">

@@ -128,7 +128,9 @@ export default function PreJoinScreen({
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-slate-950 text-slate-100">
+    // Scrolls inside the workspace's fixed-height frame: on phones and tablets the one-column lobby is taller than the
+    // screen and Join was cut off
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-slate-950 text-slate-100">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-800/80 bg-slate-900/60 px-4 backdrop-blur sm:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <Button

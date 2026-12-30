@@ -43,7 +43,7 @@ export default function MeetWhiteboardDrawer({ callId, onClose }: MeetWhiteboard
   };
 
   return (
-    <div className="flex h-full w-80 md:w-96 flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur-md text-slate-100 z-30 shadow-2xl">
+    <div className="absolute inset-y-0 right-0 flex h-full w-full sm:w-96 xl:static flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur-md text-slate-100 z-30 shadow-2xl">
       {/* Header */}
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 px-4">
         <div className="flex items-center gap-2">

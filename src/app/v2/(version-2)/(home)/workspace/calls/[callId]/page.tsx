@@ -161,6 +161,8 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
     callId,
     userEmail: currentUserId || "",
   });
+  // Phone browsers can't share a screen (no getDisplayMedia): the "More" menu leaves it out there
+  const canShareScreen = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
 
   // Duration timer
   const [secondsElapsed, setSecondsElapsed] = useState(0);
@@ -702,13 +704,13 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
         )}
 
         {activeDrawer === "transcript" && (
-          <div className="flex h-full w-80 sm:w-96 flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur text-slate-100 z-30 shadow-2xl">
+          <div className="absolute inset-y-0 right-0 flex h-full w-full sm:w-96 xl:static flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur text-slate-100 z-30 shadow-2xl">
             <TranscriptPanel transcript={transcript} title={title} onClose={() => setActiveDrawer(null)} />
           </div>
         )}
 
         {activeDrawer === "chat" && (
-          <div className="flex h-full w-80 sm:w-88 flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur text-slate-100 z-30 shadow-2xl">
+          <div className="absolute inset-y-0 right-0 flex h-full w-full sm:w-96 xl:static flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur text-slate-100 z-30 shadow-2xl">
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 px-4">
               <h3 className="text-sm font-semibold text-white">In-call messages</h3>
               <Button
@@ -761,7 +763,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
         )}
 
         {activeDrawer === "participants" && (
-          <div className="flex h-full w-80 sm:w-88 flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur text-slate-100 z-30 shadow-2xl">
+          <div className="absolute inset-y-0 right-0 flex h-full w-full sm:w-96 xl:static flex-col border-l border-slate-800 bg-slate-900/95 backdrop-blur text-slate-100 z-30 shadow-2xl">
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 px-4">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-white">People</h3>

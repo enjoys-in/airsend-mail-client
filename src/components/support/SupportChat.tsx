@@ -46,7 +46,8 @@ function conversationRating(): ChatPlugin {
 }
 
 /** Pages where it would get in the way: calls and meetings, the admin panel (it has its own help), guest calls. */
-const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/workspace/calls"];
+// Also off on workspace chats (channels, DMs): the launcher sat on the message box's Send button
+const HIDDEN_ON = ["/guest-call", "/maintainance", "/h-panel", "/v2/meet", "/v2/workspace/calls", "/v2/workspace/c/", "/v2/workspace/dm/"];
 
 /** Since 3.2 the chat's Markdown keeps only https links clickable. Every answer links to this site, so allow just
  *  this host, and plain http only when the site itself is served over http (a local dev server). */

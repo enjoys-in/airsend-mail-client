@@ -83,7 +83,8 @@ export default function MessageActions({ message }: { message: ChatMessage }) {
 
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="absolute -top-3 right-2 z-10 flex items-center gap-0.5 rounded-md border border-border/60 bg-popover p-0.5 shadow-sm opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+      {/* Touch screens: the long-press menu has these actions; the invisible bar caught taps meant for the message */}
+      <div className="absolute -top-3 right-2 z-10 flex items-center gap-0.5 rounded-md border border-border/60 bg-popover p-0.5 shadow-sm opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:hidden">
         {a.canReact &&
           QUICK_REACTIONS.map((emoji) => (
             <Tooltip key={emoji}>

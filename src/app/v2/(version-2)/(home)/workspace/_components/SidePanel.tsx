@@ -51,7 +51,7 @@ export default function SidePanel() {
   }[sidePanelView];
 
   return (
-    <div className="flex h-full w-80 flex-col border-l border-border/40 bg-background">
+    <div className="flex h-full w-full flex-col border-l border-border/40 bg-background lg:w-80">
       {/* Header */}
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/40 px-4">
         <h3 className="text-sm font-semibold">{title}</h3>

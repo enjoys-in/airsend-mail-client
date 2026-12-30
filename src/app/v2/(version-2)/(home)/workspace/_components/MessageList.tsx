@@ -617,11 +617,11 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       {/* Channel header */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/40 px-4">
-        <div className="flex items-center gap-2">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/40 px-2 sm:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <MobileWorkspaceSidebar />
-          <ChannelIcon className="size-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold">{channel.name}</h3>
+          <ChannelIcon className="size-4 shrink-0 text-muted-foreground" />
+          <h3 className="truncate text-sm font-semibold">{channel.name}</h3>
           {channel.isLocked && (
             <span className="flex items-center gap-1 rounded bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-medium text-orange-600 dark:text-orange-400">
               <Lock className="size-2.5" />
@@ -634,7 +634,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {canStartCalls && phone.me && (
             <>
               <Button
@@ -678,7 +678,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7"
+            className="size-7 max-sm:hidden"
             onClick={() => router.push("/v2/workspace/tasks")}
             title="Channel Tasks"
           >
@@ -687,7 +687,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7"
+            className="size-7 max-sm:hidden"
             onClick={() => router.push("/v2/workspace/files")}
             title="Channel Files"
           >
@@ -696,7 +696,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7"
+            className="size-7 max-md:hidden"
             onClick={() => setSidePanelView("pinned")}
             title="Pinned messages"
           >
@@ -705,7 +705,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7"
+            className="size-7 max-md:hidden"
             onClick={() => setSidePanelView("members")}
             title="Channel members"
           >
@@ -714,7 +714,7 @@ export default function MessageList({ channelId, dmId }: MessageListProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7"
+            className="size-7 max-md:hidden"
             onClick={() => setSidePanelView("search")}
             title="Search channel"
           >

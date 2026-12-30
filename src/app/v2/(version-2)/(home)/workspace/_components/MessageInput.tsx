@@ -348,7 +348,7 @@ export default function MessageInput({ channelId, dmId }: MessageInputProps) {
 
   return (
     <div
-      className="shrink-0 border-t border-border/40 px-4 pb-3 pt-2"
+      className="shrink-0 border-t border-border/40 px-2 pb-3 pt-2 sm:px-4"
     >
       {dmGone && (
         <div className="mb-2 flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive" role="status" data-testid="dm-unknown-user">
@@ -472,11 +472,13 @@ export default function MessageInput({ channelId, dmId }: MessageInputProps) {
           />
 
           {/* Toolbar */}
+          {/* Phones: Bold/Italic/Code hide (Markdown still works) and the tools scroll, so Send stays on screen */}
           <div className="flex items-center gap-1 px-2 pb-1.5">
-            <div className="flex items-center gap-0.5">
+            <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <ToolbarButton
                 icon={<Bold className="size-3.5" />}
                 tooltip="Bold"
+                className="max-sm:hidden"
                 disabled={!canSend}
                 onClick={() => {
                   const textarea = textareaRef.current;
@@ -492,6 +494,7 @@ export default function MessageInput({ channelId, dmId }: MessageInputProps) {
               <ToolbarButton
                 icon={<Italic className="size-3.5" />}
                 tooltip="Italic"
+                className="max-sm:hidden"
                 disabled={!canSend}
                 onClick={() => {
                   const textarea = textareaRef.current;
@@ -507,6 +510,7 @@ export default function MessageInput({ channelId, dmId }: MessageInputProps) {
               <ToolbarButton
                 icon={<Code className="size-3.5" />}
                 tooltip="Code"
+                className="max-sm:hidden"
                 disabled={!canSend}
                 onClick={() => {
                   const textarea = textareaRef.current;
@@ -523,7 +527,7 @@ export default function MessageInput({ channelId, dmId }: MessageInputProps) {
                   setContent(newContent);
                 }}
               />
-              <div className="mx-1 h-4 w-px bg-border/60" />
+              <div className="mx-1 h-4 w-px bg-border/60 max-sm:hidden" />
               <ToolbarButton
                 icon={<AtSign className="size-3.5" />}
                 tooltip="Mention"
@@ -599,12 +603,13 @@ export default function MessageInput({ channelId, dmId }: MessageInputProps) {
 
             <Button
               size="sm"
-              className="h-7 px-3 text-xs"
+              className="h-7 shrink-0 px-2.5 text-xs sm:px-3"
               disabled={!canSend || (!content.trim() && !composer.files.length)}
               onClick={handleSubmit}
+              aria-label="Send"
             >
-              <Send className="mr-1 size-3" />
-              Send
+              <Send className="size-3 sm:mr-1" />
+              <span className="max-sm:sr-only">Send</span>
             </Button>
           </div>
         </div>
@@ -632,11 +637,13 @@ function ToolbarButton({
   tooltip,
   onClick,
   disabled = false,
+  className,
 }: {
   icon: React.ReactNode;
   tooltip: string;
   onClick: () => void;
   disabled?: boolean;
+  className?: string;
 }) {
   return (
     <button
@@ -644,10 +651,11 @@ function ToolbarButton({
       disabled={disabled}
       title={disabled ? `${tooltip} (disabled by channel policy)` : tooltip}
       className={cn(
-        "flex size-7 items-center justify-center rounded text-muted-foreground transition-colors",
+        "flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors",
         disabled
           ? "opacity-35 cursor-not-allowed pointer-events-none"
           : "hover:bg-accent hover:text-foreground",
+        className,
       )}
     >
       {icon}

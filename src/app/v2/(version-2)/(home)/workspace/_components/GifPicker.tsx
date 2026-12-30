@@ -130,7 +130,7 @@ export default function GifPicker({ onSelect, trigger }: GifPickerProps) {
       <PopoverContent
         side="top"
         align="start"
-        className="w-96 p-0"
+        className="w-[min(24rem,calc(100vw-1rem))] p-0"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         {/* Search */}

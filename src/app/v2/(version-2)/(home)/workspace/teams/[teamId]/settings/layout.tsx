@@ -74,10 +74,10 @@ export default function TeamSettingsLayout({ children }: { children: React.React
   const myRole = s.access ? s.roles.find((r) => r.id === s.access!.roleId) : undefined;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       {/* ── Section nav ── */}
-      <aside className="shrink-0 border-b border-border/40 bg-muted/20 md:w-60 md:border-b-0 md:border-r">
-        <div className="flex items-center gap-2 px-3 pt-3 md:px-4 md:pt-4">
+      <aside className="shrink-0 border-b border-border/40 bg-muted/20 lg:w-60 lg:border-b-0 lg:border-r">
+        <div className="flex items-center gap-2 px-3 pt-3 lg:px-4 lg:pt-4">
           <Link
             href="/v2/workspace"
             className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -95,7 +95,7 @@ export default function TeamSettingsLayout({ children }: { children: React.React
         </div>
 
         {s.access && (
-          <div className="hidden px-4 pt-3 md:block">
+          <div className="hidden px-4 pt-3 lg:block">
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
               <span>Your role</span>
               {s.isOwner ? (
@@ -116,7 +116,7 @@ export default function TeamSettingsLayout({ children }: { children: React.React
 
         <nav
           aria-label="Team settings sections"
-          className="flex gap-1 overflow-x-auto px-3 py-3 md:flex-col md:gap-0.5 md:overflow-visible md:px-2 md:py-4"
+          className="flex gap-1 overflow-x-auto px-3 py-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-2 lg:py-4"
         >
           {nav.map((item) => {
             const active = isActive(item.href, item.exact);
@@ -131,13 +131,13 @@ export default function TeamSettingsLayout({ children }: { children: React.React
                     ? "bg-accent font-medium text-accent-foreground"
                     : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                   item.danger && !active && "text-destructive/80 hover:text-destructive",
-                  item.danger && "md:mt-3",
+                  item.danger && "lg:mt-3",
                 )}
               >
                 <item.icon className="size-4 shrink-0" />
                 <span>{item.label}</span>
                 {item.count !== undefined && (
-                  <span className="ml-auto hidden text-[11px] tabular-nums text-muted-foreground md:inline">
+                  <span className="ml-auto hidden text-[11px] tabular-nums text-muted-foreground lg:inline">
                     {item.count}
                   </span>
                 )}
