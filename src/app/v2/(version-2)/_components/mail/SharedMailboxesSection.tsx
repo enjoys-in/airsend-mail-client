@@ -165,6 +165,8 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
                         // What this share allows (as the API checks it), and its sub-folders under their parent
                         const access = shareAccess(box.role, box.scope_type)
                         const parents = new Set(box.folders.map((f) => f.parent_id).filter((p): p is number => typeof p === "number"))
+                        // All the mailbox's mail, shown faint next to its unread pill (as on desktop)
+                        const boxTotal = box.folders.reduce((sum, f) => sum + (Number(f.total_count) || 0), 0)
 
                         return (
                             <div key={box.owner_email} className="space-y-0.5">
@@ -183,7 +185,7 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
                                     <div className="min-w-0 flex-1" title={box.shared_by ? `Shared by ${box.shared_by_name || box.shared_by}` : undefined}>
                                         <div className="text-[12.5px] truncate">{box.name || box.owner_email}</div>
                                     </div>
-                                    <MailboxCount count={box.unread_count} unread />
+                                    <MailboxCount count={box.unread_count} unread total={boxTotal} />
                                 </button>
 
                                 {isOpen && (
@@ -207,7 +209,8 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
 
                                             const isSyncing = syncing === `${box.owner_email}/${folderLower}`
 
-                                            const shown = countShown(folder, modeOf(countDisplayKey(folderLower, box.owner_email)))
+                                            const mode = modeOf(countDisplayKey(folderLower, box.owner_email))
+                                            const shown = countShown(folder, mode)
                                             const kind = folder.is_system ? "mailbox" : String(folder.type).toUpperCase() === "LABEL" ? "label" : "folder"
 
                                             return (
@@ -253,7 +256,8 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
                                                         >
                                                             <RefreshCcw size={12} className={isSyncing ? "animate-spin" : ""} />
                                                         </button>
-                                                        <MailboxCount count={shown.count} unread={shown.unread} />
+                                                        {/* auto: the unread pill and all the mail, as the mailbox row and desktop show them */}
+                                                        <MailboxCount count={shown.count} unread={shown.unread} total={mode === "auto" ? folder.total_count : undefined} />
                                                     </div>
                                                 </FolderContextMenu>
                                             )
