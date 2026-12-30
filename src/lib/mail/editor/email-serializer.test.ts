@@ -224,4 +224,10 @@ assert.equal(signatureHtml(signatureHtml(png)), signatureHtml(png), "already an 
 assert.equal(signatureHtml("<b>Me</b>"), "<b>Me</b>");
 for (const text of ["", null, undefined, "Me", `${png}"><script>alert(1)</script>`]) assert.equal(isImageSignature(text), false);
 
+// Writing direction (composing.text_direction): rtl marks the body, ltr adds nothing
+const hello: JSONContent = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "hi" }] }] };
+assert.ok(serializeEmailHtml(hello, { direction: "rtl" }).includes(' dir="rtl"'));
+assert.ok(!serializeEmailHtml(hello, { direction: "ltr" }).includes("dir="));
+assert.ok(!serializeEmailHtml(hello).includes("dir="));
+
 console.log("email-serializer: ok");

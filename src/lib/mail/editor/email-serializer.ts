@@ -18,6 +18,8 @@ export interface EmailSerializeOptions {
   fontSize?: string;
   /** Unicode character for an emoji node's name. */
   resolveEmoji?: (name: string) => string | undefined;
+  /** Writing direction of the message (settings → composing.text_direction): "rtl" sets dir="rtl". */
+  direction?: "ltr" | "rtl";
   /**
    * Uploaded inline images to send as MIME parts: file id → Content-ID. Their src becomes
    * `cid:<id>` (recipients cannot load the app's authenticated preview address). Without it
@@ -289,7 +291,8 @@ export function serializeEmailHtml(doc: JSONContent, opts: EmailSerializeOptions
     "font-size": cssValue(opts.fontSize),
     "line-height": "1.5",
   });
-  return `<div ${BODY_ATTR}="1" style="${escapeAttr(style)}">${body}</div>`;
+  const dir = opts.direction === "rtl" ? ' dir="rtl"' : "";
+  return `<div ${BODY_ATTR}="1"${dir} style="${escapeAttr(style)}">${body}</div>`;
 }
 
 /** True when the document has nothing a reader would see (ignoring quote and signature). */

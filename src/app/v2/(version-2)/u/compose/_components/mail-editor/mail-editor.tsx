@@ -21,6 +21,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
+import { useSettingsStore } from "@/store/settings";
 import { searchContacts } from "@/db/contacts";
 import { cn } from "@/lib/utils";
 import { sanitizePastedHtml } from "@/lib/mail/editor/paste-sanitizer";
@@ -241,16 +242,18 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
   const submitRef = useRef<(() => void) | null>(null);
 
   // The editor is created once; everything it calls back into goes through refs.
-  const live = useRef({ accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures });
+  // Settings, Appearance: "Reading & text direction" (composing.text_direction), for the editor and the sent mail
+  const direction = useSettingsStore((s) => s.settings?.composing?.text_direction) === "rtl" ? "rtl" : "ltr";
+  const live = useRef({ accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures, direction });
   useEffect(() => {
-    live.current = { accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures };
+    live.current = { accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures, direction };
   });
 
   const editorRef = useRef<Editor | null>(null);
 
   const serialize = useCallback((editor: Editor) => {
-    const { fontFamily: ff, fontSize: fs } = live.current;
-    return serializeEmailHtml(editor.getJSON(), { fontFamily: ff, fontSize: fs, resolveEmoji });
+    const { fontFamily: ff, fontSize: fs, direction: dir } = live.current;
+    return serializeEmailHtml(editor.getJSON(), { fontFamily: ff, fontSize: fs, resolveEmoji, direction: dir });
   }, []);
 
   const insertInlineImages = useCallback((files: File[], at?: number) => {
@@ -468,8 +471,8 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
         if (!editor) return { html: "", inline: [] };
         const json = editor.getJSON();
         const { parts, map } = collectInlineImages(json);
-        const { fontFamily: ff, fontSize: fs } = live.current;
-        return { html: serializeEmailHtml(json, { fontFamily: ff, fontSize: fs, resolveEmoji, inlineImages: map }), inline: parts };
+        const { fontFamily: ff, fontSize: fs, direction: dir } = live.current;
+        return { html: serializeEmailHtml(json, { fontFamily: ff, fontSize: fs, resolveEmoji, inlineImages: map, direction: dir }), inline: parts };
       },
       setHTML: (html: string) => {
         if (!editor) return;
@@ -596,6 +599,7 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
           >
             <EditorContent
               editor={editor}
+              dir={direction}
               className="h-full text-sm text-foreground"
               style={{ fontFamily, fontSize: fontSize || undefined }}
             />
