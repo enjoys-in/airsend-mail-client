@@ -13,7 +13,8 @@ import { useAppSelector } from "@/store/hooks"
 import { MailboxCount } from "./MailboxCount"
 import { mailboxTitle } from "@/lib/mail/mailbox-aliases"
 import { Separator } from "@/components/ui/separator"
-import { countDisplayKey, countShown, folderTint, folderTree, shareAccess } from "@/lib/mail/folder-menu"
+import { countDisplayKey, countShown, folderColorOf, folderTint, folderTree, shareAccess } from "@/lib/mail/folder-menu"
+import { useFolderColorOptions } from "./use-folder-colors"
 import { FolderContextMenu } from "./FolderContextMenu"
 import { useFolderCountDisplay } from "./use-folder-count-display"
 
@@ -55,6 +56,7 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
     // fetched at sign-in, on Sync and on @@SHARED_MAILBOX_UPDATED, and shows here as soon as it is written.
     const accountEmail = currAccount?.email ?? null
     const { modeOf } = useFolderCountDisplay(accountEmail)
+    const colorOptions = useFolderColorOptions()
     const shared = useSharedMailboxLists(accountEmail)
     // The selection below follows which mailboxes are shared and how, not their counts
     const listKey = shared ? shared.list.map((m) => `${m.owner_email}:${m.role}`).join("|") : null
@@ -210,6 +212,7 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
                                             const isSyncing = syncing === `${box.owner_email}/${folderLower}`
 
                                             const mode = modeOf(countDisplayKey(folderLower, box.owner_email))
+                                            const tint = folderTint(folderColorOf(folder, box.folders, colorOptions))
                                             const shown = countShown(folder, mode)
                                             const kind = folder.is_system ? "mailbox" : String(folder.type).toUpperCase() === "LABEL" ? "label" : "folder"
 
@@ -238,7 +241,7 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
                                                         >
                                                             <span
                                                                 className="flex shrink-0"
-                                                                style={folderTint(folder.color) ? { color: folderTint(folder.color) } : undefined}
+                                                                style={tint ? { color: tint } : undefined}
                                                             >
                                                                 <FolderIcon path={folderLower} />
                                                             </span>

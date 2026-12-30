@@ -21,6 +21,7 @@ import { useAppSelector } from "@/store/hooks";
 import { usePathname, useRouter } from "next/navigation";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
 import { countShown, folderTint } from "@/lib/mail/folder-menu";
+import { useFolderColorOptions } from "./use-folder-colors";
 import { FolderContextMenu } from "./FolderContextMenu";
 import { useFolderCountDisplay } from "./use-folder-count-display";
 
@@ -37,6 +38,7 @@ export function ListFolders() {
     const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail);
     const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email);
     const { modeOf } = useFolderCountDisplay(accountEmail);
+    const colorOptions = useFolderColorOptions();
 
     const pathname = usePathname();
     const router = useRouter();
@@ -94,7 +96,7 @@ export function ListFolders() {
                                 <MailboxRow
                                     href={`/v2/u/mail/${path}`}
                                     icon={folder?.path}
-                                    color={folderTint(folder?.color)}
+                                    color={colorOptions.use ? folderTint(folder?.color) : undefined}
                                     label={label}
                                     selected={isSelected}
                                     count={shown.count}

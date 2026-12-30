@@ -67,6 +67,43 @@ export function folderTint(color: unknown): string | undefined {
   return color.toLowerCase() === "#000000" ? undefined : color
 }
 
+/** Settings, Folders and labels: "Enable custom folder colors" and "Inherit color from parent folder" (on when unset). */
+export interface FolderColorOptions {
+  use: boolean;
+  inherit: boolean;
+}
+
+export function readFolderColorOptions(settings: { use_folder_colors?: unknown; inherit_parent_color?: unknown } | null | undefined): FolderColorOptions {
+  return { use: settings?.use_folder_colors !== false, inherit: settings?.inherit_parent_color !== false };
+}
+
+const hasOwnColor = (color: unknown) =>
+  folderTint(color) !== undefined || (typeof color === "string" && color !== "" && !color.startsWith("#"));
+
+/**
+ * The color a sidebar row shows: none when folder colors are off; its own; else, with inheriting on, the nearest
+ * parent's that has one. As stored (#RRGGBB, or a Tailwind class for a folder made on this device).
+ */
+export function folderColorOf<T extends TreeRow & { color?: unknown }>(
+  row: T,
+  rows: readonly T[],
+  options: FolderColorOptions,
+): unknown {
+  if (!options.use) return undefined;
+  if (hasOwnColor(row.color) || !options.inherit) return hasOwnColor(row.color) ? row.color : undefined;
+  const byId = new Map(rows.map((r) => [key(r.id), r]));
+  const seen = new Set<string>();
+  let parent = key(row.parent_id);
+  while (parent !== null && !seen.has(parent)) {
+    seen.add(parent);
+    const up = byId.get(parent);
+    if (!up) break;
+    if (hasOwnColor(up.color)) return up.color;
+    parent = key(up.parent_id);
+  }
+  return undefined;
+}
+
 // ─── Folder tree ───
 
 type TreeRow = { id?: number | string | null; parent_id?: number | string | null }

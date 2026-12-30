@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { countShown, folderMenuState, folderSummary, folderTree, readCountDisplay, shareAccess, countDisplayKey, folderTint } from "./folder-menu";
+import { countShown, folderColorOf, folderMenuState, folderSummary, folderTree, readCountDisplay, readFolderColorOptions, shareAccess, countDisplayKey, folderTint } from "./folder-menu";
 
 // readCountDisplay: unknown values fall back to auto
 assert.equal(readCountDisplay("total"), "total");
@@ -87,6 +87,24 @@ assert.equal(readOnly.color, false);
 const scoped = folderMenuState("folder", { total: 5, unread: 2, access: shareAccess("manage", "folders") });
 assert.equal(scoped.empty, true);
 assert.equal(scoped.rename, false);
+// folderColorOf: off, own, inherited from the nearest colored parent
+{
+  const rows = [
+    { id: 1, parent_id: null, color: "#3b82f6" },
+    { id: 2, parent_id: 1, color: "#000000" },
+    { id: 3, parent_id: 2, color: null },
+    { id: 4, parent_id: null, color: null },
+  ];
+  const on = { use: true, inherit: true };
+  assert.equal(folderColorOf(rows[0], rows, on), "#3b82f6");
+  assert.equal(folderColorOf(rows[2], rows, on), "#3b82f6", "grandparent's color");
+  assert.equal(folderColorOf(rows[2], rows, { use: true, inherit: false }), undefined);
+  assert.equal(folderColorOf(rows[0], rows, { use: false, inherit: true }), undefined);
+  assert.equal(folderColorOf(rows[3], rows, on), undefined);
+  assert.deepEqual(readFolderColorOptions(undefined), on, "on when unset");
+  assert.deepEqual(readFolderColorOptions({ use_folder_colors: false }), { use: false, inherit: true });
+}
+
 const managed = folderMenuState("folder", { total: 5, access: shareAccess("manage", "mailbox") });
 assert.equal(managed.rename, true);
 assert.equal(managed.remove, true);

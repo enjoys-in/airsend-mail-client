@@ -12,7 +12,8 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { reservedMailboxMessage } from "@/lib/mail/mailbox-aliases"
 import { useAppSelector } from "@/store/hooks"
-import { countShown, folderTint, folderTree } from "@/lib/mail/folder-menu"
+import { countShown, folderColorOf, folderTint, folderTree } from "@/lib/mail/folder-menu"
+import { useFolderColorOptions } from "./use-folder-colors"
 import { MailboxCount } from "./MailboxCount"
 import { FolderContextMenu } from "./FolderContextMenu"
 import { useFolderCountDisplay } from "./use-folder-count-display"
@@ -69,6 +70,7 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
   const isFolder = text.toLowerCase().includes("folder")
   const account = useAppSelector((state) => state.accounts.currAccount?.email)
   const { modeOf } = useFolderCountDisplay(account)
+  const colorOptions = useFolderColorOptions()
   const [items, setItems] = useState<Partial<MailBoxListAPIResponse>[]>(list)
   const pathname = usePathname();
 
@@ -156,7 +158,8 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
             {visibleItems.map(({ item, depth }) => {
               const isSelected = !activeSharedMailbox && (selected_mailbox === item?.path || pathname.includes(item?.path?.toLowerCase()));
               const shown = countShown(item, modeOf(item?.path))
-              const dot = dotStyle(item.color)
+              // Settings: folder colors on or off, and subfolders taking their parent's
+              const dot = dotStyle(folderColorOf(item, items, colorOptions))
               const row = (
                 <div
                   onClick={() => {
