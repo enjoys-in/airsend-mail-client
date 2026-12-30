@@ -12,6 +12,7 @@ import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/
 import { useAppSelector } from "@/store/hooks"
 import { MailboxCount } from "./MailboxCount"
 import { mailboxTitle } from "@/lib/mail/mailbox-aliases"
+import { Separator } from "@/components/ui/separator"
 import { countDisplayKey, countShown, folderTree, shareAccess } from "@/lib/mail/folder-menu"
 import { FolderContextMenu } from "./FolderContextMenu"
 import { useFolderCountDisplay } from "./use-folder-count-display"
@@ -95,7 +96,13 @@ export function SharedMailboxesSection() {
         }
     }, [listKey, shared?.synced, accountEmail, currAccount?.account_origin, setActiveSharedMailbox, setSelectedMailbox, router])
 
-    if (!sharedMailboxes || sharedMailboxes.length === 0) return null
+    // Only mailboxes there is something to open in (a share limited to folders that no longer exist lists none),
+    // never the account itself. None: no heading, no divider, nothing.
+    const me = (accountEmail ?? "").trim().toLowerCase()
+    const visibleMailboxes = (sharedMailboxes ?? []).filter(
+        (box) => (box.folders?.length ?? 0) > 0 && box.owner_email.trim().toLowerCase() !== me,
+    )
+    if (visibleMailboxes.length === 0) return null
 
     const toggleBox = (ownerEmail: string) => {
         setExpandedBoxes((prev) => ({ ...prev, [ownerEmail]: !prev[ownerEmail] }))
@@ -127,6 +134,13 @@ export function SharedMailboxesSection() {
     }
 
     return (
+        <>
+        {/* The divider from the Folders and Labels lists above (a guest has neither): only when this section shows */}
+        {currAccount?.account_origin !== "guest" && (
+            <div className="mx-4 my-1">
+                <Separator className="bg-border/30" />
+            </div>
+        )}
         <div className="space-y-1 px-2 pt-1">
             <button
                 type="button"
@@ -143,7 +157,7 @@ export function SharedMailboxesSection() {
 
             {sectionOpen && (
                 <div className="space-y-1">
-                    {sharedMailboxes.map((box) => {
+                    {visibleMailboxes.map((box) => {
                         const isBoxActive = activeSharedMailbox?.toLowerCase() === box.owner_email.toLowerCase()
                         const isOpen = expandedBoxes[box.owner_email] ?? isBoxActive
                         // What this share allows (as the API checks it), and its sub-folders under their parent
@@ -250,5 +264,6 @@ export function SharedMailboxesSection() {
                 </div>
             )}
         </div>
+        </>
     )
 }

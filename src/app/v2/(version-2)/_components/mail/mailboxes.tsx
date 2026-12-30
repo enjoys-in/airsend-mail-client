@@ -47,9 +47,6 @@ export function Mailboxes() {
                   <Separator className="bg-border/30" />
                 </div>
                 <SidebarCollections text="Labels" list={all_labels||[]} />
-                <div className="mx-4 my-1">
-                  <Separator className="bg-border/30" />
-                </div>
               </>
             )}
             <SharedMailboxesSection />
