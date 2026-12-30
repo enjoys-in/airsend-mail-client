@@ -6,6 +6,7 @@ import { pointerIntersection } from "@dnd-kit/collision";
 import { useDroppable } from "@dnd-kit/react";
 import { ChevronRight, HardDrive } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useEffect, useRef } from "react";
 
 // Define animation variants for slide-in/slide-out
 const variants: Variants = {
@@ -66,8 +67,15 @@ export function FileBreadcrumb() {
 
 	const atRoot = !data || data.length === 0;
 
+	// Keep the current folder (the last crumb) in view when the path is wider than the header, as on phones
+	const navRef = useRef<HTMLElement>(null);
+	useEffect(() => {
+		const nav = navRef.current;
+		if (nav) nav.scrollLeft = nav.scrollWidth;
+	}, [data]);
+
 	return (
-		<nav aria-label="Folder path" className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+		<nav ref={navRef} aria-label="Folder path" className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 			<ol className="flex items-center gap-0.5 whitespace-nowrap">
 				<AnimatePresence mode="popLayout">
 					<li key="root" ref={droppableRef} className="flex items-center">
@@ -81,7 +89,8 @@ export function FileBreadcrumb() {
 							)}
 						>
 							<HardDrive className="size-4 shrink-0" />
-							<span>My files</span>
+							{/* Inside a folder on phones, the icon alone stands for "My files" */}
+							<span className={cn(!atRoot && "hidden sm:inline")}>My files</span>
 						</button>
 					</li>
 
@@ -134,7 +143,7 @@ function FileBreadcrumbItem({
 				aria-current={isLast ? "page" : undefined}
 				className={cn(
 					CRUMB,
-					"max-w-[12rem]",
+					"max-w-[8rem] sm:max-w-[12rem]",
 					isLast ? "font-semibold text-foreground" : "text-muted-foreground",
 					!isLast && isDropTarget && DROP_TARGET
 				)}

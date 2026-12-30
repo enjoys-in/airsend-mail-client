@@ -90,7 +90,8 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
 					style={{
 						position: "fixed",
 						right: "1rem",
-						bottom: `${1 + index * 8}rem`, // Correct math with unit
+						// Above the support chat launcher in the bottom-right corner
+						bottom: `calc(5.5rem + ${index * 8}rem)`,
 						zIndex: 50,
 					}}
 				/>

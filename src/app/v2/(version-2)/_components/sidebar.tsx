@@ -15,6 +15,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
+    useSidebar,
 } from "@/components/ui/sidebar"
 
 import { FavIcon } from "@/components/logo-image"
@@ -159,6 +160,11 @@ SidebarSecondaryPanel.displayName = "SidebarSecondaryPanel"
 
 export function AppSidebarV2({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname()
+    // Phones: the sidebar is a sheet; close it once a link inside it has been followed
+    const { setOpenMobile } = useSidebar()
+    React.useEffect(() => {
+        setOpenMobile(false)
+    }, [pathname, setOpenMobile])
     const { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet, navReady } = useFeatureAccess()
 
     /* Filter nav items based on feature flags */
@@ -180,6 +186,8 @@ export function AppSidebarV2({ ...props }: React.ComponentProps<typeof Sidebar>)
         <Sidebar
             collapsible="icon"
             className="overflow-hidden [&>[data-sidebar=sidebar]]:flex-row"
+            // Phones: the icon rail beside the module's panel, as on desktop (a column put the panel under a full-height rail)
+            mobileClassName="flex-row"
             {...props}
         >
             {/* Icon rail */}

@@ -113,7 +113,7 @@ export function MeetingDetailDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[88vh] w-[calc(100vw-1.5rem)] max-w-md flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:rounded-2xl">
+      <DialogContent className="flex max-h-[88dvh] w-[calc(100vw-1.5rem)] max-w-md flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:rounded-2xl">
         <DialogHeader className="space-y-1 border-b border-border/60 px-5 py-4 pr-12 text-left">
           <div className="flex items-start gap-2.5">
             <span className="mt-2 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />

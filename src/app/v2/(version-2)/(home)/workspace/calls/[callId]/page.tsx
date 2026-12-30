@@ -26,8 +26,16 @@ import {
   LayoutGrid,
   Smile,
   FileText,
+  MoreHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -808,7 +816,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
       </div>
 
       {/* ── Fixed Bottom Controls Bar ── */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-t border-slate-800/80 bg-slate-900/80 px-4 md:px-6 backdrop-blur">
+      <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-900/80 px-2 sm:px-4 md:px-6 backdrop-blur">
         {/* Left: Meeting Details Trigger & Code */}
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <Button
@@ -823,12 +831,13 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             title="Meeting Details"
           >
             <Info className="size-4" />
-            <span className="hidden md:inline font-mono">{callId}</span>
+            <span className="hidden xl:inline font-mono">{callId}</span>
           </Button>
         </div>
 
         {/* Center: Action Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3 mx-auto">
+        {/* Below xl the less used actions are in "More": eleven round buttons don't fit next to the sidebar */}
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3 mx-auto">
           {/* Mic Button */}
           <Button
             size="icon"
@@ -864,7 +873,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             size="icon"
             variant="outline"
             onClick={() => setShowCaptions(!showCaptions)}
-            className={`size-10 rounded-full border transition-all ${
+            className={`hidden xl:inline-flex size-10 rounded-full border transition-all ${
               showCaptions
                 ? "bg-blue-600 border-blue-500 text-white"
                 : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
@@ -879,7 +888,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             size="icon"
             variant="outline"
             onClick={toggleScreenShare}
-            className={`size-10 rounded-full border transition-all ${
+            className={`hidden xl:inline-flex size-10 rounded-full border transition-all ${
               isMyScreenSharing
                 ? "bg-blue-600 border-blue-500 text-white"
                 : "bg-slate-800 border-slate-700 text-white hover:bg-slate-700"
@@ -894,7 +903,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             size="icon"
             variant="outline"
             onClick={toggleHandRaise}
-            className={`size-10 rounded-full border transition-all ${
+            className={`hidden xl:inline-flex size-10 rounded-full border transition-all ${
               isMyHandRaised
                 ? "bg-amber-500 border-amber-400 text-slate-950 font-bold"
                 : "bg-slate-800 border-slate-700 text-white hover:bg-slate-700"
@@ -905,7 +914,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
           </Button>
 
           {/* Emoji Reactions Button & Menu */}
-          <div className="relative">
+          <div className="relative hidden xl:block">
             <Button
               size="icon"
               variant="outline"
@@ -941,7 +950,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             size="icon"
             variant="outline"
             onClick={() => toggleDrawer("notes")}
-            className={`size-10 rounded-full border transition-all ${
+            className={`hidden xl:inline-flex size-10 rounded-full border transition-all ${
               activeDrawer === "notes"
                 ? "bg-emerald-600/30 border-emerald-500 text-emerald-400"
                 : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
@@ -956,7 +965,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             size="icon"
             variant="outline"
             onClick={() => toggleDrawer("transcript")}
-            className={`size-10 rounded-full border transition-all ${
+            className={`hidden xl:inline-flex size-10 rounded-full border transition-all ${
               activeDrawer === "transcript"
                 ? "bg-blue-600/30 border-blue-500 text-blue-300"
                 : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
@@ -1006,7 +1015,7 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             size="icon"
             variant="outline"
             onClick={() => toggleDrawer("host")}
-            className={`size-10 rounded-full border transition-all ${
+            className={`hidden xl:inline-flex size-10 rounded-full border transition-all ${
               activeDrawer === "host"
                 ? "bg-blue-600/30 border-blue-500 text-blue-400"
                 : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700"
@@ -1016,11 +1025,66 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
             <Shield className="size-4" />
           </Button>
 
+          {/* Below xl: the actions hidden above */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon"
+                variant="outline"
+                className="size-10 shrink-0 rounded-full border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 xl:hidden"
+                title="More actions"
+                aria-label="More actions"
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" className="w-56">
+              <div className="flex items-center justify-between gap-0.5 px-1 py-1" aria-label="Send a reaction">
+                {REACTION_EMOJIS.map((emoji) => (
+                  <DropdownMenuItem
+                    key={emoji}
+                    onSelect={() => handleTriggerReaction(emoji)}
+                    className="size-8 justify-center p-0 text-lg"
+                  >
+                    {emoji}
+                  </DropdownMenuItem>
+                ))}
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={toggleHandRaise}>
+                <Hand className="mr-2 size-4" />
+                {isMyHandRaised ? "Lower hand" : "Raise hand"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setShowCaptions(!showCaptions)}>
+                <ClosedCaption className="mr-2 size-4" />
+                {showCaptions ? "Turn off captions" : "Turn on captions"}
+              </DropdownMenuItem>
+              {canShareScreen && (
+                <DropdownMenuItem onSelect={toggleScreenShare}>
+                  <MonitorUp className="mr-2 size-4" />
+                  {isMyScreenSharing ? "Stop sharing" : "Share screen"}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={() => toggleDrawer("notes")}>
+                <Edit3 className="mr-2 size-4" />
+                Notes &amp; whiteboard
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => toggleDrawer("transcript")}>
+                <FileText className="mr-2 size-4" />
+                Live transcript
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => toggleDrawer("host")}>
+                <Shield className="mr-2 size-4" />
+                Host controls
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           {/* End Call Button */}
           <Button
             size="icon"
             onClick={handleLeaveCall}
-            className="size-11 rounded-full bg-red-600 text-white hover:bg-red-700 shadow-lg shadow-red-600/30 ml-2 sm:ml-4"
+            className="size-11 shrink-0 rounded-full bg-red-600 text-white hover:bg-red-700 shadow-lg shadow-red-600/30 ml-1 sm:ml-4"
             title="Leave / Hang Up Call"
           >
             <PhoneOff className="size-5" />

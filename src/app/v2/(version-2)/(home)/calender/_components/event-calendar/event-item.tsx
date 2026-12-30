@@ -168,7 +168,7 @@ export function EventItem({
         {children || (
           <span className="truncate">
             {!event.allDay && (
-              <span className="truncate sm:text-xs font-normal opacity-70 uppercase">
+              <span className="truncate sm:text-xs font-normal opacity-70 uppercase max-sm:hidden">
                 {formatTimeWithOptionalMinutes(displayStart)}{" "}
               </span>
             )}

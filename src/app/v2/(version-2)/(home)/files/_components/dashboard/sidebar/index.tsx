@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDashboardSearch, useFilesNavigate, useIsFilesPath } from "../../../_lib/files-nav";
@@ -69,7 +70,8 @@ export function FilesSidebarContent({ onNavigate }: { onNavigate?: () => void })
 
 	return (
 		<div className="flex h-full min-h-0 w-full flex-col bg-background text-foreground">
-			<div className="shrink-0 border-b border-border/40">
+			{/* In the phone sheet, room on the right for the sheet's close button */}
+			<div className={cn("shrink-0 border-b border-border/40", onNavigate && "pr-10")}>
 				<SourceSelector onNavigate={onNavigate} />
 			</div>
 

@@ -271,9 +271,9 @@ export function SelectableIcon({ file, icon, className }: { file: File; icon: Re
 	const showBox = selection.count > 0;
 	return (
 		<span className={cn("relative flex shrink-0 items-center justify-center", className)}>
-			<span className={cn("flex items-center", showBox ? "invisible" : "md:group-hover:invisible")}>{icon}</span>
+			<span className={cn("flex items-center", showBox ? "invisible" : "[@media(hover:hover)]:group-hover:invisible")}>{icon}</span>
 			<span
-				className={cn("absolute inset-0 flex items-center justify-center", showBox ? "flex" : "hidden md:group-hover:flex")}
+				className={cn("absolute inset-0 flex items-center justify-center", showBox ? "flex" : "hidden [@media(hover:hover)]:group-hover:flex")}
 				onClick={e => e.stopPropagation()}
 				onDoubleClick={e => e.stopPropagation()}
 			>

@@ -75,6 +75,10 @@ const CALENDAR_COLORS = [
 
 interface SidebarCalendarProps {
   className?: string;
+  /** "sheet": the phone version, in a sheet opened from the calendar header (the app sidebar's panel is hidden there) */
+  variant?: "sidebar" | "sheet";
+  /** Sheet variant: called after a date is picked, to close the sheet */
+  onNavigate?: () => void;
 }
 
 // Stable reference so DayPicker doesn't see new components each render
@@ -119,7 +123,7 @@ function DayButtonWithDots({ day, modifiers, children, ...buttonProps }: DayButt
   );
 }
 
-export default function SidebarCalendar({ className }: SidebarCalendarProps) {
+export default function SidebarCalendar({ className, variant = "sidebar", onNavigate }: SidebarCalendarProps) {
   const { currentDate, setCurrentDate, isColorVisible, toggleColorVisibility } =
     useCalendarContext();
 
@@ -233,7 +237,9 @@ export default function SidebarCalendar({ className }: SidebarCalendarProps) {
 
   // ── Custom DayContent with event dots ──
   const handleSelect = (date: Date | undefined) => {
-    if (date) setCurrentDate(date);
+    if (!date) return;
+    setCurrentDate(date);
+    onNavigate?.();
   };
 
   const openCreateDialog = () => {
@@ -344,7 +350,7 @@ export default function SidebarCalendar({ className }: SidebarCalendarProps) {
 
   return (
     <>
-      <Sidebar collapsible="none" className="hidden flex-1 md:flex">
+      <PanelFrame sheet={variant === "sheet"}>
         <SidebarHeader className="gap-3.5 border-b px-3 py-4">
           <div className={cn("w-full flex justify-center", className)}>
             <EventDotsContext.Provider value={eventDotDates}>
@@ -425,7 +431,11 @@ export default function SidebarCalendar({ className }: SidebarCalendarProps) {
                                   asChild
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <button className="size-5 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-sidebar-accent transition-opacity">
+                                  <button
+                                    aria-label={`${cal.name} options`}
+                                    // Always shown on touch screens (no hover); above the label's full-row tap area
+                                    className="relative z-10 size-7 flex items-center justify-center rounded hover:bg-sidebar-accent transition-opacity [@media(hover:hover)]:size-5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+                                  >
                                     <RiMoreLine size={14} />
                                   </button>
                                 </DropdownMenuTrigger>
@@ -583,7 +593,7 @@ export default function SidebarCalendar({ className }: SidebarCalendarProps) {
         </SidebarContent>
 
 
-      </Sidebar>
+      </PanelFrame>
 
       <MeetingDetailDialog
         event={selectedEvent}
@@ -682,5 +692,17 @@ export default function SidebarCalendar({ className }: SidebarCalendarProps) {
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+/** The desktop panel in the app sidebar (hidden on phones), or a plain column for the phone sheet. */
+function PanelFrame({ sheet, children }: { sheet: boolean; children: React.ReactNode }) {
+  if (sheet) {
+    return <div className="flex h-full min-h-0 flex-1 flex-col bg-sidebar text-sidebar-foreground">{children}</div>;
+  }
+  return (
+    <Sidebar collapsible="none" className="hidden flex-1 md:flex">
+      {children}
+    </Sidebar>
   );
 }

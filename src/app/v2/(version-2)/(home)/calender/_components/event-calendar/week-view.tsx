@@ -31,6 +31,7 @@ import { EventContextMenu } from "./event-context-menu";
 import { StartHour, EndHour } from "./constants";
 import { cn } from "@/lib/utils";
 
+import { useCalendarActions } from "./calendar-context";
 /** Fixed-width time gutter + 7 equal day columns (the gutter used to be as wide as a day). */
 const WEEK_GRID =
   "grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] sm:grid-cols-[4.5rem_repeat(7,minmax(0,1fr))]";
@@ -217,6 +218,7 @@ export function WeekView({
   };
 
   const showAllDaySection = allDayEvents.length > 0;
+  const calendarActions = useCalendarActions();
   const { currentTimePosition, currentTimeVisible, currentTime } = useCurrentTimeIndicator(
     currentDate,
     "week",
@@ -229,9 +231,13 @@ export function WeekView({
           <span className="max-[479px]:sr-only">{format(new Date(), "O")}</span>
         </div>
         {days.map((day) => (
-          <div
+          // A day's header opens that day (on touch screens there's no right-click "Go to day")
+          <button
+            type="button"
             key={day.toString()}
-            className="group flex flex-col items-center gap-0.5 py-1.5"
+            onClick={() => calendarActions?.goToDay(day)}
+            aria-label={`Open ${format(day, "EEEE, MMMM d")}`}
+            className="group flex flex-col items-center gap-0.5 py-1.5 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40"
             data-today={isToday(day) || undefined}
           >
             <span className="text-muted-foreground/70 group-data-[today]:text-primary text-[10px] font-medium uppercase tracking-wide sm:text-[11px]">
@@ -240,7 +246,7 @@ export function WeekView({
             <span className="text-foreground/90 group-data-[today]:bg-primary group-data-[today]:text-primary-foreground flex size-7 items-center justify-center rounded-full text-sm font-medium tabular-nums">
               {format(day, "d")}
             </span>
-          </div>
+          </button>
         ))}
       </div>
 

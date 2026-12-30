@@ -162,7 +162,7 @@ export default function SubscriptionsPanel() {
                     )}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <button className="size-5 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-sidebar-accent">
+                        <button className="size-7 flex items-center justify-center rounded hover:bg-sidebar-accent [@media(hover:hover)]:size-5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100">
                           <RiMore2Line size={14} />
                         </button>
                       </DropdownMenuTrigger>

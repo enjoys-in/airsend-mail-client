@@ -122,7 +122,7 @@ export function DraggableEvent({
           if (elementRef) elementRef.current = node;
         }}
         style={style}
-        className="touch-none"
+        className="touch-manipulation"
       >
         <EventItem
           event={event}

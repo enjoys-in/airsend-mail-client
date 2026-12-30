@@ -43,7 +43,7 @@ export function DownloadProgress({
 
 	return (
 		<div
-			className={cn("bg-background fixed right-4 bottom-4 z-50 w-80 rounded-lg border p-4 shadow-lg", className)}
+			className={cn("bg-background fixed right-4 bottom-4 z-50 w-[calc(100vw-2rem)] sm:w-80 rounded-lg border p-4 shadow-lg", className)}
 			style={style}
 		>
 			<div className="flex items-center gap-3">

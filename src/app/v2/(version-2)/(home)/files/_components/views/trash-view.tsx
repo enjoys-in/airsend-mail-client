@@ -67,7 +67,7 @@ export function TrashView() {
 				</div>
 			</div>
 
-			<div className="h-0 min-h-0 flex-1 overflow-auto pb-5">
+			<div className="h-0 min-h-0 flex-1 overflow-auto pb-24">
 				{isLoading && items.length === 0 && (
 					<div className="flex justify-center py-16 text-muted-foreground">
 						<Loader2 className="size-5 animate-spin" />

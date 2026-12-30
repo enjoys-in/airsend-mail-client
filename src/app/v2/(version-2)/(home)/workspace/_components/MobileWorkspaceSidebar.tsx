@@ -153,11 +153,6 @@ export default function MobileWorkspaceSidebar({
                     {t.name}
                   </DropdownMenuItem>
                 ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="gap-2">
-                  <Plus className="size-3.5" />
-                  Create Team
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 

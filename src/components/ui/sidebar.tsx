@@ -162,6 +162,8 @@ const Sidebar = React.forwardRef<
     side?: "left" | "right"
     variant?: "sidebar" | "floating" | "inset"
     collapsible?: "offcanvas" | "icon" | "none"
+    /** Phones: classes for the box inside the sheet (a column by default) */
+    mobileClassName?: string
   }
 >(
   (
@@ -170,6 +172,7 @@ const Sidebar = React.forwardRef<
       variant = "sidebar",
       collapsible = "offcanvas",
       className,
+      mobileClassName,
       children,
       ...props
     },
@@ -206,7 +209,7 @@ const Sidebar = React.forwardRef<
             }
             side={side}
           >
-            <div className="flex h-full w-full flex-col">{children}</div>
+            <div className={cn("flex h-full w-full flex-col", mobileClassName)}>{children}</div>
           </SheetContent>
         </Sheet>
       )

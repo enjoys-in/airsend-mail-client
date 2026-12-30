@@ -33,6 +33,7 @@ import {
   type CalendarEvent,
 } from ".";
 import { EventContextMenu } from "./event-context-menu";
+import { useCalendarActions } from "./calendar-context";
 import { DefaultStartHour } from ".";
 
 interface MonthViewProps {
@@ -84,6 +85,7 @@ export function MonthView({
     onEventSelect(event);
   };
 
+  const calendarActions = useCalendarActions();
   const [isMounted, setIsMounted] = useState(false);
   const { contentRef, getVisibleEventCount } = useEventVisibility({
     eventHeight: EventHeight,
@@ -149,9 +151,19 @@ export function MonthView({
                       onEventCreate(startTime);
                     }}
                   >
-                    <div className="group-data-[today]:bg-primary group-data-[today]:text-primary-foreground mt-1 inline-flex size-6 items-center justify-center rounded-full text-sm">
+                    {/* The day number opens that day (the rest of the cell creates an event): the tap way to a day,
+                        as touch screens have no right-click "Go to day" */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        calendarActions?.goToDay(day);
+                      }}
+                      aria-label={`Open ${format(day, "EEEE, MMMM d")}`}
+                      className="group-data-[today]:bg-primary group-data-[today]:text-primary-foreground mt-1 inline-flex size-6 items-center justify-center rounded-full text-sm hover:bg-accent group-data-[today]:hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                    >
                       {format(day, "d")}
-                    </div>
+                    </button>
                     <div
                       ref={isReferenceCell ? contentRef : null}
                       className="min-h-[calc((var(--event-height)+var(--event-gap))*2)] sm:min-h-[calc((var(--event-height)+var(--event-gap))*3)] lg:min-h-[calc((var(--event-height)+var(--event-gap))*4)]"

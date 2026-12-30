@@ -23,6 +23,7 @@ import {
   ChevronRight,
   ChevronDown,
   Plus,
+  PanelLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -43,6 +44,9 @@ import {
   WeekView,
 } from ".";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import SidebarCalendar from "../sidebar-calendar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -74,7 +78,11 @@ export function EventCalendar({
   initialView = "month",
 }: EventCalendarProps) {
   const { currentDate, setCurrentDate } = useCalendarContext();
-  const [view, setView] = useState<CalendarView>(initialView);
+  // Phones open on the day view: seven week columns are ~43px wide at 360px (the page renders on the client only)
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [view, setView] = useState<CalendarView>(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? "day" : initialView,
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(
@@ -289,6 +297,7 @@ export function EventCalendar({
     };
   }, [handleEventSelect, handleEventCreate, onEventAdd, onEventUpdate, clipboard, setCurrentDate]);
 
+  const isNarrow = useMediaQuery("(max-width: 639px)");
   const viewTitle = useMemo(() => {
     if (view === "month") {
       return format(currentDate, "MMMM yyyy");
@@ -301,7 +310,7 @@ export function EventCalendar({
         return `${format(start, "MMM")} – ${format(end, "MMM yyyy")}`;
       }
     } else if (view === "day") {
-      return format(currentDate, "EEE, MMM d, yyyy");
+      return format(currentDate, isNarrow ? "EEE, MMM d" : "EEE, MMM d, yyyy");
     } else if (view === "agenda") {
       const start = currentDate;
       const end = addDays(currentDate, AgendaDaysToShow - 1);
@@ -313,7 +322,7 @@ export function EventCalendar({
     } else {
       return format(currentDate, "MMMM yyyy");
     }
-  }, [currentDate, view]);
+  }, [currentDate, view, isNarrow]);
 
   return (
     <div
@@ -336,15 +345,32 @@ export function EventCalendar({
           )}
         >
           <div className="flex items-center justify-between w-full px-4">
-            {/* Left: title */}
-            <div className="flex items-center gap-2">
+            {/* Left: title (shrinks and truncates so the actions on the right stay on screen) */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              {/* Phones: the mini calendar, calendars and subscriptions (the app sidebar's panel is hidden there) */}
+              <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="-ml-2 h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-foreground md:hidden"
+                    aria-label="Calendars"
+                  >
+                    <PanelLeft className="h-4 w-4" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="flex w-[300px] max-w-[85vw] flex-col p-0 md:hidden">
+                  <SheetTitle className="sr-only">Calendars</SheetTitle>
+                  <SidebarCalendar variant="sheet" onNavigate={() => setPanelOpen(false)} />
+                </SheetContent>
+              </Sheet>
               <h2 className="text-sm font-medium truncate">
                 {viewTitle}
               </h2>
             </div>
 
             {/* Right: nav + view tabs + actions */}
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <div className="flex items-center">
                 <Button
                   variant="ghost"
@@ -375,11 +401,11 @@ export function EventCalendar({
                 Today
               </Button>
 
-              <Separator orientation="vertical" className="mx-1 h-4 bg-border/40" />
+              <Separator orientation="vertical" className="mx-1 h-4 bg-border/40 max-sm:hidden" />
 
               {/* View switcher tabs — active view is highlighted */}
-              <div className="hidden sm:flex items-center gap-0.5 rounded-lg bg-muted/50 p-0.5">
-                {(["day", "week", "month"] as CalendarView[]).map(
+              <div className="hidden lg:flex items-center gap-0.5 rounded-lg bg-muted/50 p-0.5">
+                {(["day", "week", "month", "agenda"] as CalendarView[]).map(
                   (v) => (
                     <Button
                       key={v}
@@ -399,8 +425,8 @@ export function EventCalendar({
                 )}
               </div>
 
-              {/* Mobile-only dropdown */}
-              <div className="sm:hidden">
+              {/* Phones and tablets: dropdown */}
+              <div className="lg:hidden">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -421,6 +447,9 @@ export function EventCalendar({
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setView("month")}>
                       Month <DropdownMenuShortcut>M</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setView("agenda")}>
+                      Agenda <DropdownMenuShortcut>A</DropdownMenuShortcut>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -444,7 +473,7 @@ export function EventCalendar({
 
         {/* ── Scrollable content area ── */}
         <CalendarActionsProvider value={actions}>
-          <div ref={scrollRef} className="flex-1 overflow-auto">
+          <div ref={scrollRef} className="flex-1 overflow-auto pb-[calc(5rem+env(safe-area-inset-bottom))]">
             {view === "month" && (
               <MonthView
                 currentDate={currentDate}

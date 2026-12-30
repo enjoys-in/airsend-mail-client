@@ -26,7 +26,18 @@ import { isServiceUnavailable } from "../../_lib/service-unavailable";
 // API's answer.
 
 const when = (iso: string) => format(new Date(iso), "MMM d, yyyy");
-const HOVER_ACTIONS = "shrink-0 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:has-[[data-state=open]]:opacity-100";
+/** The "⋮" button: always there on touch screens, on hover where there is a mouse. */
+const HOVER_ACTIONS =
+	"shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-opacity [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:has-[[data-state=open]]:opacity-100";
+
+/** Touch: a tap does what a double-click does with a mouse (double-tap is unreliable and may zoom). */
+function onTouchTap(run: () => void) {
+	return (e: React.MouseEvent) => {
+		const type = (e.nativeEvent as PointerEvent).pointerType;
+		const touch = type ? type === "touch" || type === "pen" : window.matchMedia("(hover: none)").matches;
+		if (touch) run();
+	};
+}
 
 export function SharedWithMeView() {
 	const { providerId, accountId } = useAccountProvider();
@@ -71,7 +82,7 @@ export function SharedWithMeView() {
 				)}
 			</FileToolbar>
 
-			<div className="min-h-0 flex-1 overflow-auto pb-5">
+			<div className="min-h-0 flex-1 overflow-auto pb-24">
 				{list.error && !list.data ? (
 					<ServiceUnavailable
 						onRetry={() => void refresh()}
@@ -87,6 +98,7 @@ export function SharedWithMeView() {
 							<ItemMenu key={item.id} onDownload={() => download.mutate(item)}>
 								<div
 									onDoubleClick={() => download.mutate(item)}
+									onClick={onTouchTap(() => download.mutate(item))}
 									className="group relative flex cursor-default flex-col items-center gap-2 rounded-xl border border-border/60 bg-card/40 p-3 text-center transition-colors duration-150 hover:bg-accent/50"
 								>
 									<div className={cn("absolute right-1 top-1", HOVER_ACTIONS)}>
@@ -107,6 +119,7 @@ export function SharedWithMeView() {
 							<ItemMenu key={item.id} onDownload={() => download.mutate(item)}>
 								<div
 									onDoubleClick={() => download.mutate(item)}
+									onClick={onTouchTap(() => download.mutate(item))}
 									className="group flex h-12 items-center gap-3 border-b border-border/40 px-4 transition-colors duration-150 hover:bg-accent/50 sm:h-10"
 								>
 									<span className="shrink-0">{getModernFileIcon(item.mimeType, item.name)}</span>
@@ -129,11 +142,11 @@ export function SharedWithMeView() {
 						))}
 					</div>
 				) : (
-					<Table>
+					<Table className="table-fixed">
 						<TableHeader className="select-none bg-background">
 							<TableRow className="border-b border-border/40 hover:bg-transparent">
 								<TableHead className="h-9 px-2 pl-4 text-xs font-medium">Name</TableHead>
-								<TableHead className="hidden h-9 px-2 text-xs font-medium md:table-cell">Shared by</TableHead>
+								<TableHead className="hidden h-9 px-2 text-xs font-medium lg:table-cell">Shared by</TableHead>
 								<TableHead className="hidden h-9 w-[125px] px-2 text-xs font-medium md:table-cell">Date shared</TableHead>
 								<TableHead className="hidden h-9 w-[125px] px-2 text-xs font-medium md:table-cell">Size</TableHead>
 								<TableHead className="h-9 w-[50px] px-2" />
@@ -144,6 +157,7 @@ export function SharedWithMeView() {
 								<ItemMenu key={item.id} onDownload={() => download.mutate(item)}>
 									<TableRow
 										onDoubleClick={() => download.mutate(item)}
+									onClick={onTouchTap(() => download.mutate(item))}
 										className="group border-b border-border/40 text-[13px] transition-colors duration-150 hover:bg-accent/50"
 									>
 										<TableCell className="h-10 px-2 py-0 pl-4">
@@ -152,7 +166,7 @@ export function SharedWithMeView() {
 												<span className="truncate">{item.name}</span>
 											</div>
 										</TableCell>
-										<TableCell className="hidden h-10 truncate px-2 py-0 text-xs text-muted-foreground md:table-cell">
+										<TableCell className="hidden h-10 truncate px-2 py-0 text-xs text-muted-foreground lg:table-cell">
 											{item.sharedBy}
 										</TableCell>
 										<TableCell className="hidden h-10 px-2 py-0 text-xs text-muted-foreground md:table-cell">

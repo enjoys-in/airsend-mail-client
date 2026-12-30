@@ -177,7 +177,7 @@ export default function WorkspaceSidebar() {
 
   return (
     <>
-      <Sidebar collapsible="none" className="hidden flex-1 md:flex bg-background">
+      <Sidebar collapsible="none" className="flex min-w-0 flex-1 bg-background">
         {/* ── Header: team switcher ── */}
         <SidebarHeader className="gap-0 border-b p-0">
           <DropdownMenu>

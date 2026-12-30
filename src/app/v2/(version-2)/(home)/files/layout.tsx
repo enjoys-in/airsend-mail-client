@@ -1,8 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useTheme } from "next-themes";
-import { Toaster } from "sonner";
 import { ReactQueryProvider } from "./_components/providers/query-provider";
 import { AccountProvider } from "./_components/providers/account-provider";
 import { UserInfoProvider } from "./_components/providers/user-info-provider";
@@ -27,7 +25,6 @@ function UploadsRefresh() {
  * stylesheet and shared components (@/components/ui); no nested theme provider (the host's next-themes owns <html>).
  */
 export default function FilesLayout({ children }: { children: ReactNode }) {
-	const { resolvedTheme } = useTheme();
 	return (
 		<div className={`flex ${FRAME_HEIGHT} w-full flex-col overflow-y-auto overflow-x-hidden bg-background`}>
 			<ReactQueryProvider>
@@ -42,7 +39,6 @@ export default function FilesLayout({ children }: { children: ReactNode }) {
 							</UserInfoProvider>
 						</AccountProvider>
 					</FilesAccessGate>
-					<Toaster position="bottom-right" richColors theme={resolvedTheme === "light" ? "light" : "dark"} />
 				</div>
 			</ReactQueryProvider>
 		</div>

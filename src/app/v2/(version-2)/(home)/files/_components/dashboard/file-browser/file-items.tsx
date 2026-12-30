@@ -19,8 +19,16 @@ import type { FileMenuEntry } from "./file-menu-items";
 // a hairline between rows, the accent on hover.
 
 const DROP_RING = "z-[100] bg-primary/10 ring-2 ring-inset ring-primary/60";
-/** The "⋮" button: always there on touch screens, on hover from md up. */
-const HOVER_ACTIONS = "shrink-0 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:has-[[data-state=open]]:opacity-100";
+/** The "⋮" button: always there on touch screens (phones and tablets alike), on hover where there is a mouse. */
+const HOVER_ACTIONS =
+	"shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-opacity [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:has-[[data-state=open]]:opacity-100";
+
+/** A tap on a touch screen (not a mouse click): opens the item, as double-click does with a mouse. */
+function isTouchTap(e: React.MouseEvent) {
+	const type = (e.nativeEvent as PointerEvent).pointerType;
+	if (type) return type === "touch" || type === "pen";
+	return typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+}
 
 function useFileDnd(file: File) {
 	const { ref: dropRef, isDropTarget } = useDroppable({
@@ -68,7 +76,19 @@ function FileItem({
 		: base;
 	// While several items are selected, a selected item's menus act on all of them.
 	const bulk = selected && (selection?.count ?? 0) > 1 ? selection!.menu : undefined;
-	const sel: ItemSelection = { selected, bulk, onClick: selectionClick(selection, file) };
+	const onSelectionClick = selectionClick(selection, file);
+	const sel: ItemSelection = {
+		selected,
+		bulk,
+		onClick: e => {
+			// Touch: a tap opens (double-tap is unreliable and may zoom); while selecting, a tap still toggles
+			if (isTouchTap(e) && !(selection?.count ?? 0) && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+				actions.open();
+				return;
+			}
+			onSelectionClick(e);
+		},
+	};
 	return (
 		<>
 			<FileContextMenu actions={actions} refresh={refresh} entries={bulk}>
@@ -170,6 +190,20 @@ export function FileListItem({ file, refresh, modified }: ItemProps) {
 
 const FIXED_COLUMNS = new Set(["tags", "size", "modifiedTime"]);
 
+/**
+ * Which details-table columns show at which width: on a tablet the page next to the sidebar is ~450px, so the columns
+ * drop out one by one and the name keeps its room. Shared by the header (index.tsx) and the rows.
+ */
+const COLUMN_FROM: Record<string, string> = {
+	size: "hidden md:table-cell",
+	modifiedTime: "hidden lg:table-cell",
+	tags: "hidden xl:table-cell",
+};
+export function detailsColumnClass(columnId: string) {
+	if (columnId === "name") return undefined;
+	return COLUMN_FROM[columnId] ?? "hidden md:table-cell";
+}
+
 /** A row of the details table (the columns come from the table definition; the actions cell is added here). */
 export function FileDetailsRow({ row, refresh }: { row: Row<File>; refresh: () => void }) {
 	return (
@@ -194,7 +228,7 @@ export function FileDetailsRow({ row, refresh }: { row: Row<File>; refresh: () =
 							key={cell.id}
 							className={cn(
 								"h-10 whitespace-nowrap px-2 py-0 first:pl-4",
-								cell.column.id !== "name" && "hidden md:table-cell"
+								detailsColumnClass(cell.column.id)
 							)}
 							style={{ width: FIXED_COLUMNS.has(cell.column.id) ? `${cell.column.getSize()}px` : undefined }}
 						>

@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { formatFileSize } from "../../../_packages/shared";
 import { PdfIcon } from "../../icons";
-import { FileDetailsRow, FileGridItem, FileListItem } from "./file-items";
+import { detailsColumnClass, FileDetailsRow, FileGridItem, FileListItem } from "./file-items";
 import { EmptyAreaContextMenu } from "./file-context-menu";
 import { FileToolbar, useFileViewMode } from "./file-toolbar";
 import type { File } from "../../../_packages/shared";
@@ -341,7 +341,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false, l
 								newEntries={!list}
 							>
 								{/* h-0 is required to make the view scrollable */}
-								<div className="h-0 min-h-full w-full overflow-auto pb-5">
+								<div className="h-0 min-h-full w-full overflow-auto pb-24">
 									{isLoading && <FileListSkeleton />}
 									{!isLoading && rows.length === 0 && (list && !typeFilter ? list.empty : <EmptyFolder filtered={!!typeFilter} onClearFilter={() => setTypeFilter("")} />)}
 									{mode === "grid" && rows.length > 0 && (
@@ -359,7 +359,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false, l
 										</div>
 									)}
 									{mode === "details" && rows.length > 0 && (
-										<Table>
+										<Table className="table-fixed">
 											<TableHeader className="sticky top-0 z-10 select-none bg-background">
 												{table.getHeaderGroups().map(headerGroup => (
 													<TableRow key={headerGroup.id} className="border-b border-border/40 select-none hover:bg-transparent">
@@ -368,7 +368,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false, l
 																key={header.id}
 																className={cn(
 																	"h-9 whitespace-nowrap px-2 select-none first:pl-4",
-																	header.id !== "name" && "hidden md:table-cell"
+																	detailsColumnClass(header.id)
 																)}
 																style={{ width: FIXED_HEADERS.has(header.id) ? `${header.getSize()}px` : undefined }}
 															>

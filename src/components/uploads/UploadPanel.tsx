@@ -134,7 +134,10 @@ function Row({ u, now }: { u: UploadView; now: number }) {
 
 export function UploadPanel() {
   const { uploads } = useUploads();
-  const [collapsed, setCollapsed] = React.useState(false);
+  // Phones start collapsed: expanded, the list takes most of the screen
+  const [collapsed, setCollapsed] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches,
+  );
   const anyRetrying = uploads.some((u) => u.status === "retrying" && u.retryAt);
   const now = useNow(anyRetrying);
   if (!uploads.length) return null;
@@ -150,7 +153,7 @@ export function UploadPanel() {
   return (
     <section
       aria-label="Uploads"
-      className="fixed inset-x-2 bottom-2 z-[60] flex max-h-[min(28rem,70vh)] flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[23rem]"
+      className="fixed inset-x-2 bottom-2 z-[60] flex max-h-[min(28rem,55svh)] flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-2xl sm:inset-x-auto sm:bottom-[5.5rem] sm:right-4 sm:w-[23rem]"
     >
       <header className="flex items-center gap-2 border-b border-border/60 px-3 py-2">
         <CloudUpload className="size-4 shrink-0 text-primary" />

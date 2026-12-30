@@ -12,9 +12,9 @@ export const bareInputClass =
   "h-9 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/70";
 
 /** Rounded square holding the dialog's icon. */
-export function IconTile({ children }: { children: ReactNode }) {
+export function IconTile({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/50 text-foreground">
+    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/50 text-foreground", className)}>
       {children}
     </span>
   );
@@ -88,11 +88,14 @@ export function Segmented<T extends string>({
   options,
   onChange,
   ariaLabel,
+  iconOnlyOnPhones = false,
 }: {
   value: T;
   options: SegmentOption<T>[];
   onChange: (value: T) => void;
   ariaLabel: string;
+  /** Below sm show only the icons (labels stay for screen readers): for tight headers. */
+  iconOnlyOnPhones?: boolean;
 }) {
   return (
     <div role="radiogroup" aria-label={ariaLabel} className="inline-flex rounded-lg bg-muted/70 p-0.5">
@@ -111,7 +114,7 @@ export function Segmented<T extends string>({
             )}
           >
             {o.icon}
-            {o.label}
+            <span className={cn(iconOnlyOnPhones && "max-sm:sr-only")}>{o.label}</span>
           </button>
         );
       })}

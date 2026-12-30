@@ -12,7 +12,6 @@ import {
   DndContext,
   DragOverlay,
   MouseSensor,
-  PointerSensor,
   TouchSensor,
   useSensor,
   useSensors,
@@ -105,12 +104,8 @@ export function CalendarDndProvider({
         tolerance: 5,
       },
     }),
-    useSensor(PointerSensor, {
-      // Require the pointer to move by 5px before activating
-      activationConstraint: {
-        distance: 5,
-      },
-    }),
+    // No PointerSensor: it also handles touch and starts a drag after 5px, so a scroll that began on an event moved
+    // the event (and saved it). Mouse and Touch cover every input.
   );
 
   // Generate a stable ID for the DndContext

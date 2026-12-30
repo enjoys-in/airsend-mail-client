@@ -485,23 +485,24 @@ export function EventDialog({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         hideCloseButton
-        className="flex max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-5xl flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-5xl flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:rounded-2xl"
       >
         {/* ── Header ── */}
-        <DialogHeader className="flex-row items-center gap-3 space-y-0 border-b border-border/60 px-5 py-4 text-left">
-          <IconTile>
+        <DialogHeader className="flex-row items-center gap-3 space-y-0 border-b border-border/60 px-4 py-3 text-left sm:px-5 sm:py-4">
+          <IconTile className="max-sm:hidden">
             <RiCalendarEventLine size={18} />
           </IconTile>
           <div className="min-w-0 flex-1">
             <DialogTitle className="text-base font-semibold">
               {isEditing ? "Edit event" : "New event"}
             </DialogTitle>
-            <DialogDescription className="text-xs">
+            <DialogDescription className="text-xs max-sm:hidden">
               {isEditing ? "Update the details of this event" : "Add the details for your event"}
             </DialogDescription>
           </div>
           <Segmented
             ariaLabel="Event kind"
+            iconOnlyOnPhones
             value={recurrenceRule ? "series" : "event"}
             onChange={handleKindChange}
             options={[
