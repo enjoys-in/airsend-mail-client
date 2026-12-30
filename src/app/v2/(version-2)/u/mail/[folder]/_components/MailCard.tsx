@@ -123,8 +123,9 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     )
 
     const handleClick = useCallback(async () => {
-        const data = await airsendDB.getItemByKey("mails", item.message_id) as any | null
-        if (data) setSelectedMail(data)
+        // The copy in the mailbox on screen (a shared mailbox's rows are not the account's own); else the row itself
+        const data = await airsendDB.getMailIn(useMailStore.getState().activeSharedMailbox, item.message_id) as any | null
+        setSelectedMail(data ?? item)
         if (inboxLayout === "row" || (typeof window !== "undefined" && window.innerWidth < 768)) {
             router.push(`/v2/u/mail/${params?.folder}/${item.message_id}`)
         } else {

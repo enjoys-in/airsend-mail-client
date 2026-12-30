@@ -37,7 +37,7 @@ export const MailDisplay = ({
     storedMail && storedMail.message_id === message_id ? storedMail : null;
 
   const fetchMailBodyFromCache = async () => {
-    await airsendDB.getItemByKey("mails", message_id as string).then((item) => {
+    await airsendDB.getMailIn(useMailStore.getState().activeSharedMailbox, message_id as string).then((item) => {
       if (!item) {
         setLoading(true);
         fetchMailBody();

@@ -46,6 +46,7 @@ import { MailDisplaySkeleton, MailHeaderSkeleton } from "./mail-skeleton";
 import { useMailStore } from "@/store/mails";
 import { useSettingsStore } from "@/store/settings";
 import { airsendDB } from "@/db";
+import { getActiveMailbox } from "@/lib/api/mailbox-context";
 
 import { MailDropdown } from "./menu-dropdown";
 import type { MailMenuRequest } from "../../_components/mail-menu-items";
@@ -157,15 +158,16 @@ const ClientDisplay = ({
     useEffect(() => {
         if (selectedMail) return;
         let cancelled = false;
-        // This account's copy (another signed-in account may hold the same message)
-        airsendDB.getItemByKey("mails", message_id)
+        // The copy in the mailbox on screen: the shared mailbox being viewed, else this account's own
+        // (another signed-in account may hold the same message)
+        airsendDB.getMailIn(activeSharedMailbox ?? getActiveMailbox(), message_id)
             .then((item) => {
                 if (!cancelled && item) setSelectedMail(item as any);
             });
         return () => {
             cancelled = true;
         };
-    }, [selectedMail, message_id, setSelectedMail]);
+    }, [selectedMail, message_id, setSelectedMail, activeSharedMailbox]);
 
     // Mark as read when user views the mail
     useEffect(() => {

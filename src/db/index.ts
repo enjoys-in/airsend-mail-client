@@ -528,6 +528,21 @@ class AirsendDB {
   }
 
   /**
+   * A mail's copy in a named mailbox: a shared mailbox the account can open, whose rows carry that mailbox as
+   * receipient, so getItemByKey (the account's own copies only) never finds them. No mailbox: getItemByKey.
+   */
+  async getMailIn(
+    mailbox: string | null | undefined,
+    messageId: string
+  ): Promise<TableValue<Tables["mails"]> | undefined> {
+    const box = (mailbox ?? "").trim().toLowerCase();
+    if (!box) return this.getItemByKey("mails", messageId);
+    if (!messageId) return undefined;
+    const rows = await db.mails.where("message_id").equals(messageId).toArray();
+    return rows.find((m) => (m.receipient ?? "").toLowerCase() === box) as any;
+  }
+
+  /**
    * Retrieves all items from the specified table.
    *
    * @param table - The name of the table to retrieve the items from.
