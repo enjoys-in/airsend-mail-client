@@ -20,7 +20,7 @@ import { applyFolderCounts, refreshFolderIfChanged } from "@/db/mailbox-sync";
 import { useAppSelector } from "@/store/hooks";
 import { usePathname, useRouter } from "next/navigation";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
-import { countShown } from "@/lib/mail/folder-menu";
+import { countShown, folderTint } from "@/lib/mail/folder-menu";
 import { FolderContextMenu } from "./FolderContextMenu";
 import { useFolderCountDisplay } from "./use-folder-count-display";
 
@@ -94,6 +94,7 @@ export function ListFolders() {
                                 <MailboxRow
                                     href={`/v2/u/mail/${path}`}
                                     icon={folder?.path}
+                                    color={folderTint(folder?.color)}
                                     label={label}
                                     selected={isSelected}
                                     count={shown.count}
@@ -126,6 +127,7 @@ export function ListFolders() {
 function MailboxRow({
     href,
     icon,
+    color,
     label,
     selected,
     count,
@@ -139,6 +141,8 @@ function MailboxRow({
     href: string;
     /** Mailbox path, or "scheduled": picks the icon (MailBoxIcon). */
     icon: string;
+    /** The mailbox's chosen color (its menu's "Change color"): tints the icon. */
+    color?: string;
     label: string;
     selected: boolean;
     count: number | null | undefined;
@@ -170,7 +174,9 @@ function MailboxRow({
                 aria-current={selected ? "page" : undefined}
                 className="flex items-center gap-2 min-w-0 flex-1"
             >
-                <MailBoxIcon name={icon} />
+                <span className="flex shrink-0" style={color ? { color } : undefined}>
+                    <MailBoxIcon name={icon} />
+                </span>
                 <span className="text-[13px] truncate">{label}</span>
             </Link>
 

@@ -13,7 +13,7 @@ import { useAppSelector } from "@/store/hooks"
 import { MailboxCount } from "./MailboxCount"
 import { mailboxTitle } from "@/lib/mail/mailbox-aliases"
 import { Separator } from "@/components/ui/separator"
-import { countDisplayKey, countShown, folderTree, shareAccess } from "@/lib/mail/folder-menu"
+import { countDisplayKey, countShown, folderTint, folderTree, shareAccess } from "@/lib/mail/folder-menu"
 import { FolderContextMenu } from "./FolderContextMenu"
 import { useFolderCountDisplay } from "./use-folder-count-display"
 
@@ -233,7 +233,7 @@ export function SharedMailboxesSection() {
                                                         >
                                                             <span
                                                                 className="flex shrink-0"
-                                                                style={!folder.is_system && typeof folder.color === "string" && /^#[0-9a-fA-F]{6}$/.test(folder.color) ? { color: folder.color } : undefined}
+                                                                style={folderTint(folder.color) ? { color: folderTint(folder.color) } : undefined}
                                                             >
                                                                 <FolderIcon path={folderLower} />
                                                             </span>

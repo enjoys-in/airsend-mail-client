@@ -12,7 +12,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { reservedMailboxMessage } from "@/lib/mail/mailbox-aliases"
 import { useAppSelector } from "@/store/hooks"
-import { countShown, folderTree } from "@/lib/mail/folder-menu"
+import { countShown, folderTint, folderTree } from "@/lib/mail/folder-menu"
 import { MailboxCount } from "./MailboxCount"
 import { FolderContextMenu } from "./FolderContextMenu"
 import { useFolderCountDisplay } from "./use-folder-count-display"
@@ -20,7 +20,11 @@ import { useFolderCountDisplay } from "./use-folder-count-display"
 /** A row's color dot: the API stores #RRGGBB; folders made on this device carry a Tailwind bg class. */
 function dotStyle(color: unknown): { className?: string; style?: React.CSSProperties } {
   if (typeof color !== "string" || !color) return { className: "bg-muted-foreground/40" }
-  if (color.startsWith("#")) return { style: { backgroundColor: color } }
+  if (color.startsWith("#")) {
+    // "#000000" is the column default (no color chosen)
+    const tint = folderTint(color)
+    return tint ? { style: { backgroundColor: tint } } : { className: "bg-muted-foreground/40" }
+  }
   return { className: color.startsWith("bg-") ? color : `bg-${color}` }
 }
 

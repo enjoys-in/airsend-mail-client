@@ -49,7 +49,7 @@ import { cn } from "@/lib/utils"
 import { useAppSelector } from "@/store/hooks"
 import { useMailStore } from "@/store/mails"
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
-import { countDisplayKey, folderMenuState, folderSummary, type CountDisplay, type FolderAccess, type FolderRowKind } from "@/lib/mail/folder-menu"
+import { countDisplayKey, folderMenuState, folderSummary, folderTint, type CountDisplay, type FolderAccess, type FolderRowKind } from "@/lib/mail/folder-menu"
 import {
   createSubfolder,
   deleteFolder,
@@ -66,6 +66,9 @@ export const FOLDER_COLORS = [
   "#ef4444", "#f97316", "#f59e0b", "#eab308", "#22c55e", "#14b8a6",
   "#06b6d4", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#64748b",
 ] as const
+
+/** "No color": the database column's default, drawn as the row's usual color (folderTint). */
+const NO_COLOR = "#000000"
 
 const COUNT_LABELS: Record<CountDisplay, string> = {
   auto: "Unread, else total",
@@ -242,6 +245,11 @@ export function FolderContextMenu({
                   </ContextMenuItem>
                 ))}
               </div>
+              {/* Back to the usual look: the column default, which folderTint reads as no color */}
+              <ContextMenuSeparator className="my-2" />
+              <ContextMenuItem disabled={!folderTint(folder.color)} onSelect={() => recolor(NO_COLOR)} className="text-xs">
+                No color
+              </ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
           <ContextMenuSub>

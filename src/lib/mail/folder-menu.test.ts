@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { countShown, folderMenuState, folderSummary, folderTree, readCountDisplay, shareAccess, countDisplayKey } from "./folder-menu";
+import { countShown, folderMenuState, folderSummary, folderTree, readCountDisplay, shareAccess, countDisplayKey, folderTint } from "./folder-menu";
 
 // readCountDisplay: unknown values fall back to auto
 assert.equal(readCountDisplay("total"), "total");
@@ -52,7 +52,7 @@ const inbox = folderMenuState("mailbox", { total: 4, unread: 2 });
 assert.equal(inbox.rename, false);
 assert.equal(inbox.remove, false);
 assert.equal(inbox.createSubfolder, false);
-assert.equal(inbox.color, false);
+assert.equal(inbox.color, true);
 assert.equal(inbox.empty, true);
 assert.equal(inbox.markAllRead, true);
 const parent = folderMenuState("folder", { hasChildren: true, total: 0, unread: 0 });
@@ -94,5 +94,11 @@ assert.equal(managed.remove, true);
 // countDisplayKey: own folders by path, shared ones under their mailbox
 assert.equal(countDisplayKey("Inbox"), "inbox");
 assert.equal(countDisplayKey("Inbox", "Team@X.com "), "team@x.com/inbox");
+
+// folderTint: a chosen #RRGGBB; the column default black and anything else mean no color
+assert.equal(folderTint("#3b82f6"), "#3b82f6");
+assert.equal(folderTint("#000000"), undefined);
+assert.equal(folderTint("bg-purple-500"), undefined);
+assert.equal(folderTint(null), undefined);
 
 console.log("folder-menu.test: ok");

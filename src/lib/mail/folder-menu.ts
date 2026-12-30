@@ -55,6 +55,18 @@ export function folderSummary(m: Counts): string {
   return unread > 0 ? `${items} (${unread} unread)` : items
 }
 
+// ─── Color ───
+
+/**
+ * A folder's chosen color (#RRGGBB), or undefined for none. "#000000" is the database column's default, given to
+ * system mailboxes and to folders made without a color; it is never offered in the menu, so it means "not chosen"
+ * (drawn as the row's usual color, not black, which would vanish in the dark theme).
+ */
+export function folderTint(color: unknown): string | undefined {
+  if (typeof color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(color)) return undefined
+  return color.toLowerCase() === "#000000" ? undefined : color
+}
+
 // ─── Folder tree ───
 
 type TreeRow = { id?: number | string | null; parent_id?: number | string | null }
@@ -137,8 +149,8 @@ export function shareAccess(role: ShareRole | null | undefined, scope: "mailbox"
 
 /**
  * Which items of the menu are enabled for a row. System mailboxes keep their name, cannot be deleted
- * and have no sub-folders (the API refuses all three); a folder with sub-folders is deleted only after
- * them. A label is a tag, so it has nothing to empty or mark read as a folder. `access` narrows it
+ * and have no sub-folders (the API refuses all three), but take a color (it tints their icon); a folder
+ * with sub-folders is deleted only after them. A label is a tag, so it has nothing to empty or mark read as a folder. `access` narrows it
  * further in a shared mailbox.
  */
 export function folderMenuState(
@@ -151,7 +163,7 @@ export function folderMenuState(
   return {
     createSubfolder: canEditFolders && !system && !isLabel,
     rename: canEditFolders && !system,
-    color: canEditFolders && !system,
+    color: canEditFolders,
     count: true,
     remove: canEditFolders && !system && !opts.hasChildren,
     empty: canManage && !isLabel && (Number(opts.total) || 0) > 0,
