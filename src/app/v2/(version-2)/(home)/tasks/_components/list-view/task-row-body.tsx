@@ -72,7 +72,8 @@ export function TaskRowBody({
         </TaskPriorityPopover>
       )}
       {showTaskNumbers && (
-        <span className="w-13 shrink-0 truncate font-mono text-muted-foreground text-xs">
+        // Container queries (the list's scroll box is the @container): narrow lists keep room for the title
+        <span className="w-13 shrink-0 truncate font-mono text-muted-foreground text-xs @max-md:hidden">
           {projectSlug}-{task.number}
         </span>
       )}
@@ -98,7 +99,7 @@ export function TaskRowBody({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-end gap-1">
+      <div className="flex shrink-0 items-center justify-end gap-1 @max-xl:hidden">
         <CardFieldList fields={cardFields} max={3} />
         {showLabels && (
           <LabelChips task={task} workspaceId={workspaceId} max={2} />
@@ -106,7 +107,7 @@ export function TaskRowBody({
       </div>
 
       {showDueDates && (
-        <div className="flex w-24 shrink-0 justify-end">
+        <div className="flex w-auto shrink-0 justify-end @lg:w-24">
           <DueDateChip task={task} isCompleted={isCompleted} />
         </div>
       )}

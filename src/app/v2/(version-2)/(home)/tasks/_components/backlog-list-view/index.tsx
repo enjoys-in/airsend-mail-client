@@ -289,7 +289,9 @@ function BacklogListView({
       onDragEnd={handleDragEnd}
       modifiers={[snapCenterToCursor]}
     >
-      <div className="w-full h-full overflow-auto bg-muted/20">
+      {/* @container: rows adapt to the list's width; max-md:pb-24 lets the last row scroll clear of the floating
+          support chat and theme buttons */}
+      <div className="@container w-full h-full overflow-auto bg-muted/20 max-md:pb-24">
         <div className="divide-y divide-border/50">
           <BacklogSection
             sectionId="planned"

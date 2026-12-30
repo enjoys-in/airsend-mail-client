@@ -95,7 +95,7 @@ function Column({
       </div>
       <div
         ref={setScrollElement}
-        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pt-1.5 pb-1.5 [-webkit-overflow-scrolling:touch]"
+        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pt-1.5 pb-1.5 max-md:pb-24 [-webkit-overflow-scrolling:touch]"
       >
         <ColumnDropzone
           scrollElement={scrollElement}

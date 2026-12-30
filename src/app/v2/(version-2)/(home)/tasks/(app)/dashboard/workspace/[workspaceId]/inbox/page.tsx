@@ -39,13 +39,13 @@ export default function RouteComponent() {
       <PageTitle title={t("notifications:inbox.pageTitle")} />
       <WorkspaceLayout title={t("notifications:inbox.pageTitle")}>
         <div className="flex h-full min-h-0">
-          {/* One pane at a time below lg: the list, or the opened notification. */}
+          {/* One pane at a time below xl: the list, or the opened notification. */}
           <div
             className={cn(
-              "w-full shrink-0 border-border/60 lg:block lg:w-[26rem] lg:border-r",
+              "w-full shrink-0 border-border/60 xl:block xl:w-[26rem] xl:border-r",
               selected && "hidden",
               wentBack &&
-                "max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-out max-lg:starting:-translate-x-6 max-lg:starting:opacity-0 motion-reduce:max-lg:starting:translate-x-0",
+                "max-xl:transition-[translate,opacity] max-xl:duration-200 max-xl:ease-out max-xl:starting:-translate-x-6 max-xl:starting:opacity-0 motion-reduce:max-xl:starting:translate-x-0",
             )}
           >
             {isPending ? (
@@ -72,8 +72,8 @@ export default function RouteComponent() {
           </div>
           <div
             className={cn(
-              "min-w-0 flex-1 max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-out max-lg:starting:translate-x-6 max-lg:starting:opacity-0 motion-reduce:max-lg:starting:translate-x-0",
-              !selected && "hidden lg:block",
+              "min-w-0 flex-1 max-xl:transition-[translate,opacity] max-xl:duration-200 max-xl:ease-out max-xl:starting:translate-x-6 max-xl:starting:opacity-0 motion-reduce:max-xl:starting:translate-x-0",
+              !selected && "hidden xl:block",
             )}
           >
             {selected ? (

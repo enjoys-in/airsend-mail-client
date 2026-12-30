@@ -24,13 +24,14 @@ import { DisplaySection } from "../../../../../../../_components/project/display
 import { WeekStartControl } from "../../../../../../../_components/project/display/week-start-control";
 import { ActiveFiltersBar } from "../../../../../../../_components/project/task-filters/active-filters-bar";
 import { ProjectToolbar } from "../../../../../../../_components/project/toolbar/project-toolbar";
+import { NewTaskButton } from "../../../../../../../_components/project/toolbar/new-task-button";
 import { TaskCount } from "../../../../../../../_components/project/toolbar/task-count";
 import { useProjectTaskView } from "../../../../../../../_components/project/toolbar/use-project-task-view";
 import { LayoutSwitch } from "../../../../../../../_components/project/views/layout-switch";
 import TaskDetailsSheet from "../../../../../../../_components/task/task-details-sheet";
 import { Button } from "../../../../../../../_components/ui/button";
 import { useGetTasks } from "../../../../../../../_hooks/queries/task/use-get-tasks";
-import { useIsMobile } from "../../../../../../../_hooks/use-mobile";
+import { useIsMobile, useIsWide } from "../../../../../../../_hooks/use-mobile";
 import { cn } from "../../../../../../../_lib/cn";
 import { getStatusLabel } from "../../../../../../../_lib/i18n/domain";
 import { useUserPreferencesStore } from "../../../../../../../_store/user-preferences";
@@ -71,7 +72,10 @@ export default function RouteComponent() {
 
   // Wider day columns on small screens so dragging and reading dates is easier.
   const dayColumnWidthRem = isMobile ? 3.125 : 2.75;
+  const isWide = useIsWide();
   const taskColumnWidthRem = isMobile ? 12 : 14;
+  // The task rail: 20rem only from xl; next to the host sidebar a tablet's page is ~450px and 20rem left ~130px of timeline
+  const railWidthRem = isWide ? 20 : taskColumnWidthRem;
   const showTaskRail = !isMobile || isTaskRailOpen;
   const timelineTrackRef = useRef<HTMLDivElement>(null);
   const [pixelsPerDay, setPixelsPerDay] = useState(44);
@@ -175,11 +179,7 @@ export default function RouteComponent() {
   // browser's own scroll-alignment math to treat the rail's width as inset
   // from the viewport, so "center" (and any future "start"/"end" alignment)
   // resolves against the space actually visible next to it.
-  const scrollPaddingLeftRem = showTaskRail
-    ? isMobile
-      ? taskColumnWidthRem
-      : 20
-    : 0;
+  const scrollPaddingLeftRem = showTaskRail ? railWidthRem : 0;
 
   const scrollToToday = useCallback((behavior: ScrollBehavior = "smooth") => {
     const reduceMotion = window.matchMedia?.(
@@ -239,6 +239,7 @@ export default function RouteComponent() {
       toolbar={
         <ProjectToolbar
           view={view}
+          actions={<NewTaskButton projectId={projectId} />}
           display={
             <>
               <DisplaySection>
@@ -385,9 +386,9 @@ export default function RouteComponent() {
               <div className="sticky top-0 z-20 flex border-b border-border bg-background/95 backdrop-blur">
                 {showTaskRail ? (
                   <div
-                    className="sticky left-0 z-30 shrink-0 border-r border-border bg-background px-2 py-2.5 sm:w-80 sm:px-4 sm:py-3"
+                    className="sticky left-0 z-30 shrink-0 border-r border-border bg-background px-2 py-2.5 sm:px-4 sm:py-3"
                     style={{
-                      width: isMobile ? `${taskColumnWidthRem}rem` : undefined,
+                      width: `${railWidthRem}rem`,
                     }}
                   >
                     <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -441,11 +442,7 @@ export default function RouteComponent() {
                   ref={timelineTrackRef}
                   className="absolute inset-y-0 z-0 grid"
                   style={{
-                    left: showTaskRail
-                      ? isMobile
-                        ? `${taskColumnWidthRem}rem`
-                        : "20rem"
-                      : "0rem",
+                    left: showTaskRail ? `${railWidthRem}rem` : "0rem",
                     gridTemplateColumns: timeline.gridTemplateColumns,
                     width: `${timeline.timelineMinWidthRem}rem`,
                   }}
@@ -469,9 +466,7 @@ export default function RouteComponent() {
                         className="grid items-stretch border-b border-border/70"
                         style={{
                           gridTemplateColumns: showTaskRail
-                            ? isMobile
-                              ? `${taskColumnWidthRem}rem max-content`
-                              : "20rem max-content"
+                            ? `${railWidthRem}rem max-content`
                             : "max-content",
                         }}
                       >

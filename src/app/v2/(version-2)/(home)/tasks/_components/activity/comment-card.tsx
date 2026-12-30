@@ -249,7 +249,7 @@ export default function CommentCard({
         </div>
 
         {canEdit && !isEditing && (
-          <div className="absolute top-2 right-2 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="absolute top-2 right-2 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 pointer-coarse:opacity-100">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

@@ -39,7 +39,7 @@ export function ProjectSearch({ value, onChange }: ProjectSearchProps) {
         value={value}
         onChange={onChange}
         onBlur={() => setOpen(false)}
-        className="flex w-44 sm:w-56"
+        className="flex w-36 sm:w-56"
       />
     );
   }

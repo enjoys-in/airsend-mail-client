@@ -269,7 +269,7 @@ export function ExternalLinksAccordion({
                           onClick={() =>
                             deleteExternalLink.mutate({ taskId, id: link.id })
                           }
-                          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 outline-none transition-opacity hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 disabled:pointer-events-none"
+                          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 outline-none transition-opacity hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 disabled:pointer-events-none"
                         >
                           <X aria-hidden="true" className="size-3.5" />
                         </button>

@@ -99,7 +99,7 @@ export default function RouteComponent() {
               </p>
             )}
 
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
               <div className="flex min-w-0 flex-col gap-9">
                 <UpNext
                   tasks={assigned?.tasks}

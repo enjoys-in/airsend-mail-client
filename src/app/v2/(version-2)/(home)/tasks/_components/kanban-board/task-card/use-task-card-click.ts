@@ -37,6 +37,17 @@ export function useTaskCardClick(task: Task) {
       return;
     }
 
+    // Touch, while selecting (started from the long-press menu): a tap adds or removes the task, as Ctrl-click does
+    const pointerType = (e.nativeEvent as PointerEvent).pointerType;
+    if (
+      (pointerType === "touch" || pointerType === "pen") &&
+      useBulkSelectionStore.getState().selectedTaskIds.size > 0
+    ) {
+      e.preventDefault();
+      toggleSelection(task.id);
+      return;
+    }
+
     setSelectionAnchor(task.id);
     const currentParams = new URLSearchParams(window.location.search);
     const currentTaskId = currentParams.get("taskId");

@@ -165,7 +165,7 @@ export default function RouteComponent() {
               taskId={taskId}
               projectId={projectId}
               workspaceId={workspaceId}
-              className="pb-5 lg:hidden"
+              className="pb-5 xl:hidden"
             />
           }
         />

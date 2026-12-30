@@ -14,6 +14,7 @@ import { DisplaySection } from "../../../../../../../_components/project/display
 import { WeekStartControl } from "../../../../../../../_components/project/display/week-start-control";
 import { ActiveFiltersBar } from "../../../../../../../_components/project/task-filters/active-filters-bar";
 import { ProjectToolbar } from "../../../../../../../_components/project/toolbar/project-toolbar";
+import { NewTaskButton } from "../../../../../../../_components/project/toolbar/new-task-button";
 import { TaskCount } from "../../../../../../../_components/project/toolbar/task-count";
 import { useProjectTaskView } from "../../../../../../../_components/project/toolbar/use-project-task-view";
 import { LayoutSwitch } from "../../../../../../../_components/project/views/layout-switch";
@@ -109,6 +110,7 @@ export default function RouteComponent() {
       toolbar={
         <ProjectToolbar
           view={view}
+          actions={<NewTaskButton projectId={projectId} />}
           display={
             <>
               <DisplaySection>

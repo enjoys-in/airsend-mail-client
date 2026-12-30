@@ -1,10 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
+  Check,
   CircleDot,
   Clock,
   Copy,
   LinkIcon,
+  SquareCheck,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -39,6 +41,7 @@ import { getPriorityIcon } from "../../../_lib/priority";
 import { getTaskPath } from "../../../_lib/task-link";
 import { toast } from "../../../_lib/toast";
 import useProjectStore from "../../../_store/project";
+import useBulkSelectionStore from "../../../_store/bulk-selection";
 import type Task from "../../../_types/task";
 import { PriorityGlyph } from "../../task-chips/priority-glyph";
 import { DueDateSubmenu } from "./due-date-submenu";
@@ -61,6 +64,7 @@ export default function TaskCardContextMenuContent({
   onDeleteClick,
 }: TaskCardContextMenuContentProps) {
   const { t } = useTranslation();
+  const isSelected = useBulkSelectionStore((state) => state.selectedTaskIds.has(task.id));
   const { project } = useProjectStore();
   const queryClient = useQueryClient();
   const { data: columnsData = [] } = useGetColumns(taskCardContext.projectId);
@@ -172,6 +176,16 @@ export default function TaskCardContextMenuContent({
       <ContextMenuItem className="[&>svg]:mx-0" onClick={handleCopyTaskLink}>
         <LinkIcon className="size-3.5 text-muted-foreground" />
         <span>{t("tasks:contextMenu.copyLink")}</span>
+      </ContextMenuItem>
+
+      {/* Starts (or extends) a bulk selection: on touch screens there is no Shift/Ctrl-click */}
+      <ContextMenuItem
+        className="[&>svg]:mx-0"
+        onClick={() => useBulkSelectionStore.getState().toggleSelection(task.id)}
+      >
+        <SquareCheck className="size-3.5 text-muted-foreground" />
+        <span>{t("tasks:common.selectTask")}</span>
+        {isSelected && <Check className="ml-auto" />}
       </ContextMenuItem>
 
       {(canEdit || canAssign) && <ContextMenuSeparator />}

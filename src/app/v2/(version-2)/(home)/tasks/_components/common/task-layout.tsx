@@ -58,7 +58,7 @@ export default function TaskLayout({
   };
 
   return (
-    <div data-task-view className="flex min-h-0 flex-1 flex-col lg:flex-row">
+    <div data-task-view className="flex min-h-0 flex-1 flex-col xl:flex-row">
       <div className="flex min-h-0 flex-1 flex-col">
         <Layout.Header className="h-11 border-border/80 px-2">
           <div className="flex w-full items-center justify-between gap-2">
@@ -122,7 +122,7 @@ export default function TaskLayout({
         </Layout.Content>
       </div>
       {unavailableReason ? null : (
-        <div className="hidden border-border/80 border-l lg:flex lg:h-full lg:overflow-y-auto">
+        <div className="hidden border-border/80 border-l xl:flex xl:h-full xl:overflow-y-auto">
           {rail}
         </div>
       )}

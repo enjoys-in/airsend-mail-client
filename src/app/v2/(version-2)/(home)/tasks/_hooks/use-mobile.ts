@@ -19,3 +19,18 @@ export function useIsMobile() {
 
   return !!isMobile;
 }
+
+/** At least 1280px wide (xl): wide enough for the page next to the host sidebar to hold side columns. */
+export function useIsWide() {
+  const [isWide, setIsWide] = React.useState(false);
+
+  React.useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1280px)");
+    const onChange = () => setIsWide(mql.matches);
+    mql.addEventListener("change", onChange);
+    setIsWide(mql.matches);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  return isWide;
+}

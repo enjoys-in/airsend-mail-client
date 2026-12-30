@@ -147,7 +147,8 @@ export default function ProjectLayout({
         <TooltipProvider>
           <div
             className={cn(
-              "flex h-11 shrink-0 items-center gap-2.5 border-border/80 border-b px-2 sm:px-3",
+              // Scrolls sideways rather than pushing the page wider when the search opens on a phone
+              "flex h-11 shrink-0 items-center gap-2.5 overflow-x-auto border-border/80 border-b px-2 [scrollbar-width:none] sm:px-3",
               { "bg-card/80 backdrop-blur": !!background },
             )}
           >
