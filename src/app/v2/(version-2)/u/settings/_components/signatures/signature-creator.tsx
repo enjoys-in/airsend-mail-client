@@ -417,6 +417,9 @@ function SignatureCreator({ email }: { email: string }) {
               {type === "editor" && (
                 <div className="space-y-2">
                   <Label className="text-xs sm:text-sm font-medium">Formatted Text Editor</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Type it, or paste a signature or its HTML code. HTML shows and edits the code.
+                  </p>
                   <div className="rounded-xl border border-border/70 overflow-hidden bg-background">
                     <SignatureEditor
                       value={isImageSignature(selected.line) ? "" : selected.line || ""}

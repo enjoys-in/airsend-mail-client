@@ -3,13 +3,41 @@
 import React, { useEffect, useRef, useState } from "react"
 import {
   Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight,
-  List, ListOrdered, Link2, ImageIcon, Superscript, Subscript, Unlink
+  List, ListOrdered, Link2, ImageIcon, Superscript, Subscript, Unlink, Code2
 } from "lucide-react"
+import DOMPurify from "dompurify"
+import { cn } from "@/lib/utils"
 import { normalizeHref } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/link-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+
+/**
+ * Signature HTML safe to keep: tables, inline styles, links and images stay (what signature generators make);
+ * scripts, styles, forms and frames go. A whole page pasted keeps only its body.
+ */
+export function cleanSignatureHtml(html: string): string {
+  return DOMPurify.sanitize(html, {
+    FORBID_TAGS: ["style", "script", "form", "input", "button", "textarea", "select", "iframe", "object", "embed", "meta", "link", "base"],
+    ADD_ATTR: ["target"],
+  }).trim()
+}
+
+/** Plain text pasted that is HTML code (e.g. a signature copied from a generator's "copy HTML"). */
+function looksLikeHtml(text: string): boolean {
+  const t = text.trim()
+  if (!/^<[a-z!][\s\S]*>$/i.test(t)) return false
+  const doc = new DOMParser().parseFromString(t, "text/html")
+  return doc.body.querySelector("*") !== null
+}
+
+/** Plain text as HTML: escaped, line breaks kept. */
+function textAsHtml(text: string): string {
+  const div = document.createElement("div")
+  div.textContent = text
+  return div.innerHTML.replace(/\r?\n/g, "<br>")
+}
 
 interface SignatureEditorProps {
   value: string
@@ -86,6 +114,8 @@ export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
   // The last value we emitted, so our own changes don't reset innerHTML; null until the stored signature is shown
   const lastEmittedRef = useRef<string | null>(null)
   const [target, setTarget] = useState<Target | null>(null)
+  // HTML code view: the signature's source in a text box, null in the formatted view
+  const [source, setSource] = useState<string | null>(null)
 
   // Clear contentEditable DOM on unmount to prevent React "removeChild" errors
   useEffect(() => {
@@ -132,6 +162,66 @@ export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
       lastEmittedRef.current = html
       onChange(html)
     }
+  }
+
+  /**
+   * Paste: formatted content (a web page, Word, Gmail) and HTML code alike come in as the signature they make,
+   * cleaned (cleanSignatureHtml); any other text as text.
+   */
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const editor = editorRef.current
+    if (!editor) return
+    const html = e.clipboardData.getData("text/html")
+    const text = e.clipboardData.getData("text/plain")
+    if (!html && !text) return // e.g. an image file: the browser's own paste
+    e.preventDefault()
+    // HTML code copied from a code editor or GitHub also carries a highlighted copy of that code: the code wins
+    const isCode = looksLikeHtml(text) && (!html || (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").includes("<"))
+    const markup = isCode ? cleanSignatureHtml(text) : html ? cleanSignatureHtml(html) : textAsHtml(text)
+    if (!markup) return
+
+    const selection = document.getSelection()
+    let range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null
+    if (!range || !editor.contains(range.commonAncestorContainer)) {
+      range = document.createRange()
+      range.selectNodeContents(editor)
+      range.collapse(false)
+    }
+    range.deleteContents()
+    const fragment = range.createContextualFragment(markup)
+    const last = fragment.lastChild
+    range.insertNode(fragment)
+    if (last) {
+      const caret = document.createRange()
+      caret.setStartAfter(last)
+      caret.collapse(true)
+      selection?.removeAllRanges()
+      selection?.addRange(caret)
+    }
+    updateContent()
+  }
+
+  /** Into the HTML code view, or back to the formatted one with the code as written (cleaned). */
+  const toggleSource = () => {
+    const editor = editorRef.current
+    if (!editor) return
+    if (source === null) {
+      setTarget(null)
+      setSource(editor.innerHTML)
+      return
+    }
+    const clean = cleanSignatureHtml(source)
+    editor.innerHTML = clean
+    lastEmittedRef.current = clean
+    onChange(clean)
+    setSource(null)
+  }
+
+  const handleSourceChange = (code: string) => {
+    setSource(code)
+    const clean = cleanSignatureHtml(code)
+    lastEmittedRef.current = clean
+    onChange(clean)
   }
 
   /** Remembers the selection (the end of the signature when there is none in it): the box takes the focus. */
@@ -240,15 +330,34 @@ export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
   return (
     <div className="space-y-2">
       <div className="border border-gray-700 rounded-md overflow-hidden">
+        {/* Stays mounted in the code view (hidden) so the formatted view comes back as it was */}
         <div
           ref={editorRef}
           contentEditable
           dir="ltr"
           onInput={updateContent}
-          className="min-h-[100px] text-left p-2 font-mono text-sm bg-white text-black [&_a]:text-blue-600 [&_a]:underline"
+          onPaste={handlePaste}
+          aria-label="Signature"
+          className={cn(
+            "min-h-[100px] text-left p-2 font-mono text-sm bg-white text-black [&_a]:text-blue-600 [&_a]:underline",
+            source !== null && "hidden"
+          )}
         />
+        {source !== null && (
+          <textarea
+            value={source}
+            onChange={(e) => handleSourceChange(e.target.value)}
+            spellCheck={false}
+            dir="ltr"
+            aria-label="Signature HTML"
+            placeholder="<table>…</table>"
+            className="block w-full min-h-[160px] resize-y p-2 font-mono text-xs bg-white text-black outline-none"
+          />
+        )}
 
         <div className="bg-black border-t border-gray-700 p-1 flex items-center gap-1 overflow-x-auto">
+          {/* Formatting acts on the formatted view only */}
+          <fieldset disabled={source !== null} className="contents [&_button:disabled]:opacity-40">
           <button onClick={wrapWith("strong")} className="p-1 hover:bg-gray-800 rounded"  type="button" ><Bold className="h-4 w-4" /></button>
           <button onClick={wrapWith("em")} className="p-1 hover:bg-gray-800 rounded" type="button" ><Italic className="h-4 w-4" /></button>
           <button onClick={wrapWith("u")} className="p-1 hover:bg-gray-800 rounded" type="button" ><Underline className="h-4 w-4" /></button>
@@ -271,6 +380,18 @@ export function SignatureEditor({ value, onChange }: SignatureEditorProps) {
 
           {urlButton("link", "Link", <Link2 className="h-4 w-4" />)}
           {urlButton("image", "Image", <ImageIcon className="h-4 w-4" />)}
+          </fieldset>
+
+          <button
+            type="button"
+            onClick={toggleSource}
+            title={source === null ? "Edit HTML" : "Back to formatted text"}
+            aria-label={source === null ? "Edit HTML" : "Back to formatted text"}
+            aria-pressed={source !== null}
+            className={cn("ml-auto p-1 hover:bg-gray-800 rounded flex items-center gap-1 text-xs", source !== null && "bg-gray-800")}
+          >
+            <Code2 className="h-4 w-4" /> HTML
+          </button>
         </div>
       </div>
     </div>
