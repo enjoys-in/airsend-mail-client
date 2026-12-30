@@ -13,6 +13,7 @@ import { adjustFolderUnreadCount, applyMailActionResult } from "@/db/mailbox-syn
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { replyFromCandidates } from "@/lib/mail/from-options";
+import { isThreadUnread } from "@/lib/mail/thread-row";
 
 
 /**
@@ -191,23 +192,33 @@ export function useMailActions() {
 
     // ── Mark as read ─────────────────────────────────────────────────────
 
+    /**
+     * Opening a conversation reads all of it (the server marks every mail of the conversation in this folder read):
+     * also when its newest mail was already read but an older one wasn't.
+     */
     const handleMarkRead = useCallback(async () => {
-        if (!selectedMail || selectedMail.is_read) return;
+        if (!selectedMail || !isThreadUnread(selectedMail)) return;
         const currentFolder = folder || (params?.folder as string);
         const msgId = selectedMail.message_id;
+        const unreadBefore = Math.max(1, Number(selectedMail.unread_count) || 0);
 
         // Optimistically mark read in list + detail + sidebar unread badge
+        const read = { is_read: true, unread_count: 0 };
         const latestEmails = useMailStore.getState().all_emails || [];
-        setAllEmails(latestEmails.map((m) => (m.message_id === msgId ? { ...m, is_read: true } : m)));
-        setSelectedMail({ ...selectedMail, is_read: true } as any);
-        void airsendDB.updateItem("mails", msgId, { is_read: true });
-        void adjustFolderUnreadCount(currentFolder, -1);
+        setAllEmails(latestEmails.map((m) => (m.message_id === msgId ? { ...m, ...read } : m)));
+        setSelectedMail({ ...selectedMail, ...read } as any);
+        void airsendDB.updateItem("mails", msgId, read);
+        void adjustFolderUnreadCount(currentFolder, -unreadBefore);
 
         try {
             const { data } = await API.handleMailEvents(
                 { action: "mark_as_read", message_id: [msgId] },
                 currentFolder
             );
+            // The other mails of the conversation the server marked read, in this browser's copy too
+            for (const id of (data?.result?.message_ids ?? []) as string[]) {
+                if (id !== msgId) void airsendDB.updateItem("mails", id, { is_read: true });
+            }
             await applyActionResult(data, msgId, currentFolder, false);
             if (!data?.result?.counts && currentFolder) {
                 emitSyncMailCounts(currentFolder);

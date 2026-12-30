@@ -5,7 +5,8 @@ import { useSockets } from "@/hooks/useSockets";
 import { SocketEventConstants } from "@/lib/sockets/socket-constants";
 import { Loader2 } from "lucide-react";
 import useAudio from "@/hooks/useAudio";
-import { airsendDB } from "@/db";
+import { airsendDB, db } from "@/db";
+import { countsAfterArrival } from "@/lib/mail/thread-row";
 import { collectFromMails } from "@/db/contacts";
 import { contactsConfig } from "@/lib/contacts/cards";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
@@ -40,13 +41,27 @@ const NewMailRecived = () => {
             // The new-mail sound follows the "New email arrival" notification setting
             if (useSettingsStore.getState().settings?.notifications?.new_email !== false) audio.play()
 
+            const account = airsendDB.getMailAccount()
+            const mailAccount = obj.receipient || account
+
+            // The new mail becomes its conversation's row: one more mail, one more unread (the counts the list shows)
+            const threadKey = obj.thread_id || obj.message_id
+            const folderKey = (obj.folder || "inbox").toLowerCase()
+            if (threadKey && mailAccount) {
+                const previous = await db.mails
+                    .where("receipient").equalsIgnoreCase(mailAccount)
+                    .filter((m) => (m.thread_id || m.message_id) === threadKey && (m.folder ?? "").toLowerCase() === folderKey && m.message_id !== obj.message_id)
+                    .toArray()
+                    .catch(() => [])
+                const newest = previous.sort((a, b) => new Date(b.timestamp || b.created_at || 0).getTime() - new Date(a.timestamp || a.created_at || 0).getTime())[0]
+                Object.assign(obj, countsAfterArrival(newest, obj))
+            }
+
             // Store in IDB (use putItem to upsert — avoids ConstraintError
             // when EventBridge's message.received handler already inserted it)
             await airsendDB.putItem("mails", obj)
             // Whoever wrote it is offered in To, Cc and Bcc from now on
             // (not from a mailbox shared with them: its correspondents aren't theirs)
-            const account = airsendDB.getMailAccount()
-            const mailAccount = obj.receipient || account
             if (mailAccount && mailAccount.toLowerCase() === account?.toLowerCase() && contactsConfig(useSettingsStore.getState().settings?.calender_config?.contacts).collect) {
                 void collectFromMails(mailAccount, [obj])
             }

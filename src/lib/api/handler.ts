@@ -51,6 +51,13 @@ export class API {
     static checkUserName(username: string) {
         return instance.get('/api/v1/check-username?username=' + username)
     }
+    /**
+     * The conversation of a mail: { thread_id, thread_count, unread_count, messages } (oldest first, no content).
+     * `mailbox`: the mailbox the mail is in (own address or a shared one).
+     */
+    static getMailThread(id: string, mailbox?: string | null) {
+        return instance.get(`/api/v1/mail-thread/${encodeURIComponent(id)}`, mailbox ? { headers: { "X-Mailbox-Email": mailbox } } : undefined)
+    }
     static getSingleMailData(id: string) {
         return instance.get(`/api/v1/get-mail/${id}`)
     }

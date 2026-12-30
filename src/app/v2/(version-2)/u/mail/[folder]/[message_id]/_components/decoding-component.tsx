@@ -47,7 +47,8 @@ function reportMailError(message_id: string, folder: string, error: unknown) {
  * The mail body, loaded on the client so the local cache (memory, then IndexedDB) is checked before
  * the network (see lib/mail/load-raw-mail.ts).
  */
-const DecodingComponent = ({ folder, message_id }: { folder: string, message_id: string }) => {
+/** `redirectOnMissing`: a mail that no longer exists leaves the page (the opened mail); false inside a conversation. */
+const DecodingComponent = ({ folder, message_id, redirectOnMissing = true }: { folder: string, message_id: string, redirectOnMissing?: boolean }) => {
     const router = useRouter()
     const [html, setHtml] = React.useState<string | null>(null);
     const [attachments, setAttachments] = React.useState<any[]>([]);
@@ -64,7 +65,8 @@ const DecodingComponent = ({ folder, message_id }: { folder: string, message_id:
             } catch (error) {
                 if (cancelled) return
                 if (error instanceof MailNotFoundError) {
-                    router.replace(`/v2/u/mail/${folder}?message_id=${message_id}&no_data=true`)
+                    if (redirectOnMissing) router.replace(`/v2/u/mail/${folder}?message_id=${message_id}&no_data=true`)
+                    else setHtml("This message is no longer available.")
                     return
                 }
                 reportMailError(message_id, folder, error)
@@ -83,7 +85,7 @@ const DecodingComponent = ({ folder, message_id }: { folder: string, message_id:
             }
         })()
         return () => { cancelled = true }
-    }, [folder, message_id, router]);
+    }, [folder, message_id, router, redirectOnMissing]);
 
     // Also stays up when the body could not be fetched (logged above)
     if (html === null) return <MailBodyFallback />

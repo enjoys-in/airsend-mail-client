@@ -14,12 +14,8 @@ import { airsendDB } from "@/db";
 import { useAppSelector } from "@/store/hooks";
 import InlineReplyBox from "./inline-reply-box";
 import { type ReplyMode } from "./use-mail-actions";
-import { useMultiTabStore } from "@/store/settings/multiTabSystem";
-import {
-    getDecryptedFields,
-    buildReplyBody,
-    buildForwardBody,
-} from "./use-mail-actions";
+import { openComposeFor } from "./use-mail-actions";
+import Conversation from "./conversation";
 
 export const MailDisplay = ({
   folder,
@@ -39,7 +35,6 @@ export const MailDisplay = ({
   // Ignore a selectedMail that belongs to a different message
   const selectedMail =
     storedMail && storedMail.message_id === message_id ? storedMail : null;
-  const createTabWithData = useMultiTabStore((s) => s.createTabWithData);
 
   const fetchMailBodyFromCache = async () => {
     await airsendDB.getItemByKey("mails", message_id as string).then((item) => {
@@ -71,32 +66,9 @@ export const MailDisplay = ({
     }
   };
 
-  /** Pop-out handler: opens the inline reply as a compose popup tab */
+  /** Pop-out: the inline reply as a compose tab, with the reply's threading (In-Reply-To, References, thread). */
   const handlePopOut = (mode: ReplyMode) => {
-    if (!selectedMail) return;
-    const f = getDecryptedFields(selectedMail);
-
-    if (mode === "forward") {
-      const body = buildForwardBody(selectedMail, f);
-      createTabWithData(`Fwd: ${f.subject || "(no subject)"}`, {
-        to: [],
-        subject: f.subject?.startsWith("Fwd:") ? f.subject : `Fwd: ${f.subject || ""}`,
-        body,
-      });
-    } else {
-      const body = buildReplyBody(selectedMail, f);
-      // Use reply_to if available, otherwise from_email
-      const replyAddress = f.replyTo || f.fromEmail;
-      const to =
-        selectedMail.folder === "sent"
-          ? (f.recipients.length > 0 ? f.recipients : [f.recipient])
-          : [replyAddress];
-      createTabWithData(`Re: ${f.subject || "(no subject)"}`, {
-        to: to.filter(Boolean),
-        subject: f.subject?.startsWith("Re:") ? f.subject : `Re: ${f.subject || ""}`,
-        body,
-      });
-    }
+    if (selectedMail) openComposeFor(selectedMail, mode);
   };
 
   useEffect(() => {
@@ -111,7 +83,8 @@ export const MailDisplay = ({
     <Fragment>
       <Separator />
       <ScrollArea className="flex-1 flex flex-col overflow-auto border-t border-gray-300 dark:border-gray-800">
-        {storedMail && children}
+        {/* The opened mail with the rest of its conversation */}
+        {storedMail && <Conversation message_id={message_id}>{children}</Conversation>}
       </ScrollArea>
 
       {/* Gmail-style inline reply / forward box — fixed at bottom, outside scroll */}

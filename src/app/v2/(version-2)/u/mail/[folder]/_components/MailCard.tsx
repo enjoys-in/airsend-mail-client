@@ -20,6 +20,7 @@ import { OtpChip } from '@/components/common/otp-card';
 import { detectOtp } from '@/lib/mail/otp-detector';
 
 import { GetAllMailsPayload } from '@/lib/types/mail.interface';
+import { isThreadUnread, threadCountLabel } from '@/lib/mail/thread-row';
 import type { MailActionRequest } from '@/lib/mail/mail-actions';
 import { CustomEventKey, useCustomEvent } from '@/hooks/use-custom-event';
 import { useSettingsStore } from '@/store/settings';
@@ -75,6 +76,9 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     const decryptedSubject = item?.subject ?? ""
     const decryptedPlainText = item?.plain_text ?? ""
     const previewText = React.useMemo(() => stripHtml(decryptedPlainText), [decryptedPlainText])
+    // The row is the conversation: unread while any of its mails is, with how many mails it has
+    const unread = isThreadUnread(item)
+    const threadCount = threadCountLabel(item)
     const otp = React.useMemo(() => {
         return detectOtp(decryptedSubject, decryptedPlainText, null, decryptedFromEmail);
     }, [decryptedSubject, decryptedPlainText, decryptedFromEmail])
@@ -152,8 +156,8 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                     "hover:bg-accent/50 dark:hover:bg-accent/30",
                     isChecked && "bg-blue-500/5 dark:bg-blue-500/10",
                     isCurrentMessage && "bg-primary/10 dark:bg-primary/15 border-l-2 border-l-primary",
-                    !item.is_read && "bg-background dark:bg-neutral-900/80",
-                    item.is_read && "bg-transparent"
+                    unread && "bg-background dark:bg-neutral-900/80",
+                    !unread && "bg-transparent"
                 )}
             >
                 <div className={cn("flex items-center px-4 transition-all duration-150", isCompact ? "gap-2.5 py-1.5" : "gap-3 py-3")}>
@@ -197,12 +201,12 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             {/* Row 1: sender + timestamp */}
                             <div className="flex items-center justify-between gap-2">
                                 <div className="relative flex items-center min-w-0">
-                                    {!item.is_read && (
+                                    {unread && (
                                         <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-500" />
                                     )}
                                     <span className={cn(
                                         "text-sm truncate",
-                                        !item.is_read ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
+                                        unread ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
                                     )}>
                                         {isSentByMe ? (
                                             <>
@@ -213,6 +217,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                                 )}
                                             </>
                                         ) : displayName}
+                                        {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground/70" aria-label={`${threadCount} messages`}>{threadCount}</span>}
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -220,7 +225,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     <span className={cn(
                                         "text-xs whitespace-nowrap",
                                         hovered ? "opacity-0" : "opacity-100",
-                                        !item.is_read ? "text-blue-500 font-medium" : "text-muted-foreground/60"
+                                        unread ? "text-blue-500 font-medium" : "text-muted-foreground/60"
                                     )}>
                                         {dateToFromNowDaily(new Date((item?.timestamp || item?.created_at) as string))}
                                     </span>
@@ -229,7 +234,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             {/* Row 2: subject */}
                             <p className={cn(
                                 "text-sm truncate",
-                                !item.is_read ? "text-foreground font-medium" : "text-muted-foreground"
+                                unread ? "text-foreground font-medium" : "text-muted-foreground"
                             )}>
                                 {decryptedSubject}
                             </p>
@@ -253,13 +258,13 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                         <div className="hidden sm:flex items-center min-w-0">
                             {/* Sender — fixed width, always visible */}
                             <div className={cn("flex-shrink-0 relative flex items-center pr-3", isCompact ? "w-[160px] lg:w-[190px]" : "w-[180px] lg:w-[220px]")}>
-                                {!item.is_read && (
+                                {unread && (
                                     <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-500" />
                                 )}
                                 <span className={cn(
                                     isCompact ? "text-xs" : "text-sm",
                                     "truncate",
-                                    !item.is_read ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
+                                    unread ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
                                 )}>
                                     {isSentByMe ? (
                                         <>
@@ -270,6 +275,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                             )}
                                         </>
                                     ) : displayName}
+                                    {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground/70" aria-label={`${threadCount} messages`}>{threadCount}</span>}
                                 </span>
                             </div>
 
@@ -278,7 +284,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 <span className={cn(
                                     isCompact ? "text-xs" : "text-sm",
                                     "truncate flex-shrink min-w-0",
-                                    !item.is_read ? "text-foreground font-medium" : "text-muted-foreground"
+                                    unread ? "text-foreground font-medium" : "text-muted-foreground"
                                 )}>
                                     {decryptedSubject}
                                 </span>
@@ -304,7 +310,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 <span className={cn(
                                     "text-xs whitespace-nowrap transition-opacity duration-150",
                                     hovered ? "opacity-0" : "opacity-100",
-                                    !item.is_read ? "text-blue-500 font-medium" : "text-muted-foreground/60"
+                                    unread ? "text-blue-500 font-medium" : "text-muted-foreground/60"
                                 )}>
                                     {dateToFromNowDaily(new Date((item?.timestamp || item?.created_at) as string))}
                                 </span>

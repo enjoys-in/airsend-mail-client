@@ -27,6 +27,7 @@ import { PhoneProvider } from "./(home)/workspace/phone/_lib/phone-context";
 import MeetingWaitingRoom from "./(home)/workspace/_components/MeetingWaitingRoom";
 import PresenceSync from "./(home)/workspace/_components/PresenceSync";
 import UploadCenter from "@/components/uploads/UploadCenter";
+import LinkConfirmDialog from "@/components/mail/LinkConfirmDialog";
 
 // NOTE: this must be a layout (not a template). A template remounts on every
 // navigation, which disconnected the socket, re-fetched the user/settings and
@@ -113,6 +114,8 @@ function MainLayout({ children }: { children: ReactNode }) {
           <MeetingWaitingRoom enabled={canAccessWorkspace} />
           <PresenceSync enabled={canAccessWorkspace} />
           <SentMailToast />
+          {/* "Confirm external link URLs": asks before a link in a mail opens in a new tab */}
+          <LinkConfirmDialog />
           <V2PageTitle denied={Boolean(gatedFeature && profileReady && !allowedByFeature[gatedFeature])} />
           {/* Every upload of the app (Files, workspace): here, outside the pages, so navigating never stops one. */}
           <UploadCenter email={email} />

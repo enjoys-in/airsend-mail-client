@@ -163,6 +163,9 @@ export interface GetAllMailsPayload {
     is_partial?: boolean;
     /** The thread is muted (mute / unmute). */
     is_muted?: boolean;
+    /** List rows (one per conversation): how many mails the conversation has in the folder, and how many are unread. */
+    thread_count?: number;
+    unread_count?: number;
     /** When a snoozed mail comes back to the inbox (RFC3339), null when not snoozed. */
     snoozed_until?: string | null;
 }

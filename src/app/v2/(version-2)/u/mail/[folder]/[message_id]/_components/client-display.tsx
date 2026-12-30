@@ -55,6 +55,7 @@ import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
 import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
 import { useMailActions, mailText } from "./use-mail-actions";
+import { isThreadUnread } from "@/lib/mail/thread-row";
 import { useInboxLayout } from "@/hooks/use-inbox-layout";
 import { OtpCard } from "@/components/common/otp-card";
 import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/mail/otp-detector";
@@ -168,10 +169,10 @@ const ClientDisplay = ({
 
     // Mark as read when user views the mail
     useEffect(() => {
-        if (selectedMail && !selectedMail.is_read) {
+        if (selectedMail && isThreadUnread(selectedMail)) {
             handleMarkRead();
         }
-    }, [selectedMail?.message_id, selectedMail?.is_read]);
+    }, [selectedMail?.message_id, selectedMail?.is_read, selectedMail?.unread_count]);
 
     // The "more" menu runs through the same dispatcher as the list's right-click menu
     const handleMenuAction = async (request: MailMenuRequest) => {
