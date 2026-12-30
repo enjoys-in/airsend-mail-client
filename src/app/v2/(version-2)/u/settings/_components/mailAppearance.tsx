@@ -6,12 +6,11 @@ import type { IComposingSettings, IDisplay, IPersonalization } from "@/lib/types
 import {
   SettingsPageHeader,
   SettingsSection,
-  SettingToggleRow,
   SettingSelectRow,
   VisualLayoutCard,
   SaveSettingsBar,
 } from "./shared";
-import { Paintbrush, Layout, Type, Columns, Rows, Maximize2, Minimize2, Check, Sparkles, Hand } from "lucide-react";
+import { Paintbrush, Layout, Type, Columns, Rows, Maximize2, Minimize2, Check, Hand, Palette } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
@@ -24,6 +23,10 @@ import {
   presetOf,
 } from "@/lib/mail/compose-fonts";
 import { readSwipeSettings, SWIPE_ACTIONS, SWIPE_ACTION_LABELS, type SwipeAction, type SwipeSettings } from "@/lib/mail/swipe-actions";
+import { DEFAULT_APPEARANCE, readAppearance, type Appearance } from "@/lib/themes/appearance";
+import { previewAppearance } from "@/components/themes/appearance-bridge";
+import { useTheme } from "next-themes";
+import { ThemeSection } from "./theme-section";
 
 /* ---- defaults ---- */
 const DEFAULT_COMPOSING: IComposingSettings = {
@@ -51,18 +54,18 @@ const DIRECTION_OPTIONS = [
 
 const SWIPE_OPTIONS = SWIPE_ACTIONS.map((a) => ({ value: a, label: SWIPE_ACTION_LABELS[a] }));
 
-const COMPOSER_MODE_OPTIONS = [
-  { value: "normal", label: "Normal (Standard)" },
-  { value: "rich", label: "Rich Text (Full formatting)" },
-  { value: "plain", label: "Plain Text (Markdown friendly)" },
-];
 
 export default function MailAppearance({ email }: { email: string }) {
   const { settings, saveMultiple, isSaving } = useSettingsPersist(email);
 
   /* local copies for dirty-tracking */
   const [composing, setComposing] = useState<IComposingSettings>(DEFAULT_COMPOSING);
-  const [dailyEmails, setDailyEmails] = useState(true);
+  // The look (personalization.appearance): previewed at once, saved with the bar
+  const { resolvedTheme } = useTheme();
+  const [look, setLook] = useState<Appearance>(DEFAULT_APPEARANCE);
+  // Never chosen: what the screen shows now (the device's light/dark), on AirSend Classic
+  const savedLook = (stored: unknown): Appearance =>
+    readAppearance(stored) ?? { ...DEFAULT_APPEARANCE, mode: resolvedTheme === "light" ? "light" : "dark" };
   const [inboxLayout, setInboxLayout] = useState<"column" | "row">("column");
   const [composerLayout, setComposerLayout] = useState<"normal" | "maximized">("normal");
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
@@ -95,9 +98,18 @@ export default function MailAppearance({ email }: { email: string }) {
       "normal") as "normal" | "maximized";
     setComposerLayout(savedComposer);
     setSwipe(readSwipeSettings(settings.personalization?.swipe_actions));
-
-    setDailyEmails(settings.personalization?.theme === "dark");
+    setLook(savedLook(settings.personalization?.appearance));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings]);
+
+  const changeLook = (next: Appearance) => {
+    setLook(next);
+    previewAppearance(next);
+    markDirty();
+  };
+
+  // Leaving the page drops an unsaved preview
+  useEffect(() => () => previewAppearance(null), []);
 
   const markDirty = useCallback(() => setDirty(true), []);
 
@@ -122,6 +134,9 @@ export default function MailAppearance({ email }: { email: string }) {
       density,
       composer_layout: composerLayout,
       swipe_actions: swipe,
+      appearance: look,
+      // The old field, kept in step for readers of it (org defaults)
+      theme: look.mode === "light" ? "light" : "dark",
     } as IPersonalization;
 
     // Persist immediately to localStorage and notify all live components
@@ -144,6 +159,8 @@ export default function MailAppearance({ email }: { email: string }) {
         personalization: personUpdate,
       },
     );
+    // The saved look now shows by itself
+    previewAppearance(null);
     setDirty(false);
   };
 
@@ -172,8 +189,8 @@ export default function MailAppearance({ email }: { email: string }) {
       "normal") as "normal" | "maximized";
     setComposerLayout(savedComposer);
     setSwipe(readSwipeSettings(settings?.personalization?.swipe_actions));
-
-    setDailyEmails(settings?.personalization?.theme === "dark");
+    setLook(savedLook(settings?.personalization?.appearance));
+    previewAppearance(null);
     setDirty(false);
   };
 
@@ -181,40 +198,26 @@ export default function MailAppearance({ email }: { email: string }) {
     <div className="w-full space-y-8 animate-in fade-in duration-150">
       <SettingsPageHeader
         title="Appearance"
-        description="Customize the layout, message density, typography, and composing environment."
+        description="Customize the theme, layout, message density, typography, and composing environment."
         icon={<Paintbrush className="size-5" />}
         badge={<Badge variant="outline" className="text-xs font-normal">Interface</Badge>}
       />
 
-      {/* ---- General Section ---- */}
+      {/* ---- Theme Section ---- */}
       <SettingsSection
-        title="General Preferences"
-        description="Daily summaries and appearance preferences"
-        icon={<Sparkles className="size-4" />}
+        title="Theme"
+        description="Light or dark, a color theme and an accent color. Saved with your account, so every browser and the desktop app follow."
+        icon={<Palette className="size-4" />}
       >
-        <SettingToggleRow
-          label="Daily email digest & highlights"
-          description="Receive a consolidated daily summary of notable emails"
-          tooltip="Receive a daily summary of your messages"
-          checked={dailyEmails}
-          onCheckedChange={(v) => { setDailyEmails(v); markDirty(); }}
-        />
+        <ThemeSection value={look} onChange={changeLook} />
       </SettingsSection>
 
       {/* ---- Composing Section ---- */}
       <SettingsSection
         title="Typography & Composing"
-        description="Default text editor mode, fonts, and pagination"
+        description="Fonts, writing direction and pagination"
         icon={<Type className="size-4" />}
       >
-        <SettingSelectRow
-          label="Composer editor mode"
-          description="Standard rich text or lightweight markdown-style editor"
-          value={composing.composer_mode || DEFAULT_COMPOSING.composer_mode}
-          onValueChange={(v) => updateComposing("composer_mode", v as IComposingSettings["composer_mode"])}
-          placeholder="Normal (Standard)"
-          options={COMPOSER_MODE_OPTIONS}
-        />
         <SettingSelectRow
           label="Conversations per page"
           description="How many threads to show per mailbox page"
@@ -225,8 +228,8 @@ export default function MailAppearance({ email }: { email: string }) {
           triggerClassName="sm:w-[170px]"
         />
         <SettingSelectRow
-          label="Reading & text direction"
-          description="Default direction for message viewing and typing"
+          label="Writing direction"
+          description="The direction you write in; the mail you send keeps it"
           value={composing.text_direction || DEFAULT_COMPOSING.text_direction}
           onValueChange={(v) => updateComposing("text_direction", v as "ltr" | "rtl")}
           placeholder="Left to Right (LTR)"

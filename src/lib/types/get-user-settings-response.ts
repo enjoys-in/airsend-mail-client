@@ -145,6 +145,14 @@ export interface IPersonalization {
     composer_layout?: 'normal' | 'maximized';
     /** Swipe right / left on a mail row (touch): lib/mail/swipe-actions. Read by the desktop and phone apps too. */
     swipe_actions?: { right?: string; left?: string };
+    /** Light/dark/system/scheduled, color theme and accent: lib/themes/appearance. Read by the desktop app too. */
+    appearance?: {
+        mode?: string;
+        color_theme?: string;
+        accent?: string;
+        schedule_light?: string;
+        schedule_dark?: string;
+    };
 }
 
 export type EmailSettings = {
@@ -171,6 +179,8 @@ interface EmailPrivacy {
     autoShowImages: boolean
     block_email_tracking: boolean
     show_sender_favicon?: boolean
+    /** Senders whose remote images always load (lib/mail/trusted-images). */
+    trusted_image_senders?: string[]
 }
 
 interface ImapConfig {

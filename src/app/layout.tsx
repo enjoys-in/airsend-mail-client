@@ -15,6 +15,8 @@ import type { Viewport } from "next";
 import { createMetadata } from "@/lib/meta/MetaTags";
 import { JsonLd, jsonLd } from "@/lib/meta/json-ld";
 import { SiteConfig } from "@/constants/site";
+import { AppearanceBridge } from "@/components/themes/appearance-bridge";
+import { THEME_BOOT_SCRIPT } from "@/lib/themes/appearance";
 
 
 // Variable font: every weight 200-800 is available. (It used to load 600 only, which made all text render semibold.)
@@ -58,6 +60,8 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={cn(jakarta.className,)} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: `window.__RUNTIME_CONFIG__=${runtimeConfigJson}` }} />
+        {/* The chosen color theme before the first paint (lib/themes/appearance) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <JsonLd data={jsonLd} />
         <NextTopLoader color="#5a61ff" />
         <ThemeProvider
@@ -66,6 +70,7 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           {/* <PingletWidget /> */}
+          <AppearanceBridge />
           <StoreProvider>
             <AuthSyncListener />
             <IndexDbProvider>

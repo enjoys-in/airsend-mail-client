@@ -6,13 +6,29 @@ import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/store/hooks";
+import { useSettingsStore } from "@/store/settings";
+import { useSettingsPersist } from "@/hooks/use-settings-persist";
+import { DEFAULT_APPEARANCE, readAppearance } from "@/lib/themes/appearance";
 
 /**
  * Light / dark switch for the app's headers (the desktop header's actions, the phone mail header). Flips the theme on
- * screen: "system" resolves to what it shows. In the app it replaces the floating ModeToggle in the bottom-left corner.
+ * screen and saves it with the account (personalization.appearance.mode; Settings, Appearance has the other modes and
+ * the color themes), so every browser and the desktop app follow. In the app it replaces the floating ModeToggle.
  */
 export function ThemeSwitchButton({ className }: { className?: string }) {
     const { resolvedTheme, setTheme } = useTheme();
+    const email = useAppSelector((s) => s.accounts.currAccount?.email);
+    const personalization = useSettingsStore((s) => s.settings?.personalization);
+    const { saveMultiple } = useSettingsPersist(email);
+    const flip = () => {
+        const mode = dark ? "light" : "dark";
+        setTheme(mode);
+        if (!email || !personalization) return;
+        const appearance = { ...(readAppearance(personalization.appearance) ?? DEFAULT_APPEARANCE), mode };
+        const next = { ...personalization, appearance, theme: mode } as typeof personalization;
+        void saveMultiple({ "settings.personalization": next }, { personalization: next });
+    };
     // The theme is known only in the browser: no icon until mounted, so the server render matches
     const [mounted, setMounted] = React.useState(false);
     React.useEffect(() => setMounted(true), []);
@@ -26,7 +42,7 @@ export function ThemeSwitchButton({ className }: { className?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={mounted ? label : "Switch theme"}
-                    onClick={() => setTheme(dark ? "light" : "dark")}
+                    onClick={flip}
                     className={cn(
                         "h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors duration-150",
                         className,
