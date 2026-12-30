@@ -64,7 +64,8 @@ interface ContactDialogProps {
   contact: ContactCard | "new" | null;
   books: AddressBook[];
   onClose: () => void;
-  onSaved: () => Promise<unknown>;
+  /** With the contact's email addresses as saved. */
+  onSaved: (emails: string[]) => Promise<unknown>;
 }
 
 export default function ContactDialog({ contact, books, onClose, onSaved }: ContactDialogProps) {
@@ -110,7 +111,7 @@ export default function ContactDialog({ contact, books, onClose, onSaved }: Cont
     try {
       if (contact === "new") await createCard(fields, bookId || undefined);
       else if (contact) await updateCard(contact, { ...fields, bookId });
-      await onSaved();
+      await onSaved(emails);
       toast.success(contact === "new" ? "Contact added." : "Contact saved.");
       onClose();
     } catch (failure) {

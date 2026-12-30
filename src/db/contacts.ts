@@ -174,6 +174,15 @@ export async function ignoreContacts(account: string, emails: string[]): Promise
   });
 }
 
+/** Someone the user saved as a contact again: suggested again. */
+export async function unignoreContacts(account: string, emails: string[]): Promise<void> {
+  const ids = [...new Set(emails.map((email) => email.trim().toLowerCase()).filter(Boolean))].map((email) =>
+    keyOf(account, email),
+  );
+  if (ids.length === 0) return;
+  await db.contacts.where("id").anyOf(ids).modify({ ignored: false });
+}
+
 const lastSeen = (c: Pick<ContactRecord, "lastUsed" | "lastReceived">) => Math.max(c.lastUsed, c.lastReceived ?? 0);
 
 /** Someone to suggest: from the address books, or from mail. */
@@ -187,10 +196,13 @@ async function everyone(account: string): Promise<SuggestedContact[]> {
     db.address_cards.where("account").equals(mine).toArray(),
   ]);
   const people = new Map<string, SuggestedContact>();
+  // Removed from the suggestions (or deleted): an address book card doesn't bring them back either.
+  const ignored = new Set(rows.filter((row) => row.ignored).map((row) => row.email));
   for (const row of rows) if (!row.ignored) people.set(row.email, row);
   for (const card of cards) {
     for (const { value } of card.emails) {
       const email = value.toLowerCase();
+      if (ignored.has(email)) continue;
       const known = people.get(email);
       const name = card.name && card.name.toLowerCase() !== email ? card.name : known?.name;
       people.set(email, { lastUsed: 0, ...known, email, name });

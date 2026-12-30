@@ -41,6 +41,8 @@ export interface RecipientChipsProps {
   suggestions?: RecipientSuggestion[];
   /** Called with the "Name <email>" / bare address of the picked suggestion. */
   onSelectSuggestion?: (recipient: string, type: any) => void;
+  /** The ✕ of a suggestion (or Shift+Delete on it): takes that address out of the suggestions. */
+  onRemoveSuggestion?: (email: string) => void;
 }
 
 export type RecipientSuggestion = {
@@ -104,6 +106,7 @@ export default function RecipientChips({
   disabled = false,
   suggestions = [],
   onSelectSuggestion,
+  onRemoveSuggestion,
 }: RecipientChipsProps) {
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
@@ -137,6 +140,10 @@ export default function RecipientChips({
       if ((e.key === "Enter" || e.key === "Tab") && wantsPick && suggestions[active]) {
         e.preventDefault();
         return pick(suggestions[active]);
+      }
+      if (e.key === "Delete" && e.shiftKey && navigated && onRemoveSuggestion && suggestions[active]) {
+        e.preventDefault();
+        return onRemoveSuggestion(suggestions[active].email);
       }
       if (e.key === "Escape") {
         e.preventDefault();
@@ -282,6 +289,9 @@ export default function RecipientChips({
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
+          // Pressing anywhere in the list, its scrollbar included, must not take focus from the input: the blur
+          // would close the list mid-scroll.
+          onMouseDown={(e) => e.preventDefault()}
           className="z-50 w-80 max-w-[90vw] rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg outline-none"
         >
           <div className="flex items-center gap-1.5 px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/80">
@@ -301,7 +311,7 @@ export default function RecipientChips({
                 }}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5",
+                  "group/suggestion flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5",
                   i === active && "bg-muted"
                 )}
               >
@@ -321,6 +331,30 @@ export default function RecipientChips({
                     <span className="truncate text-[11px] text-muted-foreground">{s.email}</span>
                   )}
                 </span>
+                {onRemoveSuggestion && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    title="Remove from suggestions"
+                    aria-label={`Remove ${s.email} from suggestions`}
+                    // Its own mousedown: the row's would add the contact.
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveSuggestion(s.email);
+                    }}
+                    className={cn(
+                      "shrink-0 rounded-full p-1 text-muted-foreground/70 transition-opacity hover:bg-foreground/10 hover:text-foreground",
+                      "opacity-0 focus-visible:opacity-100 group-hover/suggestion:opacity-100 [@media(hover:none)]:opacity-100",
+                      i === active && "opacity-100"
+                    )}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             ))}
           </div>

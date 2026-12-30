@@ -15,14 +15,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ignoreContacts } from "@/db/contacts";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ignoreContacts, unignoreContacts } from "@/db/contacts";
 import { deleteCards } from "@/lib/contacts/api";
 import type { AddressBook, ContactCard } from "@/lib/contacts/cards";
 import { SettingSelectRow, SettingsSection } from "../shared";
 import ContactDialog from "./contact-dialog";
 
-/** Contacts shown before "Show more". */
+/** Contacts drawn at first; scrolling near the end of the table draws the next ones. */
 const PAGE = 50;
+/** How close to the end of the table (px) the next ones are drawn. */
+const LOAD_AHEAD = 240;
 const ALL = "all";
 
 const titleOf = (card: ContactCard) => card.name || card.emails[0]?.value || card.phones[0]?.value || card.organization || "No name";
@@ -57,6 +60,9 @@ function ContactList({ account, books, cards, onChanged }: ContactListProps) {
       })
       .sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
   }, [cards, query, book]);
+
+  const bookName = useMemo(() => new Map(books.map((b) => [b.id, b.name])), [books]);
+  const showBook = books.length > 1;
 
   const remove = async (card: ContactCard) => {
     setBusy(true);
@@ -117,42 +123,92 @@ function ContactList({ account, books, cards, onChanged }: ContactListProps) {
           {cards.length === 0 ? "No contacts yet. Add one, or sync to bring yours in." : "No contacts match."}
         </p>
       )}
-      <ul className="divide-y divide-border/30">
-        {found.slice(0, shown).map((card) => (
-          <li key={card.id} className="flex items-center gap-3 px-2 py-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-              {titleOf(card).charAt(0).toUpperCase()}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">{titleOf(card)}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {[card.name ? card.emails[0]?.value : "", card.phones[0]?.value, card.organization].filter(Boolean).join(" · ")}
-              </p>
-            </div>
-            <Button size="icon" variant="ghost" className="size-8" onClick={() => setEditing(card)} aria-label={`Edit ${titleOf(card)}`}>
-              <Pencil className="size-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="size-8 text-destructive hover:text-destructive"
-              onClick={() => setDeleting(card)}
-              aria-label={`Delete ${titleOf(card)}`}
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {found.length > shown && (
-        <div className="pt-3 text-center">
-          <Button variant="ghost" size="sm" onClick={() => setShown((n) => n + PAGE)}>
-            Show more ({found.length - shown} left)
-          </Button>
+      {found.length > 0 && (
+        // The table scrolls inside its own box, under a header that stays: the page around it doesn't move.
+        <div
+          className="max-h-[min(60vh,560px)] overflow-auto rounded-xl border border-border/50"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            if (found.length > shown && el.scrollTop + el.clientHeight >= el.scrollHeight - LOAD_AHEAD) {
+              setShown((n) => n + PAGE);
+            }
+          }}
+        >
+          <table className="w-full caption-bottom text-sm">
+            <TableHeader className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 [&_tr]:border-border/50">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="h-9 px-3">Name</TableHead>
+                <TableHead className="h-9 px-3">Email</TableHead>
+                <TableHead className="hidden h-9 px-3 md:table-cell">Phone</TableHead>
+                <TableHead className="hidden h-9 px-3 lg:table-cell">Company</TableHead>
+                {showBook && <TableHead className="hidden h-9 px-3 xl:table-cell">Address book</TableHead>}
+                <TableHead className="h-9 w-[88px] px-3 text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {found.slice(0, shown).map((card) => (
+                <TableRow key={card.id} className="border-border/30">
+                  <TableCell className="max-w-[220px] px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                        {titleOf(card).charAt(0).toUpperCase()}
+                      </span>
+                      <span className="truncate font-medium text-foreground">{card.name || "—"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-w-[260px] px-3 py-2">
+                    <span className="block truncate text-muted-foreground" title={card.emails.map((e) => e.value).join(", ")}>
+                      {card.emails[0]?.value || "—"}
+                      {card.emails.length > 1 && <span className="ml-1 text-xs">+{card.emails.length - 1}</span>}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden max-w-[160px] truncate px-3 py-2 text-muted-foreground md:table-cell">
+                    {card.phones[0]?.value || "—"}
+                  </TableCell>
+                  <TableCell className="hidden max-w-[180px] truncate px-3 py-2 text-muted-foreground lg:table-cell">
+                    {card.organization || "—"}
+                  </TableCell>
+                  {showBook && (
+                    <TableCell className="hidden max-w-[180px] truncate px-3 py-2 text-muted-foreground xl:table-cell">
+                      {bookName.get(card.bookId) ?? "—"}
+                    </TableCell>
+                  )}
+                  <TableCell className="px-3 py-1.5 text-right">
+                    <div className="flex justify-end gap-1">
+                      <Button size="icon" variant="ghost" className="size-8" onClick={() => setEditing(card)} aria-label={`Edit ${titleOf(card)}`}>
+                        <Pencil className="size-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="size-8 text-destructive hover:text-destructive"
+                        onClick={() => setDeleting(card)}
+                        aria-label={`Delete ${titleOf(card)}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </table>
         </div>
       )}
+      {found.length > 0 && (
+        <p className="pt-2 text-right text-xs text-muted-foreground">
+          {found.length === (cards?.length ?? 0) ? `${found.length} contacts` : `${found.length} of ${cards?.length ?? 0} contacts`}
+        </p>
+      )}
 
-      <ContactDialog contact={editing} books={books} onClose={() => setEditing(null)} onSaved={onChanged} />
+      <ContactDialog contact={editing} books={books} onClose={() => setEditing(null)} onSaved={async (emails) => {
+          // Saved as a contact: suggested again, even if it was removed from the suggestions before.
+          await unignoreContacts(account, emails).catch(() => {});
+          await onChanged();
+        }}
+      />
 
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && !busy && setDeleting(null)}>
         <AlertDialogContent>

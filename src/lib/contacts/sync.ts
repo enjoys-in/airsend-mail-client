@@ -4,7 +4,7 @@
  * IndexedDB, which the composer's suggestions and Settings read.
  */
 import { db, type AddressBookRow, type AddressCardRow } from "@/db";
-import { collectFromStoredMails, contactsToSave, markSaved } from "@/db/contacts";
+import { collectFromStoredMails, contactsToSave, ignoreContacts, markSaved } from "@/db/contacts";
 import * as api from "./api";
 import { COLLECTED_BOOK, looksPersonal, type AddressBook, type ContactCard, type ContactsConfig } from "./cards";
 
@@ -92,6 +92,30 @@ async function push(account: string): Promise<boolean> {
   const saved = await api.saveCollected(people, book);
   await markSaved(account, saved);
   return saved.length > 0;
+}
+
+/**
+ * Takes `email` out of the composer's suggestions of `account`: it is no longer suggested nor collected again, and a
+ * card AirSend collected for it in COLLECTED_BOOK is deleted on the server. Contacts the user saved in their own books
+ * stay there (Settings → Contacts deletes them). Writing to them again brings them back (recordContacts).
+ */
+export async function forgetSuggested(account: string, email: string): Promise<void> {
+  const mine = account.toLowerCase();
+  const address = email.trim().toLowerCase();
+  if (!mine || !address) return;
+  // Locally first: the list drops them at once, whatever the server answers.
+  await ignoreContacts(mine, [address]);
+  const books = await db.address_books.where("account").equals(mine).toArray();
+  const collected = new Set(books.filter((book) => book.name === COLLECTED_BOOK).map((book) => book.id));
+  if (collected.size === 0) return;
+  const cards = await db.address_cards
+    .where("account")
+    .equals(mine)
+    .filter((card) => collected.has(card.bookId) && card.emails.some((e) => e.value.toLowerCase() === address))
+    .toArray();
+  if (cards.length === 0) return;
+  await api.deleteCards(cards.map((card) => card.id));
+  await db.address_cards.bulkDelete(cards.map((card) => card.key));
 }
 
 /**

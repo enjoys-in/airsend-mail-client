@@ -16,6 +16,8 @@ import { ExternalRecipientsBanner } from "./ExternalRecipientsBanner";
 import RecipientChips, { avatarColor, parseEmailChip, type RecipientSuggestion } from "./RecipientChips";
 import { spaceEndsRecipient, splitRecipients } from "./recipient-split";
 import { searchContacts, contactToRecipient } from "@/db/contacts";
+import { forgetSuggested } from "@/lib/contacts/sync";
+import { toast } from "sonner";
 import { useAppSelector } from "@/store/hooks";
 import { airsendDB } from "@/db";
 import { useDraftAutoSave } from "@/lib/event-bridge/useDraftAutoSave";
@@ -64,12 +66,16 @@ export interface EmailComposerProps {
   footer?: React.ReactNode;
 }
 
+const NO_ADDRESSES: ReadonlySet<string> = new Set();
+
 /** Previously used contacts of `account` that match `query` and are not already chips. */
 function useContactSuggestions(
   account: string,
   query: string,
   chips: EmailChip[],
-  enabled = true
+  enabled = true,
+  /** Addresses just removed from the suggestions (lowercase): left out until the store says so too. */
+  hidden: ReadonlySet<string> = NO_ADDRESSES
 ): RecipientSuggestion[] {
   const [found, setFound] = useState<RecipientSuggestion[]>([]);
 
@@ -87,12 +93,14 @@ function useContactSuggestions(
     return () => {
       cancelled = true;
     };
-  }, [account, query, enabled]);
+  }, [account, query, enabled, hidden]);
 
   return React.useMemo(() => {
     const taken = new Set(chips.map((c) => parseEmailChip(c.email).address.toLowerCase()));
-    return found.filter((s) => !taken.has(s.email.toLowerCase())).slice(0, 8);
-  }, [found, chips]);
+    return found
+      .filter((s) => !taken.has(s.email.toLowerCase()) && !hidden.has(s.email.toLowerCase()))
+      .slice(0, 8);
+  }, [found, chips, hidden]);
 }
 
 export function EmailComposer({
@@ -185,9 +193,25 @@ export function EmailComposer({
   const [showBcc, setShowBcc] = useState((initialData?.bcc?.length ?? 0) > 0);
   const [attachments, setAttachments] = useState<any[]>(() => (initialData?.attachments ?? []).map(storedAttachment));
 
-  const toSuggestions = useContactSuggestions(selectedAccount.email, toInput, toChips);
-  const ccSuggestions = useContactSuggestions(selectedAccount.email, ccInput, ccChips, showCc);
-  const bccSuggestions = useContactSuggestions(selectedAccount.email, bccInput, bccChips, showBcc);
+  const [removedSuggestions, setRemovedSuggestions] = useState<ReadonlySet<string>>(NO_ADDRESSES);
+  const toSuggestions = useContactSuggestions(selectedAccount.email, toInput, toChips, true, removedSuggestions);
+  const ccSuggestions = useContactSuggestions(selectedAccount.email, ccInput, ccChips, showCc, removedSuggestions);
+  const bccSuggestions = useContactSuggestions(selectedAccount.email, bccInput, bccChips, showBcc, removedSuggestions);
+
+  /** The ✕ of a suggestion: no longer suggested, and its collected card is deleted on the server. */
+  const removeSuggestion = useCallback(
+    (email: string) => {
+      // Gone from the list at once (a new set also reads the store again, which fills the freed place).
+      setRemovedSuggestions((now) => new Set(now).add(email.toLowerCase()));
+      forgetSuggested(selectedAccount.email, email)
+        .catch((error) => {
+          console.warn("forgetSuggested error:", error);
+          toast.error("Couldn't remove it from your collected contacts.");
+        })
+        .finally(() => setRemovedSuggestions((now) => new Set(now)));
+    },
+    [selectedAccount.email]
+  );
 
   function validateEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -481,6 +505,7 @@ export function EmailComposer({
             handleBlur={handleBlur}
             suggestions={toSuggestions}
             onSelectSuggestion={addChip}
+            onRemoveSuggestion={removeSuggestion}
           />
 
           {/* Cc Field */}
@@ -497,6 +522,7 @@ export function EmailComposer({
               handleBlur={handleBlur}
               suggestions={ccSuggestions}
               onSelectSuggestion={addChip}
+              onRemoveSuggestion={removeSuggestion}
             />
           )}
 
@@ -514,6 +540,7 @@ export function EmailComposer({
               handleBlur={handleBlur}
               suggestions={bccSuggestions}
               onSelectSuggestion={addChip}
+              onRemoveSuggestion={removeSuggestion}
             />
           )}
 
