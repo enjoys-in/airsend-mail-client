@@ -21,6 +21,8 @@ export interface SharedMailboxFolder {
     color: string | null;
     special_use: string | null;
     is_system: boolean;
+    /** A sub-folder's parent folder (mail_folders.id); absent at the top level. */
+    parent_id?: number | null;
     unread_count: number;
     total_count: number;
 }

@@ -1,7 +1,7 @@
 /**
  * What the sidebar's folder menu does: the API call, then the change in IndexedDB the sidebar and the
- * list read live. Always on the signed-in account's own mailbox, named on every request, so a shared
- * mailbox open in the sidebar is never the one changed.
+ * list read live. Every request names the mailbox it is about (the account's own, or a mailbox shared
+ * with it), so the mailbox open in the sidebar is never changed by mistake.
  */
 import { db } from "@/db"
 import { API, type FolderWideResult } from "@/lib/api/handler"
@@ -13,6 +13,14 @@ import { reservedMailboxMessage } from "@/lib/mail/mailbox-aliases"
 const MAX_FOLDER_ROUNDS = 25
 
 type ApiAnswer<T> = { data: { success?: boolean; message?: string; result?: T } }
+
+/** The signed-in account (`viewer`) and the mailbox whose folder it is: the same address for the own mailbox. */
+export interface FolderTarget {
+  viewer: string
+  mailbox: string
+}
+
+const isShared = (t: FolderTarget) => normEmail(t.mailbox) !== normEmail(t.viewer)
 
 /** The API's message for a refused call ({ success: false } or an HTTP error), else `fallback`. */
 export function folderErrorMessage(error: unknown, fallback: string): string {
@@ -31,31 +39,50 @@ function refuseReserved(title: string) {
   if (reserved) throw { response: { data: { message: reserved } } }
 }
 
-/** A sub-folder of `parentId`, in the parent's color. The list is read again so the new row shows under it. */
-export async function createSubfolder(account: string, parentId: number, title: string, color?: string | null) {
+/** The mailbox's folder list again from the API: the own one, or the list of mailboxes shared with the viewer. */
+async function reloadFolders(t: FolderTarget) {
+  if (!isShared(t)) {
+    await syncFolderLabels(t.viewer)
+    return
+  }
+  const { syncSharedMailboxes } = await import("@/db/shared-mailboxes")
+  await syncSharedMailboxes(t.viewer)
+}
+
+/** A sub-folder of `parentId`, in the parent's color. The list is read again so the new row shows. */
+export async function createSubfolder(t: FolderTarget, parentId: number, title: string, color?: string | null) {
   refuseReserved(title)
   const hex = typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color) ? color : undefined
-  await ok(API.createFolder({ title, type: "FOLDER", parent_id: parentId, ...(hex && { color: hex }) }, account))
-  await syncFolderLabels(account)
+  await ok(API.createFolder({ title, type: "FOLDER", parent_id: parentId, ...(hex && { color: hex }) }, normEmail(t.mailbox)))
+  await reloadFolders(t)
 }
 
-export async function renameFolder(account: string, id: number, title: string) {
+export async function renameFolder(t: FolderTarget, id: number, title: string) {
   refuseReserved(title)
-  await ok(API.updateFolder(id, { title }, account))
-  await syncFolderLabels(account)
+  await ok(API.updateFolder(id, { title }, normEmail(t.mailbox)))
+  await reloadFolders(t)
 }
 
-export async function recolorFolder(account: string, id: number, color: string) {
+export async function recolorFolder(t: FolderTarget, id: number, color: string) {
   // At once in the sidebar; the API's answer then confirms it (or the next sync puts the old one back)
-  await db.mailboxes.update(id, { color }).catch(() => { })
-  await ok(API.updateFolder(id, { color }, account))
+  if (isShared(t)) {
+    await db.shared_mailbox_folders
+      .where("[viewer+mailbox]")
+      .equals([normEmail(t.viewer), normEmail(t.mailbox)])
+      .and((f) => Number(f.id) === id)
+      .modify((f) => { f.color = color })
+      .catch(() => { })
+  } else {
+    await db.mailboxes.update(id, { color }).catch(() => { })
+  }
+  await ok(API.updateFolder(id, { color }, normEmail(t.mailbox)))
 }
 
 /** A folder's mails go to the trash; a label is taken off its mails. Returns how many mails went to the trash. */
-export async function deleteFolder(account: string, id: number): Promise<number> {
-  const result = await ok(API.deleteFolder(id, account))
-  await syncFolderLabels(account)
-  await markListStale(account, ["deleted"])
+export async function deleteFolder(t: FolderTarget, id: number): Promise<number> {
+  const result = await ok(API.deleteFolder(id, normEmail(t.mailbox)))
+  await reloadFolders(t)
+  await markListStale(normEmail(t.mailbox), ["deleted"])
   return Number(result?.trashed_mails) || 0
 }
 
@@ -72,21 +99,21 @@ async function folderWide(call: () => Promise<ApiAnswer<FolderWideResult>>) {
   return { affected, counts }
 }
 
-/** The cached mails of `path` in the account's own mailbox (the trash view: folder "deleted"). */
-const cachedMails = (account: string, path: string) => {
+/** The cached mails of `path` in `mailbox` (mails are stored per mailbox; the trash view: folder "deleted"). */
+const cachedMails = (mailbox: string, path: string) => {
   const folder = path.toLowerCase()
   return db.mails
     .where("receipient")
-    .equalsIgnoreCase(account)
+    .equalsIgnoreCase(mailbox)
     .filter((m) => (m.folder ?? "").toLowerCase() === folder)
 }
 
 /** Every unread mail of the folder marked read, on the server and in the cached list. */
-export async function markFolderRead(account: string, path: string): Promise<number> {
-  const me = normEmail(account)
-  const { affected, counts } = await folderWide(() => API.markFolderRead(path, me))
-  await cachedMails(me, path).modify((m) => { m.is_read = true }).catch(() => { })
-  await applyFolderCounts(counts, me)
+export async function markFolderRead(t: FolderTarget, path: string): Promise<number> {
+  const box = normEmail(t.mailbox)
+  const { affected, counts } = await folderWide(() => API.markFolderRead(path, box))
+  await cachedMails(box, path).modify((m) => { m.is_read = true }).catch(() => { })
+  await applyFolderCounts(counts, box)
   return affected
 }
 
@@ -94,11 +121,11 @@ export async function markFolderRead(account: string, path: string): Promise<num
  * Every mail of the folder to the trash (in the trash: deleted for good). The cached copies leave the
  * folder, and the trash is marked stale so it loads them on its next open.
  */
-export async function emptyFolder(account: string, path: string): Promise<number> {
-  const me = normEmail(account)
-  const { affected, counts } = await folderWide(() => API.emptyFolder(path, me))
-  await cachedMails(me, path).delete().catch(() => { })
-  await applyFolderCounts(counts, me)
-  await markListStale(me, [path, "deleted"])
+export async function emptyFolder(t: FolderTarget, path: string): Promise<number> {
+  const box = normEmail(t.mailbox)
+  const { affected, counts } = await folderWide(() => API.emptyFolder(path, box))
+  await cachedMails(box, path).delete().catch(() => { })
+  await applyFolderCounts(counts, box)
+  await markListStale(box, [path, "deleted"])
   return affected
 }

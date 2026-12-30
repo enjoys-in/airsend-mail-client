@@ -10,8 +10,11 @@ import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
 import { refreshFolderIfChanged } from "@/db/mailbox-sync"
 import { useMailStore, type SharedMailboxItem, type SharedMailboxRole } from "@/store/mails"
 import { useAppSelector } from "@/store/hooks"
-import { MailboxCount, mailboxCountOf } from "./MailboxCount"
+import { MailboxCount } from "./MailboxCount"
 import { mailboxTitle } from "@/lib/mail/mailbox-aliases"
+import { countDisplayKey, countShown, folderTree, shareAccess } from "@/lib/mail/folder-menu"
+import { FolderContextMenu } from "./FolderContextMenu"
+import { useFolderCountDisplay } from "./use-folder-count-display"
 
 const ROLE_BADGE: Record<SharedMailboxRole, string> = {
     read: "Read",
@@ -49,6 +52,7 @@ export function SharedMailboxesSection() {
     // From IndexedDB through a live query (db/shared-mailboxes.ts): no request here. The list is
     // fetched at sign-in, on Sync and on @@SHARED_MAILBOX_UPDATED, and shows here as soon as it is written.
     const accountEmail = currAccount?.email ?? null
+    const { modeOf } = useFolderCountDisplay(accountEmail)
     const shared = useSharedMailboxLists(accountEmail)
     // The selection below follows which mailboxes are shared and how, not their counts
     const listKey = shared ? shared.list.map((m) => `${m.owner_email}:${m.role}`).join("|") : null
@@ -142,6 +146,9 @@ export function SharedMailboxesSection() {
                     {sharedMailboxes.map((box) => {
                         const isBoxActive = activeSharedMailbox?.toLowerCase() === box.owner_email.toLowerCase()
                         const isOpen = expandedBoxes[box.owner_email] ?? isBoxActive
+                        // What this share allows (as the API checks it), and its sub-folders under their parent
+                        const access = shareAccess(box.role, box.scope_type)
+                        const parents = new Set(box.folders.map((f) => f.parent_id).filter((p): p is number => typeof p === "number"))
 
                         return (
                             <div key={box.owner_email} className="space-y-0.5">
@@ -176,7 +183,7 @@ export function SharedMailboxesSection() {
                                                 Shared by {box.shared_by_name || box.shared_by}
                                             </div>
                                         )}
-                                        {box.folders.map((folder) => {
+                                        {folderTree(box.folders).map(({ item: folder, depth }) => {
                                             const folderLower = folder.path.toLowerCase()
                                             const isFolderSelected =
                                                 isBoxActive &&
@@ -184,38 +191,55 @@ export function SharedMailboxesSection() {
 
                                             const isSyncing = syncing === `${box.owner_email}/${folderLower}`
 
+                                            const shown = countShown(folder, modeOf(countDisplayKey(folderLower, box.owner_email)))
+                                            const kind = folder.is_system ? "mailbox" : String(folder.type).toUpperCase() === "LABEL" ? "label" : "folder"
+
                                             return (
-                                                <div
+                                                <FolderContextMenu
                                                     key={`${box.owner_email}-${folder.id}`}
-                                                    className={cn(
-                                                        "group/folder flex items-center gap-1 w-full h-7 px-2 rounded-md text-[12.5px] transition-colors",
-                                                        isFolderSelected
-                                                            ? "bg-accent text-accent-foreground font-medium"
-                                                            : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
-                                                    )}
+                                                    kind={kind}
+                                                    folder={{ ...folder, label: mailboxTitle(folder) }}
+                                                    hasChildren={parents.has(folder.id)}
+                                                    mailbox={box.owner_email}
+                                                    access={access}
                                                 >
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleSelectSharedFolder(box, folderLower)}
-                                                        className="flex h-full min-w-0 flex-1 items-center gap-2 text-left"
-                                                    >
-                                                        <FolderIcon path={folderLower} />
-                                                        <span className="truncate">{mailboxTitle(folder)}</span>
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        aria-label={`Refresh ${mailboxTitle(folder)}`}
-                                                        disabled={isSyncing}
-                                                        onClick={() => void refreshFolder(box, folderLower)}
+                                                    <div
+                                                        style={depth > 0 ? { paddingLeft: `${0.5 + depth * 0.875}rem` } : undefined}
                                                         className={cn(
-                                                            "shrink-0 rounded p-0.5 text-muted-foreground/50 opacity-0 transition duration-150 hover:text-foreground focus-visible:opacity-100 group-hover/folder:opacity-100",
-                                                            isSyncing && "opacity-100",
+                                                            "group/folder flex items-center gap-1 w-full h-7 px-2 rounded-md text-[12.5px] transition-colors",
+                                                            isFolderSelected
+                                                                ? "bg-accent text-accent-foreground font-medium"
+                                                                : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
                                                         )}
                                                     >
-                                                        <RefreshCcw size={12} className={isSyncing ? "animate-spin" : ""} />
-                                                    </button>
-                                                    <MailboxCount {...mailboxCountOf(folder)} />
-                                                </div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleSelectSharedFolder(box, folderLower)}
+                                                            className="flex h-full min-w-0 flex-1 items-center gap-2 text-left"
+                                                        >
+                                                            <span
+                                                                className="flex shrink-0"
+                                                                style={!folder.is_system && typeof folder.color === "string" && /^#[0-9a-fA-F]{6}$/.test(folder.color) ? { color: folder.color } : undefined}
+                                                            >
+                                                                <FolderIcon path={folderLower} />
+                                                            </span>
+                                                            <span className="truncate">{mailboxTitle(folder)}</span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            aria-label={`Refresh ${mailboxTitle(folder)}`}
+                                                            disabled={isSyncing}
+                                                            onClick={() => void refreshFolder(box, folderLower)}
+                                                            className={cn(
+                                                                "shrink-0 rounded p-0.5 text-muted-foreground/50 opacity-0 transition duration-150 hover:text-foreground focus-visible:opacity-100 group-hover/folder:opacity-100",
+                                                                isSyncing && "opacity-100",
+                                                            )}
+                                                        >
+                                                            <RefreshCcw size={12} className={isSyncing ? "animate-spin" : ""} />
+                                                        </button>
+                                                        <MailboxCount count={shown.count} unread={shown.unread} />
+                                                    </div>
+                                                </FolderContextMenu>
                                             )
                                         })}
                                     </div>

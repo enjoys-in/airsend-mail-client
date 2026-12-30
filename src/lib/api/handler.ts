@@ -196,8 +196,9 @@ export class API {
     static generateAPiCode() {
         return instance.get(`/api/v1/client/code`)
     }
-    static getQuota() {
-        return instance.get(`/api/v1/get-mailbox-quota`)
+    /** Usage and limit of `mailbox` (own address or a shared one); without it, the mailbox open in the sidebar. */
+    static getQuota(mailbox?: string) {
+        return instance.get(`/api/v1/get-mailbox-quota`, mailboxHeader(mailbox))
     }
     // API TEST
     static sendMail(data: any) {

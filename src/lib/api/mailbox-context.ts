@@ -11,9 +11,33 @@ const LEGACY_COOKIE = "airsend_active_mailbox";
 /** undefined: not read from sessionStorage yet. */
 let cachedMailbox: string | null | undefined;
 
+/**
+ * A tab opened by a folder's "Open in new window" names its mailbox in ?mailbox= (an address, or "me" for
+ * the account's own): read once, then taken off the address. undefined: the URL names none. A mailbox
+ * not shared with the account is dropped by the sidebar (SharedMailboxesSection), and refused by the API.
+ */
+function mailboxFromUrl(): string | null | undefined {
+    try {
+        const url = new URL(window.location.href);
+        const named = url.searchParams.get("mailbox");
+        if (named === null) return undefined;
+        url.searchParams.delete("mailbox");
+        window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+        const box = named.trim().toLowerCase();
+        return box && box !== "me" ? box : null;
+    } catch {
+        return undefined;
+    }
+}
+
 export function getActiveMailbox(): string | null {
     if (cachedMailbox !== undefined) return cachedMailbox;
     if (typeof window === "undefined") return null;
+    const fromUrl = mailboxFromUrl();
+    if (fromUrl !== undefined) {
+        setActiveMailbox(fromUrl);
+        return cachedMailbox ?? null;
+    }
     try {
         cachedMailbox = sessionStorage.getItem(STORAGE_KEY) || null;
     } catch {

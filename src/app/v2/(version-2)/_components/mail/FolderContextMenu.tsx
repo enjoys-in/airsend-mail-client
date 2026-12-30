@@ -3,7 +3,8 @@
  * The right-click menu of a sidebar folder row (also a long press on touch): create a sub-folder,
  * rename, color, which count the row shows, delete, empty, mark all as read, open in a new window.
  * Items a row cannot use are shown disabled (system mailboxes keep their name and cannot be deleted).
- * Always the signed-in account's own folders: shared mailboxes have no menu.
+ * The account's own folders, or (with `mailbox`) the folders of a mailbox shared with it, where the
+ * share's role and scope (`access`) decide which items work, as the API checks them.
  */
 import { useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
@@ -48,7 +49,7 @@ import { cn } from "@/lib/utils"
 import { useAppSelector } from "@/store/hooks"
 import { useMailStore } from "@/store/mails"
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
-import { folderMenuState, folderSummary, type CountDisplay, type FolderRowKind } from "@/lib/mail/folder-menu"
+import { countDisplayKey, folderMenuState, folderSummary, type CountDisplay, type FolderAccess, type FolderRowKind } from "@/lib/mail/folder-menu"
 import {
   createSubfolder,
   deleteFolder,
@@ -91,11 +92,17 @@ export function FolderContextMenu({
   kind,
   folder,
   hasChildren = false,
+  mailbox,
+  access,
   children,
 }: {
   kind: FolderRowKind
   folder: FolderMenuRow
   hasChildren?: boolean
+  /** A mailbox shared with the account (its owner's address); left out: the account's own. */
+  mailbox?: string | null
+  /** What the share allows in `mailbox`; left out: everything (own mailbox). */
+  access?: FolderAccess
   children: ReactNode
 }) {
   const account = useAppSelector((s) => s.accounts.currAccount?.email) ?? ""
@@ -108,6 +115,9 @@ export function FolderContextMenu({
   const [busy, setBusy] = useState(false)
 
   const path = folder.path.toLowerCase()
+  const sharedBox = (mailbox ?? "").trim().toLowerCase()
+  const target = { viewer: account, mailbox: sharedBox || account }
+  const countKey = countDisplayKey(path, sharedBox)
   const shownName = folder.label ?? folder.title
   const id = typeof folder.id === "number" ? folder.id : Number(folder.id)
   const saved = Number.isInteger(id) && id > 0
@@ -116,8 +126,10 @@ export function FolderContextMenu({
     hasChildren,
     total: Number(folder.total_count) || 0,
     unread: Number(folder.unread_count) || 0,
+    access,
   })
-  const onScreen = () => !activeSharedMailbox && (pathname ?? "").toLowerCase().split("/")[4] === path
+  const onScreen = () =>
+    (activeSharedMailbox ?? "").toLowerCase() === sharedBox && (pathname ?? "").toLowerCase().split("/")[4] === path
 
   // A dialog opened from a menu item: after the menu has closed, or Radix leaves the page without pointer events
   const open = (next: Exclude<Pending, null>) => {
@@ -144,43 +156,45 @@ export function FolderContextMenu({
     if (!title || !saved) return
     if (pending === "subfolder") {
       return run(async () => {
-        await createSubfolder(account, id, title, folder.color)
+        await createSubfolder(target, id, title, folder.color)
         return `Folder "${title}" created`
       }, "Could not create the folder")
     }
     if (title === folder.title) return setPending(null)
     return run(async () => {
-      await renameFolder(account, id, title)
+      await renameFolder(target, id, title)
       return `Renamed to "${title}"`
     }, `Could not rename the ${kind === "label" ? "label" : "folder"}`)
   }
 
   const confirmDelete = () => run(async () => {
-    const trashed = await deleteFolder(account, id)
+    const trashed = await deleteFolder(target, id)
     if (kind === "label") return `Label "${shownName}" deleted`
     return trashed > 0 ? `Folder deleted, ${trashed} mail${trashed === 1 ? "" : "s"} moved to Trash` : "Folder deleted"
   }, `Could not delete the ${kind === "label" ? "label" : "folder"}`)
 
   const confirmEmpty = () => run(async () => {
-    const count = await emptyFolder(account, path)
+    const count = await emptyFolder(target, path)
     if (onScreen()) reloadOpenFolder()
     if (path === "deleted") return `Trash emptied: ${count} mail${count === 1 ? "" : "s"} deleted`
     return `${count} mail${count === 1 ? "" : "s"} moved to Trash`
   }, "Could not empty the folder")
 
   const markAllRead = () => run(async () => {
-    const count = await markFolderRead(account, path)
+    const count = await markFolderRead(target, path)
     if (onScreen()) reloadOpenFolder()
     return count > 0 ? `${count} mail${count === 1 ? "" : "s"} marked read` : undefined
   }, "Could not mark the folder read")
 
   const recolor = (color: string) => {
     if (!saved) return
-    void run(() => recolorFolder(account, id, color), "Could not change the color")
+    void run(() => recolorFolder(target, id, color), "Could not change the color")
   }
 
   const openInNewWindow = () => {
-    window.open(`/v2/u/mail/${encodeURIComponent(path)}`, "_blank", "noopener,noreferrer")
+    // The new tab opens in this folder's mailbox (lib/api/mailbox-context reads ?mailbox=): "me" for the own one
+    const box = encodeURIComponent(sharedBox || "me")
+    window.open(`/v2/u/mail/${encodeURIComponent(path)}?mailbox=${box}`, "_blank", "noopener,noreferrer")
   }
 
   const isTrash = path === "deleted"
@@ -232,8 +246,8 @@ export function FolderContextMenu({
             </ContextMenuSubTrigger>
             <ContextMenuSubContent className="w-48">
               <ContextMenuRadioGroup
-                value={modeOf(path)}
-                onValueChange={(v) => void setMode(path, v as CountDisplay)}
+                value={modeOf(countKey)}
+                onValueChange={(v) => void setMode(countKey, v as CountDisplay)}
               >
                 {(Object.keys(COUNT_LABELS) as CountDisplay[]).map((mode) => (
                   <ContextMenuRadioItem key={mode} value={mode}>

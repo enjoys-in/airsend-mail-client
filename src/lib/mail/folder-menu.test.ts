@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { countShown, folderMenuState, folderSummary, folderTree, readCountDisplay } from "./folder-menu";
+import { countShown, folderMenuState, folderSummary, folderTree, readCountDisplay, shareAccess, countDisplayKey } from "./folder-menu";
 
 // readCountDisplay: unknown values fall back to auto
 assert.equal(readCountDisplay("total"), "total");
@@ -68,5 +68,31 @@ assert.equal(label.empty, false);
 assert.equal(label.markAllRead, false);
 assert.equal(label.createSubfolder, false);
 assert.equal(label.rename, true);
+
+// shareAccess: read state for every role; mail deletes from manage up; folder edits only on a whole-mailbox share
+assert.deepEqual(shareAccess("read", "mailbox"), { canManage: false, canEditFolders: false });
+assert.deepEqual(shareAccess("manage", "mailbox"), { canManage: true, canEditFolders: true });
+assert.deepEqual(shareAccess("send_as", "mailbox"), { canManage: true, canEditFolders: true });
+assert.deepEqual(shareAccess("manage", "folders"), { canManage: true, canEditFolders: false });
+assert.deepEqual(shareAccess(undefined, undefined), { canManage: false, canEditFolders: false });
+
+// folderMenuState with a share's access
+const readOnly = folderMenuState("folder", { total: 5, unread: 2, access: shareAccess("read", "mailbox") });
+assert.equal(readOnly.markAllRead, true);
+assert.equal(readOnly.empty, false);
+assert.equal(readOnly.rename, false);
+assert.equal(readOnly.remove, false);
+assert.equal(readOnly.createSubfolder, false);
+assert.equal(readOnly.color, false);
+const scoped = folderMenuState("folder", { total: 5, unread: 2, access: shareAccess("manage", "folders") });
+assert.equal(scoped.empty, true);
+assert.equal(scoped.rename, false);
+const managed = folderMenuState("folder", { total: 5, access: shareAccess("manage", "mailbox") });
+assert.equal(managed.rename, true);
+assert.equal(managed.remove, true);
+
+// countDisplayKey: own folders by path, shared ones under their mailbox
+assert.equal(countDisplayKey("Inbox"), "inbox");
+assert.equal(countDisplayKey("Inbox", "Team@X.com "), "team@x.com/inbox");
 
 console.log("folder-menu.test: ok");

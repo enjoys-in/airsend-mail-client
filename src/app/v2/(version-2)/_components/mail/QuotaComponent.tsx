@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import SidebarStroageView from './SidebarStroageView';
 
 import { ApiResponse } from '@/lib/types';
@@ -14,21 +14,38 @@ import { useAppSelector } from '@/store/hooks';
 import { useSockets } from '@/hooks/useSockets';
 import { SocketEventConstants } from '@/lib/sockets/socket-constants';
 import { CustomEventKey, useCustomEvent } from '@/hooks/use-custom-event';
+import { normEmail } from '@/lib/mail/mailbox-rows';
 
 /** Accounts whose quota the API confirmed on this page load (the sidebar remounts on navigation). */
 const quotaChecked = new Set<string>();
+/** Quota of each shared mailbox opened on this page load, by its address: shown at once when it is opened again. */
+const sharedQuotas = new Map<string, QuotaResponse>();
 
+/**
+ * The storage bar of the sidebar: the account's own mailbox, or the shared mailbox open in the sidebar
+ * while one is (each mailbox has its own usage and limit). The own quota is kept in the store and the
+ * account's stored settings, and follows the socket's @@MAIL_USAGE (the socket is the account's own).
+ * A shared mailbox's quota is asked of the API (the request names that mailbox) each time it is opened.
+ */
 const QuotaComponent = () => {
     const quota = useMailStore(state => state.quota);
     const setQuota = useMailStore(state => state.setQuota);
+    const activeSharedMailbox = useMailStore(state => state.activeSharedMailbox);
+    const sharedMailboxes = useMailStore(state => state.sharedMailboxes);
     const { socket } = useSockets()
     const currAccount = useAppSelector(state => state.accounts.currAccount)
     const { listen } = useCustomEvent(CustomEventKey.SyncMail);
 
+    const own = normEmail(currAccount?.email);
+    const shared = normEmail(activeSharedMailbox);
+    const viewingShared = !!shared && shared !== own;
+    const [sharedQuota, setSharedQuota] = useState<QuotaResponse | null>(() => (viewingShared ? sharedQuotas.get(shared) ?? null : null));
+
     const fetchQuotaFromAPI = React.useCallback(async () => {
         if (!currAccount?.email) return
         try {
-            const { data } = await API.getQuota() as AxiosResponse<ApiResponse<QuotaResponse>>;
+            // Named: with a shared mailbox open, the interceptor would ask for that one
+            const { data } = await API.getQuota(currAccount.email) as AxiosResponse<ApiResponse<QuotaResponse>>;
             if (!data.success) return
 
             await airsendDB.addNestedItem("settings", currAccount.email, {
@@ -42,6 +59,28 @@ const QuotaComponent = () => {
             // silently fail — cached data stays
         }
     }, [currAccount?.email, setQuota]);
+
+    const fetchSharedQuota = React.useCallback(async (mailbox: string) => {
+        try {
+            const { data } = await API.getQuota(mailbox) as AxiosResponse<ApiResponse<QuotaResponse>>;
+            if (!data.success || !data.result) return
+            sharedQuotas.set(mailbox, data.result);
+            // Only if that mailbox is still the one open
+            if (normEmail(useMailStore.getState().activeSharedMailbox) === mailbox) setSharedQuota(data.result);
+        } catch (error) {
+            // silently fail — the last known quota stays
+        }
+    }, []);
+
+    // A shared mailbox opened: its last known quota at once, then the API's
+    useEffect(() => {
+        if (!viewingShared) {
+            setSharedQuota(null);
+            return
+        }
+        setSharedQuota(sharedQuotas.get(shared) ?? null);
+        void fetchSharedQuota(shared);
+    }, [viewingShared, shared, fetchSharedQuota]);
 
     // On mount: show the stored quota at once, then ask the API once per page load (the usage
     // changes on other devices too; the totals in socket @@MAIL_USAGE keep it current afterwards)
@@ -70,7 +109,7 @@ const QuotaComponent = () => {
             // IDB not configured or errored — fetch from API
             fetchQuotaFromAPI();
         });
-    }, [currAccount?.email, fetchQuotaFromAPI]);
+    }, [currAccount?.email, fetchQuotaFromAPI, setQuota]);
 
 
     useEffect(() => {
@@ -106,15 +145,25 @@ const QuotaComponent = () => {
         };
 
         socket.on(SocketEventConstants.MAIL_USAGED, updateQuota);
-        const unsubscribe = listen(() => fetchQuotaFromAPI())
+        // Sync: the own quota, and the shared mailbox's when one is open
+        const unsubscribe = listen(() => {
+            fetchQuotaFromAPI()
+            const open = normEmail(useMailStore.getState().activeSharedMailbox)
+            if (open && open !== normEmail(currAccount?.email)) void fetchSharedQuota(open)
+        })
         return () => {
             socket.off(SocketEventConstants.MAIL_USAGED, updateQuota);
             unsubscribe()
         };
 
-    }, [currAccount?.email, fetchQuotaFromAPI]);
+    }, [currAccount?.email, fetchQuotaFromAPI, fetchSharedQuota, listen, setQuota, socket]);
 
-
+    if (viewingShared) {
+        const box = sharedMailboxes?.find((m) => normEmail(m.owner_email) === shared);
+        return sharedQuota !== null ? (
+            <SidebarStroageView total={Number(sharedQuota.limit)} used={Number(sharedQuota.usage)} mailbox={box?.name || shared} />
+        ) : <StorageUsageSkeleton />;
+    }
 
     return quota !== null ? (
         <SidebarStroageView total={Number(quota?.limit)} used={Number(quota?.usage)} />

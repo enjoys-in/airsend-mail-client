@@ -7,9 +7,12 @@ import StorageCard from "@/components/shared/cards/StorageCard"
 const SidebarStroageView = ({
   total,
   used,
+  mailbox,
 }: {
   used: number;
   total: number;
+  /** A shared mailbox whose storage this is: named above the bar. */
+  mailbox?: string | null;
 }) => {
   const percent = total > 0 ? (used / total) * 100 : 0;
   const displayPercent = percent < 1 && percent > 0 ? percent.toFixed(2) : Math.round(percent);
@@ -18,6 +21,11 @@ const SidebarStroageView = ({
 
   return (
     <div className="flex flex-col gap-1.5 cursor-default px-1">
+      {mailbox && (
+        <span className="truncate text-[10px] text-muted-foreground/70" title={mailbox}>
+          Storage of {mailbox}
+        </span>
+      )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <HardDrive size={11} className="text-muted-foreground/50" />

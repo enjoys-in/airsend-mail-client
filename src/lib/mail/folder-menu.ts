@@ -16,6 +16,16 @@ export function readCountDisplay(value: unknown): CountDisplay {
   return typeof value === "string" && (COUNT_DISPLAYS as readonly string[]).includes(value) ? (value as CountDisplay) : "auto"
 }
 
+/**
+ * The key of a folder's count choice in count_display: its path for the account's own folders; for a
+ * mailbox shared with it "<mailbox>/<path>", so its Inbox has its own choice next to the own Inbox.
+ */
+export function countDisplayKey(path: string, mailbox?: string | null): string {
+  const p = (path ?? "").toLowerCase()
+  const box = (mailbox ?? "").trim().toLowerCase()
+  return box ? `${box}/${p}` : p
+}
+
 type Counts = { unread_count?: number | null; total_count?: number | null }
 
 /**
@@ -102,21 +112,49 @@ export interface FolderMenuState {
   openInNewWindow: boolean
 }
 
+/** A role a mailbox is shared with (store/mails SharedMailboxRole). */
+export type ShareRole = "read" | "manage" | "send_as"
+
+/** What the viewer may do in a mailbox: everything in their own; in a shared one, what its share allows. */
+export interface FolderAccess {
+  /** Delete mail (empty): the manage role or above. */
+  canManage: boolean
+  /** Create, rename, recolor and delete folders: the manage role or above on a share of the whole mailbox. */
+  canEditFolders: boolean
+}
+
+export const OWN_MAILBOX_ACCESS: FolderAccess = { canManage: true, canEditFolders: true }
+
+/**
+ * Access of a share, as the API checks it: read state needs only the read role; deleting mail needs
+ * manage (send_as ranks above it); folders change only on a share of the whole mailbox, not one
+ * limited to some folders.
+ */
+export function shareAccess(role: ShareRole | null | undefined, scope: "mailbox" | "folders" | null | undefined): FolderAccess {
+  const canManage = role === "manage" || role === "send_as"
+  return { canManage, canEditFolders: canManage && scope !== "folders" }
+}
+
 /**
  * Which items of the menu are enabled for a row. System mailboxes keep their name, cannot be deleted
  * and have no sub-folders (the API refuses all three); a folder with sub-folders is deleted only after
- * them. A label is a tag, so it has nothing to empty or mark read as a folder.
+ * them. A label is a tag, so it has nothing to empty or mark read as a folder. `access` narrows it
+ * further in a shared mailbox.
  */
-export function folderMenuState(kind: FolderRowKind, opts: { isSystem?: boolean; hasChildren?: boolean; total?: number; unread?: number } = {}): FolderMenuState {
+export function folderMenuState(
+  kind: FolderRowKind,
+  opts: { isSystem?: boolean; hasChildren?: boolean; total?: number; unread?: number; access?: FolderAccess } = {},
+): FolderMenuState {
   const system = kind === "mailbox" || !!opts.isSystem
   const isLabel = kind === "label"
+  const { canManage, canEditFolders } = opts.access ?? OWN_MAILBOX_ACCESS
   return {
-    createSubfolder: !system && !isLabel,
-    rename: !system,
-    color: !system,
+    createSubfolder: canEditFolders && !system && !isLabel,
+    rename: canEditFolders && !system,
+    color: canEditFolders && !system,
     count: true,
-    remove: !system && !opts.hasChildren,
-    empty: !isLabel && (Number(opts.total) || 0) > 0,
+    remove: canEditFolders && !system && !opts.hasChildren,
+    empty: canManage && !isLabel && (Number(opts.total) || 0) > 0,
     markAllRead: !isLabel && (Number(opts.unread) || 0) > 0,
     openInNewWindow: true,
   }
