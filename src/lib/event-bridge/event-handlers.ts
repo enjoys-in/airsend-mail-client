@@ -159,6 +159,22 @@ const handleMessageReceived: EventHandler<AnyMessagePayload> = async (event) => 
 };
 
 /**
+ * A copy made over IMAP (COPY): a new mail (its own message id) in `toFolder`, the original where it was. The copy
+ * counts in the target at once (unread when its original is); the target's list loads it on its next open, or at
+ * once when it is on screen (ClientMailCard).
+ */
+const handleMessageCopied: EventHandler<AnyMessagePayload & { sourceMessageId?: string }> = async (event) => {
+  const toFolder = targetFolderOf(event.payload);
+  if (!toFolder) return;
+  const copyId = messageIdsOf(event.payload)[0];
+  if (copyId && (await airsendDB.getItemByKey('mails', copyId))) return;
+  const source = event.payload?.sourceMessageId ? await airsendDB.getItemByKey('mails', event.payload.sourceMessageId) : null;
+  await incrementMailboxCount(event.mailbox, toFolder, 'total_count', 1);
+  if (source && !source.is_read) await incrementMailboxCount(event.mailbox, toFolder, 'unread_count', 1);
+  await markCurrentListStale([toFolder]);
+};
+
+/**
  * Mail sent from another tab, device or IMAP client: the Sent list is fetched on its next open.
  * The echo of a mail already cached in Sent (e.g. this tab's own send) changes nothing.
  */
@@ -248,8 +264,28 @@ const resyncFolderList: EventHandler<FolderCreatedPayload | FolderRenamedPayload
 };
 
 const handleFolderCreated = resyncFolderList;
-const handleFolderDeleted = resyncFolderList;
-const handleFolderRenamed = resyncFolderList;
+
+/** A deleted folder's mails went to the trash (each also comes as its own event): the trash list loads again. */
+const handleFolderDeleted: EventHandler<FolderCreatedPayload> = async (event) => {
+  await resyncFolderList(event);
+  await markCurrentListStale([TRASH_FOLDER]);
+};
+
+/**
+ * A renamed folder's mails moved to its new path on the server (the database repoints them): the cached ones follow,
+ * so the folder opens with its mails under the new name. IMAP names the old path; the web's own event does not.
+ */
+const handleFolderRenamed: EventHandler<FolderRenamedPayload & { oldName?: string; newName?: string }> = async (event) => {
+  await resyncFolderList(event);
+  const oldPath = String(event.payload?.oldName ?? '').toLowerCase();
+  const newPath = String(event.payload?.newName ?? '').toLowerCase();
+  if (!oldPath || !newPath || oldPath === newPath) return;
+  await db.mails
+    .filter((m) => (m.folder ?? '').toLowerCase() === oldPath && airsendDB.ownsMail(m))
+    .modify((m) => { m.folder = newPath; })
+    .catch(() => { });
+  await markCurrentListStale([newPath]);
+};
 
 const handleFolderEmptied: EventHandler<FolderEmptiedPayload> = async (event) => {
   const { payload } = event;
@@ -295,6 +331,7 @@ export const eventHandlerMap: Partial<Record<BridgeEvent, EventHandler<any>>> = 
   [BridgeEvent.MESSAGE_DELETED]: handleMessageDeleted,
   [BridgeEvent.MESSAGE_TRASHED]: handleMessageTrashed,
   [BridgeEvent.MESSAGE_MOVED]: handleMessageMoved,
+  [BridgeEvent.MESSAGE_COPIED]: handleMessageCopied,
   [BridgeEvent.MESSAGE_SPAM]: handleMessageSpam,
   [BridgeEvent.MESSAGE_NOT_SPAM]: handleMessageNotSpam,
   [BridgeEvent.MESSAGE_BOUNCED]: handleMessageDeleted, // remove bounced

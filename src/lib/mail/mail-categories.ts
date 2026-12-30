@@ -17,6 +17,13 @@ export const CATEGORY_TAG_PREFIX = "category:";
 /** A mail with a List-Unsubscribe header (apiv2 MailCategory.UNSUBSCRIBE_TAG). */
 export const UNSUBSCRIBE_TAG = "list:unsubscribe";
 export const canUnsubscribe = (tags: readonly string[] | null | undefined) => (tags ?? []).includes(UNSUBSCRIBE_TAG);
+/**
+ * A mail that passed DMARC when it arrived (apiv2 MailCategory.DMARC_PASS_TAG): the From domain publishes DMARC and
+ * the server's own DKIM or SPF check passed, aligned with it. The verified tick next to the sender; never in spam.
+ */
+export const DMARC_PASS_TAG = "auth:dmarc-pass";
+export const isVerifiedSender = (tags: readonly string[] | null | undefined, inSpam = false) =>
+  !inSpam && (tags ?? []).includes(DMARC_PASS_TAG);
 
 export const CATEGORY_LABELS: Record<MailCategory, string> = {
   primary: "Primary",

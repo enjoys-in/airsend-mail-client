@@ -55,6 +55,8 @@ import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
 import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
+import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
+import { isVerifiedSender } from "@/lib/mail/mail-categories";
 import { useMailActions, mailText } from "./use-mail-actions";
 import { isThreadUnread } from "@/lib/mail/thread-row";
 import { useInboxLayout } from "@/hooks/use-inbox-layout";
@@ -254,11 +256,14 @@ const ClientDisplay = ({
                     )}
                     <div className="flex flex-col ml-2 md:ml-0">
                         <div className="flex flex-col sm:flex-row gap-2 align-text-bottom">
-                            <div className="font-semibold">
+                            <div className="flex items-center gap-1 font-semibold">
                                 {senderEmail &&
                                     formatEmail(
                                         senderEmail
                                     )}
+                                {senderEmail && isVerifiedSender(selectedMail.tags, canonicalSystemPath(selectedMail.folder) === "spam" || canonicalSystemPath(folder) === "spam") && (
+                                    <VerifiedSenderTick from={senderEmail} />
+                                )}
                             </div>
                         </div>
                         <div className="flex flex-row gap-2 items-center">

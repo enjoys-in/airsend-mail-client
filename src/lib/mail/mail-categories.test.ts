@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { canUnsubscribe, categoryOf, isCategorizedFolder, readCategory, readCategoryMode, withCategory } from "./mail-categories";
+import { canUnsubscribe, categoryOf, isVerifiedSender, isCategorizedFolder, readCategory, readCategoryMode, withCategory } from "./mail-categories";
 
 // categoryOf: the category tag, labels ignored; none is Primary
 assert.equal(categoryOf(["personal", "work", "category:social"]), "social");
@@ -26,5 +26,11 @@ assert.equal(isCategorizedFolder("sent"), false);
 
 assert.equal(canUnsubscribe(["personal", "list:unsubscribe"]), true);
 assert.equal(canUnsubscribe(["personal"]), false);
+
+// isVerifiedSender: the DMARC pass tag, never in spam
+assert.equal(isVerifiedSender(["personal", "auth:dmarc-pass"]), true);
+assert.equal(isVerifiedSender(["personal", "auth:dmarc-pass"], true), false, "not in spam");
+assert.equal(isVerifiedSender(["personal"]), false);
+assert.equal(isVerifiedSender(undefined), false);
 
 console.log("mail-categories.test: ok");

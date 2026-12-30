@@ -271,18 +271,18 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     )}
                                     <span title={displayName} className={cn(
                                         "text-sm truncate",
-                                        unread ? "font-semibold text-foreground" : "font-normal text-muted-foreground"
+                                        unread ? "font-semibold text-foreground" : "font-normal text-foreground/80"
                                     )}>
                                         {isSentByMe ? (
                                             <>
-                                                <span className="text-muted-foreground/70">To: </span>
+                                                <span className="text-muted-foreground">To: </span>
                                                 {senderText}
                                                 {(item.receipients?.length ?? 0) > 1 && (
-                                                    <span className="text-muted-foreground/50 ml-1">+{item.receipients!.length - 1}</span>
+                                                    <span className="text-muted-foreground ml-1">+{item.receipients!.length - 1}</span>
                                                 )}
                                             </>
                                         ) : senderText}
-                                        {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground/70" aria-label={`${threadCount} messages`}>{threadCount}</span>}
+                                        {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground" aria-label={`${threadCount} messages`}>{threadCount}</span>}
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -290,7 +290,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     <span className={cn(
                                         "text-xs whitespace-nowrap",
                                         hovered ? "opacity-0" : "opacity-100",
-                                        unread ? "text-blue-500 font-medium" : "text-muted-foreground/60"
+                                        unread ? "text-blue-500 font-medium" : "text-muted-foreground"
                                     )}>
                                         <span title={longDate}>{shortDate}</span>
                                     </span>
@@ -299,13 +299,13 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             {/* Row 2: subject */}
                             <p className={cn(
                                 "text-sm truncate",
-                                unread ? "text-foreground font-semibold" : "text-muted-foreground/90"
+                                unread ? "text-foreground font-semibold" : "text-foreground/80"
                             )}>
                                 {decryptedSubject}
                             </p>
                             {/* Row 3: preview + attachments */}
                             <div className="flex items-center gap-2">
-                                <p className="text-xs text-muted-foreground/60 truncate flex-1 min-w-0 leading-relaxed">
+                                <p className="text-xs text-muted-foreground truncate flex-1 min-w-0 leading-relaxed">
                                     {previewText}
                                 </p>
                                 {showCategoryChip && <CategoryChip tags={item.tags} />}
@@ -332,18 +332,18 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 <span title={displayName} className={cn(
                                     isCompact ? "text-xs" : "text-sm",
                                     "truncate",
-                                    unread ? "font-semibold text-foreground" : "font-normal text-muted-foreground"
+                                    unread ? "font-semibold text-foreground" : "font-normal text-foreground/80"
                                 )}>
                                     {isSentByMe ? (
                                         <>
-                                            <span className="text-muted-foreground/70">To: </span>
+                                            <span className="text-muted-foreground">To: </span>
                                             {senderText}
                                             {(item.receipients?.length ?? 0) > 1 && (
-                                                <span className="text-muted-foreground/50 ml-1">+{item.receipients!.length - 1}</span>
+                                                <span className="text-muted-foreground ml-1">+{item.receipients!.length - 1}</span>
                                             )}
                                         </>
                                     ) : senderText}
-                                    {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground/70" aria-label={`${threadCount} messages`}>{threadCount}</span>}
+                                    {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground" aria-label={`${threadCount} messages`}>{threadCount}</span>}
                                 </span>
                             </div>
 
@@ -352,14 +352,14 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 <span className={cn(
                                     isCompact ? "text-xs" : "text-sm",
                                     "truncate flex-shrink min-w-0",
-                                    unread ? "text-foreground font-semibold" : "text-muted-foreground/90"
+                                    unread ? "text-foreground font-semibold" : "text-foreground/80"
                                 )}>
                                     {decryptedSubject}
                                 </span>
                                 {previewText && (
                                     <span className="truncate flex-shrink min-w-0 ml-1.5">
-                                        <span className="text-muted-foreground/30">&mdash;&nbsp;</span>
-                                        <span className="text-xs text-muted-foreground/50">{previewText}</span>
+                                        <span className="text-muted-foreground/60">&mdash;&nbsp;</span>
+                                        <span className="text-xs text-muted-foreground">{previewText}</span>
                                     </span>
                                 )}
                                 {showCategoryChip && <CategoryChip tags={item.tags} className="ml-2" />}
@@ -381,7 +381,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 <span className={cn(
                                     "text-xs whitespace-nowrap transition-opacity duration-150",
                                     hovered ? "opacity-0" : "opacity-100",
-                                    unread ? "text-blue-500 font-medium" : "text-muted-foreground/60"
+                                    unread ? "text-blue-500 font-medium" : "text-muted-foreground"
                                 )}>
                                     <span title={longDate}>{shortDate}</span>
                                 </span>

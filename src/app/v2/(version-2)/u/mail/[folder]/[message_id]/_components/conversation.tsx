@@ -11,6 +11,9 @@ import { useMailStore } from "@/store/mails";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { conversationLayout, initiallyExpanded } from "@/lib/mail/conversation-layout";
 import { getAvatarColor } from "../../_components/DomainFavicon";
+import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
+import { isVerifiedSender } from "@/lib/mail/mail-categories";
+import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 import MailBody from "./decoding-component";
 
 /** "Name <address>" or a bare address: the name to show, and the address. */
@@ -119,6 +122,9 @@ export default function Conversation({
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={cn("truncate text-sm", !m.is_read ? "font-semibold text-foreground" : "font-medium text-foreground/90")}>
                     {name}
+                    {!mine && isVerifiedSender(m.tags, canonicalSystemPath(m.folder) === "spam") && (
+                      <VerifiedSenderTick from={m.from_email} className="ml-1 align-[-2px]" />
+                    )}
                     {item.expanded && !mine && from.address !== from.name && (
                       <span className="ml-1.5 text-xs font-normal text-muted-foreground">&lt;{from.address}&gt;</span>
                     )}

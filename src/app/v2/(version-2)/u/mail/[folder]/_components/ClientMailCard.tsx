@@ -301,6 +301,10 @@ const ClientMailCard = () => {
         if (event?.type === 'message.received' && String(event.payload?.folder ?? '').toLowerCase() === folder.toLowerCase() && !listed) {
             storeInDB(1)
         }
+        // A copy made over IMAP into the folder on screen: it is a new mail, never cached here
+        if (event?.type === 'message.copied' && String(event.payload?.toFolder ?? '').toLowerCase() === folder.toLowerCase()) {
+            storeInDB(1)
+        }
         if (event?.type === 'message.moved') {
             const from = String(event.payload?.folder ?? event.payload?.fromFolder ?? '').toLowerCase()
             const to = String(event.payload?.targetFolder ?? event.payload?.toFolder ?? '').toLowerCase()
