@@ -158,10 +158,12 @@ export async function applyMailActionResult(opts: {
     const { result, fallbackIds, currentFolder, removesMail } = opts;
     const ids = result?.message_ids?.length ? result.message_ids : fallbackIds;
     if (removesMail && ids.length > 0) {
-        await airsendDB.bulkDeleteItems("mails", ids);
+        // The copies in the mailbox on screen: a shared mailbox's rows are not the account's own
+        const shared = useMailStore.getState().activeSharedMailbox;
+        await airsendDB.deleteMailsIn(shared, ids);
         const current = currentFolder.toLowerCase();
         const destinations = Object.keys(result?.counts ?? {}).filter((f) => f.toLowerCase() !== current);
-        await markCurrentListStale(destinations);
+        await (shared ? markListStale(shared, destinations) : markCurrentListStale(destinations));
     }
     await applyFolderCounts(result?.counts);
     return ids;

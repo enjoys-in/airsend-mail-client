@@ -203,7 +203,9 @@ export function useMailActions() {
         const latestEmails = useMailStore.getState().all_emails || [];
         setAllEmails(latestEmails.map((m) => (m.message_id === msgId ? { ...m, ...read } : m)));
         setSelectedMail({ ...selectedMail, ...read } as any);
-        void airsendDB.updateItem("mails", msgId, read);
+        // The copy in the mailbox on screen (a shared mailbox's rows are not the account's own)
+        const mailbox = useMailStore.getState().activeSharedMailbox;
+        void airsendDB.updateMailIn(mailbox, msgId, read);
         void adjustFolderUnreadCount(currentFolder, -unreadBefore);
 
         try {
@@ -213,7 +215,7 @@ export function useMailActions() {
             );
             // The other mails of the conversation the server marked read, in this browser's copy too
             for (const id of (data?.result?.message_ids ?? []) as string[]) {
-                if (id !== msgId) void airsendDB.updateItem("mails", id, { is_read: true });
+                if (id !== msgId) void airsendDB.updateMailIn(mailbox, id, { is_read: true });
             }
             await applyActionResult(data, msgId, currentFolder, false);
             if (!data?.result?.counts && currentFolder) {

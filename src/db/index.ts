@@ -542,6 +542,29 @@ class AirsendDB {
     return rows.find((m) => (m.receipient ?? "").toLowerCase() === box) as any;
   }
 
+  /** Primary keys of these messages' copies in a named mailbox (a shared mailbox the account can open). */
+  private async mailKeysIn(mailbox: string, messageIds: string[]): Promise<[string, string][]> {
+    const box = mailbox.trim().toLowerCase();
+    const ids = messageIds.filter(Boolean);
+    if (!box || ids.length === 0) return [];
+    const rows = await db.mails.where("message_id").anyOf(ids).toArray();
+    return rows.filter((m) => (m.receipient ?? "").toLowerCase() === box).map(mailKeyOf);
+  }
+
+  /** Change a mail's copy in a named mailbox; no mailbox: the account's own copy (updateItem). */
+  async updateMailIn(mailbox: string | null | undefined, messageId: string, changes: Partial<TableValue<Tables["mails"]>>) {
+    if (!(mailbox ?? "").trim()) return this.updateItem("mails", messageId, changes as any);
+    let count = 0;
+    for (const key of await this.mailKeysIn(mailbox!, [messageId])) count += await db.mails.update(key as any, changes as any);
+    return count;
+  }
+
+  /** Remove these mails' copies in a named mailbox; no mailbox: the account's own copies (bulkDeleteItems). */
+  async deleteMailsIn(mailbox: string | null | undefined, messageIds: string[]) {
+    if (!(mailbox ?? "").trim()) return this.bulkDeleteItems("mails", messageIds);
+    return db.mails.bulkDelete((await this.mailKeysIn(mailbox!, messageIds)) as any);
+  }
+
   /**
    * Retrieves all items from the specified table.
    *

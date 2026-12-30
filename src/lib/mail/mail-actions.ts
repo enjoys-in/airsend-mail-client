@@ -127,12 +127,25 @@ const FLAG_UPDATES: Record<string, Partial<GetAllMailsPayload>> = {
   unmute: { is_muted: false },
 };
 
+/**
+ * A list row is a conversation, unread while its unread_count is above 0 (isThreadUnread), and the server reads or
+ * unreads all of it: the row's count follows, or it stays bold after "Mark as read".
+ */
+function readCountsOf(action: string, row: GetAllMailsPayload): Partial<GetAllMailsPayload> {
+  if (action === "mark_as_read" || action === "read") return { unread_count: 0 } as Partial<GetAllMailsPayload>;
+  if (action === "mark_as_unread" || action === "unread") {
+    return { unread_count: Math.max(1, Number((row as { thread_count?: number }).thread_count) || 1) } as Partial<GetAllMailsPayload>;
+  }
+  return {};
+}
+
 /** The mail row for an id: from the list on screen, the opened mail, or IndexedDB. */
 async function findMail(id: string): Promise<GetAllMailsPayload | null> {
   const { all_emails, selectedMail } = useMailStore.getState();
   const found = all_emails?.find((m) => m.message_id === id) ?? (selectedMail?.message_id === id ? selectedMail : null);
   if (found) return found;
-  return ((await airsendDB.getItemByKey("mails", id).catch(() => null)) as GetAllMailsPayload | null) ?? null;
+  const mailbox = useMailStore.getState().activeSharedMailbox;
+  return ((await airsendDB.getMailIn(mailbox, id).catch(() => null)) as GetAllMailsPayload | null) ?? null;
 }
 
 function saveFile(name: string, content: string, type: string) {
@@ -267,7 +280,7 @@ async function applyServerResult(
   }
   const isLabel = (action === "add_label" || action === "remove_label") && !!label;
   const changesOf = (m: GetAllMailsPayload): Partial<GetAllMailsPayload> | undefined => {
-    if (!isLabel || !label) return FLAG_UPDATES[action];
+    if (!isLabel || !label) return { ...FLAG_UPDATES[action], ...readCountsOf(action, m) };
     const tags = (m.tags ?? []).filter((t) => t !== label);
     return { tags: action === "add_label" ? [...tags, label] : tags };
   };
@@ -279,7 +292,8 @@ async function applyServerResult(
     await Promise.all(
       ids.map(async (id) => {
         const row = (await findMail(id)) ?? ({ message_id: id, tags: [] } as unknown as GetAllMailsPayload);
-        await airsendDB.updateItem("mails", id, changesOf(row) as any).catch(() => {});
+        // The copy in the mailbox on screen (a shared mailbox's rows are not the account's own)
+        await airsendDB.updateMailIn(store.activeSharedMailbox, id, changesOf(row) as any).catch(() => {});
       }),
     );
   }
