@@ -28,6 +28,7 @@ import { useDefaultReplyFrom } from "@/lib/mail/from-options";
 import { MailEditor, useHtmlEditor, isServerAttachmentId } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
 import { ExternalRecipientsBanner } from "@/app/v2/(version-2)/u/compose/_components/ExternalRecipientsBanner";
 import { formatShortcut } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/toolbar-parts";
+import { replyThreadingFor } from "@/lib/mail/reply-headers";
 import {
     type ReplyMode,
     getDecryptedFields,
@@ -268,12 +269,8 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
             const from = fromName ? `${fromName} <${fromEmail}>` : fromEmail;
             // Build threading fields for reply/reply-all
             const isReply = mode === "reply" || mode === "reply-all";
-            const existingRefs = Array.isArray(selectedMail.references)
-                ? selectedMail.references
-                : selectedMail.references
-                    ? [selectedMail.references]
-                    : [];
-            const replyRefs = [...existingRefs, selectedMail.uid].filter(Boolean);
+            // In-Reply-To / References from the original's real headers (lib/mail/reply-threading)
+            const threading = isReply ? await replyThreadingFor(selectedMail) : null;
 
             const payload: Record<string, any> = {
                 from,
@@ -284,10 +281,10 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 html,
                 attachments: content.attachments,
                 ...(content.inline.length ? { inline_attachments: content.inline } : {}),
-                ...(isReply ? {
-                    inReplyTo: selectedMail.uid,
-                    references: replyRefs,
-                    thread_id: selectedMail.thread_id,
+                ...(threading ? {
+                    inReplyTo: threading.inReplyTo,
+                    references: threading.references,
+                    thread_id: threading.thread_id,
                 } : {}),
             };
 

@@ -14,6 +14,7 @@ import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
 import { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { replyFromCandidates } from "@/lib/mail/from-options";
 import { isThreadUnread } from "@/lib/mail/thread-row";
+import { replyThreadingFor } from "@/lib/mail/reply-headers";
 
 
 /**
@@ -110,7 +111,7 @@ ${safeBody}
 export type ReplyMode = "reply" | "reply-all" | "forward";
 
 /** Opens a compose tab replying to, replying to all of, or forwarding `mail`. */
-export function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode) {
+export async function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode) {
     const { createTabWithData } = useMultiTabStore.getState();
     const f = getDecryptedFields(mail);
 
@@ -141,22 +142,17 @@ export function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode) {
         cc = f.recipients.filter((r) => r !== f.recipient);
     }
 
-    // Build references chain: existing references + current uid
-    const existingRefs = Array.isArray(mail.references)
-        ? mail.references
-        : mail.references
-            ? [mail.references]
-            : [];
-    const replyRefs = [...existingRefs, mail.uid].filter((r): r is string => Boolean(r));
+    // In-Reply-To / References from the original's real headers, so the reply stays in the conversation everywhere
+    const threading = await replyThreadingFor(mail);
 
     createTabWithData(`Re: ${f.subject || "(no subject)"}`, {
         to: to.filter(Boolean),
         cc: cc.length > 0 ? cc : undefined,
         subject: f.subject?.startsWith("Re:") ? f.subject : `Re: ${f.subject || ""}`,
         body,
-        inReplyTo: mail.uid,
-        references: replyRefs,
-        thread_id: mail.thread_id,
+        inReplyTo: threading.inReplyTo,
+        references: threading.references,
+        thread_id: threading.thread_id,
         from: replyFromCandidates(mail),
     });
 }
