@@ -3,7 +3,7 @@ import { airsendDB } from '@/db';
 import React, { useCallback } from 'react'
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Star, Trash2, Archive, Flag, Mail, MailOpen, Clock } from "lucide-react";
+import { Star, Trash2, Archive, Flag, Mail, MailOpen, Clock, Pin, FolderInput, ShieldAlert } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 
 import { cn, filterNameAndEmail, formattedName } from '@/lib/utils';
@@ -30,6 +30,22 @@ import { CategoryChip } from './CategoryChip';
 import { canUnsubscribe } from '@/lib/mail/mail-categories';
 import { cleanPreview, fullDate, labelsOf, rowDate, senderLabel } from '@/lib/mail/row-display';
 import { folderTint } from '@/lib/mail/folder-menu';
+import { readSwipeSettings, swipeEffect, SWIPE_TONES, type SwipeAction, type SwipeSettings } from '@/lib/mail/swipe-actions';
+import { useRowSwipe } from './use-row-swipe';
+
+/** The icon under a row sliding to run this swipe action. */
+const SWIPE_ICONS: Record<SwipeAction, React.ElementType | null> = {
+    archive: Archive,
+    delete: Trash2,
+    read: MailOpen,
+    star: Star,
+    pin: Pin,
+    important: Flag,
+    snooze: Clock,
+    move: FolderInput,
+    spam: ShieldAlert,
+    none: null,
+}
 
 /** Strip HTML tags and decode entities to plain text */
 function stripHtml(html: string): string {
@@ -186,7 +202,26 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
         [setCheckedItems]
     )
 
+    // Swipe right / left (touch): the actions the user picked in Settings, Appearance (lib/mail/swipe-actions)
+    const storedSwipe = useSettingsStore((s) => s.settings?.personalization?.swipe_actions)
+    const swipeSettings = React.useMemo(() => readSwipeSettings(storedSwipe), [storedSwipe])
+    const swipeEnabled = React.useMemo(
+        () => ({ right: swipeSettings.right !== "none", left: swipeSettings.left !== "none" }),
+        [swipeSettings],
+    )
+    const swipeRow = { unread, is_starred: item.is_starred, is_pinned: item.is_pinned, is_important: item.is_important }
+    const onSwipe = useCallback((direction: keyof SwipeSettings) => {
+        const effect = swipeEffect(swipeSettings[direction], swipeRow)
+        if (effect) emit({ action: effect.action, message_id: [item.message_id] })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [swipeSettings, emit, item.message_id, unread, item.is_starred, item.is_pinned, item.is_important])
+    const swipe = useRowSwipe(swipeEnabled, onSwipe)
+    const swipeShown = swipe.dx === 0 ? null : swipeSettings[swipe.dx > 0 ? "right" : "left"]
+    const SwipeIcon = swipeShown ? SWIPE_ICONS[swipeShown] : null
+
     const handleClick = useCallback(async () => {
+        // The end of a swipe, not a tap on the row
+        if (swipe.consumeClick()) return
         // The copy in the mailbox on screen (a shared mailbox's rows are not the account's own); else the row itself
         const data = await airsendDB.getMailIn(useMailStore.getState().activeSharedMailbox, item.message_id) as any | null
         setSelectedMail(data ?? item)
@@ -196,7 +231,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
             // In Column Split mode on desktop, update URL shallowly to keep list and detail side-by-side
             window.history.replaceState(null, "", `/v2/u/mail/${params?.folder}/${item.message_id}`)
         }
-    }, [item.message_id, params?.folder, router, setSelectedMail, inboxLayout])
+    }, [item.message_id, params?.folder, router, setSelectedMail, inboxLayout, swipe.consumeClick])
 
     const handleAction = useCallback(
         (action: string) => (e: React.MouseEvent) => {
@@ -211,7 +246,28 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
 
     return (
         <EmailContextMenu item={item} onAction={handleContextAction}>
+            <div className="relative overflow-hidden">
+            {/* Under the row as it slides: the action letting go runs */}
+            {swipeShown && (
+                <div
+                    aria-hidden
+                    className={cn(
+                        "absolute inset-0 flex items-center gap-2 px-5 text-sm font-medium",
+                        SWIPE_TONES[swipeShown],
+                        swipe.dx > 0 ? "justify-start" : "justify-end",
+                    )}
+                >
+                    {SwipeIcon && <SwipeIcon className="size-5" />}
+                    <span>{swipeEffect(swipeShown, swipeRow)?.label}</span>
+                </div>
+            )}
             <div
+                {...swipe.handlers}
+                style={{
+                    transform: swipe.dx ? `translateX(${swipe.dx}px)` : undefined,
+                    transition: swipe.dragging ? "none" : `transform ${swipe.settleMs}ms ease-out`,
+                    touchAction: "pan-y",
+                }}
                 onClick={handleClick}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
@@ -222,7 +278,9 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                     isChecked && "bg-blue-500/5 dark:bg-blue-500/10",
                     isCurrentMessage && "bg-primary/10 dark:bg-primary/15 border-l-2 border-l-primary",
                     unread && "bg-background dark:bg-neutral-900/80",
-                    !unread && "bg-transparent"
+                    !unread && "bg-transparent",
+                    // Opaque while it slides, so the action's color shows only beside it
+                    swipe.dx !== 0 && "bg-background dark:bg-background",
                 )}
             >
                 <div className={cn("flex items-center px-4 transition-all duration-150", isCompact ? "gap-2.5 py-1.5" : "gap-3 py-3")}>
@@ -426,6 +484,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                         <ActionBtn icon={Trash2} label="Delete" hoverColor="hover:text-red-500" onClick={handleAction("delete")} />
                     </div>
                 )}
+            </div>
             </div>
         </EmailContextMenu>
     )

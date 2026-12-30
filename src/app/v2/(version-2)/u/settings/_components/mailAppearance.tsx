@@ -11,7 +11,7 @@ import {
   VisualLayoutCard,
   SaveSettingsBar,
 } from "./shared";
-import { Paintbrush, Layout, Type, Columns, Rows, Maximize2, Minimize2, Check, Sparkles } from "lucide-react";
+import { Paintbrush, Layout, Type, Columns, Rows, Maximize2, Minimize2, Check, Sparkles, Hand } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
@@ -23,6 +23,7 @@ import {
   fontSizeLabel,
   presetOf,
 } from "@/lib/mail/compose-fonts";
+import { readSwipeSettings, SWIPE_ACTIONS, SWIPE_ACTION_LABELS, type SwipeAction, type SwipeSettings } from "@/lib/mail/swipe-actions";
 
 /* ---- defaults ---- */
 const DEFAULT_COMPOSING: IComposingSettings = {
@@ -48,6 +49,8 @@ const DIRECTION_OPTIONS = [
   { value: "rtl", label: "Right to Left (RTL)" },
 ];
 
+const SWIPE_OPTIONS = SWIPE_ACTIONS.map((a) => ({ value: a, label: SWIPE_ACTION_LABELS[a] }));
+
 const COMPOSER_MODE_OPTIONS = [
   { value: "normal", label: "Normal (Standard)" },
   { value: "rich", label: "Rich Text (Full formatting)" },
@@ -63,6 +66,7 @@ export default function MailAppearance({ email }: { email: string }) {
   const [inboxLayout, setInboxLayout] = useState<"column" | "row">("column");
   const [composerLayout, setComposerLayout] = useState<"normal" | "maximized">("normal");
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [swipe, setSwipe] = useState<SwipeSettings>(() => readSwipeSettings(undefined));
   const [dirty, setDirty] = useState(false);
 
   /* sync from store and persistent cache with safe fallbacks */
@@ -90,6 +94,7 @@ export default function MailAppearance({ email }: { email: string }) {
       (typeof window !== "undefined" ? localStorage.getItem("airsend_composer_layout") : null) ||
       "normal") as "normal" | "maximized";
     setComposerLayout(savedComposer);
+    setSwipe(readSwipeSettings(settings.personalization?.swipe_actions));
 
     setDailyEmails(settings.personalization?.theme === "dark");
   }, [settings]);
@@ -116,6 +121,7 @@ export default function MailAppearance({ email }: { email: string }) {
       layout: inboxLayout === "column" ? "2-column" : "list",
       density,
       composer_layout: composerLayout,
+      swipe_actions: swipe,
     } as IPersonalization;
 
     // Persist immediately to localStorage and notify all live components
@@ -165,6 +171,7 @@ export default function MailAppearance({ email }: { email: string }) {
       (typeof window !== "undefined" ? localStorage.getItem("airsend_composer_layout") : null) ||
       "normal") as "normal" | "maximized";
     setComposerLayout(savedComposer);
+    setSwipe(readSwipeSettings(settings?.personalization?.swipe_actions));
 
     setDailyEmails(settings?.personalization?.theme === "dark");
     setDirty(false);
@@ -417,6 +424,32 @@ export default function MailAppearance({ email }: { email: string }) {
             }
           />
         </div>
+      </SettingsSection>
+
+      {/* ---- Swipe Section ---- */}
+      <SettingsSection
+        title="Swipe actions"
+        description="Swipe a mail left or right on a touch screen to act on it without opening it"
+        icon={<Hand className="size-4" />}
+      >
+        <SettingSelectRow
+          label="Swipe right"
+          description="What sliding a mail to the right does"
+          value={swipe.right}
+          onValueChange={(v) => { setSwipe((s) => ({ ...s, right: v as SwipeAction })); markDirty(); }}
+          placeholder="Archive"
+          options={SWIPE_OPTIONS}
+          triggerClassName="sm:w-[220px]"
+        />
+        <SettingSelectRow
+          label="Swipe left"
+          description="What sliding a mail to the left does"
+          value={swipe.left}
+          onValueChange={(v) => { setSwipe((s) => ({ ...s, left: v as SwipeAction })); markDirty(); }}
+          placeholder="Delete"
+          options={SWIPE_OPTIONS}
+          triggerClassName="sm:w-[220px]"
+        />
       </SettingsSection>
 
       <SaveSettingsBar onSave={handleSave} onReset={handleReset} show={dirty} isSaving={isSaving} />

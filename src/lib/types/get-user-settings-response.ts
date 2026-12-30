@@ -143,6 +143,8 @@ export interface IPersonalization {
     layout: 'grid' | 'list' | '2-column';
     density?: 'comfortable' | 'compact';
     composer_layout?: 'normal' | 'maximized';
+    /** Swipe right / left on a mail row (touch): lib/mail/swipe-actions. Read by the desktop and phone apps too. */
+    swipe_actions?: { right?: string; left?: string };
 }
 
 export type EmailSettings = {
