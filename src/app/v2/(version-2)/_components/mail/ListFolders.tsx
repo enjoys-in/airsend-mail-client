@@ -20,6 +20,9 @@ import { applyFolderCounts, refreshFolderIfChanged } from "@/db/mailbox-sync";
 import { useAppSelector } from "@/store/hooks";
 import { usePathname, useRouter } from "next/navigation";
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event";
+import { countShown } from "@/lib/mail/folder-menu";
+import { FolderContextMenu } from "./FolderContextMenu";
+import { useFolderCountDisplay } from "./use-folder-count-display";
 
 export function ListFolders() {
     const [hoveredPath, setHoveredPath] = useState<string | null>(null);
@@ -33,6 +36,7 @@ export function ListFolders() {
     const { listen } = useCustomEvent(CustomEventKey.SyncMailCounts);
     const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail);
     const accountEmail = useAppSelector((state) => state.accounts.currAccount?.email);
+    const { modeOf } = useFolderCountDisplay(accountEmail);
 
     const pathname = usePathname();
     const router = useRouter();
@@ -82,27 +86,31 @@ export function ListFolders() {
                 {all_mailbox?.map((folder) => {
                     const path = folder.path.toLowerCase();
                     const isSelected = !activeSharedMailbox && (selected_mailbox === folder?.path || pathname.includes(path));
-                    const hasUnread = folder.unread_count > 0;
+                    const shown = countShown(folder, modeOf(folder?.path));
+                    const label = systemMailboxLabel(folder?.path) ?? sentenceCase(folder?.title);
                     return (
-                        <MailboxRow
-                            key={folder?.title}
-                            href={`/v2/u/mail/${path}`}
-                            icon={folder?.path}
-                            label={systemMailboxLabel(folder?.path) ?? sentenceCase(folder?.title)}
-                            selected={isSelected}
-                            count={hasUnread ? folder.unread_count : folder?.total_count}
-                            unread={hasUnread}
-                            onSelect={() => {
-                                setActiveMailbox(null);
-                                setActiveSharedMailbox(null, null);
-                                setSelectedMailbox(path);
-                                router.push(`/v2/u/mail/${path}`);
-                            }}
-                            hovered={hoveredPath === folder?.path}
-                            onHover={(on) => setHoveredPath(on ? folder?.path : null)}
-                            syncing={syncingPath === folder?.path}
-                            onSync={() => void refreshFolder(folder?.path)}
-                        />
+                        <FolderContextMenu key={folder?.title} kind="mailbox" folder={{ ...folder, label }}>
+                            <div>
+                                <MailboxRow
+                                    href={`/v2/u/mail/${path}`}
+                                    icon={folder?.path}
+                                    label={label}
+                                    selected={isSelected}
+                                    count={shown.count}
+                                    unread={shown.unread}
+                                    onSelect={() => {
+                                        setActiveMailbox(null);
+                                        setActiveSharedMailbox(null, null);
+                                        setSelectedMailbox(path);
+                                        router.push(`/v2/u/mail/${path}`);
+                                    }}
+                                    hovered={hoveredPath === folder?.path}
+                                    onHover={(on) => setHoveredPath(on ? folder?.path : null)}
+                                    syncing={syncingPath === folder?.path}
+                                    onSync={() => void refreshFolder(folder?.path)}
+                                />
+                            </div>
+                        </FolderContextMenu>
                     );
                 })}
                 <ScheduledEntry selected={pathname.startsWith("/v2/u/scheduled")} />

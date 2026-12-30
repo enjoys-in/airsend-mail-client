@@ -35,6 +35,9 @@ export type MailBoxListAPIResponse = {
     updated_at: Date
     deleted_at: Date
     color: any
+    /** A sub-folder's parent folder (mail_folders.id), null at the top level. */
+    parent_id?: number | null
+    parent_path?: string | null
 } & {
     total_count: number;
     unread_count: number;

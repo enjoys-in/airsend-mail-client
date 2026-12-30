@@ -11,6 +11,18 @@ import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { toast } from "sonner"
 import { reservedMailboxMessage } from "@/lib/mail/mailbox-aliases"
+import { useAppSelector } from "@/store/hooks"
+import { countShown, folderTree } from "@/lib/mail/folder-menu"
+import { MailboxCount } from "./MailboxCount"
+import { FolderContextMenu } from "./FolderContextMenu"
+import { useFolderCountDisplay } from "./use-folder-count-display"
+
+/** A row's color dot: the API stores #RRGGBB; folders made on this device carry a Tailwind bg class. */
+function dotStyle(color: unknown): { className?: string; style?: React.CSSProperties } {
+  if (typeof color !== "string" || !color) return { className: "bg-muted-foreground/40" }
+  if (color.startsWith("#")) return { style: { backgroundColor: color } }
+  return { className: color.startsWith("bg-") ? color : `bg-${color}` }
+}
 
 type TailwindBgColor =
   | "bg-purple-500"
@@ -51,6 +63,8 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
   const setActiveSharedMailbox = useMailStore((state) => state.setActiveSharedMailbox)
 
   const isFolder = text.toLowerCase().includes("folder")
+  const account = useAppSelector((state) => state.accounts.currAccount?.email)
+  const { modeOf } = useFolderCountDisplay(account)
   const [items, setItems] = useState<Partial<MailBoxListAPIResponse>[]>(list)
   const pathname = usePathname();
 
@@ -104,7 +118,10 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
     setIsCreating(false)
   }
 
-  const visibleItems = showAll ? items.slice(0, 12) : items.slice(0, 3)
+  // Sub-folders right under their parent (labels have none)
+  const tree = folderTree(items as MailBoxListAPIResponse[])
+  const parents = new Set(items.map((i) => i.parent_id).filter((p): p is number => p !== null && p !== undefined))
+  const visibleItems = showAll ? tree.slice(0, 12) : tree.slice(0, 3)
   const hiddenCount = Math.min(items.length - 3, 9)
 
   return (
@@ -132,17 +149,20 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
       >
         <div className="flex flex-col gap-0.5">
           <div className="max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
-            {(visibleItems as MailBoxListAPIResponse[])?.map((item) => {
+            {visibleItems.map(({ item, depth }) => {
               const isSelected = !activeSharedMailbox && (selected_mailbox === item?.path || pathname.includes(item?.path?.toLowerCase()));
-              return (
+              const shown = countShown(item, modeOf(item?.path))
+              const dot = dotStyle(item.color)
+              const row = (
                 <div
                   onClick={() => {
+                    if (!item?.path) return
                     setActiveMailbox(null);
                     setActiveSharedMailbox(null, null);
-                    setSelectedMailbox(item?.path.toLowerCase());
-                    router.push(`/v2/u/mail/${item?.path.toLowerCase()}`);
+                    setSelectedMailbox(item.path.toLowerCase());
+                    router.push(`/v2/u/mail/${item.path.toLowerCase()}`);
                   }}
-                  key={item.id}
+                  style={depth > 0 ? { paddingLeft: `${0.5 + depth * 0.875}rem` } : undefined}
                   className={cn(
                     "group flex items-center justify-between h-8 px-2 rounded-lg cursor-pointer",
                     "transition-colors duration-150 ease-out",
@@ -151,19 +171,24 @@ const SidebarCollections: React.FC<SidebarCollectionsProps> = ({ text, list }) =
                       : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                   )}
                 >
-                  <Link prefetch href={`/v2/u/mail/${item.path.toLowerCase()}`} className="flex items-center gap-2 min-w-0 flex-1">
-                    <div className={cn("w-2.5 h-2.5 rounded-full flex-shrink-0", `bg-${item.color}`)} />
+                  <Link prefetch href={`/v2/u/mail/${(item.path ?? "").toLowerCase()}`} className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className={cn("w-2.5 h-2.5 rounded-full flex-shrink-0", dot.className)} style={dot.style} />
                     <span className="text-[13px] truncate">{item.title}</span>
                   </Link>
-                  {item.total_count > 0 && (
-                    <span className={cn(
-                      "text-[11px] tabular-nums",
-                      item?.unread_count > item?.read_count ? "text-foreground font-semibold" : "text-muted-foreground/50"
-                    )}>
-                      {item.total_count}
-                    </span>
-                  )}
+                  <MailboxCount count={shown.count} unread={shown.unread} />
                 </div>
+              )
+              // Rows made on this device and not saved yet (no path) have no menu
+              if (!item?.path) return <React.Fragment key={item.id ?? item.title}>{row}</React.Fragment>
+              return (
+                <FolderContextMenu
+                  key={item.id ?? item.path}
+                  kind={isFolder ? "folder" : "label"}
+                  folder={item}
+                  hasChildren={typeof item.id === "number" && parents.has(item.id)}
+                >
+                  {row}
+                </FolderContextMenu>
               )
             })}
           </div>

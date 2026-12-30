@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { countShown, folderMenuState, folderSummary, folderTree, readCountDisplay } from "./folder-menu";
+
+// readCountDisplay: unknown values fall back to auto
+assert.equal(readCountDisplay("total"), "total");
+assert.equal(readCountDisplay("bogus"), "auto");
+assert.equal(readCountDisplay(undefined), "auto");
+
+// countShown
+const some = { unread_count: 3, total_count: 10 };
+const allRead = { unread_count: 0, total_count: 10 };
+assert.deepEqual(countShown(some, "auto"), { count: 3, unread: true });
+assert.deepEqual(countShown(allRead, "auto"), { count: 10, unread: false });
+assert.deepEqual(countShown(some, "unread"), { count: 3, unread: true });
+assert.deepEqual(countShown(allRead, "unread"), { count: 0, unread: false });
+assert.deepEqual(countShown(some, "total"), { count: 10, unread: false });
+assert.deepEqual(countShown(some, "none"), { count: 0, unread: false });
+assert.deepEqual(countShown({}, "auto"), { count: 0, unread: false });
+
+// folderSummary
+assert.equal(folderSummary({ total_count: 1, unread_count: 1 }), "1 item (1 unread)");
+assert.equal(folderSummary({ total_count: 5, unread_count: 0 }), "5 items");
+assert.equal(folderSummary({}), "0 items");
+
+// folderTree: children right under their parent, siblings in input order
+const rows = [
+  { id: 1, title: "Work" },
+  { id: 2, title: "Home" },
+  { id: 3, title: "Clients", parent_id: 1 },
+  { id: 4, title: "Acme", parent_id: 3 },
+  { id: 5, title: "Old", parent_id: 1 },
+  { id: 6, title: "Orphan", parent_id: 99 },
+];
+assert.deepEqual(
+  folderTree(rows).map((r) => [r.item.title, r.depth]),
+  [["Work", 0], ["Clients", 1], ["Acme", 2], ["Old", 1], ["Home", 0], ["Orphan", 0]],
+);
+// A parent loop never drops a folder or recurses forever
+const loop = [
+  { id: 1, title: "A", parent_id: 2 },
+  { id: 2, title: "B", parent_id: 1 },
+  { id: 3, title: "Self", parent_id: 3 },
+];
+const tree = folderTree(loop);
+assert.equal(tree.length, 3);
+assert.deepEqual(new Set(tree.map((r) => r.item.title)), new Set(["A", "B", "Self"]));
+// Rows without an id (made on this device, not saved) stay at the top level
+assert.deepEqual(folderTree([{ title: "Local" } as { id?: number; title: string }]).map((r) => r.depth), [0]);
+
+// folderMenuState
+const inbox = folderMenuState("mailbox", { total: 4, unread: 2 });
+assert.equal(inbox.rename, false);
+assert.equal(inbox.remove, false);
+assert.equal(inbox.createSubfolder, false);
+assert.equal(inbox.color, false);
+assert.equal(inbox.empty, true);
+assert.equal(inbox.markAllRead, true);
+const parent = folderMenuState("folder", { hasChildren: true, total: 0, unread: 0 });
+assert.equal(parent.remove, false);
+assert.equal(parent.createSubfolder, true);
+assert.equal(parent.empty, false);
+assert.equal(parent.markAllRead, false);
+const leaf = folderMenuState("folder", { total: 2 });
+assert.equal(leaf.remove, true);
+assert.equal(leaf.rename, true);
+const label = folderMenuState("label", { total: 3, unread: 3 });
+assert.equal(label.empty, false);
+assert.equal(label.markAllRead, false);
+assert.equal(label.createSubfolder, false);
+assert.equal(label.rename, true);
+
+console.log("folder-menu.test: ok");

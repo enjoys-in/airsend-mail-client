@@ -12,6 +12,16 @@ const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
 const PLAIN_CREDENTIALS = { 'X-Plain-Credentials': '1' } as const
 
+/** Names the mailbox a request is about (else the interceptor sends the one open in the sidebar). */
+const mailboxHeader = (mailbox?: string) => (mailbox ? { headers: { "X-Mailbox-Email": mailbox } } : undefined)
+
+/** POST /folders/mark-read and /folders/empty: mails changed, counts of the folders involved, and whether the folder is done. */
+export interface FolderWideResult {
+    affected: number
+    counts: Record<string, { total_count: number; unread_count: number; read_count?: number }>
+    done: boolean
+}
+
 export class API {
     static handleLogin(data: any) {
         return axios.post(__config.APP.BASE_URL + '/api/v1/auth/login', data, {
@@ -230,16 +240,27 @@ export class API {
         return instance.get<ApiResponse<MailBoxListAPIResponse[]>>(`/api/v1/get-folder-labels?type=${type}`)
     }
     /** A user folder or label; the path is derived from the title by the API. */
-    static createFolder(data: { title: string; type?: "FOLDER" | "LABEL"; color?: string; parent_id?: number }) {
-        return instance.post<ApiResponse<MailBoxListAPIResponse>>(`/api/v1/folders`, data)
+    static createFolder(data: { title: string; type?: "FOLDER" | "LABEL"; color?: string; parent_id?: number }, mailbox?: string) {
+        return instance.post<ApiResponse<MailBoxListAPIResponse>>(`/api/v1/folders`, data, mailboxHeader(mailbox))
     }
     /** Renaming moves the path (its mails follow). */
-    static updateFolder(id: number, data: { title?: string; color?: string; listed?: boolean; subscribed?: boolean }) {
-        return instance.patch<ApiResponse<MailBoxListAPIResponse>>(`/api/v1/folders/${id}`, data)
+    static updateFolder(id: number, data: { title?: string; color?: string; listed?: boolean; subscribed?: boolean }, mailbox?: string) {
+        return instance.patch<ApiResponse<MailBoxListAPIResponse>>(`/api/v1/folders/${id}`, data, mailboxHeader(mailbox))
     }
     /** A folder's mails go to the trash; a label is removed from its mails. */
-    static deleteFolder(id: number) {
-        return instance.delete<ApiResponse<{ id: number; path: string; trashed_mails: number }>>(`/api/v1/folders/${id}`)
+    static deleteFolder(id: number, mailbox?: string) {
+        return instance.delete<ApiResponse<{ id: number; path: string; trashed_mails: number }>>(`/api/v1/folders/${id}`, mailboxHeader(mailbox))
+    }
+    /**
+     * Every unread mail of a folder marked read, by path (system folders too). `mailbox`: whose folder it is,
+     * named so a shared mailbox open in the sidebar is never the one changed. result.done false: call again.
+     */
+    static markFolderRead(folder: string, mailbox: string) {
+        return instance.post<ApiResponse<FolderWideResult>>(`/api/v1/folders/mark-read`, { folder }, mailboxHeader(mailbox))
+    }
+    /** Every mail of a folder to the trash; in the trash, deleted for good. result.done false: call again. */
+    static emptyFolder(folder: string, mailbox: string) {
+        return instance.post<ApiResponse<FolderWideResult>>(`/api/v1/folders/empty`, { folder }, mailboxHeader(mailbox))
     }
     /** IMAP import: the remote folders (also tests the login). */
     static importImapFolders(server: ImapServer) {

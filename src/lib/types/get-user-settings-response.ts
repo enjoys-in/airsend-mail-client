@@ -194,6 +194,8 @@ export interface IEncryptionSettings {
 export interface IFoldersSettings {
     use_folder_colors: boolean
     inherit_parent_color: boolean
+    /** The count a sidebar row shows, by folder path (lowercase); a folder not listed shows "auto". */
+    count_display?: Record<string, "auto" | "unread" | "total" | "none">
 }
 
 export interface IComposingSettings {
