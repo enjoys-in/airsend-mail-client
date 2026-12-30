@@ -23,6 +23,10 @@ import { getDecryptedFields, openComposeFor } from "@/app/v2/(version-2)/u/mail/
 import { loadRawMail } from "./load-raw-mail";
 import { useMailDialogStore } from "./mail-dialogs";
 import { canonicalMailboxPath } from "./mailbox-aliases";
+import { CATEGORY_LABELS, readCategory, withCategory, type MailCategory } from "./mail-categories";
+import { markCurrentListStale } from "@/db/mailbox-sync";
+import { CustomEventKey } from "@/hooks/use-custom-event";
+import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 
 export interface MailActionRequest {
   action: string;
@@ -33,6 +37,8 @@ export interface MailActionRequest {
   label?: string;
   /** RFC3339 time a snooze ends */
   until?: string;
+  /** set_category: primary, promotions, social or updates (POST /mail-category) */
+  category?: string;
   /** unspam: also always allow each mail's sender address, or its whole domain */
   allow?: "sender" | "domain";
   /** Set once the user confirmed an action that asks first (block, unspam) */
@@ -301,6 +307,114 @@ async function applyServerResult(
   return affected;
 }
 
+/**
+ * Puts the mails' conversations in a category (POST /mail-category) and gives the rows the new category tag, in the
+ * list and in this browser's copy (labels kept).
+ */
+async function setMailCategory(ids: string[], category: MailCategory, currentFolder: string): Promise<MailActionOutcome> {
+  const { data } = await API.setMailCategory(ids, category, currentFolder);
+  if (!data?.success) {
+    toast.error(data?.message || "That did not work");
+    return "failed";
+  }
+  const touched = new Set([...(data.result?.message_ids ?? []), ...ids]);
+  const store = useMailStore.getState();
+  const retag = (m: GetAllMailsPayload) => (touched.has(m.message_id) ? { ...m, tags: withCategory(m.tags, category) } : m);
+  if (store.all_emails) store.setAllEmails(store.all_emails.map(retag));
+  if (store.selectedMail && touched.has(store.selectedMail.message_id)) store.setSelectedMail(retag(store.selectedMail));
+  await Promise.all(
+    [...touched].map(async (id) => {
+      const row = await findMail(id);
+      if (!row) return;
+      await airsendDB.updateMailIn(store.activeSharedMailbox, id, { tags: withCategory(row.tags, category) } as any).catch(() => {});
+    }),
+  );
+  toast.success(`Moved to ${CATEGORY_LABELS[category]}`);
+  return "done";
+}
+
+/**
+ * "Always put mail from this sender in…": saves the rule (future mail) and the API moves the inbox mail already there
+ * from that sender; the list loads again so the rows show their new category.
+ */
+async function setSenderCategoryRule(id: string, category: MailCategory): Promise<MailActionOutcome> {
+  const mail = await findMail(id);
+  const sender = mail ? senderAddress(getDecryptedFields(mail).fromEmail) : "";
+  if (!sender) {
+    toast.error("No sender address on this mail");
+    return "failed";
+  }
+  const { data } = await API.setCategoryRule(sender, category);
+  if (!data?.success) {
+    toast.error(data?.message || "That did not work");
+    return "failed";
+  }
+  const moved = Number(data.result?.moved) || 0;
+  // The rows of that sender changed on the server: the inbox list loads again
+  await markCurrentListStale(["inbox"]);
+  window.dispatchEvent(new CustomEvent(CustomEventKey.SyncMail));
+  toast.success(`Mail from ${sender} will go to ${CATEGORY_LABELS[category]}${moved > 0 ? ` (${moved} moved now)` : ""}`);
+  return "done";
+}
+
+/**
+ * Unsubscribes from a mail's sender, asking first (a toast with the button). The API only reads the mail's
+ * List-Unsubscribe header; this browser acts: the one-click request (RFC 8058, a no-cors form POST: no reply to read,
+ * nothing from the sender's site loaded), else the sender's page in a new tab, else a prefilled mail to send.
+ */
+async function unsubscribeFrom(id: string, confirmed: boolean): Promise<MailActionOutcome> {
+  const { data } = await API.getUnsubscribeOptions(id);
+  if (!data?.success || !data.result) {
+    toast.error(data?.message || "Could not read this mail's unsubscribe link");
+    return "failed";
+  }
+  const { one_click_url, url, mailto, sender } = data.result;
+  const who = sender || "this sender";
+  if (!one_click_url && !url && !mailto) {
+    toast.info(`${who} gives no way to unsubscribe`);
+    return "failed";
+  }
+  if (!confirmed) {
+    toast(`Unsubscribe from ${who}?`, {
+      description: one_click_url ? "They will stop sending you these mails." : url ? "Their unsubscribe page opens in a new tab." : "A mail asking to unsubscribe is written for you to send.",
+      action: { label: "Unsubscribe", onClick: () => void unsubscribeFrom(id, true) },
+    });
+    return "dialog";
+  }
+  if (one_click_url) {
+    try {
+      await fetch(one_click_url, {
+        method: "POST",
+        mode: "no-cors",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "List-Unsubscribe=One-Click",
+      });
+      toast.success(`Unsubscribed from ${who}`);
+      return "done";
+    } catch {
+      if (!url && !mailto) {
+        toast.error(`Could not reach ${who} to unsubscribe. Try again later.`);
+        return "failed";
+      }
+    }
+  }
+  if (url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+    return "done";
+  }
+  if (mailto) {
+    useMultiTabStore.getState().createTabWithData(mailto.subject || "Unsubscribe", {
+      to: [mailto.to],
+      subject: mailto.subject || "unsubscribe",
+      body: mailto.body || "unsubscribe",
+    });
+    return "done";
+  }
+  return "failed";
+}
+
 /** The sender address in a From value ("Name <a@b.com>" or "a@b.com"). */
 export function senderAddress(from: string): string {
   return (from.match(/<([^<>\s]+@[^<>\s]+)>/)?.[1] ?? from.match(/[^\s<>"]+@[^\s<>"]+/)?.[0] ?? "").toLowerCase();
@@ -351,6 +465,18 @@ export async function runMailAction(
       return "dialog";
     }
     if (action === "block_domain") return await blockDomains(ids);
+    if (action === "set_category") {
+      if (ids.length === 0) return "failed";
+      return await setMailCategory(ids, readCategory(request.category), currentFolder);
+    }
+    if (action === "set_category_rule") {
+      if (ids.length === 0) return "failed";
+      return await setSenderCategoryRule(ids[0], readCategory(request.category));
+    }
+    if (action === "unsubscribe") {
+      if (ids.length === 0) return "failed";
+      return await unsubscribeFrom(ids[0], request.confirmed === true);
+    }
     if (action === "unspam" && !request.confirmed) {
       if (ids.length === 0) return "failed";
       useMailDialogStore.getState().open({ kind: "unspam", ids, currentFolder });

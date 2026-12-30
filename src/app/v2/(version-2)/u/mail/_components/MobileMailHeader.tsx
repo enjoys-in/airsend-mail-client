@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { sentenceCase } from "change-case";
 import { MobileMailSidebar } from "../../../_components/mail/MobileMailSidebar";
 import { ThemeSwitchButton } from "@/components/themes/theme-switch-button";
+import { SyncAllButton } from "../../../_components/syncButton";
 
 // ==========================================================================
 // MobileMailHeader — shown on mobile only with hamburger + current folder
@@ -20,8 +21,11 @@ export function MobileMailHeader() {
       <h2 className="min-w-0 flex-1 text-sm font-semibold truncate">
         {sentenceCase(decodeURIComponent(folder))}
       </h2>
-      {/* Light / dark, on the right (the app has no floating theme button) */}
-      <ThemeSwitchButton className="shrink-0" />
+      {/* Sync (the desktop header's, which phones don't have) and light / dark, on the right */}
+      <div className="flex shrink-0 items-center">
+        <SyncAllButton />
+        <ThemeSwitchButton />
+      </div>
     </div>
   );
 }

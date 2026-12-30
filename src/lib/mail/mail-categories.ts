@@ -1,0 +1,73 @@
+/**
+ * Inbox categories (Primary, Promotions, Social, Updates), as the API stores them: a "category:<name>" tag on the
+ * mail, worked out from its headers when it arrived, or later by its backfill, or by the mailbox's sender rule (apiv2
+ * MailCategory). "category:primary" (or no category tag) is Primary. Label paths are [a-z0-9_-] only, so a category
+ * tag is never taken for a label. "list:unsubscribe" marks mail with an unsubscribe link (the row's chip).
+ *
+ * How the web app shows them is the user's choice (folders_settings.inbox_categories): chips on the mail rows
+ * (default), tabs above the inbox, or nothing.
+ *
+ * No React and no Dexie here, so the rules run under the unit tests (mail-categories.test.ts).
+ */
+
+export const MAIL_CATEGORIES = ["primary", "promotions", "social", "updates"] as const;
+export type MailCategory = (typeof MAIL_CATEGORIES)[number];
+
+export const CATEGORY_TAG_PREFIX = "category:";
+/** A mail with a List-Unsubscribe header (apiv2 MailCategory.UNSUBSCRIBE_TAG). */
+export const UNSUBSCRIBE_TAG = "list:unsubscribe";
+export const canUnsubscribe = (tags: readonly string[] | null | undefined) => (tags ?? []).includes(UNSUBSCRIBE_TAG);
+
+export const CATEGORY_LABELS: Record<MailCategory, string> = {
+  primary: "Primary",
+  promotions: "Promotions",
+  social: "Social",
+  updates: "Updates",
+};
+
+/** Chip colors (light and dark). Primary has no chip. */
+export const CATEGORY_CHIP_CLASSES: Record<Exclude<MailCategory, "primary">, string> = {
+  promotions: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
+  social: "bg-sky-500/12 text-sky-700 dark:text-sky-400",
+  updates: "bg-amber-500/14 text-amber-700 dark:text-amber-400",
+};
+
+/** The category of a mail from its tags. */
+export function categoryOf(tags: readonly string[] | null | undefined): MailCategory {
+  for (const tag of tags ?? []) {
+    if (typeof tag !== "string" || !tag.startsWith(CATEGORY_TAG_PREFIX)) continue;
+    const name = tag.slice(CATEGORY_TAG_PREFIX.length);
+    if (name !== "primary" && (MAIL_CATEGORIES as readonly string[]).includes(name)) return name as MailCategory;
+  }
+  return "primary";
+}
+
+/** The tags with the category replaced (labels kept): what the API stores after POST /mail-category (Primary too). */
+export function withCategory(tags: readonly string[] | null | undefined, category: MailCategory): string[] {
+  const kept = (tags ?? []).filter((t) => typeof t !== "string" || !t.startsWith(CATEGORY_TAG_PREFIX));
+  return [...kept, `${CATEGORY_TAG_PREFIX}${category}`];
+}
+
+export function readCategory(value: unknown): MailCategory {
+  return typeof value === "string" && (MAIL_CATEGORIES as readonly string[]).includes(value) ? (value as MailCategory) : "primary";
+}
+
+// ─── How they show: the user's setting ───
+
+/** off: nothing; chips: a chip on each row (default); tabs: tabs above the inbox, which filter it. */
+export type CategoryMode = "off" | "chips" | "tabs";
+
+export const CATEGORY_MODES: readonly CategoryMode[] = ["chips", "tabs", "off"];
+
+export const CATEGORY_MODE_LABELS: Record<CategoryMode, string> = {
+  chips: "Chips on mail",
+  tabs: "Tabs above the inbox",
+  off: "Off",
+};
+
+export function readCategoryMode(value: unknown): CategoryMode {
+  return value === "off" || value === "tabs" || value === "chips" ? value : "chips";
+}
+
+/** The folder whose mail is sorted into categories. */
+export const isCategorizedFolder = (folder: string | null | undefined) => (folder ?? "").toLowerCase() === "inbox";

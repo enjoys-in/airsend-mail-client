@@ -17,6 +17,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } from "../../_components/mail-menu-items";
+import { useInboxCategoryMode } from "@/hooks/use-inbox-category-mode";
 
 /** The opened message's "more" menu: the same entries as the list's right-click menu. */
 export function MailDropdown({
@@ -33,9 +34,10 @@ export function MailDropdown({
 }) {
     const moveTargets = useMoveTargets();
     const labels = useMailLabels();
+    const categoryMode = useInboxCategoryMode();
     const entries = useMemo(
-        () => buildMailMenu({ mail, folder, moveTargets, labels }),
-        [mail, folder, moveTargets, labels]
+        () => buildMailMenu({ mail, folder, moveTargets, labels, categories: categoryMode !== "off" }),
+        [mail, folder, moveTargets, labels, categoryMode]
     );
 
     return (

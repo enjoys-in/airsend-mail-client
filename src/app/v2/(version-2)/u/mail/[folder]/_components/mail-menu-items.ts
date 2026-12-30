@@ -20,7 +20,10 @@ import {
   FolderInput,
   ListFilter,
   Forward,
+  Inbox,
   Mail,
+  MailMinus,
+  UserCheck,
   MailCheck,
   MailOpen,
   MailWarning,
@@ -39,6 +42,7 @@ import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import type { MailActionRequest } from "@/lib/mail/mail-actions";
 import { useMailStore } from "@/store/mails";
 import { canonicalMailboxPath, mailboxTitle } from "@/lib/mail/mailbox-aliases";
+import { CATEGORY_LABELS, MAIL_CATEGORIES, canUnsubscribe, categoryOf, isCategorizedFolder } from "@/lib/mail/mail-categories";
 
 export type MailMenuRequest = Omit<MailActionRequest, "message_id">;
 
@@ -107,12 +111,15 @@ export function buildMailMenu({
   folder,
   moveTargets,
   labels,
+  categories = false,
 }: {
   mail: GetAllMailsPayload;
   /** Folder on screen (canonical path) */
   folder: string;
   moveTargets: MoveTarget[];
   labels: MailLabel[];
+  /** Inbox categories are on (folders_settings.inbox_categories not "off"): the Category submenu, in the inbox. */
+  categories?: boolean;
 }): MailMenuEntry[] {
   const tags = new Set(mail.tags ?? []);
   // "trash" / "junk" on screen are the Trash and Spam mailboxes
@@ -196,6 +203,36 @@ export function buildMailMenu({
             })),
           } as MailMenuEntry,
         ]
+      : []),
+    ...(categories && isCategorizedFolder(current)
+      ? [
+          {
+            type: "sub",
+            key: "category",
+            label: "Category",
+            icon: Inbox,
+            items: MAIL_CATEGORIES.map((c) => ({
+              key: c,
+              label: CATEGORY_LABELS[c],
+              checked: categoryOf(mail.tags) === c,
+              request: { action: "set_category", category: c },
+            })),
+          } as MailMenuEntry,
+          {
+            type: "sub",
+            key: "category_rule",
+            label: "Always for this sender",
+            icon: UserCheck,
+            items: MAIL_CATEGORIES.map((c) => ({
+              key: c,
+              label: CATEGORY_LABELS[c],
+              request: { action: "set_category_rule", category: c },
+            })),
+          } as MailMenuEntry,
+        ]
+      : []),
+    ...(canUnsubscribe(mail.tags)
+      ? [{ type: "item", key: "unsubscribe", label: "Unsubscribe", icon: MailMinus, request: { action: "unsubscribe" } } as MailMenuEntry]
       : []),
     current === "spam"
       ? { type: "item", key: "unspam", label: "Not spam", icon: MailCheck, request: { action: "unspam" } }

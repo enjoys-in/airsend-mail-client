@@ -196,6 +196,8 @@ export interface IFoldersSettings {
     inherit_parent_color: boolean
     /** The count a sidebar row shows, by folder path (lowercase); a folder not listed shows "auto". */
     count_display?: Record<string, "auto" | "unread" | "total" | "none">
+    /** How inbox categories (Promotions, Social, Updates) show: chips on mail (default), tabs above the inbox, or off. */
+    inbox_categories?: "chips" | "tabs" | "off"
 }
 
 export interface IComposingSettings {

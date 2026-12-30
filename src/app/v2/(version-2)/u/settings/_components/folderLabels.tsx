@@ -1,17 +1,20 @@
 "use client"
 
 import { memo, useEffect, useState } from "react"
-import { Folder, Tag, Palette } from "lucide-react"
+import { Folder, Tag, Palette, Inbox } from "lucide-react"
 import { useSettingsPersist } from "@/hooks/use-settings-persist"
 import type { IFoldersSettings } from "@/lib/types/get-user-settings-response"
 import {
   SettingsPageHeader,
   SettingsSection,
   SettingToggleRow,
+  SettingSelectRow,
   SaveSettingsBar,
 } from "./shared"
+import { CATEGORY_MODES, CATEGORY_MODE_LABELS, readCategoryMode } from "@/lib/mail/mail-categories"
 import { Badge } from "@/components/ui/badge"
 import { FolderLabelList } from "./folder-label-list"
+import { CategoryRulesList } from "./category-rules-list"
 
 const DEFAULT_FOLDERS: IFoldersSettings = {
   use_folder_colors: true,
@@ -58,6 +61,22 @@ function FoldersAndLabels({ email }: { email: string }) {
       />
 
       <div className="space-y-6">
+        {/* Inbox categories: how Promotions, Social and Updates show */}
+        <SettingsSection
+          title="Inbox Categories"
+          description="New mail is sorted into Primary, Promotions, Social and Updates when it arrives"
+          icon={<Inbox className="size-4" />}
+        >
+          <SettingSelectRow
+            label="Show categories as"
+            description="Chips: a small label on each mail. Tabs: one tab per category above the inbox. Off: neither."
+            value={readCategoryMode(local.inbox_categories)}
+            onValueChange={(v) => update("inbox_categories", readCategoryMode(v))}
+            options={CATEGORY_MODES.map((mode) => ({ value: mode, label: CATEGORY_MODE_LABELS[mode] }))}
+          />
+          <CategoryRulesList />
+        </SettingsSection>
+
         {/* Folder colors */}
         <SettingsSection
           title="Folder Color Markers"

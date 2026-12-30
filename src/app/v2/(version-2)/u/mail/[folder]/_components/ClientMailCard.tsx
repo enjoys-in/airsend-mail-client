@@ -15,7 +15,11 @@ import { CustomEventKey, useCustomEvent } from '@/hooks/use-custom-event'
 import { useAppSelector } from '@/store/hooks'
 import { sentenceCase } from 'change-case'
 import { GetAllMailsPayload } from '@/lib/types/mail.interface'
-import { applyFolderCounts, markListSynced, needsListFetch } from '@/db/mailbox-sync'
+import { applyFolderCounts, markListSynced, needsListFetch, refreshFolderIfChanged } from '@/db/mailbox-sync'
+import { appSocket } from '@/lib/sockets/socket'
+import { useInboxCategoryMode } from '@/hooks/use-inbox-category-mode'
+import { CATEGORY_LABELS, categoryOf, isCategorizedFolder } from '@/lib/mail/mail-categories'
+import { CategoryTabs, useInboxCategoryStore } from './CategoryTabs'
 
 /** Server default page size of GET /api/v1/get-mails (airsend-api MailDataController). */
 const API_PAGE_LIMIT = 50
@@ -76,6 +80,9 @@ function isSameMail(a: any, b: any): boolean {
     }
     return true
 }
+
+/** How long the page must have been in the background before coming back checks the open folder for new mail. */
+const RESUME_CHECK_AFTER_MS = 10_000
 
 const ClientMailCard = () => {
     const { folder } = useParams() as { folder: string }
@@ -235,6 +242,11 @@ const ClientMailCard = () => {
     // (avoids flashing the previous folder's mails after switching).
     const isReady = !!live && live.key === viewKey
 
+    // Inbox categories as tabs (folders_settings.inbox_categories): the list shows the selected tab's conversations
+    const categoryMode = useInboxCategoryMode()
+    const tabsOn = categoryMode === "tabs" && isCategorizedFolder(folder)
+    const category = useInboxCategoryStore((s) => s.category)
+
     // Keep object identity for unchanged mails so memoized <MailCard>s don't
     // all re-render when a single record changes.
     const prevMailsRef = useRef<Map<string, GetAllMailsPayload>>(new Map())
@@ -259,7 +271,8 @@ const ClientMailCard = () => {
     // read state are written to Dexie by the socket handlers, not refetched.
     useEffect(() => {
         if (!isReady || !all_emails || !viewKey || !email) return
-        setAllEmails(all_emails)
+        // With category tabs, only the tab's mails: select-all and bulk actions must not reach the hidden ones
+        setAllEmails(tabsOn ? all_emails.filter((m) => categoryOf(m.tags) === category) : all_emails)
         if (checkedKeysRef.current.has(viewKey)) return
         checkedKeysRef.current.add(viewKey)
         needsListFetch(email, folder).then((needed) => {
@@ -270,7 +283,7 @@ const ClientMailCard = () => {
                 rerender()
             }
         })
-    }, [isReady, all_emails, viewKey, email, folder, setAllEmails, storeInDB])
+    }, [isReady, all_emails, viewKey, email, folder, setAllEmails, storeInDB, tabsOn, category])
 
     // Mail sent from another tab/device, or added by an IMAP client (APPEND): refresh the
     // list when its folder is on screen and the mail isn't listed yet
@@ -304,6 +317,54 @@ const ClientMailCard = () => {
         return unsubscribe
     }, [listen, storeInDB])
 
+    // Back on screen after RESUME_CHECK_AFTER_MS in the background, the socket reconnected, or the network came back:
+    // ask the server for the open folder's counts and reload it when they changed. Phones freeze a hidden tab and its
+    // socket, and new mail is pushed once (@@NEW_MAIL, not part of the reconnect replay): mail that came meanwhile never
+    // showed, as the cached list is trusted for 30 minutes and phones have no Sync button in a header. One count request.
+    useEffect(() => {
+        if (!currAccountEmail) return
+        let hiddenAt = document.visibilityState === 'hidden' ? Date.now() : 0
+        let lostSocket = false
+        let checking = false
+        const check = async () => {
+            if (checking) return
+            checking = true
+            try {
+                const changed = await refreshFolderIfChanged(currAccountEmail, folder, activeSharedMailbox || undefined)
+                if (changed) storeInDBRef.current(1)
+            } catch {
+                // Offline or refused: the next resume or Sync tries again
+            } finally {
+                checking = false
+            }
+        }
+        const onVisibility = () => {
+            if (document.visibilityState === 'hidden') {
+                hiddenAt = Date.now()
+                return
+            }
+            if (hiddenAt && Date.now() - hiddenAt >= RESUME_CHECK_AFTER_MS) void check()
+            hiddenAt = 0
+        }
+        const onOnline = () => void check()
+        const onDisconnect = () => { lostSocket = true }
+        const onConnect = () => {
+            if (!lostSocket) return
+            lostSocket = false
+            void check()
+        }
+        document.addEventListener('visibilitychange', onVisibility)
+        window.addEventListener('online', onOnline)
+        appSocket.on('disconnect', onDisconnect)
+        appSocket.on('connect', onConnect)
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibility)
+            window.removeEventListener('online', onOnline)
+            appSocket.off('disconnect', onDisconnect)
+            appSocket.off('connect', onConnect)
+        }
+    }, [currAccountEmail, folder, activeSharedMailbox])
+
     // The mail body wasn't found (?no_data=true, e.g. a just-sent mail not flushed to the
     // database yet). Never delete it on the server: tell the user and refetch the list, so a
     // mail that is really gone drops out through the normal sync. Once per message/folder.
@@ -336,6 +397,15 @@ const ClientMailCard = () => {
         return [...latestByThread.values()].sort((a, b) => time(b) - time(a))
     }, [all_emails])
 
+    // The tab's conversations (by the category of each conversation's newest mail). Pages still load by the whole
+    // inbox: a sparse tab keeps its bottom marker in view, so the next pages load until it fills the screen.
+    const shownEmails = React.useMemo(
+        () => (tabsOn ? sortedEmails.filter((m) => categoryOf(m.tags) === category) : sortedEmails),
+        [tabsOn, sortedEmails, category],
+    )
+    // Changes with the list's read state: the tabs ask for their unread counts again
+    const unreadKey = React.useMemo(() => (all_emails ?? []).filter((m) => !m.is_read).length, [all_emails])
+
     // ── Load more (infinite scroll by thread pages) ──
     const shownThreadKeys = React.useMemo(
         () => new Set(sortedEmails.map(threadKey)),
@@ -360,7 +430,7 @@ const ClientMailCard = () => {
         observer.observe(el)
         return () => observer.disconnect()
         // (not keyed on loadingMore: a failing request would retry in a tight loop)
-    }, [hasMore, isReady, sortedEmails.length])
+    }, [hasMore, isReady, sortedEmails.length, shownEmails.length])
 
     // Only show the skeleton when there is nothing to show yet. A background
     // sync (socket replay / sync button) no longer swaps the whole list for a
@@ -369,9 +439,24 @@ const ClientMailCard = () => {
     if (!isReady || (sortedEmails.length === 0 && (loading || awaitingFirstFetch))) return <Loading />
 
     return <Suspense fallback={<Loading />}>
-        {sortedEmails.length > 0 ? (
+        {tabsOn && <CategoryTabs mailbox={email} refreshKey={unreadKey} />}
+        {tabsOn && sortedEmails.length > 0 && shownEmails.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+                <p className="text-sm font-medium text-muted-foreground">No mail in {CATEGORY_LABELS[category]}</p>
+                {hasMore && (
+                    <div ref={sentinelRef} className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground">
+                        {loadingMore && (
+                            <>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                Looking further back…
+                            </>
+                        )}
+                    </div>
+                )}
+            </div>
+        ) : sortedEmails.length > 0 ? (
             <div className="divide-y-0">
-                {sortedEmails.map((item) => (
+                {shownEmails.map((item) => (
                     <MailCard key={item.message_id} item={item} />
                 ))}
                 {hasMore && (

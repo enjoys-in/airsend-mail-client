@@ -3,10 +3,10 @@ import { airsendDB } from '@/db';
 import React, { useCallback } from 'react'
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Star, Trash2, Archive, Flag } from "lucide-react";
+import { Star, Trash2, Archive, Flag, Mail, MailOpen, Clock } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 
-import { cn, dateToFromNowDaily, filterNameAndEmail, formattedName } from '@/lib/utils';
+import { cn, filterNameAndEmail, formattedName } from '@/lib/utils';
 import { useMailStore } from '@/store/mails';
 import { RiAttachment2 } from '@remixicon/react';
 
@@ -25,6 +25,11 @@ import type { MailActionRequest } from '@/lib/mail/mail-actions';
 import { CustomEventKey, useCustomEvent } from '@/hooks/use-custom-event';
 import { useSettingsStore } from '@/store/settings';
 import { useInboxLayout } from '@/hooks/use-inbox-layout';
+import { useInboxCategoryMode } from '@/hooks/use-inbox-category-mode';
+import { CategoryChip } from './CategoryChip';
+import { canUnsubscribe } from '@/lib/mail/mail-categories';
+import { cleanPreview, fullDate, labelsOf, rowDate, senderLabel } from '@/lib/mail/row-display';
+import { folderTint } from '@/lib/mail/folder-menu';
 
 /** Strip HTML tags and decode entities to plain text */
 function stripHtml(html: string): string {
@@ -36,10 +41,13 @@ function stripHtml(html: string): string {
 }
 
 /** Hover action button */
-const ActionBtn = React.memo(({ icon: Icon, hoverColor, onClick }: {
-    icon: React.ElementType; hoverColor: string; onClick: (e: React.MouseEvent) => void
+const ActionBtn = React.memo(({ icon: Icon, hoverColor, onClick, label }: {
+    icon: React.ElementType; hoverColor: string; onClick: (e: React.MouseEvent) => void; label: string
 }) => (
     <button
+        type="button"
+        title={label}
+        aria-label={label}
         className={cn(
             "p-1.5 rounded-md transition-all duration-150",
             "text-muted-foreground hover:bg-accent",
@@ -51,6 +59,50 @@ const ActionBtn = React.memo(({ icon: Icon, hoverColor, onClick }: {
     </button>
 ))
 ActionBtn.displayName = "ActionBtn"
+
+/** The user's labels on a row: up to `max` chips in their color, then "+n". */
+const LabelChips = React.memo(({ labels, max, className }: {
+    labels: { path: string; title: string; color?: string | null }[]; max: number; className?: string
+}) => {
+    if (labels.length === 0) return null
+    const shown = labels.slice(0, max)
+    const rest = labels.length - shown.length
+    return (
+        <span className={cn("hidden min-[420px]:flex shrink-0 items-center gap-1", className)}>
+            {shown.map((l) => {
+                const tint = folderTint(l.color)
+                return (
+                    <span
+                        key={l.path}
+                        title={l.title}
+                        className="inline-flex h-5 max-w-[7rem] items-center gap-1 rounded-md border border-border/60 px-1.5 text-[10px] font-medium text-muted-foreground"
+                    >
+                        <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" style={tint ? { backgroundColor: tint } : undefined} />
+                        <span className="truncate">{l.title}</span>
+                    </span>
+                )
+            })}
+            {rest > 0 && <span className="text-[10px] text-muted-foreground/70">+{rest}</span>}
+        </span>
+    )
+})
+LabelChips.displayName = "LabelChips"
+
+/** Newsletters (List-Unsubscribe): unsubscribe from the row, asked first. */
+const UnsubscribeChip = React.memo(({ onClick, className }: { onClick: (e: React.MouseEvent) => void; className?: string }) => (
+    <button
+        type="button"
+        onClick={onClick}
+        className={cn(
+            "inline-flex h-5 shrink-0 items-center rounded-md border border-border/60 px-1.5 text-[10px] font-medium text-muted-foreground",
+            "transition-colors hover:border-foreground/30 hover:text-foreground",
+            className,
+        )}
+    >
+        Unsubscribe
+    </button>
+))
+UnsubscribeChip.displayName = "UnsubscribeChip"
 
 export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     const router = useRouter()
@@ -75,7 +127,8 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
     const decryptedFromEmail = item.from_email ?? ""
     const decryptedSubject = item?.subject ?? ""
     const decryptedPlainText = item?.plain_text ?? ""
-    const previewText = React.useMemo(() => stripHtml(decryptedPlainText), [decryptedPlainText])
+    // Without links, markup leftovers and dashed rules: reads as a sentence (row-display.cleanPreview)
+    const previewText = React.useMemo(() => cleanPreview(stripHtml(decryptedPlainText)), [decryptedPlainText])
     // The row is the conversation: unread while any of its mails is, with how many mails it has
     const unread = isThreadUnread(item)
     const threadCount = threadCountLabel(item)
@@ -102,6 +155,8 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
         return filterNameAndEmail(decryptedFromEmail, decryptedFromEmail)
     }, [isSentByMe, decryptedFromEmail, item.receipients])
 
+    // The row shows the name only ("Windscribe"); the full "Name <address>" is the tooltip
+    const senderText = React.useMemo(() => senderLabel(displayName), [displayName])
     const avatarInitials = React.useMemo(() => formattedName(displayName), [displayName])
     const avatarColor = React.useMemo(() => getAvatarColor(displayName), [displayName])
 
@@ -110,6 +165,15 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
         return []
     }, [item.hasAttachment])
     const isInvite = React.useMemo(() => hasCalendarAttachment(attachments), [attachments])
+    // Inbox category as a chip on the row, when the user shows categories as chips (folders_settings.inbox_categories)
+    const showCategoryChip = useInboxCategoryMode() === "chips"
+    const unsubscribable = canUnsubscribe(item.tags)
+    // The user's labels on this mail, as chips (at most two, then "+n")
+    const allLabels = useMailStore((state) => state.all_labels)
+    const rowLabels = React.useMemo(() => labelsOf(item.tags, allLabels as any), [item.tags, allLabels])
+    const when = item?.timestamp || item?.created_at
+    const shortDate = React.useMemo(() => rowDate(when), [when])
+    const longDate = React.useMemo(() => fullDate(when), [when])
 
     const handleCheckChange = useCallback(
         (id: string, checked: boolean) => {
@@ -205,19 +269,19 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     {unread && (
                                         <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-500" />
                                     )}
-                                    <span className={cn(
+                                    <span title={displayName} className={cn(
                                         "text-sm truncate",
-                                        unread ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
+                                        unread ? "font-semibold text-foreground" : "font-normal text-muted-foreground"
                                     )}>
                                         {isSentByMe ? (
                                             <>
                                                 <span className="text-muted-foreground/70">To: </span>
-                                                {displayName}
+                                                {senderText}
                                                 {(item.receipients?.length ?? 0) > 1 && (
                                                     <span className="text-muted-foreground/50 ml-1">+{item.receipients!.length - 1}</span>
                                                 )}
                                             </>
-                                        ) : displayName}
+                                        ) : senderText}
                                         {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground/70" aria-label={`${threadCount} messages`}>{threadCount}</span>}
                                     </span>
                                 </div>
@@ -228,14 +292,14 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                         hovered ? "opacity-0" : "opacity-100",
                                         unread ? "text-blue-500 font-medium" : "text-muted-foreground/60"
                                     )}>
-                                        {dateToFromNowDaily(new Date((item?.timestamp || item?.created_at) as string))}
+                                        <span title={longDate}>{shortDate}</span>
                                     </span>
                                 </div>
                             </div>
                             {/* Row 2: subject */}
                             <p className={cn(
                                 "text-sm truncate",
-                                unread ? "text-foreground font-medium" : "text-muted-foreground"
+                                unread ? "text-foreground font-semibold" : "text-muted-foreground/90"
                             )}>
                                 {decryptedSubject}
                             </p>
@@ -244,6 +308,9 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 <p className="text-xs text-muted-foreground/60 truncate flex-1 min-w-0 leading-relaxed">
                                     {previewText}
                                 </p>
+                                {showCategoryChip && <CategoryChip tags={item.tags} />}
+                                <LabelChips labels={rowLabels} max={1} />
+                                {unsubscribable && <UnsubscribeChip onClick={handleAction("unsubscribe")} />}
                                 {isInvite && <InviteRsvpChip messageId={item.message_id} />}
                                 {otp && <OtpChip code={otp.code} />}
                                 {(attachments.length > 0 || item.has_attachments) && (
@@ -262,20 +329,20 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 {unread && (
                                     <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-500" />
                                 )}
-                                <span className={cn(
+                                <span title={displayName} className={cn(
                                     isCompact ? "text-xs" : "text-sm",
                                     "truncate",
-                                    unread ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
+                                    unread ? "font-semibold text-foreground" : "font-normal text-muted-foreground"
                                 )}>
                                     {isSentByMe ? (
                                         <>
                                             <span className="text-muted-foreground/70">To: </span>
-                                            {displayName}
+                                            {senderText}
                                             {(item.receipients?.length ?? 0) > 1 && (
                                                 <span className="text-muted-foreground/50 ml-1">+{item.receipients!.length - 1}</span>
                                             )}
                                         </>
-                                    ) : displayName}
+                                    ) : senderText}
                                     {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground/70" aria-label={`${threadCount} messages`}>{threadCount}</span>}
                                 </span>
                             </div>
@@ -285,7 +352,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 <span className={cn(
                                     isCompact ? "text-xs" : "text-sm",
                                     "truncate flex-shrink min-w-0",
-                                    unread ? "text-foreground font-medium" : "text-muted-foreground"
+                                    unread ? "text-foreground font-semibold" : "text-muted-foreground/90"
                                 )}>
                                     {decryptedSubject}
                                 </span>
@@ -295,6 +362,9 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                         <span className="text-xs text-muted-foreground/50">{previewText}</span>
                                     </span>
                                 )}
+                                {showCategoryChip && <CategoryChip tags={item.tags} className="ml-2" />}
+                                <LabelChips labels={rowLabels} max={2} className="ml-2" />
+                                {unsubscribable && <UnsubscribeChip onClick={handleAction("unsubscribe")} className="ml-2" />}
                                 {isInvite && <InviteRsvpChip messageId={item.message_id} className="ml-2" />}
                                 {otp && <OtpChip code={otp.code} className="ml-2" />}
                             </div>
@@ -313,7 +383,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     hovered ? "opacity-0" : "opacity-100",
                                     unread ? "text-blue-500 font-medium" : "text-muted-foreground/60"
                                 )}>
-                                    {dateToFromNowDaily(new Date((item?.timestamp || item?.created_at) as string))}
+                                    <span title={longDate}>{shortDate}</span>
                                 </span>
                             </div>
                         </div>
@@ -331,10 +401,17 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             "animate-in fade-in slide-in-from-right-2 duration-150"
                         )}
                     >
-                        <ActionBtn icon={Star} hoverColor="hover:text-yellow-500" onClick={handleAction("star")} />
-                        <ActionBtn icon={Flag} hoverColor="hover:text-blue-500" onClick={handleAction("importance")} />
-                        <ActionBtn icon={Archive} hoverColor="hover:text-emerald-500" onClick={handleAction("archive")} />
-                        <ActionBtn icon={Trash2} hoverColor="hover:text-red-500" onClick={handleAction("delete")} />
+                        <ActionBtn icon={Star} label={item.is_starred ? "Unstar" : "Star"} hoverColor="hover:text-yellow-500" onClick={handleAction(item.is_starred ? "unstar" : "star")} />
+                        <ActionBtn icon={Flag} label="Flag" hoverColor="hover:text-blue-500" onClick={handleAction("importance")} />
+                        <ActionBtn
+                            icon={unread ? MailOpen : Mail}
+                            label={unread ? "Mark as read" : "Mark as unread"}
+                            hoverColor="hover:text-foreground"
+                            onClick={handleAction(unread ? "mark_as_read" : "mark_as_unread")}
+                        />
+                        <ActionBtn icon={Clock} label="Snooze" hoverColor="hover:text-violet-500" onClick={handleAction("snooze")} />
+                        <ActionBtn icon={Archive} label="Archive" hoverColor="hover:text-emerald-500" onClick={handleAction("archive")} />
+                        <ActionBtn icon={Trash2} label="Delete" hoverColor="hover:text-red-500" onClick={handleAction("delete")} />
                     </div>
                 )}
             </div>

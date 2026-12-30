@@ -263,6 +263,40 @@ export class API {
     static emptyFolder(folder: string, mailbox: string) {
         return instance.post<ApiResponse<FolderWideResult>>(`/api/v1/folders/empty`, { folder }, mailboxHeader(mailbox))
     }
+    /** Unread mails of a folder per inbox category (the category tabs). `mailbox`: own address or a shared one. */
+    static getMailCategoryCounts(folder: string, mailbox?: string) {
+        return instance.get<ApiResponse<Record<"primary" | "promotions" | "social" | "updates", { unread: number }>>>(
+            `/api/v1/mail-categories?folder=${encodeURIComponent(folder)}`,
+            mailboxHeader(mailbox),
+        )
+    }
+    /** Puts the named mails' conversations in `category` ("primary": none). */
+    static setMailCategory(messageIds: string[], category: string, folder: string) {
+        return instance.post<ApiResponse<{ message_ids: string[]; category: string }>>(
+            `/api/v1/mail-category?current_mailbox=${encodeURIComponent(folder)}`,
+            { message_id: messageIds, category },
+        )
+    }
+    /** The mailbox's sender rules: mail from `sender` always goes to `category`. */
+    static getCategoryRules() {
+        return instance.get<ApiResponse<{ sender: string; category: string }[]>>(`/api/v1/mail-category-rules`)
+    }
+    /** Saves a sender rule; the inbox mail already there from that sender moves too (result.moved). */
+    static setCategoryRule(sender: string, category: string) {
+        return instance.post<ApiResponse<{ sender: string; category: string; moved: number }>>(`/api/v1/mail-category-rule`, { sender, category })
+    }
+    static deleteCategoryRule(sender: string) {
+        return instance.delete<ApiResponse<null>>(`/api/v1/mail-category-rule?sender=${encodeURIComponent(sender)}`)
+    }
+    /** How to unsubscribe from a mail (its List-Unsubscribe header): one-click URL, page, or mailto. */
+    static getUnsubscribeOptions(messageId: string) {
+        return instance.get<ApiResponse<{
+            sender: string
+            one_click_url?: string
+            url?: string
+            mailto?: { to: string; subject: string; body: string }
+        }>>(`/api/v1/mail-unsubscribe?message_id=${encodeURIComponent(messageId)}`)
+    }
     /** IMAP import: the remote folders (also tests the login). */
     static importImapFolders(server: ImapServer) {
         return instance.post<ApiResponse<ImapRemoteFolder[]>>(`/api/v1/import/imap/folders`, server)

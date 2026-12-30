@@ -19,6 +19,7 @@ import { GetAllMailsPayload } from "@/lib/types/mail.interface"
 import { Check } from "lucide-react"
 import type { MailActionRequest } from "@/lib/mail/mail-actions"
 import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } from "./mail-menu-items"
+import { useInboxCategoryMode } from "@/hooks/use-inbox-category-mode";
 
 /* ──────────────────────── Types ──────────────────────── */
 
@@ -90,9 +91,10 @@ export function EmailContextMenu({ children, item, onAction }: EmailContextMenuP
     const { folder } = useParams() as { folder?: string }
     const moveTargets = useMoveTargets()
     const labels = useMailLabels()
+    const categoryMode = useInboxCategoryMode()
     const entries = useMemo(
-        () => buildMailMenu({ mail: item, folder: folder ?? "", moveTargets, labels }),
-        [item, folder, moveTargets, labels]
+        () => buildMailMenu({ mail: item, folder: folder ?? "", moveTargets, labels, categories: categoryMode !== "off" }),
+        [item, folder, moveTargets, labels, categoryMode]
     )
     const run = (request: MailMenuRequest) => () => onAction({ ...request, message_id: [item.message_id] })
 
