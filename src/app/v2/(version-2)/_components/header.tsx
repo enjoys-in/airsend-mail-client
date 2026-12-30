@@ -88,11 +88,8 @@ const Notifications = React.memo(() => {
                             size="icon"
                             className="relative h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors duration-150"
                         >
+                            {/* No dot: there is nothing new to point at (it used to ping forever) */}
                             <Bell className="h-4 w-4" />
-                            <span className="absolute top-1 right-1 flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
-                            </span>
                         </Button>
                     </DropdownMenuTrigger>
                 </TooltipTrigger>
@@ -103,8 +100,10 @@ const Notifications = React.memo(() => {
                 <div className="p-4 border-b border-border/40">
                     <div className="flex items-center justify-between">
                         <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground">
-                            <Settings className="h-3.5 w-3.5" />
+                        <Button asChild variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground">
+                            <Link href="/v2/u/settings#notifications" aria-label="Notification settings">
+                                <Settings className="h-3.5 w-3.5" />
+                            </Link>
                         </Button>
                     </div>
                 </div>
