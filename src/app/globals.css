@@ -600,20 +600,37 @@ html:has([data-composer-root]) .support-chat {
   display: none;
 }
 
+/* Phones: the app's bottom tab bar (MobileNavigation, h-14). It is mounted at every width but shown only below md, so
+ * its height counts only there. Floating buttons (Compose, the support chat launcher, the theme switch) sit above it. */
+:root {
+  --mobile-nav-h: 0px;
+}
+@media (max-width: 767.98px) {
+  html:has([data-mobile-nav]) {
+    --mobile-nav-h: 3.5rem;
+  }
+  html:has([data-mobile-nav]) .support-chat button[aria-label="Open chat"] {
+    bottom: calc(var(--mobile-nav-h) + 1rem + env(safe-area-inset-bottom)) !important;
+  }
+  html:has([data-mobile-nav]) .support-chat [data-cb-launcher-notification] {
+    bottom: calc(var(--mobile-nav-h) + 6rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
 /* Phones: the mail list's floating Compose button (MobileComposeButton) takes the bottom-right corner, so the support
  * chat launcher and its notification bubble move up above it. While the chat is open the Compose button steps aside. */
 @media (max-width: 767.98px) {
   html:has([data-mobile-compose]) .support-chat button[aria-label="Open chat"] {
-    bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+    bottom: calc(var(--mobile-nav-h) + 5.5rem + env(safe-area-inset-bottom)) !important;
   }
   html:has([data-mobile-compose][data-raised]) .support-chat button[aria-label="Open chat"] {
-    bottom: calc(7.75rem + env(safe-area-inset-bottom)) !important;
+    bottom: calc(var(--mobile-nav-h) + 7.75rem + env(safe-area-inset-bottom)) !important;
   }
   html:has([data-mobile-compose]) .support-chat [data-cb-launcher-notification] {
-    bottom: calc(10.5rem + env(safe-area-inset-bottom)) !important;
+    bottom: calc(var(--mobile-nav-h) + 10.5rem + env(safe-area-inset-bottom)) !important;
   }
   html:has([data-mobile-compose][data-raised]) .support-chat [data-cb-launcher-notification] {
-    bottom: calc(12.75rem + env(safe-area-inset-bottom)) !important;
+    bottom: calc(var(--mobile-nav-h) + 12.75rem + env(safe-area-inset-bottom)) !important;
   }
   html:has(.support-chat button[aria-label="Close chat"]) [data-mobile-compose] {
     display: none;

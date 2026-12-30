@@ -21,7 +21,7 @@ export function ModeToggle() {
                     <Button
 
                         aria-label="Switch Theme"
-                        className="fixed bottom-4 left-4 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center hover:bg-primary/90 transition-colors shadow-lg"
+                        className="fixed bottom-[calc(var(--mobile-nav-h,0px)+1rem)] left-4 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center hover:bg-primary/90 transition-colors shadow-lg"
 
                         variant="outline"
                         size="icon"

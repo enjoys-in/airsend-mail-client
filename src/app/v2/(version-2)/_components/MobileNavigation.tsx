@@ -78,7 +78,8 @@ const MobileNavigation = () => {
   const showSkeletons = !isLoaded;
 
   return (
-    <nav className="bottom-0 left-0 right-0 flex h-14 items-center justify-around border-t border-border/40 bg-background px-1">
+    // data-mobile-nav: floating buttons (Compose, support chat, theme switch) sit above this bar (globals.css --mobile-nav-h)
+    <nav data-mobile-nav="" className="bottom-0 left-0 right-0 flex h-14 items-center justify-around border-t border-border/40 bg-background px-1">
       {visibleTabs.map((tab) => {
         // Meet owns /v2/workspace/calls and /v2/meet; Workspace the rest of /v2/workspace (as on desktop).
         const isActive =

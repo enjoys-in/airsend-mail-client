@@ -57,7 +57,10 @@ export function MobileComposeButton() {
             className={cn(
                 "fixed right-5 z-40 h-14 gap-2 rounded-2xl px-5 text-sm font-semibold shadow-lg md:hidden",
                 // Above the minimized composer tabs, which sit on the bottom edge
-                hasMinimized ? "bottom-[calc(3.25rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom))]",
+                // and above the app's bottom tab bar (--mobile-nav-h, globals.css)
+                hasMinimized
+                    ? "bottom-[calc(var(--mobile-nav-h,0px)+3.25rem+env(safe-area-inset-bottom))]"
+                    : "bottom-[calc(var(--mobile-nav-h,0px)+1rem+env(safe-area-inset-bottom))]",
             )}
         >
             <Pen className="size-4" />
@@ -112,7 +115,11 @@ export function ComposerWindows() {
                 "fixed z-50 flex items-end gap-2",
                 isPreferredMaximized && visibleTabs.length > 0 && !fullscreenTab
                     ? "inset-0 pointer-events-none flex items-center justify-center p-4 sm:p-8"
-                    : "bottom-0 right-4 max-sm:left-2 max-sm:right-2 max-sm:flex-wrap max-sm:justify-end"
+                    : cn(
+                        "bottom-0 right-4 max-sm:left-2 max-sm:right-2 max-sm:flex-wrap max-sm:justify-end",
+                        // Only minimized tabs (an open window fills the phone screen): above the bottom tab bar
+                        visibleTabs.length === 0 && "bottom-[var(--mobile-nav-h,0px)]",
+                    )
             )}>
                 {/* Minimized tabs */}
                 {minimizedTabs.map((tabId) => {

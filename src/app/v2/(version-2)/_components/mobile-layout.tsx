@@ -19,7 +19,10 @@ export const MobileLayoutV2 = ({ children }: { children: ReactNode }) => {
         <div className="flex flex-col w-full h-svh">
             <main className="flex flex-1 flex-col overflow-hidden">
                 <ScrollArea className={cn(
-                    "h-[calc(100svh-3.5rem)]"
+                    "h-[calc(100svh-3.5rem)]",
+                    // Radix lays the content out as display:table (min-width 100%), which grows to fit long text: mail
+                    // rows ran off the right edge instead of truncating. A block keeps the content at the screen's width.
+                    "[&>[data-radix-scroll-area-viewport]>div]:!block"
                 )}>
                     {children}
                 </ScrollArea>
