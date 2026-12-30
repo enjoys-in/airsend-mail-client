@@ -8,6 +8,7 @@ import { airsendDB, db, mailKeyOf } from '@/db';
 import { markCurrentListStale, modifyFolderRows, shiftFolderCount, syncFolderLabels } from '@/db/mailbox-sync';
 import { syncEventCountsApply } from '@/lib/mail/mailbox-rows';
 import { BridgeEvent } from './constants';
+import { ARRIVAL_ECHO_WAIT_MS, isArrivalEcho } from './arrival-echo';
 import type {
   MessageMovedPayload,
   FolderCreatedPayload,
@@ -149,13 +150,22 @@ const handleMessageMoved: EventHandler<AnyMessagePayload> = async (event) => {
 /**
  * Mail added to a folder by an IMAP client (APPEND, e.g. its copy in Sent): that folder's list is
  * fetched on its next open, or at once when it is on screen (ClientMailCard). Already cached: nothing to do.
+ * An arrival echo waits for the mail's own push first (scheduled, so a replay is not held up): only a mail that
+ * still isn't cached then (its push was missed) marks the folder stale.
  */
 const handleMessageReceived: EventHandler<AnyMessagePayload> = async (event) => {
   const folder = event.payload?.folder;
   if (!folder) return;
   const id = messageIdsOf(event.payload)[0];
-  if (id && (await airsendDB.getItemByKey('mails', id))) return;
-  await markCurrentListStale([folder]);
+  const markIfMissing = async () => {
+    if (id && (await airsendDB.getItemByKey('mails', id))) return;
+    await markCurrentListStale([folder]);
+  };
+  if (isArrivalEcho(event)) {
+    setTimeout(() => void markIfMissing().catch(() => { }), ARRIVAL_ECHO_WAIT_MS);
+    return;
+  }
+  await markIfMissing();
 };
 
 /**

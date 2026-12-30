@@ -17,6 +17,7 @@ import { sentenceCase } from 'change-case'
 import { GetAllMailsPayload } from '@/lib/types/mail.interface'
 import { applyFolderCounts, markListSynced, needsListFetch, refreshFolderIfChanged } from '@/db/mailbox-sync'
 import { appSocket } from '@/lib/sockets/socket'
+import { ARRIVAL_ECHO_WAIT_MS, isArrivalEcho } from '@/lib/event-bridge/arrival-echo'
 import { useInboxCategoryMode } from '@/hooks/use-inbox-category-mode'
 import { CATEGORY_LABELS, categoryOf, isCategorizedFolder } from '@/lib/mail/mail-categories'
 import { CategoryTabs, useInboxCategoryStore } from './CategoryTabs'
@@ -299,7 +300,14 @@ const ClientMailCard = () => {
         // The echo of a mail already listed (e.g. this tab's own send) needs no refetch
         if (event?.type === 'message.sent' && folder.toLowerCase() === 'sent' && !listed) storeInDB(1)
         if (event?.type === 'message.received' && String(event.payload?.folder ?? '').toLowerCase() === folder.toLowerCase() && !listed) {
-            storeInDB(1)
+            // The IMAP server's echo of new mail: its own push lists it in a moment; reload only if that was missed
+            if (isArrivalEcho(event)) {
+                setTimeout(() => {
+                    if (!useMailStore.getState().all_emails?.some((m) => m.message_id === id)) storeInDB(1)
+                }, ARRIVAL_ECHO_WAIT_MS)
+            } else {
+                storeInDB(1)
+            }
         }
         // A copy made over IMAP into the folder on screen: it is a new mail, never cached here
         if (event?.type === 'message.copied' && String(event.payload?.toFolder ?? '').toLowerCase() === folder.toLowerCase()) {

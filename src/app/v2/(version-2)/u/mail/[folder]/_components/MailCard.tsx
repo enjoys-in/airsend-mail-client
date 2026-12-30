@@ -401,8 +401,20 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             "animate-in fade-in slide-in-from-right-2 duration-150"
                         )}
                     >
-                        <ActionBtn icon={Star} label={item.is_starred ? "Unstar" : "Star"} hoverColor="hover:text-yellow-500" onClick={handleAction(item.is_starred ? "unstar" : "star")} />
-                        <ActionBtn icon={Flag} label="Flag" hoverColor="hover:text-blue-500" onClick={handleAction("importance")} />
+                        {/* Star is the IMAP flag (\Flagged: "Flag" in Outlook and Thunderbird); Important is the $Important
+                            keyword. Named as such, so the two match what mail apps show. */}
+                        <ActionBtn
+                            icon={Star}
+                            label={item.is_starred ? "Unstar" : "Star (flagged in mail apps)"}
+                            hoverColor="hover:text-yellow-500"
+                            onClick={handleAction(item.is_starred ? "unstar" : "star")}
+                        />
+                        <ActionBtn
+                            icon={Flag}
+                            label={item.is_important ? "Not important" : "Mark as important"}
+                            hoverColor="hover:text-blue-500"
+                            onClick={handleAction(item.is_important ? "unimportance" : "importance")}
+                        />
                         <ActionBtn
                             icon={unread ? MailOpen : Mail}
                             label={unread ? "Mark as read" : "Mark as unread"}
