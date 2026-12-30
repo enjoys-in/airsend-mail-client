@@ -47,6 +47,10 @@ import { airsendDB } from "@/db"
 import { broadcastLogout, wipeDeviceDataWithin } from "@/lib/auth-sync"
 import { uploadManager } from "@/lib/upload/queue"
 
+// Menu rows at regular weight (the body is 600), with quiet icons and roomier spacing
+const itemClass = "gap-2.5 rounded-md px-2 py-2 text-sm font-normal cursor-pointer"
+const iconClass = "size-4 shrink-0 text-muted-foreground"
+
 export function NavUserV2() {
   const { isMobile } = useSidebar()
   const router = useRouter()
@@ -186,38 +190,46 @@ export function NavUserV2() {
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+              className="w-[--radix-dropdown-menu-trigger-width] min-w-64 max-w-72 rounded-xl p-1.5 font-normal shadow-lg"
               side={isMobile ? "bottom" : "right"}
               align="end"
-              sideOffset={4}
+              sideOffset={6}
             >
               <DropdownMenuLabel className="p-0 font-normal">
-                <div
-                  className="flex items-center gap-2 px-1 py-1.5 text-left text-sm cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded-md"
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-accent/60"
                   onClick={() => router.push("/v2/u/settings")}
                 >
-                  <Avatar className="h-8 w-8 rounded-lg">
-                    {avatarSrc ? <AvatarImage src={avatarSrc} alt={resolvedName} className="object-cover" /> : null}
-                    <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-semibold">{resolvedName}</span>
-                    <span className="truncate text-xs text-muted-foreground">{resolvedEmail}</span>
+                  <span className="relative shrink-0">
+                    <Avatar className="size-10 rounded-full">
+                      {avatarSrc ? <AvatarImage src={avatarSrc} alt={resolvedName} className="object-cover" /> : null}
+                      <AvatarFallback className="rounded-full text-sm font-normal">{initials}</AvatarFallback>
+                    </Avatar>
                     {canAccessWorkspace && (
-                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <span className={`size-2 rounded-full ${presenceDot(status)}`} aria-hidden />
-                        {presenceLabel(status)}
+                      <span
+                        className={`absolute bottom-0 right-0 size-3 rounded-full ring-2 ring-popover ${presenceDot(status)}`}
+                        aria-hidden
+                      />
+                    )}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="truncate text-sm font-medium leading-5 text-foreground">{resolvedName}</span>
+                    <span className="truncate text-xs leading-4 text-muted-foreground">{resolvedEmail}</span>
+                    {(canAccessWorkspace || resolvedTenant) && (
+                      <span className="flex min-w-0 items-center gap-1.5 pt-0.5 text-[11px] leading-4 text-muted-foreground/80">
+                        {canAccessWorkspace && <span className="shrink-0">{presenceLabel(status)}</span>}
+                        {canAccessWorkspace && resolvedTenant && <span aria-hidden>·</span>}
+                        {resolvedTenant && <span className="truncate">{resolvedTenant}</span>}
                       </span>
                     )}
-                    {resolvedTenant && (
-                      <span className="truncate text-[10px] text-muted-foreground/70">{resolvedTenant}</span>
-                    )}
-                  </div>
-                </div>
+                  </span>
+                </button>
               </DropdownMenuLabel>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="mx-0 my-1.5" />
               <DropdownMenuGroup>
                 <DropdownMenuItem
+                  className={itemClass}
                   disabled={uploadingAvatar}
                   onSelect={(e) => {
                     e.preventDefault()
@@ -225,46 +237,52 @@ export function NavUserV2() {
                   }}
                 >
                   {uploadingAvatar ? (
-                    <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                    <Loader2 className={`${iconClass} animate-spin`} />
                   ) : (
-                    <Camera className="mr-2 w-4 h-4" />
+                    <Camera className={iconClass} />
                   )}
                   {uploadingAvatar ? "Uploading photo..." : "Update photo"}
                 </DropdownMenuItem>
                 {avatarSrc && (
                   <DropdownMenuItem
+                    className={itemClass}
                     disabled={uploadingAvatar}
                     onClick={handleRemoveAvatar}
                   >
-                    <Trash2 className="mr-2 w-4 h-4" />
+                    <Trash2 className={iconClass} />
                     Remove photo
                   </DropdownMenuItem>
                 )}
               </DropdownMenuGroup>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="mx-0 my-1.5" />
               <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => router.push("/v2/u/settings")}>
-                  <BadgeCheck className="mr-2 w-4 h-4" />
-                  Account Settings
+                <DropdownMenuItem className={itemClass} onClick={() => router.push("/v2/u/settings")}>
+                  <BadgeCheck className={iconClass} />
+                  Account settings
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push("/v2/u/settings")}>
-                  <Settings className="mr-2 w-4 h-4" />
+                <DropdownMenuItem className={itemClass} onClick={() => router.push("/v2/u/settings")}>
+                  <Settings className={iconClass} />
                   Preferences
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push("/v2/u/settings")}>
-                  <Bell className="mr-2 w-4 h-4" />
+                <DropdownMenuItem className={itemClass} onClick={() => router.push("/v2/u/settings")}>
+                  <Bell className={iconClass} />
                   Notifications
                 </DropdownMenuItem>
               </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => handleLogout()}>
-                <LogOut className="mr-2 w-4 h-4" />
-                Log out
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleLogout(true)} className="text-red-400 focus:text-red-400">
-                <Trash2 className="mr-2 w-4 h-4" />
-                Sign out and clear data on this device
-              </DropdownMenuItem>
+              <DropdownMenuSeparator className="mx-0 my-1.5" />
+              <DropdownMenuGroup>
+                <DropdownMenuItem className={itemClass} onClick={() => handleLogout()}>
+                  <LogOut className={iconClass} />
+                  Log out
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className={`${itemClass} text-red-500 focus:bg-red-500/10 focus:text-red-500 dark:text-red-400 dark:focus:text-red-400`}
+                  onClick={() => handleLogout(true)}
+                >
+                  <Trash2 className="size-4 shrink-0" />
+                  <span className="leading-snug">Sign out and clear data on this device</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarMenuItem>

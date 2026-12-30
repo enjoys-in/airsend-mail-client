@@ -176,8 +176,8 @@ body {
   background: #eee;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, ".SFNSText-Regular",
     sans-serif;
-  /* The rest of the app keeps the look it had (the font used to be loaded at 600 only); the h-panel overrides this below. */
-  font-weight: 600;
+  /* Regular body text; emphasis comes from font-medium / font-semibold / font-bold where a component asks for it. */
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
