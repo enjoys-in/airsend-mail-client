@@ -12,9 +12,11 @@ import {
 	FolderPlus,
 	FileIcon,
 	FileSpreadsheet,
+	FileArchive,
 	FileText,
 	Folder,
 	ImageIcon,
+	ImagePlus,
 	Music,
 	Presentation,
 	Upload,
@@ -38,7 +40,7 @@ import { formatFileSize } from "../../../_packages/shared";
 import { PdfIcon } from "../../icons";
 import { detailsColumnClass, FileDetailsRow, FileGridItem, FileListItem } from "./file-items";
 import { EmptyAreaContextMenu } from "./file-context-menu";
-import { FileToolbar, useFileViewMode } from "./file-toolbar";
+import { FileToolbar, ToolbarMoreMenu, useFileViewMode, type ToolbarMoreEntry } from "./file-toolbar";
 import type { File } from "../../../_packages/shared";
 import { useTags } from "../../../_hooks/useTags";
 import { FileTags } from "./file-tags";
@@ -305,6 +307,7 @@ export function FileTable({ files, isLoading, refetch, error, offline = false, l
 							onSort={list?.keepOrder ? undefined : sort => setPrefs({ sort })}
 							typeFilter={typeFilter}
 							onTypeFilter={setTypeFilter}
+							more={<FolderMoreMenu folder={rows.length > 0 && !list ? currentFolder : undefined} />}
 						>
 							{offline && !error ? (
 								<span role="status" className="flex min-w-0 items-center gap-1.5 text-amber-600 dark:text-amber-400">
@@ -435,6 +438,17 @@ function FolderContextMenu({
 			{children}
 		</EmptyAreaContextMenu>
 	);
+}
+
+/** The toolbar's "⋯": the same folder actions as the right-click menu on empty space (the touch way to them). */
+function FolderMoreMenu({ folder }: { folder?: File }) {
+	const zip = useFileSelection()?.zip;
+	const thumbnails = useMissingThumbnails();
+	const entries: ToolbarMoreEntry[] = [];
+	if (zip && folder) entries.push({ label: "Download folder as ZIP", icon: FileArchive, run: () => zip([folder]) });
+	if (thumbnails.available && folder)
+		entries.push({ label: "Generate missing thumbnails", icon: ImagePlus, run: () => void thumbnails.run(folder.id) });
+	return <ToolbarMoreMenu entries={entries} />;
 }
 
 /** Drop to upload: in a folder, not in a list of several folders' files. */

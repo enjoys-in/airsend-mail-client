@@ -142,6 +142,9 @@ function ViewerFrame({ file, files, index }: { file: File; files: File[]; index:
 				<audio key={source.url} src={source.url} controls autoPlay className="w-full" onError={() => attempt < 1 && setAttempt(a => a + 1)} />
 			</div>
 		);
+	} else if (typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent)) {
+		// Android's browser and app webview show nothing (or a download prompt) for a PDF in an iframe
+		body = <Card file={file} message="PDFs can't be previewed on this device. Download it to open it." onDownload={actions.download} />;
 	} else {
 		// PDF: the browser's own viewer.
 		body = <iframe key={source.url} src={source.url} title={file.name} className="size-full rounded-none border-0 bg-white" />;

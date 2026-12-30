@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, Filter, LayoutGrid, List, RefreshCw, Rows3, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Filter, LayoutGrid, List, MoreHorizontal, RefreshCw, Rows3, Users } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -61,6 +61,8 @@ interface FileToolbarProps {
 	onSort?: (sort: SortOrder) => void;
 	typeFilter?: string;
 	onTypeFilter?: (type: string) => void;
+	/** The "⋯" menu with this folder's actions (see ToolbarMoreMenu) */
+	more?: ReactNode;
 }
 
 const TOOL = "h-7 gap-1.5 rounded-lg px-2 text-xs text-muted-foreground hover:text-foreground";
@@ -76,6 +78,7 @@ export function FileToolbar({
 	onSort,
 	typeFilter,
 	onTypeFilter,
+	more,
 }: FileToolbarProps) {
 	return (
 		<div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border/40 bg-background px-3">
@@ -100,6 +103,7 @@ export function FileToolbar({
 					<RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
 					<span className="sr-only">Refresh</span>
 				</Button>
+				{more}
 				<div className="ml-1 flex rounded-lg border border-border/60 p-0.5" role="group" aria-label="View">
 					{MODES.map(({ mode: m, label, icon: Icon }) => (
 						<button
@@ -188,6 +192,37 @@ function TypeFilterMenu({ value, onChange }: { value: string; onChange: (type: s
 				{FILTER_GROUPS.map(({ group, label }) => (
 					<DropdownMenuItem key={group} className={cn(MENU_ITEM, "cursor-pointer")} onClick={() => onChange(group)}>
 						{value === group ? <Check /> : <span className="size-4" />}
+						{label}
+					</DropdownMenuItem>
+				))}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
+
+export interface ToolbarMoreEntry {
+	label: string;
+	icon: typeof List;
+	run: () => void;
+}
+
+/**
+ * "⋯" in the toolbar: the folder's actions that are otherwise only in the right-click menu on empty space, which
+ * touch screens can barely reach (a long-press on empty space, rare in a full list). Nothing when there are none.
+ */
+export function ToolbarMoreMenu({ entries }: { entries: ToolbarMoreEntry[] }) {
+	if (!entries.length) return null;
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button variant="ghost" size="sm" className={cn(TOOL, "w-7 px-0")} title="More" aria-label="More folder actions">
+					<MoreHorizontal className="h-3.5 w-3.5" />
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className={cn(MENU_CONTENT, "w-56")}>
+				{entries.map(({ label, icon: Icon, run }) => (
+					<DropdownMenuItem key={label} className={MENU_ITEM} onSelect={run}>
+						<Icon className="h-3.5 w-3.5" />
 						{label}
 					</DropdownMenuItem>
 				))}

@@ -17,10 +17,13 @@ export function HostedAppSidebar({
   rootClass,
   setSlot,
   useReady,
+  showOnPhones = false,
 }: {
   rootClass: string;
   setSlot: (element: HTMLElement | null) => void;
   useReady: () => boolean;
+  /** Also in the phone sheet (beside the icon rail), so the app's menu is the one menu there (Tasks) */
+  showOnPhones?: boolean;
 }) {
   const ready = useReady();
   const register = React.useCallback(
@@ -31,7 +34,7 @@ export function HostedAppSidebar({
   return (
     <Sidebar
       collapsible="none"
-      className="hidden flex-1 md:flex bg-background border-r border-border/40 select-none"
+      className={`${showOnPhones ? "flex min-w-0" : "hidden md:flex"} flex-1 bg-background border-r border-border/40 select-none`}
     >
       <div
         ref={register}

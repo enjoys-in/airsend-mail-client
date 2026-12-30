@@ -517,6 +517,7 @@ export function EventCalendar({
           }}
           onSave={handleEventSave}
           onDelete={handleEventDelete}
+          onDuplicate={actions.duplicateEvent}
         />
 
         <EventDeleteDialog

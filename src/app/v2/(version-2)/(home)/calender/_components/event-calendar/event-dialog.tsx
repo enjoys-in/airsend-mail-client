@@ -8,7 +8,10 @@ import {
   RiCalendarLine,
   RiCloseLine,
   RiDeleteBinLine,
+  RiDownloadLine,
+  RiFileCopyLine,
   RiMapPinLine,
+  RiMoreLine,
   RiRepeatLine,
   RiVideoOnLine,
 } from "@remixicon/react";
@@ -36,6 +39,13 @@ import { useCalDevStore } from "../../_lib/caldev-store";
 import { sendRSVP } from "../../_lib/caldev-api";
 import { useGuestAvailability, useGuestSuggestions, type GuestSuggestion } from "../../_lib/use-guest-suggestions";
 import { useAppSelector } from "@/store/hooks";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { copySourceOf, downloadEventIcs } from "./event-context-menu";
 import { toast } from "sonner";
 import { RsvpButtons, type RsvpReply } from "@/components/common/rsvp-buttons";
 import { joinLocation, splitLocation } from "@/lib/calendar/meeting-link";
@@ -65,6 +75,8 @@ interface EventDialogProps {
   onSave: (event: CalendarEvent) => void;
   /** scope is set for occurrences of a recurring series */
   onDelete: (eventId: string, scope?: EditScope) => void;
+  /** Creates a copy of the event (the right-click menu's Duplicate; here too, as touch screens have no right-click) */
+  onDuplicate?: (event: CalendarEvent) => void;
 }
 
 const SCOPE_OPTIONS: PillOption[] = [
@@ -78,6 +90,7 @@ export function EventDialog({
   onClose,
   onSave,
   onDelete,
+  onDuplicate,
 }: EventDialogProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -656,7 +669,33 @@ export function EventDialog({
 
         {/* ── Footer ── */}
         <DialogFooter className="flex-row items-center justify-between gap-2 border-t border-border/60 px-5 py-3 sm:justify-between sm:space-x-0">
-          <div>
+          <div className="flex items-center gap-1">
+            {isEditing && event && !event.id.startsWith("temp-") && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="ghost" size="icon" className="rounded-lg" aria-label="More actions">
+                    <RiMoreLine size={16} aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" side="top" className="min-w-40">
+                  {onDuplicate && (
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        onDuplicate(copySourceOf(event));
+                        onClose();
+                      }}
+                    >
+                      <RiFileCopyLine size={14} className="mr-2" aria-hidden="true" />
+                      Duplicate
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={() => void downloadEventIcs(event)}>
+                    <RiDownloadLine size={14} className="mr-2" aria-hidden="true" />
+                    Download .ics
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             {isEditing && (
               <Button
                 type="button"

@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useIsMobile } from "../../_hooks/use-mobile";
 import { useTasksSidebarSlot } from "../../_lib/sidebar-slot";
 
 /**
  * The AirSend sidebar panel to render Kaneo's sidebar into, or null when Kaneo should draw its
- * own (mobile drawer, or no AirSend panel on the page).
+ * own (no AirSend panel on the page). On phones the panel exists while the AirSend menu (a sheet)
+ * is open, so Kaneo's sections show there and the AirSend menu is the only menu.
  */
 export function useHostedSidebarSlot() {
-  const slot = useTasksSidebarSlot();
-  const isMobile = useIsMobile();
-  return isMobile ? null : slot;
+  return useTasksSidebarSlot();
 }
 
 /**

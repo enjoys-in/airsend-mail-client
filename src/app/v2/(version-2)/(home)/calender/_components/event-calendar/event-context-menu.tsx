@@ -79,6 +79,29 @@ function downloadFile(name: string, content: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
+/** The event to copy for Duplicate/Copy: copies of an event from a read-only calendar go to the default calendar. */
+export function copySourceOf(event: CalendarEvent): CalendarEvent {
+  const calendar = useCalDevStore.getState().calendars.find((c) => c.id === event.calendarId);
+  return calendar?.is_readonly ? { ...event, calendarId: undefined } : event;
+}
+
+/** Saves the event's calendar file (the whole series for an occurrence). Shared by this menu and the event dialog. */
+export async function downloadEventIcs(event: CalendarEvent) {
+  const seriesId = seriesIdOf(event);
+  let ics = useCalDevStore.getState().rawEvents.find((e) => e.id === seriesId)?.raw_ics || "";
+  try {
+    const accountId = useCalDevStore.getState().accountId;
+    if (!ics && accountId) ics = (await getEvents(accountId, [seriesId]))[0]?.raw_ics || "";
+  } catch {
+    // reported below
+  }
+  if (!ics) {
+    toast.error("This event has no calendar file yet");
+    return;
+  }
+  downloadFile(`${(event.title || "event").replace(/[^a-zA-Z0-9]+/g, "_")}.ics`, ics, "text/calendar");
+}
+
 /** Right-click menu of an event, in every view. */
 export function EventContextMenu({ event, children }: { event: CalendarEvent; children: ReactNode }) {
   const actions = useCalendarActions();
@@ -92,8 +115,7 @@ export function EventContextMenu({ event, children }: { event: CalendarEvent; ch
   const readonly = !!calendar?.is_readonly || event.id.startsWith("temp-");
   const { place, link } = splitLocation(event.location);
   const moveTargets = calendars.filter((c) => !c.is_readonly && c.id !== event.calendarId);
-  // Copies of an event from a read-only calendar go to the default calendar.
-  const copySource: CalendarEvent = calendar?.is_readonly ? { ...event, calendarId: undefined } : event;
+  const copySource = copySourceOf(event);
   // A series is changed as a whole from here: the menu has no "only this occurrence" choice.
   const asSeries: Pick<CalendarEvent, "editScope"> = isOccurrence(event) ? { editScope: "series" } : {};
 
@@ -115,21 +137,7 @@ export function EventContextMenu({ event, children }: { event: CalendarEvent; ch
     }
   };
 
-  const downloadIcs = async () => {
-    const seriesId = seriesIdOf(event);
-    let ics = useCalDevStore.getState().rawEvents.find((e) => e.id === seriesId)?.raw_ics || "";
-    try {
-      const accountId = useCalDevStore.getState().accountId;
-      if (!ics && accountId) ics = (await getEvents(accountId, [seriesId]))[0]?.raw_ics || "";
-    } catch {
-      // reported below
-    }
-    if (!ics) {
-      toast.error("This event has no calendar file yet");
-      return;
-    }
-    downloadFile(`${(event.title || "event").replace(/[^a-zA-Z0-9]+/g, "_")}.ics`, ics, "text/calendar");
-  };
+  const downloadIcs = () => downloadEventIcs(event);
 
   return (
     <ContextMenu>

@@ -246,7 +246,43 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
   const [showCaptions, setShowCaptions] = useState(false);
   const [layoutMode, setLayoutMode] = useState<"grid" | "spotlight" | "sidebar">("grid");
   const [copied, setCopied] = useState(false);
+  // Fullscreen: the call covers the whole window (app sidebar and header included) and, where the browser allows it, the
+  // page goes fullscreen too. The page, not the call: menus and dialogs render outside the call and would be hidden.
+  // iPhones have no fullscreen API, so there the call just covers the window.
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const usingFullscreenApi = useRef(false);
+  const toggleFullscreen = useCallback(() => {
+    if (isFullscreen) {
+      setIsFullscreen(false);
+      if (usingFullscreenApi.current && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      usingFullscreenApi.current = false;
+      return;
+    }
+    setIsFullscreen(true);
+    const root = document.documentElement;
+    if (root.requestFullscreen) {
+      root
+        .requestFullscreen()
+        .then(() => {
+          usingFullscreenApi.current = true;
+        })
+        .catch(() => {});
+    }
+  }, [isFullscreen]);
+  useEffect(() => {
+    // Leaving browser fullscreen (Esc, the system back gesture) leaves the call's fullscreen too
+    const onChange = () => {
+      if (!document.fullscreenElement && usingFullscreenApi.current) {
+        usingFullscreenApi.current = false;
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      if (usingFullscreenApi.current && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    };
+  }, []);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
 
   // In-call chat: real messages to everyone in the call (see _lib/meet/chat/use-call-chat.ts)
@@ -502,7 +538,11 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
   };
 
   return (
-    <div className="relative flex h-full w-full flex-1 flex-col overflow-hidden bg-slate-950 text-slate-100 select-none">
+    <div
+      className={`flex w-full flex-1 flex-col overflow-hidden bg-slate-950 text-slate-100 select-none ${
+        isFullscreen ? "fixed inset-0 z-50 h-[100dvh]" : "relative h-full"
+      }`}
+    >
       {/* ── Top Bar ── */}
       <div className="flex h-13 shrink-0 items-center justify-between border-b border-slate-800/80 bg-slate-900/60 px-4 backdrop-blur">
         <div className="flex items-center gap-3">
@@ -551,8 +591,10 @@ function LiveCallRoomContent({ callId }: { callId: string }) {
           <Button
             size="icon"
             variant="ghost"
-            onClick={() => setIsFullscreen(!isFullscreen)}
+            onClick={toggleFullscreen}
             className="size-8 text-slate-300 hover:bg-slate-800"
+            title={isFullscreen ? "Exit full screen" : "Full screen"}
+            aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
           >
             {isFullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
           </Button>

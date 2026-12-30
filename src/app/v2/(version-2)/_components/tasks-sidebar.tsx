@@ -13,6 +13,7 @@ export function TasksSidebar() {
       rootClass="tasks-root"
       setSlot={setTasksSidebarSlot}
       useReady={useTasksSidebarReady}
+      showOnPhones
     />
   );
 }

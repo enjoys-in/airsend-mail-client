@@ -8,7 +8,7 @@ import { useChatStore } from "../_lib/chat-store";
 import { AttachmentList } from "./FileCard";
 import TimeSeparator, { getDateLabel } from "./TimeSeparator";
 import MessageStatus from "./MessageStatus";
-import QuickMessageActions from "./QuickMessageActions";
+import QuickMessageActions, { QuickMessageMenu } from "./QuickMessageActions";
 import ReplyQuote from "./ReplyQuote";
 import DeletedMessage from "./DeletedMessage";
 import SelectableMessage from "./SelectableMessage";
@@ -121,6 +121,8 @@ export default function DMThread({ dmId, currentUserId }: { dmId: string; curren
           <React.Fragment key={m.id}>
             {showDay && <TimeSeparator label={getDateLabel(new Date(m.createdAt))} />}
             <SelectableMessage conversationId={dmId} messageId={m.id}>
+            {/* Right-click / long-press: the row's actions (the hover toolbar is off on touch screens) */}
+            <QuickMessageMenu message={m}>
             <div
               id={`msg-${m.id}`}
               className={cn("group relative flex gap-2.5 rounded-md px-1 hover:bg-accent/30", grouped ? "pt-0" : "pt-2")}
@@ -181,6 +183,7 @@ export default function DMThread({ dmId, currentUserId }: { dmId: string; curren
               </div>
               <MessageStatus message={m} conversationId={dmId} me={currentUserId} className="self-end pb-0.5" />
             </div>
+            </QuickMessageMenu>
             </SelectableMessage>
           </React.Fragment>
         );

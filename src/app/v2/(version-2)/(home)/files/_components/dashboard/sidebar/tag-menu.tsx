@@ -128,13 +128,14 @@ function TagRow({
 		<div className={sidebarRowClass(false, "pr-1")} title={`${tag.name} (${tag._count})`}>
 			<span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tag.color }} />
 			<span className="min-w-0 flex-1 truncate">{tag.name}</span>
-			<span className="hidden text-[11px] tabular-nums text-muted-foreground/50 md:inline md:group-hover:hidden">{tag._count}</span>
+			<span className="hidden text-[11px] tabular-nums text-muted-foreground/50 [@media(hover:hover)]:md:inline [@media(hover:hover)]:md:group-hover:hidden">{tag._count}</span>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<button
 						type="button"
 						aria-label={`Actions for ${tag.name}`}
-						className="flex rounded p-1 text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground md:hidden md:focus-visible:flex md:group-hover:flex md:data-[state=open]:flex"
+						// Touch screens (no hover): always shown; with a mouse, from md on hover
+						className="flex rounded p-1 text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground [@media(hover:hover)]:md:hidden [@media(hover:hover)]:md:focus-visible:flex [@media(hover:hover)]:md:group-hover:flex [@media(hover:hover)]:md:data-[state=open]:flex"
 					>
 						<MoreHorizontal className="size-3.5" />
 					</button>

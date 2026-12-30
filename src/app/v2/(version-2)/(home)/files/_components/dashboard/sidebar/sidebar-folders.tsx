@@ -64,7 +64,7 @@ export default function SidebarPinnedFiles({ onNavigate }: { onNavigate?: () => 
 								<button
 									type="button"
 									title="Remove from Starred"
-									className="rounded p-1 text-muted-foreground/50 opacity-0 transition-opacity duration-150 hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+									className="rounded p-1 text-muted-foreground/50 transition-opacity duration-150 hover:bg-accent hover:text-foreground focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
 									onClick={e => {
 										e.preventDefault();
 										e.stopPropagation();

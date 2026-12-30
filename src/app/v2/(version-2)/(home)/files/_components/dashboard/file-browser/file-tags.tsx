@@ -95,7 +95,8 @@ export function FileTags({ file, availableTags, refetch }: FileTagsProps) {
 					<button
 						type="button"
 						aria-label={`Remove ${tag.name}`}
-						className="absolute right-1 top-1/2 flex size-3.5 -translate-y-1/2 items-center justify-center rounded opacity-0 transition-opacity duration-200 hover:bg-background/60 group-hover/tag:opacity-70 hover:!opacity-100"
+						// Always shown on touch screens (no hover)
+						className="absolute right-1 top-1/2 flex size-3.5 -translate-y-1/2 items-center justify-center rounded opacity-70 transition-opacity duration-200 hover:bg-background/60 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/tag:opacity-70 hover:!opacity-100"
 						onClick={() => handleRemoveTag(tag.id)}
 					>
 						<X className="size-3" />

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, formatDistanceToNow } from "date-fns";
 import { Activity, Globe, Lock, Users } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -10,6 +10,8 @@ import { useBreadcrumbPath } from "../../_hooks/useBreadcrumb";
 import { useShareLinks, useSharePeople, type ShareAccess } from "../../_hooks/useShares";
 import { filesApi } from "../../_lib/drive-walk";
 import { FILTER_GROUPS, fileGroupOf } from "../../_lib/file-types";
+import { useTags } from "../../_hooks/useTags";
+import { FileTags } from "../dashboard/file-browser/file-tags";
 
 // Details, as a side panel like Drive's: what the item is, where it is, who made it, who can open it and what happened
 // to it lately. GET /api/files/details (a newer service) answers all of it; an older one gets what the list knows,
@@ -95,7 +97,6 @@ export function FileDetailsPanel({ isOpen, onClose, file, isFolder }: { isOpen: 
 		...(details?.storage.owner ? ([["Storage", details.storage.owner]] as [string, string][]) : []),
 		["Created", when(item.createdTime)],
 		["Modified", when(item.modifiedTime)],
-		["Tags", file.tags?.map(t => t.name).join(", ") || "—"],
 	];
 
 	return (
@@ -142,6 +143,13 @@ export function FileDetailsPanel({ isOpen, onClose, file, isFolder }: { isOpen: 
 							<dd className="break-words">{value}</dd>
 						</div>
 					))}
+					{/* Editable here: the Tags column of the details table is hidden on phones and in list/grid views */}
+					<div className="contents">
+						<dt className="pt-1 text-muted-foreground">Tags</dt>
+						<dd className="min-w-0">
+							<DetailsTags file={file} />
+						</dd>
+					</div>
 				</dl>
 
 				{details && (
@@ -169,5 +177,18 @@ export function FileDetailsPanel({ isOpen, onClose, file, isFolder }: { isOpen: 
 				)}
 			</SheetContent>
 		</Sheet>
+	);
+}
+
+/** The file's tags with add/remove. Only mounted while the panel is open (the panel exists for every row). */
+function DetailsTags({ file }: { file: File }) {
+	const { tags } = useTags(file.parentId ?? undefined);
+	const queryClient = useQueryClient();
+	return (
+		<FileTags
+			file={file}
+			availableTags={tags ?? []}
+			refetch={() => void queryClient.invalidateQueries({ queryKey: ["files"] })}
+		/>
 	);
 }
