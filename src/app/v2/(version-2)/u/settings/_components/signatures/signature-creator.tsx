@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SignatureCanvas } from "./signature-canvas"
 import { SignatureEditor } from "./signature-editor"
-import { Plus, Trash2, Upload, Check, Pencil, FileText, Star, Pen } from "lucide-react"
+import { Plus, Trash2, Upload, Check, Pencil, FileText, Star, Pen, LayoutTemplate } from "lucide-react"
+import { SignatureBuilder } from "./signature-builder"
+import type { SignatureBuilderData } from "@/lib/mail/signature-builder"
 import { useSignatureEditorStore } from "@/store/settings"
 import { useSettingsPersist } from "@/hooks/use-settings-persist"
 import { SettingsPageHeader, SaveSettingsBar } from "../shared"
@@ -228,7 +230,9 @@ function SignatureCreator({ email }: { email: string }) {
   const handleSelect = useCallback((index: number) => {
     setSelectedIndex(index)
     setNameError(null)
-  }, [])
+    // A signature made with the builder opens in it
+    if (signatures[index]?.builder) setType("builder")
+  }, [signatures, setType])
 
   const handleSetDefault = useCallback((index: number) => {
     setSignatures((prev) => prev.map((s, i) => ({ ...s, default: i === index })))
@@ -254,12 +258,30 @@ function SignatureCreator({ email }: { email: string }) {
   const handleLineChange = useCallback(
     (line: string, lineType: ISignature["type"]) => {
       setSignatures((prev) =>
-        prev.map((s, i) => (i === selectedIndex ? { ...s, line, type: lineType } : s)),
+        // A drawing or an upload replaces a built signature; Rich Text changes keep the builder fields
+        prev.map((s, i) => (i === selectedIndex ? { ...s, line, type: lineType, builder: lineType === "text" ? s.builder : undefined } : s)),
       )
       setDirty(true)
     },
     [selectedIndex],
   )
+
+  const handleBuilderChange = useCallback(
+    (line: string, builder: SignatureBuilderData) => {
+      setSignatures((prev) =>
+        prev.map((s, i) => (i === selectedIndex ? { ...s, line, type: "text", builder } : s)),
+      )
+      setDirty(true)
+    },
+    [selectedIndex],
+  )
+
+  /** A new built signature starts with the account's name and address. */
+  const builderSeed = React.useMemo<Partial<SignatureBuilderData>>(() => {
+    const user = (settings as { user?: { display_name?: string | null; first_name?: string | null; last_name?: string | null } } | null)?.user
+    const name = user?.display_name || [user?.first_name, user?.last_name].filter(Boolean).join(" ")
+    return { name: name || "", email: email || "" }
+  }, [settings, email])
 
   const handleFileUpload = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -341,6 +363,19 @@ function SignatureCreator({ email }: { email: string }) {
                 <div className="inline-flex p-1 rounded-xl bg-muted/60 border border-border/50 self-start sm:self-center">
                   <button
                     type="button"
+                    onClick={() => setType("builder")}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all",
+                      type === "builder"
+                        ? "bg-background text-foreground shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <LayoutTemplate className="size-3.5" />
+                    <span>Builder</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setType("editor")}
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all",
@@ -414,6 +449,17 @@ function SignatureCreator({ email }: { email: string }) {
                 </div>
               )}
 
+              {type === "builder" && (
+                <SignatureBuilder
+                  key={selected.key}
+                  value={selected.builder}
+                  seed={builderSeed}
+                  currentLine={selected.line}
+                  onChange={handleBuilderChange}
+                  onEditInRichText={() => setType("editor")}
+                />
+              )}
+
               {type === "editor" && (
                 <div className="space-y-2">
                   <Label className="text-xs sm:text-sm font-medium">Formatted Text Editor</Label>
@@ -459,7 +505,7 @@ function SignatureCreator({ email }: { email: string }) {
               )}
 
               {/* Preview of current signature */}
-              {selected.line && (
+              {selected.line && type !== "builder" && (
                 <div className="rounded-xl border border-border/70 p-4 bg-muted/20 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

@@ -2,7 +2,7 @@ import { AccountSettings } from '@/lib/types/account-settings.interface'
 import { create } from 'zustand'
 
 interface SignatureEditorStoreState {
-    type: "canvas" | "editor" | "upload"
+    type: "builder" | "canvas" | "editor" | "upload"
     setType: (item: SignatureEditorStoreState["type"]) => void
 
 

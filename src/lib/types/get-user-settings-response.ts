@@ -1,3 +1,4 @@
+import type { SignatureBuilderData } from "@/lib/mail/signature-builder";
 import type { ContactsConfig } from "@/lib/contacts/cards"
 import { EmailFooter, SystemEmailType } from "./account-settings.interface"
 import type { AccountPlanInfo } from "./user.interface"
@@ -90,6 +91,8 @@ export interface ISignature {
     line: string;
     default: boolean;
     type: 'blob' | 'text' | 'upload';
+    /** The builder's fields, when the signature was made with the signature builder (line is its HTML). */
+    builder?: SignatureBuilderData;
 }
 
 type ForwardingRules = Array<{
