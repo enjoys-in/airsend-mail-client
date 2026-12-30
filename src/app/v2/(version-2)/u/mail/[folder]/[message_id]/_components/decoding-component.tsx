@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { findCalendarPart } from '@/lib/calendar/ics-invite'
 import InviteCard from './invite-card'
 import { detectOtp, notifyOtpDiscovered } from '@/lib/mail/otp-detector'
+import { plainTextToHtml } from '@/lib/mail/plain-text'
 
 /** Shown while the mail body loads, and when it could not be fetched. */
 const MailBodyFallback = () => (
@@ -78,7 +79,8 @@ const DecodingComponent = ({ folder, message_id, redirectOnMissing = true }: { f
                 setAttachments(email.attachments);
                 const detected = detectOtp(email.subject, email.text, email.html, email.from?.address);
                 if (detected) notifyOtpDiscovered(message_id, detected);
-                setHtml(email.html || "No HTML content");
+                // A plain-text mail (no HTML part, as many newsletters) showed "No HTML content": its text, as HTML
+                setHtml(email.html || plainTextToHtml(email.text) || plainTextToHtml("This message has no text."));
             } catch (error) {
                 reportMailError(message_id, folder, error)
                 if (!cancelled) setHtml("Message could not be decrypted")

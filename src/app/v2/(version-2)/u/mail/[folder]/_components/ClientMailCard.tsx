@@ -20,6 +20,7 @@ import { appSocket } from '@/lib/sockets/socket'
 import { useInboxCategoryMode } from '@/hooks/use-inbox-category-mode'
 import { CATEGORY_LABELS, categoryOf, isCategorizedFolder } from '@/lib/mail/mail-categories'
 import { CategoryTabs, useInboxCategoryStore } from './CategoryTabs'
+import { motion, useReducedMotion } from 'framer-motion'
 
 /** Server default page size of GET /api/v1/get-mails (airsend-api MailDataController). */
 const API_PAGE_LIMIT = 50
@@ -84,7 +85,12 @@ function isSameMail(a: any, b: any): boolean {
 /** How long the page must have been in the background before coming back checks the open folder for new mail. */
 const RESUME_CHECK_AFTER_MS = 10_000
 
+/** How a row moves to its new place (pinning, unpinning, new mail above it). */
+const ROW_MOVE = { type: "spring", stiffness: 520, damping: 42, mass: 0.8 } as const
+
 const ClientMailCard = () => {
+    // No sliding for people who asked their system for less motion
+    const reduceMotion = useReducedMotion()
     const { folder } = useParams() as { folder: string }
     const searchParams = useSearchParams()
     const setAllEmails = useMailStore((state) => state.setAllEmails)
@@ -384,17 +390,25 @@ const ClientMailCard = () => {
 
     // Group by thread key (same as the server), keep the latest message of each
     // thread, sort threads newest first. Mails without thread_id are their own thread.
+    // Pinned conversations (any of their mails pinned) come first, newest first among them; unpinned, a conversation
+    // goes back to its place by date. The rows slide to their new places (motion layout below).
     const sortedEmails = React.useMemo(() => {
         if (!all_emails || all_emails.length === 0) return []
         const time = (m: GetAllMailsPayload) => new Date(m.timestamp || m.created_at || 0).getTime()
 
         const latestByThread = new Map<string, GetAllMailsPayload>()
+        const pinnedThreads = new Set<string>()
         for (const mail of all_emails) {
             const key = threadKey(mail)
+            if (mail.is_pinned) pinnedThreads.add(key)
             const current = latestByThread.get(key)
             if (!current || time(mail) > time(current)) latestByThread.set(key, mail)
         }
-        return [...latestByThread.values()].sort((a, b) => time(b) - time(a))
+        return [...latestByThread.values()].sort((a, b) => {
+            const pa = pinnedThreads.has(threadKey(a)) ? 1 : 0
+            const pb = pinnedThreads.has(threadKey(b)) ? 1 : 0
+            return pb - pa || time(b) - time(a)
+        })
     }, [all_emails])
 
     // The tab's conversations (by the category of each conversation's newest mail). Pages still load by the whole
@@ -456,8 +470,17 @@ const ClientMailCard = () => {
             </div>
         ) : sortedEmails.length > 0 ? (
             <div className="divide-y-0">
+                {/* Keyed by conversation, so a row keeps its element when its newest mail changes; layout="position"
+                    slides it to its new place when pinning moves it up or unpinning moves it back down */}
                 {shownEmails.map((item) => (
-                    <MailCard key={item.message_id} item={item} />
+                    <motion.div
+                        key={threadKey(item)}
+                        layout="position"
+                        initial={false}
+                        transition={reduceMotion ? { duration: 0 } : ROW_MOVE}
+                    >
+                        <MailCard item={item} />
+                    </motion.div>
                 ))}
                 {hasMore && (
                     <div
