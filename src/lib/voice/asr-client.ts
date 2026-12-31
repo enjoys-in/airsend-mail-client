@@ -39,9 +39,10 @@ function send(message: { type: "load" } | { type: "transcribe"; audio: Float32Ar
   const id = nextId++
   return new Promise<string>((resolve, reject) => {
     pending.set(id, { resolve, reject })
-    const w = getWorker()
-    if (message.type === "transcribe") w.postMessage({ id, ...message }, [message.audio.buffer])
-    else w.postMessage({ id, ...message })
+    // Copied, not transferred: a few hundred KB, and the samples arrive whole however the page made them
+    // (with the buffer transferred instead, the worker answered at once with no text)
+    if (message.type === "transcribe") getWorker().postMessage({ id, type: "transcribe", samples: message.audio.slice() })
+    else getWorker().postMessage({ id, ...message })
   })
 }
 
@@ -55,7 +56,7 @@ export async function loadModel(onProgress?: (loaded: number, total: number) => 
   }
 }
 
-/** The text spoken in `audio` (16 kHz mono). The audio's buffer is handed to the worker. */
+/** The text spoken in `audio` (16 kHz mono). The worker gets a copy; `audio` stays usable. */
 export function transcribe(audio: Float32Array): Promise<string> {
   return send({ type: "transcribe", audio })
 }
