@@ -173,6 +173,10 @@ export class API {
     static superDeleteTenant(id: string, confirm: string) {
         return instance.delete(adminRoutes(`/super/tenants/${encodeURIComponent(id)}`), { data: { confirm } })
     }
+    /** One action on several tenants in one request (suspend, ban, activate, cleanup, delete); a result per tenant. */
+    static superBulkTenants(body: { ids: string[]; action: "suspend" | "ban" | "activate" | "cleanup" | "delete"; reason?: string; confirm?: string }) {
+        return instance.post(adminRoutes('/super/tenants/bulk'), body)
+    }
     /** The inactivity cleanup now: every mailbox of the tenant with its mail and IMAP data (the tenant stays). */
     static superRunTenantCleanup(id: string, confirm: string) {
         return instance.post(adminRoutes(`/super/tenants/${encodeURIComponent(id)}/cleanup`), { confirm })

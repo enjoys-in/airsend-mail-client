@@ -3,11 +3,16 @@
 import axios from "axios"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Ban, Building2, ChevronLeft, ChevronRight, Lock, PauseCircle, Plus, Search, Users } from "lucide-react"
+import { Ban, Building2, ChevronLeft, ChevronRight, Eraser, ExternalLink, Lock, MoreHorizontal, PauseCircle, PlayCircle, Plus, Search, Trash2, Users, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -19,9 +24,21 @@ import { STATUS_TONE, errorMessage, lastActiveLabel, type TenantsPage } from "./
 
 const ALL = "all"
 
+type BulkAction = "suspend" | "ban" | "activate" | "cleanup" | "delete"
+
+/** What each action says in the confirmation, and whether it asks for a reason or a typed confirmation. */
+const BULK: Record<BulkAction, { verb: string; danger: boolean; reason?: boolean; typed?: boolean; explain: string }> = {
+  suspend: { verb: "Suspend", danger: true, reason: true, explain: "Their domains stop accepting and sending mail, and they and their mailboxes are signed out and cannot sign in; they are told to contact support. Nothing is deleted." },
+  ban: { verb: "Ban", danger: true, reason: true, explain: "As a suspension, shown to them as a ban. Nothing is deleted." },
+  activate: { verb: "Reactivate", danger: false, explain: "Their domains go back to the status they had and accept mail again; they and their mailboxes can sign in again." },
+  cleanup: { verb: "Run inactivity cleanup for", danger: true, typed: true, explain: "Every mailbox of each tenant is deleted with all its mail and IMAP data. The tenants, their domains and organizations stay. It cannot be undone." },
+  delete: { verb: "Delete", danger: true, typed: true, explain: "Everything of each tenant is deleted: domains, mailboxes with all their mail, attachments and IMAP data, organizations, and the account. It cannot be undone." },
+}
+
 /**
  * h-panel /sp/tenants, super admin only: every tenant (an h-panel admin: signs in with Google or an email code), with
- * its plan, status and how many domains and mailboxes it has. A row opens the tenant (TenantDetail).
+ * its plan, status and how many domains and mailboxes it has. A row opens the tenant (TenantDetail); its ⋯ menu, or a
+ * selection of rows, suspends, bans, reactivates, cleans up or deletes in one request (POST /super/tenants/bulk).
  */
 export function TenantsList() {
   const { toast } = useToast()
@@ -30,7 +47,15 @@ export function TenantsList() {
   const q = useDebounce(search.trim(), 350)
   const [status, setStatus] = useState(ALL)
   const [page, setPage] = useState(1)
-  const key = `${q}\n${status}\n${page}`
+  // Bumped after a bulk action: the page is read again
+  const [refresh, setRefresh] = useState(0)
+  const key = `${q}\n${status}\n${page}\n${refresh}`
+  // The selected tenants (this page); cleared on a new page, search or filter
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [bulk, setBulk] = useState<{ action: BulkAction; ids: string[]; label: string } | null>(null)
+  const [bulkReason, setBulkReason] = useState("")
+  const [bulkTyped, setBulkTyped] = useState("")
+  const [bulkRunning, setBulkRunning] = useState(false)
   const [data, setData] = useState<TenantsPage | null>(null)
   const [answered, setAnswered] = useState<string | null>(null)
   const loading = answered !== key
@@ -42,6 +67,8 @@ export function TenantsList() {
 
   // A new search or filter starts at its first page
   useEffect(() => setPage(1), [q, status])
+  // A selection belongs to the page it was made on
+  useEffect(() => setSelected(new Set()), [q, status, page])
 
   useEffect(() => {
     let cancelled = false
@@ -62,6 +89,43 @@ export function TenantsList() {
       cancelled = true
     }
   }, [q, status, page, key])
+
+  /** Opens the confirmation of an action on these tenants (a row's menu, or the selection). */
+  const askBulk = (action: BulkAction, ids: string[], label: string) => {
+    setBulkReason("")
+    setBulkTyped("")
+    setBulk({ action, ids, label })
+  }
+
+  const runBulk = async () => {
+    if (!bulk) return
+    setBulkRunning(true)
+    try {
+      const { data: body } = await API.superBulkTenants({
+        ids: bulk.ids,
+        action: bulk.action,
+        reason: BULK[bulk.action].reason ? bulkReason.trim() || undefined : undefined,
+        confirm: BULK[bulk.action].typed ? bulkTyped.trim() : undefined,
+      })
+      if (!body.success) throw new Error(body.message)
+      const results = (body.result?.results ?? []) as { email?: string; ok: boolean; error?: string }[]
+      const failures = results.filter((r) => !r.ok)
+      toast({
+        variant: failures.length && failures.length === results.length ? "destructive" : "default",
+        title: body.message,
+        description: failures.length
+          ? failures.slice(0, 3).map((f) => `${f.email ?? "A tenant"}: ${f.error}`).join(" · ") + (failures.length > 3 ? ` · and ${failures.length - 3} more` : "")
+          : undefined,
+      })
+      setBulk(null)
+      setSelected(new Set())
+      setRefresh((n) => n + 1)
+    } catch (error) {
+      toast({ variant: "destructive", title: errorMessage(error, "That did not work") })
+    } finally {
+      setBulkRunning(false)
+    }
+  }
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -92,6 +156,17 @@ export function TenantsList() {
 
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1
   const onPage = data?.tenants ?? []
+  const allSelected = onPage.length > 0 && onPage.every((t) => selected.has(t.id))
+  const someSelected = selected.size > 0 && !allSelected
+  const toggleOne = (id: string, on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  const selectedIds = onPage.filter((t) => selected.has(t.id)).map((t) => t.id)
+  const bulkTypedNeeded = bulk ? `${bulk.action} ${bulk.ids.length}` : ""
 
   return (
     <PageShell>
@@ -137,6 +212,32 @@ export function TenantsList() {
           </Select>
         </div>
 
+        {/* The selection's actions: one request for all of them */}
+        {selectedIds.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-border/70 bg-muted/40 px-4 py-2 text-sm">
+            <span className="font-medium tabular-nums">{selectedIds.length} selected</span>
+            <span className="mx-1 h-4 w-px bg-border" />
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => askBulk("suspend", selectedIds, `${selectedIds.length} tenants`)}>
+              <PauseCircle className="h-3.5 w-3.5" /> Suspend
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => askBulk("activate", selectedIds, `${selectedIds.length} tenants`)}>
+              <PlayCircle className="h-3.5 w-3.5" /> Reactivate
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => askBulk("ban", selectedIds, `${selectedIds.length} tenants`)}>
+              <Ban className="h-3.5 w-3.5" /> Ban
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5 text-red-600 hover:text-red-600" onClick={() => askBulk("cleanup", selectedIds, `${selectedIds.length} tenants`)}>
+              <Eraser className="h-3.5 w-3.5" /> Run cleanup
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5 text-red-600 hover:text-red-600" onClick={() => askBulk("delete", selectedIds, `${selectedIds.length} tenants`)}>
+              <Trash2 className="h-3.5 w-3.5" /> Delete
+            </Button>
+            <Button size="sm" variant="ghost" className="ml-auto h-7 gap-1 text-muted-foreground" onClick={() => setSelected(new Set())}>
+              <X className="h-3.5 w-3.5" /> Clear
+            </Button>
+          </div>
+        )}
+
         {failed ? (
           <EmptyState title="Could not load the tenants" description={failed} />
         ) : loading && !data ? (
@@ -148,19 +249,39 @@ export function TenantsList() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="pl-5">Tenant</TableHead>
+                  <TableHead className="w-10 pl-5">
+                    <Checkbox
+                      checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                      onCheckedChange={(v) => setSelected(v === true ? new Set(onPage.map((t) => t.id)) : new Set())}
+                      aria-label="Select every tenant on this page"
+                    />
+                  </TableHead>
+                  <TableHead>Tenant</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Plan</TableHead>
                   <TableHead>Domains</TableHead>
                   <TableHead>Mailboxes</TableHead>
                   <TableHead>Last active</TableHead>
-                  <TableHead className="pr-5">Joined</TableHead>
+                  <TableHead>Joined</TableHead>
+                  <TableHead className="w-12 pr-5"><span className="sr-only">Actions</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className={loading ? "opacity-60" : undefined}>
                 {onPage.map((tenant) => (
-                  <TableRow key={tenant.id} className="cursor-pointer" onClick={() => router.push(`/h-panel/sp/tenants/${tenant.id}`)}>
-                    <TableCell className="pl-5">
+                  <TableRow
+                    key={tenant.id}
+                    data-state={selected.has(tenant.id) ? "selected" : undefined}
+                    className="cursor-pointer"
+                    onClick={() => router.push(`/h-panel/sp/tenants/${tenant.id}`)}
+                  >
+                    <TableCell className="pl-5" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selected.has(tenant.id)}
+                        onCheckedChange={(v) => toggleOne(tenant.id, v === true)}
+                        aria-label={`Select ${tenant.email}`}
+                      />
+                    </TableCell>
+                    <TableCell>
                       <Link href={`/h-panel/sp/tenants/${tenant.id}`} className="flex items-center gap-2.5" onClick={(e) => e.stopPropagation()}>
                         <Initials text={tenant.name || tenant.email} />
                         <div className="min-w-0">
@@ -183,7 +304,47 @@ export function TenantsList() {
                         {!tenant.inactivity_warned_at && tenant.inactivity_purged_at && tenant.mailboxes === 0 && <Pill>cleaned up</Pill>}
                       </span>
                     </TableCell>
-                    <TableCell className="pr-5 text-sm text-muted-foreground">{new Date(tenant.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{new Date(tenant.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell className="pr-5" onClick={(e) => e.stopPropagation()}>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-7 px-2" aria-label={`Actions for ${tenant.email}`}>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => router.push(`/h-panel/sp/tenants/${tenant.id}`)}>
+                            <ExternalLink className="mr-2 h-4 w-4" /> Open
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          {tenant.status === "ACTIVE" ? (
+                            <DropdownMenuItem onClick={() => askBulk("suspend", [tenant.id], tenant.email)}>
+                              <PauseCircle className="mr-2 h-4 w-4" /> Suspend
+                            </DropdownMenuItem>
+                          ) : (
+                            <DropdownMenuItem onClick={() => askBulk("activate", [tenant.id], tenant.email)}>
+                              <PlayCircle className="mr-2 h-4 w-4" /> Reactivate
+                            </DropdownMenuItem>
+                          )}
+                          {tenant.status !== "BANNED" && (
+                            <DropdownMenuItem onClick={() => askBulk("ban", [tenant.id], tenant.email)}>
+                              <Ban className="mr-2 h-4 w-4" /> Ban
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            disabled={tenant.mailboxes === 0}
+                            onClick={() => askBulk("cleanup", [tenant.id], tenant.email)}
+                            className="text-red-600 focus:text-red-600"
+                          >
+                            <Eraser className="mr-2 h-4 w-4" /> Run inactivity cleanup
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => askBulk("delete", [tenant.id], tenant.email)} className="text-red-600 focus:text-red-600">
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete tenant
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -205,6 +366,38 @@ export function TenantsList() {
           </div>
         )}
       </Section>
+
+      {/* One confirmation for a row's action and the selection's */}
+      <Dialog open={bulk !== null} onOpenChange={(open) => !open && !bulkRunning && setBulk(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{bulk ? `${BULK[bulk.action].verb} ${bulk.label}?` : ""}</DialogTitle>
+            <DialogDescription>{bulk ? BULK[bulk.action].explain : ""}</DialogDescription>
+          </DialogHeader>
+          {bulk && BULK[bulk.action].reason && (
+            <div className="space-y-2">
+              <Label htmlFor="bulk-reason">Reason (shown to them)</Label>
+              <Textarea id="bulk-reason" value={bulkReason} onChange={(e) => setBulkReason(e.target.value)} maxLength={500} placeholder="For example: unpaid invoice, spam reports" />
+            </div>
+          )}
+          {bulk && BULK[bulk.action].typed && (
+            <div className="space-y-2">
+              <Label htmlFor="bulk-typed">Type <span className="font-mono">{bulkTypedNeeded}</span> to confirm</Label>
+              <Input id="bulk-typed" value={bulkTyped} onChange={(e) => setBulkTyped(e.target.value)} autoComplete="off" />
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" disabled={bulkRunning} onClick={() => setBulk(null)}>Cancel</Button>
+            <Button
+              disabled={bulkRunning || (!!bulk && !!BULK[bulk.action].typed && bulkTyped.trim().toLowerCase() !== bulkTypedNeeded)}
+              className={bulk && BULK[bulk.action].danger ? "bg-red-600 text-white hover:bg-red-700" : undefined}
+              onClick={() => void runBulk()}
+            >
+              {bulkRunning ? "Working…" : bulk ? BULK[bulk.action].verb.replace(/ for$/, "") : ""}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="sm:max-w-md">
