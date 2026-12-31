@@ -262,6 +262,14 @@ export class API {
     static handleUpdateAccountSettings(account: string, data: any) {
         return instance.put(adminRoutes(`/account-settings/${account}`), data)
     }
+    /** The mailbox's PGP key: its version, old keys still kept, and the last key change with its progress. */
+    static handleGetPgpKey(account: string) {
+        return instance.get(adminRoutes(`/account-settings/${account}/pgp-key`))
+    }
+    /** Gives the mailbox a new PGP key; "reencrypt" moves its mail to it, "keep" leaves old mail on the old key. */
+    static handleRotatePgpKey(account: string, mode: "reencrypt" | "keep") {
+        return instance.post(adminRoutes(`/account-settings/${account}/pgp-key/rotate`), { mode })
+    }
 
     // MAIL EVENTS (logs)
     static handleClearMailEvents() {
