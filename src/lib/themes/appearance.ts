@@ -31,6 +31,11 @@ export interface Appearance {
   /** Scheduled mode: "HH:MM" when light starts, and when dark starts. */
   schedule_light: string;
   schedule_dark: string;
+  /**
+   * When the look was last chosen (ms since 1970). The last change wins: the API keeps the stored look when a save
+   * carries an older one (a tab or browser that still had the previous look saved something else in personalization).
+   */
+  updated_at?: number;
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -73,7 +78,20 @@ export function readAppearance(value: unknown): Appearance | null {
     accent: typeof v.accent === "string" && isValidHexColor(v.accent) ? v.accent.trim().toLowerCase() : "",
     schedule_light: readTime(v.schedule_light, DEFAULT_APPEARANCE.schedule_light),
     schedule_dark: readTime(v.schedule_dark, DEFAULT_APPEARANCE.schedule_dark),
+    ...(typeof v.updated_at === "number" && v.updated_at > 0 ? { updated_at: v.updated_at } : {}),
   };
+}
+
+/** The same look (what is chosen, not when). */
+export function sameLook(a: Appearance | null | undefined, b: Appearance | null | undefined): boolean {
+  if (!a || !b) return a === b;
+  return a.mode === b.mode && a.color_theme === b.color_theme && a.accent === b.accent
+    && a.schedule_light === b.schedule_light && a.schedule_dark === b.schedule_dark;
+}
+
+/** A look just chosen: stamped now, so it wins over any older one saved later (see updated_at). */
+export function chosenNow(look: Appearance): Appearance {
+  return { ...look, updated_at: Date.now() };
 }
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));

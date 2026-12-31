@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import {
   CLASSIC_THEME,
+  chosenNow,
+  sameLook,
   effectivePreset,
   hexToHslTriplet,
   readAppearance,
@@ -61,5 +63,14 @@ assert.deepEqual(Object.keys(accentOnly).sort(), [
 ]);
 const nord = themeVariables(look({ color_theme: "nord" }), true);
 assert.ok(nord["--background"] && nord["--primary"] && nord["--sidebar-background"]);
+
+// updated_at: kept when stored, absent otherwise; sameLook ignores it; chosenNow stamps now
+assert.equal(readAppearance({ mode: "light", updated_at: 1700000000000 })!.updated_at, 1700000000000);
+assert.equal("updated_at" in readAppearance({ mode: "light" })!, false);
+assert.equal(readAppearance({ mode: "light", updated_at: "x" })!.updated_at, undefined);
+assert.ok(sameLook(look({ mode: "light", updated_at: 1 }), look({ mode: "light", updated_at: 2 })));
+assert.ok(!sameLook(look({ mode: "light" }), look({ mode: "dark" })));
+const before = Date.now();
+assert.ok(chosenNow(look({}))!.updated_at! >= before);
 
 console.log("appearance.test: ok");

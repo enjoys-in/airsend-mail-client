@@ -23,7 +23,7 @@ import {
   presetOf,
 } from "@/lib/mail/compose-fonts";
 import { readSwipeSettings, SWIPE_ACTIONS, SWIPE_ACTION_LABELS, type SwipeAction, type SwipeSettings } from "@/lib/mail/swipe-actions";
-import { DEFAULT_APPEARANCE, readAppearance, type Appearance } from "@/lib/themes/appearance";
+import { DEFAULT_APPEARANCE, chosenNow, readAppearance, sameLook, type Appearance } from "@/lib/themes/appearance";
 import { previewAppearance } from "@/components/themes/appearance-bridge";
 import { useTheme } from "next-themes";
 import { ThemeSection } from "./theme-section";
@@ -134,7 +134,10 @@ export default function MailAppearance({ email }: { email: string }) {
       density,
       composer_layout: composerLayout,
       swipe_actions: swipe,
-      appearance: look,
+      // A changed look is stamped now (the last change wins); an unchanged one keeps its time
+      appearance: sameLook(look, readAppearance(settings?.personalization?.appearance))
+        ? (readAppearance(settings?.personalization?.appearance) ?? look)
+        : chosenNow(look),
       // The old field, kept in step for readers of it (org defaults)
       theme: look.mode === "light" ? "light" : "dark",
     } as IPersonalization;

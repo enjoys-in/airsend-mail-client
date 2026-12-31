@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/hooks";
 import { useSettingsStore } from "@/store/settings";
 import { useSettingsPersist } from "@/hooks/use-settings-persist";
-import { DEFAULT_APPEARANCE, readAppearance } from "@/lib/themes/appearance";
+import { DEFAULT_APPEARANCE, chosenNow, readAppearance } from "@/lib/themes/appearance";
 
 /**
  * Light / dark switch for the app's headers (the desktop header's actions, the phone mail header). Flips the theme on
@@ -24,9 +24,12 @@ export function ThemeSwitchButton({ className }: { className?: string }) {
     const flip = () => {
         const mode = dark ? "light" : "dark";
         setTheme(mode);
-        if (!email || !personalization) return;
-        const appearance = { ...(readAppearance(personalization.appearance) ?? DEFAULT_APPEARANCE), mode };
-        const next = { ...personalization, appearance, theme: mode } as typeof personalization;
+        if (!email) return;
+        // Saved even before the settings have loaded (it was only flipped on screen then, and a refresh brought the
+        // old look back), and stamped so it wins over an older look saved after it
+        const base = (personalization ?? {}) as NonNullable<typeof personalization>;
+        const appearance = chosenNow({ ...(readAppearance(base.appearance) ?? DEFAULT_APPEARANCE), mode });
+        const next = { ...base, appearance, theme: mode } as NonNullable<typeof personalization>;
         void saveMultiple({ "settings.personalization": next }, { personalization: next });
     };
     // The theme is known only in the browser: no icon until mounted, so the server render matches
