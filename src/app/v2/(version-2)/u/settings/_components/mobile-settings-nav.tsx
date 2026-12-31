@@ -31,7 +31,7 @@ export function MobileSettingsNav() {
         () =>
             mailItems.filter((i) => {
                 if (i.key === "shared-access" && (isUnderOrg || isGuest)) return false
-                if (isRestrictedSettings && !SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) return false
+                if (!isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)) return false
                 return true
             }),
         [isRestrictedSettings, isUnderOrg, isGuest],

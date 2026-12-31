@@ -59,6 +59,21 @@ export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
     "messages-and-composing",
 ]);
 
+/**
+ * Settings an organization member (or guest) sees but cannot change: their admin sets them, and the API refuses a
+ * change (calender_config, imap_config and smtp_config are not theirs to write).
+ */
+export const READ_ONLY_RESTRICTED_SETTINGS_KEYS = new Set([
+    "imap-smtp",
+    "calendar",
+    "contacts",
+]);
+
+/** Whether a settings tab is shown to this user read-only. */
+export function isSettingsKeyReadOnly(key: string, isRestrictedSettings: boolean): boolean {
+    return isRestrictedSettings && READ_ONLY_RESTRICTED_SETTINGS_KEYS.has(key)
+}
+
 /** Account settings guest accounts never see, even though restricted users may. */
 export const GUEST_HIDDEN_SETTINGS_KEYS = new Set([
     "ai-connectors",
@@ -67,7 +82,7 @@ export const GUEST_HIDDEN_SETTINGS_KEYS = new Set([
 /** Whether a settings tab may be shown (and opened) for this user. */
 export function isSettingsKeyAllowed(key: string, isRestrictedSettings: boolean, isGuest: boolean): boolean {
     if (isGuest && GUEST_HIDDEN_SETTINGS_KEYS.has(key)) return false
-    return !isRestrictedSettings || SAFE_RESTRICTED_SETTINGS_KEYS.has(key)
+    return !isRestrictedSettings || SAFE_RESTRICTED_SETTINGS_KEYS.has(key) || READ_ONLY_RESTRICTED_SETTINGS_KEYS.has(key)
 }
 
 export const mailItems: SettingsMenuItem[] = [
@@ -101,7 +116,7 @@ export const SettingsMenu = () => {
         () =>
             mailItems.filter((i) => {
                 if (i.key === "shared-access" && (isUnderOrg || isGuest)) return false
-                if (isRestrictedSettings && !SAFE_RESTRICTED_SETTINGS_KEYS.has(i.key)) return false
+                if (!isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)) return false
                 return true
             }),
         [isRestrictedSettings, isUnderOrg, isGuest],

@@ -7,10 +7,10 @@ import { airsendDB } from '@/db'
 import { syncUserSettings } from '@/lib/api/sync-user-settings'
 import { useAppSelector } from '@/store/hooks'
 import { MobileSettingsNav } from './mobile-settings-nav'
-import { isSettingsKeyAllowed } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
+import { isSettingsKeyAllowed, isSettingsKeyReadOnly } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
 import { useFeatureAccess } from '@/hooks/use-feature-access'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Settings2 } from 'lucide-react'
+import { Lock, Settings2 } from 'lucide-react'
 
 // Module-level lazy map – created once, never re-created on re-render
 const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType<{ email: string }>>> = {
@@ -49,6 +49,7 @@ export const DisplayTabComponent = () => {
         ? activeItem
         : "appearance"
     const TabComponent = componentMap[effectiveKey]
+    const readOnly = isSettingsKeyReadOnly(effectiveKey, isRestrictedSettings)
     const updateSettingsToStore = React.useCallback(
         async () => {
             if (!currAccount?.email) return
@@ -85,7 +86,18 @@ export const DisplayTabComponent = () => {
 
             {/* Active Settings Tab View */}
             <React.Suspense fallback={<SettingsSkeleton title={keys[activeItem] || activeItem} />}>
-                {TabComponent ? (
+                {readOnly && componentMap[effectiveKey] !== undefined ? (
+                    // Shown, not changeable: the organization admin sets these (the API refuses changes too)
+                    <div className="space-y-3">
+                        <div className="mx-auto flex max-w-4xl items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+                            <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                            Your organization admin manages these settings. You can see them but not change them.
+                        </div>
+                        <fieldset disabled aria-readonly className="contents">
+                            <TabComponent email={currAccount?.email ?? ""} />
+                        </fieldset>
+                    </div>
+                ) : TabComponent ? (
                     <TabComponent email={currAccount?.email ?? ""} />
                 ) : (
                     <SettingsSkeleton title={keys[activeItem] || activeItem} />
