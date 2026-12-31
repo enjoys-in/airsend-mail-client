@@ -173,6 +173,10 @@ export class API {
     static superDeleteTenant(id: string, confirm: string) {
         return instance.delete(adminRoutes(`/super/tenants/${encodeURIComponent(id)}`), { data: { confirm } })
     }
+    /** The inactivity cleanup now: every mailbox of the tenant with its mail and IMAP data (the tenant stays). */
+    static superRunTenantCleanup(id: string, confirm: string) {
+        return instance.post(adminRoutes(`/super/tenants/${encodeURIComponent(id)}/cleanup`), { confirm })
+    }
     static superCreateMailbox(tenantId: string, body: { name: string; email: string; password: string; domain_name_id: string }) {
         return instance.post(adminRoutes(`/super/tenants/${encodeURIComponent(tenantId)}/mailboxes`), body)
     }
@@ -203,6 +207,8 @@ export class API {
     /** Without email: every account, in the background. */
     static imapResync(email?: string) { return instance.post(adminRoutes('/super/imap/resync'), email ? { email } : {}) }
     static imapRebuild(email: string) { return instance.post(adminRoutes('/super/imap/rebuild'), { email }) }
+    /** Every account unloaded and loaded again as at a restart of the IMAP server, without one (runs in the background). */
+    static imapReload() { return instance.post(adminRoutes('/super/imap/reload'), {}) }
     /** Merged like a PATCH: only the settings given change; null (0 for a number) puts one back to its default. */
     static setImapSettings(settings: Record<string, number | string | boolean | null>) {
         return instance.put(adminRoutes('/super/imap/settings'), settings)

@@ -15,7 +15,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { API } from "@/lib/api/handler"
 import { useDebounce } from "@/hooks/use-debounce"
 import { EmptyState, Initials, PageHeader, PageShell, Pill, RowsSkeleton, Section, Stat, StatGrid } from "@/components/h-panel/kit"
-import { STATUS_TONE, errorMessage, type TenantsPage } from "./types"
+import { STATUS_TONE, errorMessage, lastActiveLabel, type TenantsPage } from "./types"
 
 const ALL = "all"
 
@@ -153,6 +153,7 @@ export function TenantsList() {
                   <TableHead>Plan</TableHead>
                   <TableHead>Domains</TableHead>
                   <TableHead>Mailboxes</TableHead>
+                  <TableHead>Last active</TableHead>
                   <TableHead className="pr-5">Joined</TableHead>
                 </TableRow>
               </TableHeader>
@@ -174,6 +175,14 @@ export function TenantsList() {
                     <TableCell><Pill tone={tenant.plan === "free" ? "neutral" : "violet"}>{tenant.plan}</Pill></TableCell>
                     <TableCell className="text-sm tabular-nums text-muted-foreground">{tenant.domains}</TableCell>
                     <TableCell className="text-sm tabular-nums text-muted-foreground">{tenant.mailboxes}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5" title={tenant.last_active_at ? new Date(tenant.last_active_at).toLocaleString() : undefined}>
+                        {lastActiveLabel(tenant.last_active_at)}
+                        {/* Where the inactivity cleanup stands: warned (30 days), or its mailboxes already deleted */}
+                        {tenant.inactivity_warned_at && <Pill tone="amber">warned</Pill>}
+                        {!tenant.inactivity_warned_at && tenant.inactivity_purged_at && tenant.mailboxes === 0 && <Pill>cleaned up</Pill>}
+                      </span>
+                    </TableCell>
                     <TableCell className="pr-5 text-sm text-muted-foreground">{new Date(tenant.created_at).toLocaleDateString()}</TableCell>
                   </TableRow>
                 ))}

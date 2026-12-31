@@ -12,6 +12,12 @@ export interface TenantRow {
   status_reason: string | null
   status_changed_at: string | null
   created_at: string
+  /** Its last use: its own, or its latest mailbox's, whichever is later (the inactivity cleanup reads the same). */
+  last_active_at: string | null
+  /** When the 30-day inactivity warning went out (cleared once it is used again). */
+  inactivity_warned_at: string | null
+  /** When its mailboxes were deleted for inactivity. */
+  inactivity_purged_at: string | null
   domains: number
   mailboxes: number
 }
@@ -45,6 +51,8 @@ export interface TenantMailbox {
   type: string | null
   account_origin: string | null
   created_at: string
+  /** Last use: web or desktop session, IMAP or SMTP sign-in. */
+  last_active_at: string | null
   domain_name: string
   domain_status: string
 }
@@ -66,6 +74,28 @@ export interface TenantDetailData {
   mailboxes: TenantMailbox[]
   orgs: TenantOrg[]
   plans: string[]
+  /** The inactivity cleanup's days: the warning, then the mailboxes go. */
+  inactivity: { warn_days: number; purge_days: number }
+}
+
+/** "3 days ago", "just now", or "Never". */
+export function lastActiveLabel(when: string | null | undefined): string {
+  if (!when) return "Never"
+  const ms = Date.now() - new Date(when).getTime()
+  if (!Number.isFinite(ms)) return "Never"
+  const minutes = Math.floor(ms / 60_000)
+  if (minutes < 2) return "Just now"
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} h ago`
+  const days = Math.floor(hours / 24)
+  return days === 1 ? "Yesterday" : `${days} days ago`
+}
+
+/** Whole days since a date (0 when none). */
+export function daysSince(when: string | null | undefined): number {
+  if (!when) return 0
+  return Math.max(0, Math.floor((Date.now() - new Date(when).getTime()) / 86_400_000))
 }
 
 export const STATUS_TONE: Record<string, Tone> = {

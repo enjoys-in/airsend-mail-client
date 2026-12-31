@@ -1,7 +1,7 @@
 "use client"
 
 import axios from "axios"
-import { Hammer, Lock, RefreshCw, Search, ServerCog, TriangleAlert } from "lucide-react"
+import { Hammer, Lock, Power, RefreshCw, Search, ServerCog, TriangleAlert } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -45,6 +45,8 @@ interface ServerStatus {
   settings: ImapSettingsView
   accounts: ImapAccount[]
   resyncAll?: { startedAt: string; finishedAt?: string; total: number; done: number; failed: number }
+  /** The last reload: every account unloaded and loaded again as at a restart (airsend-imap-server reload.go). */
+  reload?: { startedAt: string; finishedAt?: string; total: number; done: number; failed: number }
 }
 
 interface Reply<T> {
@@ -130,13 +132,33 @@ export function ImapServer() {
     }
   }, [tick])
 
-  // While a resync of every account runs, follow it.
+  // While a resync of every account or a reload runs, follow it.
   const resyncAllRunning = Boolean(status?.resyncAll && !status.resyncAll.finishedAt)
+  const reloadRunning = Boolean(status?.reload && !status.reload.finishedAt)
   useEffect(() => {
-    if (!resyncAllRunning) return
+    if (!resyncAllRunning && !reloadRunning) return
     const timer = setInterval(load, 3000)
     return () => clearInterval(timer)
-  }, [resyncAllRunning, load])
+  }, [resyncAllRunning, reloadRunning, load])
+
+  // Reload: every account unloaded and loaded again, as a restart of the IMAP server does, without one
+  const [confirmReload, setConfirmReload] = useState(false)
+  const reload = useCallback(async () => {
+    setConfirmReload(false)
+    setRunning("reload:*")
+    try {
+      const { data: body } = await API.imapReload()
+      const result = body.result as CommandResult<unknown> | null
+      const refused = result?.replies.find((r) => !r.ok)
+      if (refused) throw new Error(refused.error || "The IMAP server refused the reload")
+      toast({ title: body.message, description: "Mail apps reconnect on their own as each account is back." })
+    } catch (error) {
+      toast({ variant: "destructive", title: errorMessage(error, "Could not reload the IMAP server") })
+    } finally {
+      setRunning(null)
+      load()
+    }
+  }, [toast, load])
 
   const act = useCallback(async (action: "resync" | "rebuild", email?: string) => {
     setRunning(`${action}:${email ?? "*"}`)
@@ -191,7 +213,10 @@ export function ImapServer() {
             <Button variant="outline" size="sm" onClick={load} disabled={loading}>
               <RefreshCw className={`mr-1.5 h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
             </Button>
-            <Button size="sm" onClick={() => void act("resync")} disabled={running !== null || resyncAllRunning || !status}>
+            <Button variant="outline" size="sm" onClick={() => setConfirmReload(true)} disabled={running !== null || resyncAllRunning || reloadRunning || !status}>
+              <Power className={`mr-1.5 h-4 w-4 ${reloadRunning ? "animate-pulse" : ""}`} /> {reloadRunning ? "Reloading…" : "Reload"}
+            </Button>
+            <Button size="sm" onClick={() => void act("resync")} disabled={running !== null || resyncAllRunning || reloadRunning || !status}>
               <RefreshCw className="mr-1.5 h-4 w-4" /> Resync all
             </Button>
           </>
@@ -210,11 +235,15 @@ export function ImapServer() {
         <Stat
           label="IMAP servers"
           value={replicas}
-          hint={status?.resyncAll && !status.resyncAll.finishedAt
-            ? `Resync all: ${status.resyncAll.done} of ${status.resyncAll.total}`
-            : status?.resyncAll?.finishedAt
-              ? `Resync all done ${ago(status.resyncAll.finishedAt)}${status.resyncAll.failed ? `, ${status.resyncAll.failed} failed` : ""}`
-              : undefined}
+          hint={reloadRunning && status?.reload
+            ? `Reloading: ${status.reload.done} account(s) back`
+            : status?.resyncAll && !status.resyncAll.finishedAt
+              ? `Resync all: ${status.resyncAll.done} of ${status.resyncAll.total}`
+              : status?.reload?.finishedAt && (!status.resyncAll?.finishedAt || status.reload.finishedAt > status.resyncAll.finishedAt)
+                ? `Reloaded ${ago(status.reload.finishedAt)}: ${status.reload.total} account(s)${status.reload.failed ? `, ${status.reload.failed} failed` : ""}`
+                : status?.resyncAll?.finishedAt
+                  ? `Resync all done ${ago(status.resyncAll.finishedAt)}${status.resyncAll.failed ? `, ${status.resyncAll.failed} failed` : ""}`
+                  : undefined}
           loading={loading && !status}
         />
       </StatGrid>
@@ -321,6 +350,24 @@ export function ImapServer() {
           </div>
         )}
       </Section>
+
+      <AlertDialog open={confirmReload} onOpenChange={setConfirmReload}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reload the IMAP server?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Every account is unloaded and loaded again, as when the IMAP server restarts, without restarting it: the
+              settings are read again, accounts with IMAP turned off are cleaned up, every account with IMAP on and the
+              shared mailboxes are loaded with their IMAP copy, and unused IMAP data is removed. Mail apps are disconnected
+              and reconnect on their own. No mail changes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void reload()}>Reload</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
         <AlertDialogContent>

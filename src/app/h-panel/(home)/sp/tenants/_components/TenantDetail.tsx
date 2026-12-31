@@ -2,7 +2,7 @@
 
 import axios from "axios"
 import { useRouter } from "next/navigation"
-import { Ban, Building2, Copy, KeyRound, Lock, MoreHorizontal, Pencil, PlayCircle, Plus, PauseCircle, Trash2, TriangleAlert } from "lucide-react"
+import { Ban, Building2, Copy, Eraser, KeyRound, Lock, MoreHorizontal, Pencil, PlayCircle, Plus, PauseCircle, Trash2, TriangleAlert } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,7 +19,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { API } from "@/lib/api/handler"
 import { EmptyState, Initials, PageHeader, PageShell, Pill, RowsSkeleton, Section, Stat, StatGrid } from "@/components/h-panel/kit"
 import {
-  STATUS_TONE, errorMessage, formatBytes,
+  STATUS_TONE, daysSince, errorMessage, formatBytes, lastActiveLabel,
   type TenantDetailData, type TenantDomain, type TenantMailbox, type TenantOrg, type TenantStatus,
 } from "./types"
 
@@ -142,6 +142,14 @@ export function TenantDetail({ id }: { id: string }) {
   }
 
   const { tenant, domains, mailboxes, orgs, plans } = data
+  // The tenant's last use, as the cleanup counts it: its own, or its latest mailbox's (shared ones do not count)
+  const lastActive = [tenant.last_active_at, ...mailboxes.filter((m) => String(m.type ?? "").toUpperCase() !== "SHARED").map((m) => m.last_active_at)]
+    .filter((d): d is string => !!d)
+    .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] ?? null
+  const idleDays = daysSince(lastActive)
+  const purgeOn = tenant.inactivity_warned_at && lastActive
+    ? new Date(Math.max(new Date(lastActive).getTime() + data.inactivity.purge_days * 86_400_000, new Date(tenant.inactivity_warned_at).getTime() + 15 * 86_400_000))
+    : null
   const blocked = tenant.status !== "ACTIVE"
   const openDomains = domains.filter((d) => d.status === "VERIFIED" || d.status === "PENDING" || d.status === "NOT STARTED")
 
@@ -158,6 +166,21 @@ export function TenantDetail({ id }: { id: string }) {
       run: (why) => change(API.superSetTenantStatus(tenant.id, status, why || undefined), `${tenant.email}: ${status.toLowerCase()}`),
     })
   }
+
+  // The inactivity cleanup now, whatever the dates: every mailbox with its mail and IMAP data; the tenant stays
+  const runCleanup = () =>
+    ask({
+      title: `Run the inactivity cleanup for ${tenant.email}?`,
+      description: `This deletes all ${mailboxes.length} mailboxes of the tenant with all their mail and their IMAP data, as the cleanup does after ${data.inactivity.purge_days} days without use. The tenant, its domains and organizations stay, so it can sign in and start again. It cannot be undone.`,
+      action: "Run cleanup",
+      danger: true,
+      typeToConfirm: tenant.email,
+      run: async () => {
+        const body = await call(API.superRunTenantCleanup(tenant.id, tenant.email))
+        toast({ title: body.message })
+        await load()
+      },
+    })
 
   const deleteTenant = () =>
     ask({
@@ -309,7 +332,7 @@ export function TenantDetail({ id }: { id: string }) {
             <Pill tone={STATUS_TONE[tenant.status] ?? "neutral"}>{tenant.status.toLowerCase()}</Pill>
           </span>
         }
-        description={`${tenant.email} · ${tenant.plan} plan · joined ${new Date(tenant.created_at).toLocaleDateString()}`}
+        description={`${tenant.email} · ${tenant.plan} plan · joined ${new Date(tenant.created_at).toLocaleDateString()} · last active ${lastActiveLabel(lastActive).toLowerCase()}`}
         actions={
           <>
             <Button size="sm" variant="outline" className="gap-1.5" onClick={() => { setEdit({ name: tenant.name ?? "", plan: tenant.plan }); setEditing(true) }}>
@@ -335,6 +358,9 @@ export function TenantDetail({ id }: { id: string }) {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={runCleanup} disabled={mailboxes.length === 0} className="text-red-600 focus:text-red-600">
+                  <Eraser className="mr-2 h-4 w-4" /> Run inactivity cleanup
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={deleteTenant} className="text-red-600 focus:text-red-600">
                   <Trash2 className="mr-2 h-4 w-4" /> Delete tenant
                 </DropdownMenuItem>
@@ -343,6 +369,19 @@ export function TenantDetail({ id }: { id: string }) {
           </>
         }
       />
+
+      {tenant.inactivity_warned_at && (
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm">
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div>
+            <p className="font-medium">Inactive for {idleDays} days: warned on {new Date(tenant.inactivity_warned_at).toLocaleDateString()}</p>
+            <p className="text-muted-foreground">
+              Unless the tenant or one of its mailboxes is used first, its mailboxes and their mail are deleted
+              {purgeOn ? ` on or after ${purgeOn.toLocaleDateString()}` : " soon"}.
+            </p>
+          </div>
+        </div>
+      )}
 
       {blocked && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm">
@@ -461,6 +500,7 @@ export function TenantDetail({ id }: { id: string }) {
                       <TableHead>Status</TableHead>
                       <TableHead>Used</TableHead>
                       <TableHead>Type</TableHead>
+                      <TableHead>Last active</TableHead>
                       <TableHead>Created</TableHead>
                       <TableHead className="w-12 pr-5" />
                     </TableRow>
@@ -480,6 +520,9 @@ export function TenantDetail({ id }: { id: string }) {
                         </TableCell>
                         <TableCell className="text-sm tabular-nums text-muted-foreground">{formatBytes(m.usage)} / {formatBytes(m.mailbox_size)}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">{(m.type || "user").toLowerCase()}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground" title={m.last_active_at ? new Date(m.last_active_at).toLocaleString() : undefined}>
+                          {String(m.type ?? "").toUpperCase() === "SHARED" ? "Shared" : lastActiveLabel(m.last_active_at)}
+                        </TableCell>
                         <TableCell className="text-sm text-muted-foreground">{new Date(m.created_at).toLocaleDateString()}</TableCell>
                         <TableCell className="pr-5">
                           <DropdownMenu>
