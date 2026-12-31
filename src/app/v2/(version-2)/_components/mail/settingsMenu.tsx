@@ -55,15 +55,15 @@ export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
     "appearance",
     "notifications",
     "signatures",
-    "email-privacy",
     "messages-and-composing",
 ]);
 
 /**
  * Settings an organization member (or guest) sees but cannot change: their admin sets them, and the API refuses a
- * change (calender_config, imap_config and smtp_config are not theirs to write).
+ * change (email_privacy, calender_config, imap_config and smtp_config are not theirs to write).
  */
 export const READ_ONLY_RESTRICTED_SETTINGS_KEYS = new Set([
+    "email-privacy",
     "imap-smtp",
     "calendar",
     "contacts",
