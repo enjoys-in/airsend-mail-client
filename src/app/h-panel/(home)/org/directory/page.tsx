@@ -29,7 +29,8 @@ export default function DirectoryAndAppsPage() {
         setLoadingUsers(true)
         try {
             const { data } = await API.adminListDirectoryUsers(originFilter)
-            setUsers(Array.isArray(data?.result) ? data.result : [])
+            // Org section: only mailboxes whose domain is in an organization (the API leaves the others out too)
+            setUsers((Array.isArray(data?.result) ? (data.result as DirectoryUser[]) : []).filter((u) => u.org_id != null && String(u.org_id) !== ""))
         } catch (err: any) {
             toast({ title: "Failed to load directory", description: err?.message, variant: "destructive" })
         } finally {

@@ -53,8 +53,7 @@ export function DirectoryUsersTable({
     const filteredUsers = React.useMemo(() => {
         const q = searchQuery.trim().toLowerCase()
         return users.filter((u) => {
-            if (orgFilter === "__none__" && u.org_id) return false
-            if (orgFilter !== "all" && orgFilter !== "__none__" && u.org_name !== orgFilter) return false
+            if (orgFilter !== "all" && u.org_name !== orgFilter) return false
             if (!q) return true
             return (
                 (u.name || "").toLowerCase().includes(q) ||
@@ -104,7 +103,6 @@ export function DirectoryUsersTable({
                                     {name}
                                 </SelectItem>
                             ))}
-                            <SelectItem value="__none__">No organization</SelectItem>
                         </SelectContent>
                     </Select>
                     <Button
