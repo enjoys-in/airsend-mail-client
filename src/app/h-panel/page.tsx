@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import React, { Suspense, useState } from "react"
 import { API } from "@/lib/api/handler"
@@ -20,7 +21,7 @@ import { FavIcon } from "@/components/logo-image"
 /** How long before another code can be asked for (the API also limits it). */
 const RESEND_AFTER_SEC = 60
 
-type Step = "start" | "code" | "link"
+type Step = "start" | "code" | "link" | "profile"
 
 /** The API's message for a failed call, from a refused response or a success:false body. */
 function messageOf(error: unknown, fallback = "Something went wrong. Please try again later."): string {
@@ -54,6 +55,10 @@ function LoginContent() {
     const [verifying, setVerifying] = useState(false)
     const [resendIn, setResendIn] = useState(0)
     const [linkToken, setLinkToken] = useState<string | null>(null)
+    // A new address's profile step: the sign-up token from verify, the name and the Terms
+    const [signupToken, setSignupToken] = useState<string | null>(null)
+    const [fullName, setFullName] = useState("")
+    const [acceptTerms, setAcceptTerms] = useState(false)
 
     const fail = (error: unknown) => {
         toast({ variant: "destructive", title: "Sign-in failed", description: messageOf(error) })
@@ -108,10 +113,35 @@ function LoginContent() {
         try {
             const { data } = await API.verifyAdminEmailLogin(body)
             if (!data.success) throw new Error(data.message)
+            // A new address: no account yet, it sets up its profile first
+            if (data.result?.needs_profile) {
+                setSignupToken(data.result.signup_token)
+                setEmail(data.result.email ?? email)
+                setFullName("")
+                setAcceptTerms(false)
+                setStep("profile")
+                setVerifying(false)
+                if (searchParams.has("login_token")) router.replace("/h-panel")
+                return
+            }
             finishLogin(data.result)
         } catch (error) {
             fail(error)
             setCode("")
+            setVerifying(false)
+        }
+    }
+
+    const completeSignup = async (event: React.FormEvent) => {
+        event.preventDefault()
+        if (!signupToken) return
+        setVerifying(true)
+        try {
+            const { data } = await API.completeAdminEmailSignup({ signup_token: signupToken, name: fullName.trim(), accept_terms: acceptTerms })
+            if (!data.success) throw new Error(data.message)
+            finishLogin(data.result)
+        } catch (error) {
+            fail(error)
             setVerifying(false)
         }
     }
@@ -182,8 +212,11 @@ function LoginContent() {
         setStep("start")
         setCode("")
         setLinkToken(null)
+        setSignupToken(null)
         if (searchParams.has("login_token")) router.replace("/h-panel")
     }
+
+    const nameValid = fullName.trim().length >= 2 && fullName.trim().length <= 80
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -196,6 +229,47 @@ function LoginContent() {
                             <h1 className="text-lg font-medium">{loadingText}</h1>
                             <p className="text-sm text-muted-foreground">Please wait while we verify your credentials</p>
                         </div>
+                    ) : step === "profile" ? (
+                        <>
+                            <h1 className="mt-6 text-xl font-medium tracking-tight">Set up your account</h1>
+                            <p className="mt-1 text-sm text-muted-foreground">You are new to AirSend. Tell us your name to create your admin account.</p>
+                            <form className="mt-6 w-full space-y-4 text-left" onSubmit={completeSignup}>
+                                <div className="space-y-2">
+                                    <Label htmlFor="signup-email">Email</Label>
+                                    <Input id="signup-email" type="email" value={email} readOnly disabled />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="signup-name">Full name</Label>
+                                    <Input
+                                        id="signup-name"
+                                        autoComplete="name"
+                                        autoFocus
+                                        required
+                                        minLength={2}
+                                        maxLength={80}
+                                        placeholder="Jane Doe"
+                                        value={fullName}
+                                        onChange={(e) => setFullName(e.target.value)}
+                                    />
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <Checkbox id="signup-terms" checked={acceptTerms} onCheckedChange={(v) => setAcceptTerms(v === true)} className="mt-0.5" />
+                                    <Label htmlFor="signup-terms" className="text-xs font-normal leading-5 text-muted-foreground">
+                                        I agree to the{" "}
+                                        <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-foreground">Terms of Service</Link>
+                                        {" "}and{" "}
+                                        <Link href="/privacy-policy" target="_blank" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>
+                                    </Label>
+                                </div>
+                                <Button type="submit" className="h-10 w-full" disabled={verifying || !nameValid || !acceptTerms}>
+                                    {verifying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    Create account
+                                </Button>
+                            </form>
+                            <Button variant="ghost" className="mt-2 h-9 w-full text-muted-foreground" onClick={backToStart} disabled={verifying}>
+                                Use another email
+                            </Button>
+                        </>
                     ) : step === "link" ? (
                         <>
                             <h1 className="mt-6 text-xl font-medium tracking-tight">Sign in to AirSend</h1>

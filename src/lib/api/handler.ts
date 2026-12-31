@@ -91,6 +91,10 @@ export class API {
     static verifyAdminEmailLogin(body: { email: string; code: string } | { token: string }) {
         return instance.post('/api/v1/auth/admin/email/verify', body, { withCredentials: true })
     }
+    /** h-panel sign-up by email: a new address's profile, with the sign-up token verify answered. */
+    static completeAdminEmailSignup(body: { signup_token: string; name: string; accept_terms: boolean }) {
+        return instance.post('/api/v1/auth/admin/email/complete', body, { withCredentials: true })
+    }
 
     // DOMAIN
     static handleGetAllDomains(url: string = "") {
