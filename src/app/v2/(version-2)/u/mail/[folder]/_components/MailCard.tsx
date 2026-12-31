@@ -291,8 +291,9 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                 onMouseLeave={() => setHovered(false)}
                 className={cn(
                     "group relative border-b border-border/40 cursor-pointer",
-                    "transition-colors duration-150 ease-out",
-                    "hover:bg-accent/50 dark:hover:bg-accent/30",
+                    "transition-colors duration-100 ease-out",
+                    // Plainly visible under the pointer, in light and dark
+                    "hover:bg-accent dark:hover:bg-white/[0.08] hover:shadow-[inset_3px_0_0_hsl(var(--primary)/0.55)]",
                     isChecked && "bg-blue-500/5 dark:bg-blue-500/10",
                     isCurrentMessage && "bg-primary/10 dark:bg-primary/15 border-l-2 border-l-primary",
                     unread && "bg-background dark:bg-neutral-900/80",
@@ -301,7 +302,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                     swipe.dx !== 0 && "bg-background dark:bg-background",
                 )}
             >
-                <div className={cn("flex items-center px-4 transition-all duration-150", isCompact ? "gap-2.5 py-1.5" : "gap-3 py-3")}>
+                <div className={cn("flex items-center px-4 transition-all duration-150", isCompact ? "gap-2.5 py-1" : "gap-3 py-2")}>
                     {/* Checkbox / Avatar column */}
                     <div className="relative flex-shrink-0">
                         <div className={cn(
@@ -309,7 +310,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             (hovered || anyChecked) ? "opacity-0 scale-75" : "opacity-100 scale-100"
                         )}>
                             {ownPicture ? (
-                                <Avatar className={cn(isCompact ? "h-7 w-7" : "h-9 w-9", "transition-all")}>
+                                <Avatar className={cn(isCompact ? "h-6 w-6" : "h-8 w-8", "transition-all")}>
                                     <AvatarImage src={ownPicture} alt="You" className="object-cover" />
                                     <AvatarFallback className={cn(isCompact ? "text-[10px]" : "text-xs", "font-semibold", avatarColor)}>
                                         {avatarInitials}
@@ -321,9 +322,10 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     initials={avatarInitials}
                                     colorClass={avatarColor}
                                     isSpam={canonicalSystemPath(item.folder) === "spam" || canonicalSystemPath(params?.folder as string) === "spam"}
+                                    className={isCompact ? "h-6 w-6" : "h-8 w-8"}
                                 />
                             ) : (
-                                <Avatar className={cn(isCompact ? "h-7 w-7" : "h-9 w-9", "transition-all")}>
+                                <Avatar className={cn(isCompact ? "h-6 w-6" : "h-8 w-8", "transition-all")}>
                                     <AvatarFallback className={cn(isCompact ? "text-[10px]" : "text-xs", "font-semibold", avatarColor)}>
                                         {avatarInitials}
                                     </AvatarFallback>

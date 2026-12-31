@@ -29,13 +29,15 @@ interface DomainFaviconProps {
     colorClass: string
     /** Mail in the spam folder: no BIMI logo, which would load from the sender's server. */
     isSpam?: boolean
+    /** Size of the avatar (default h-9 w-9). */
+    className?: string
 }
 
 /**
  * The favicon of the sender's domain, or its BIMI logo. Shows the initials until one is found, and when the domain
  * has neither.
  */
-export const DomainFavicon = React.memo(({ email, initials, colorClass, isSpam = false }: DomainFaviconProps) => {
+export const DomainFavicon = React.memo(({ email, initials, colorClass, isSpam = false, className }: DomainFaviconProps) => {
     const domain = React.useMemo(() => senderDomain(email), [email])
     const [found, setFound] = useState<{ domain: string; isSpam: boolean; logo: string | null } | null>(null)
 
@@ -53,7 +55,7 @@ export const DomainFavicon = React.memo(({ email, initials, colorClass, isSpam =
     const logo = found && found.domain === domain && found.isSpam === isSpam ? found.logo : null
 
     return (
-        <Avatar className="h-9 w-9">
+        <Avatar className={cn("h-9 w-9", className)}>
             {logo && (
                 <AvatarImage
                     src={logo}

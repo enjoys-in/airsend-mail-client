@@ -1,6 +1,6 @@
 "use client"
 import React, { Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -23,6 +23,8 @@ import { CATEGORY_LABELS, categoryOf, isCategorizedFolder } from '@/lib/mail/mai
 import { CategoryTabs, useInboxCategoryStore } from './CategoryTabs'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useSettingsStore } from '@/store/settings'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { Button } from '@/components/ui/button'
 
 /** Server default page size of GET /api/v1/get-mails (airsend-api MailDataController). */
 /** Conversations per page: Settings, Appearance (composing.conversations_per_page); the API takes 1 to 100. */
@@ -31,7 +33,7 @@ const DEFAULT_PAGE_SIZE = 50
 const pageSizeOf = (value: unknown) => (PAGE_SIZES.includes(Number(value)) ? Number(value) : DEFAULT_PAGE_SIZE)
 
 /** Whole-folder totals sent with every page; pages are counted in threads (one row per thread). */
-type ListMeta = { page: number; limit: number; total_messages: number; unread: number; total_pages: number; has_more: boolean }
+type ListMeta = { page: number; limit: number; total_messages: number; unread: number; total_pages: number; has_more: boolean; total_threads?: number }
 
 /** GET /get-mails result is { mails, meta }; an older server returned the bare array. */
 function readList(result: any): { mails: any[]; meta: ListMeta | null } {
@@ -125,6 +127,8 @@ const ClientMailCard = () => {
     const [exhausted, setExhausted] = useState<Record<string, boolean>>({})
     const [loadingMore, setLoadingMore] = useState(false)
     const loadingMoreRef = useRef(false)
+    // Conversations in each folder, as the server counts them (meta.total_threads), for "1–50 of N"
+    const [threadTotals, setThreadTotals] = useState<Record<string, number>>({})
 
     /**
      * Fetch the folder from the API and write it to Dexie.
@@ -184,6 +188,7 @@ const ClientMailCard = () => {
             await markListSynced(email, folder)
             // The server says whether there is a page 2
             setExhausted((prev) => ({ ...prev, [key]: isFullFolder }))
+            if (meta?.total_threads != null) setThreadTotals((prev) => ({ ...prev, [key]: Number(meta.total_threads) }))
         } catch (error) {
             // handle error
         } finally {
@@ -228,6 +233,7 @@ const ClientMailCard = () => {
             if (normalized.length > 0) await db.mails.bulkPut(normalized as any)
             // Last page reached, or nothing new came back (avoids re-requesting the same page)
             const lastPage = meta ? !meta.has_more : results.length < pageSizeRef.current
+            if (meta?.total_threads != null) setThreadTotals((prev) => ({ ...prev, [key]: Number(meta.total_threads) }))
             if (lastPage || newThreads === 0) {
                 setExhausted((prev) => ({ ...prev, [key]: true }))
             }
@@ -466,6 +472,35 @@ const ClientMailCard = () => {
         // (not keyed on loadingMore: a failing request would retry in a tight loop)
     }, [hasMore, isReady, sortedEmails.length, shownEmails.length])
 
+    // ── Pages (desktop) ──
+    // On a desktop the screen does not scroll: the list scrolls in its own area, one page of conversations at a time,
+    // with the page bar under it (Gmail). Phones keep one long list that loads more at its bottom.
+    const isMobile = useIsMobile()
+    const paged = !isMobile
+    const pageKey = `${viewKey ?? ''}::${tabsOn ? category : ''}`
+    const [pages, setPages] = useState<Record<string, number>>({})
+    const requestedPage = pages[pageKey] ?? 1
+    // Past the last page there is to load (mail deleted, a smaller page size): the last one
+    const lastLoadedPage = Math.max(1, Math.ceil(shownEmails.length / pageSize))
+    const page = hasMore ? requestedPage : Math.min(requestedPage, lastLoadedPage)
+    const pageStart = (page - 1) * pageSize
+    const pageRows = paged ? shownEmails.slice(pageStart, pageStart + pageSize) : shownEmails
+    // Not enough loaded for this page yet: fetch the next server page (a tab may need several, as it shows a part)
+    const pageWaiting = paged && hasMore && pageRows.length < pageSize
+    useEffect(() => {
+        if (pageWaiting && !loadingMore) loadMoreRef.current()
+    }, [pageWaiting, loadingMore, shownEmails.length])
+    const total = viewKey && exhausted[viewKey]
+        ? shownEmails.length
+        : !tabsOn && viewKey && threadTotals[viewKey] != null ? Math.max(threadTotals[viewKey], shownEmails.length) : null
+    const canPrev = page > 1
+    const canNext = pageStart + pageSize < shownEmails.length || hasMore
+    const scrollRef = useRef<HTMLDivElement>(null)
+    const goToPage = useCallback((next: number) => {
+        setPages((prev) => ({ ...prev, [pageKey]: Math.max(1, next) }))
+        scrollRef.current?.scrollTo({ top: 0 })
+    }, [pageKey])
+
     // Only show the skeleton when there is nothing to show yet. A background
     // sync (socket replay / sync button) no longer swaps the whole list for a
     // skeleton and back, which caused the list to flicker and remount.
@@ -473,7 +508,9 @@ const ClientMailCard = () => {
     if (!isReady || (sortedEmails.length === 0 && (loading || awaitingFirstFetch))) return <Loading />
 
     return <Suspense fallback={<Loading />}>
-        {tabsOn && <CategoryTabs mailbox={email} refreshKey={unreadKey} />}
+        <div className="flex flex-col md:h-full md:min-h-0">
+        {tabsOn && <div className="shrink-0"><CategoryTabs mailbox={email} refreshKey={unreadKey} /></div>}
+        <div ref={scrollRef} className="md:flex-1 md:min-h-0 md:overflow-y-auto">
         {tabsOn && sortedEmails.length > 0 && shownEmails.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
                 <p className="text-sm font-medium text-muted-foreground">No mail in {CATEGORY_LABELS[category]}</p>
@@ -492,7 +529,7 @@ const ClientMailCard = () => {
             <div className="divide-y-0">
                 {/* Keyed by conversation, so a row keeps its element when its newest mail changes; layout="position"
                     slides it to its new place when pinning moves it up or unpinning moves it back down */}
-                {shownEmails.map((item) => (
+                {pageRows.map((item) => (
                     <motion.div
                         key={threadKey(item)}
                         layout="position"
@@ -502,7 +539,13 @@ const ClientMailCard = () => {
                         <MailCard item={item} />
                     </motion.div>
                 ))}
-                {hasMore && (
+                {pageWaiting && pageRows.length === 0 && (
+                    <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Loading…
+                    </div>
+                )}
+                {!paged && hasMore && (
                     <div
                         ref={sentinelRef}
                         className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground"
@@ -527,6 +570,24 @@ const ClientMailCard = () => {
                 <p className="text-xs text-muted-foreground/50 mt-1">Messages will appear here</p>
             </div>
         )}
+        </div>
+        {paged && shownEmails.length > 0 && (
+            <div className="flex h-10 shrink-0 items-center justify-end gap-1 border-t border-border/60 bg-background px-3 text-xs text-muted-foreground">
+                {loadingMore && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" aria-label="Loading" />}
+                <span className="tabular-nums" aria-live="polite">
+                    {pageRows.length > 0 ? `${(pageStart + 1).toLocaleString()}–${(pageStart + pageRows.length).toLocaleString()}` : '–'}
+                    {' of '}
+                    {total != null ? total.toLocaleString() : 'many'}
+                </span>
+                <Button variant="ghost" size="icon" className="ml-1 h-7 w-7" disabled={!canPrev} onClick={() => goToPage(page - 1)} aria-label="Newer">
+                    <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-7 w-7" disabled={!canNext} onClick={() => goToPage(page + 1)} aria-label="Older">
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+            </div>
+        )}
+        </div>
     </Suspense>
 
 }
