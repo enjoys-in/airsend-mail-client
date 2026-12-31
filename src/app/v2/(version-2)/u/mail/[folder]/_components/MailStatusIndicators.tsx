@@ -22,15 +22,22 @@ interface IndicatorProps {
     tooltip: string
     color: string
     active: boolean
+    /** Filled in its color (0 to 1: how solid; below 1 keeps inner marks, like the "!" of a triangle, readable). */
+    fill?: number
 }
 
-const StatusDot = React.memo(({ icon: Icon, tooltip, color, active }: IndicatorProps) => {
+const StatusDot = React.memo(({ icon: Icon, tooltip, color, active, fill }: IndicatorProps) => {
     if (!active) return null
     return (
         <Tooltip delayDuration={200}>
             <TooltipTrigger asChild>
                 <span className={cn("inline-flex items-center justify-center flex-shrink-0", color)}>
-                    <Icon className="w-3.5 h-3.5" strokeWidth={2} />
+                    <Icon
+                        className="w-3.5 h-3.5"
+                        strokeWidth={2}
+                        fill={fill ? "currentColor" : "none"}
+                        fillOpacity={fill || undefined}
+                    />
                 </span>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-[11px] py-1 px-2">
@@ -104,9 +111,10 @@ export const MailStatusIndicators = React.memo(({ item }: { item: GetAllMailsPay
 
     return (
         <div className="flex items-center gap-1 flex-shrink-0">
-            <StatusDot icon={Star} tooltip="Starred" color="text-yellow-500" active={!!item.is_starred} />
-            <StatusDot icon={Pin} tooltip="Pinned" color="text-blue-500" active={!!item.is_pinned} />
-            <StatusDot icon={AlertTriangle} tooltip="Important" color="text-orange-500" active={!!item.is_important} />
+            {/* On states read as filled icons: starred and pinned solid, important lightly (its "!" stays visible) */}
+            <StatusDot icon={Star} tooltip="Starred" color="text-yellow-500" active={!!item.is_starred} fill={1} />
+            <StatusDot icon={Pin} tooltip="Pinned" color="text-blue-500" active={!!item.is_pinned} fill={1} />
+            <StatusDot icon={AlertTriangle} tooltip="Important" color="text-orange-500" active={!!item.is_important} fill={0.25} />
             <StatusDot icon={Reply} tooltip="Replied" color="text-emerald-500" active={!!item.is_replied} />
             <StatusDot icon={Forward} tooltip="Forwarded" color="text-violet-500" active={!!item.is_forwarded} />
             <PriorityBadge priority={item.priority} />

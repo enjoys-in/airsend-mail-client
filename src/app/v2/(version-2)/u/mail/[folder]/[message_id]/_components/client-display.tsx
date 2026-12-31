@@ -339,9 +339,9 @@ const ClientDisplay = ({
                                         align="start"
                                         sideOffset={6}
                                         collisionPadding={12}
-                                        className="w-[450px] max-w-[calc(100vw-24px)] px-4 sm:px-6 overflow-hidden"
+                                        className="w-auto min-w-[280px] max-w-[min(450px,calc(100vw-24px))] p-3 overflow-hidden"
                                     >
-                                        <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 px-2 py-4 text-sm min-w-0">
+                                        <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm min-w-0">
                                             <div className="text-right text-muted-foreground">from:</div>
                                             <div className="truncate">
                                                 {sender.name && <strong>{sender.name} </strong>}
