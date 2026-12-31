@@ -24,7 +24,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/components/ui/use-toast"
-import { Gauge, HardDrive, Info, KeyRound, MoreHorizontal, Plus, Search, Trash2, UserCheck, Users } from 'lucide-react'
+import { Gauge, HardDrive, Info, KeyRound, MoreHorizontal, Plus, Search, Server, ServerOff, Trash2, UserCheck, Users } from 'lucide-react'
 import { useState, useMemo, useCallback } from "react"
 import { API } from "@/lib/api/handler"
 import { formatBytes } from "@/lib/utils"
@@ -68,6 +68,33 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
     const [isUserDeleteDialodOpen, setIsUserDeleteDialodOpen] = useState(false)
     const [showServerDetails, setShowServerDetails] = useState(false)
     const [planUser, setPlanUser] = useState<FetchAllUsersRootObject | null>(null)
+    // Turning IMAP off asks first: the IMAP server then removes its copy of the mailbox (gluon cache and state)
+    const [imapOffEmail, setImapOffEmail] = useState<string | null>(null)
+    const [imapSaving, setImapSaving] = useState(false)
+    // IMAP changed on this page: shown at once (the list is the cached copy until it is fetched again)
+    const [imapChanged, setImapChanged] = useState<Record<string, boolean>>({})
+    const imapOn = (user: FetchAllUsersRootObject) => imapChanged[user.email] ?? !!user.settings?.imap_config?.enable_imap
+
+    /** Turns IMAP on or off for a mailbox (account settings); the IMAP server adds or removes it on its side. */
+    const setImap = useCallback(async (email: string, enable: boolean) => {
+        setImapSaving(true)
+        try {
+            const { data } = await API.handleUpdateAccountSettings(email, { imap_config: { enable_imap: enable } })
+            if (!data?.success) throw new Error(data?.message || "Could not change IMAP")
+            toast({
+                title: enable ? `IMAP turned on for ${email}` : `IMAP turned off for ${email}`,
+                description: enable
+                    ? "Mail apps can sign in over IMAP in a moment, once the IMAP server has loaded the mailbox."
+                    : "Mail apps were signed out, and the IMAP server removed its copy of this mailbox. The mail itself stays in AirSend.",
+            })
+            setImapChanged((prev) => ({ ...prev, [email]: enable }))
+            setImapOffEmail(null)
+        } catch (error: any) {
+            toast({ title: "Error", description: error?.response?.data?.message || error.message, variant: "destructive" })
+        } finally {
+            setImapSaving(false)
+        }
+    }, [toast])
 
     const handleDeleteUser = useCallback(async () => {
         try {
@@ -109,9 +136,9 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
         setSelectedAccount((prev) =>
             prev && prev.email === user.email
                 ? null
-                : { email: user.email, password: "yourpassword", enable_imap: user.settings.imap_config.enable_imap, enable_smtp: user.settings.smtp_config.enable_smtp }
+                : { email: user.email, password: "yourpassword", enable_imap: imapChanged[user.email] ?? user.settings.imap_config.enable_imap, enable_smtp: user.settings.smtp_config.enable_smtp }
         )
-    }, [])
+    }, [imapChanged])
 
     const handleResetPassword = useCallback((user: FetchAllUsersRootObject) => {
         setSelectedAccount({ email: user.email, password: "yourpassword" })
@@ -215,7 +242,10 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
                                             <TableCell className="text-sm text-muted-foreground">{formatBytes(+user.usage)}</TableCell>
                                             <TableCell className="text-sm text-muted-foreground">{quotaLabel(user.mailbox_size)}</TableCell>
                                             <TableCell>
-                                                <Pill tone={statusTone(user.status)}>{String(user.status ?? "").toLowerCase()}</Pill>
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <Pill tone={statusTone(user.status)}>{String(user.status ?? "").toLowerCase()}</Pill>
+                                                    {imapOn(user) && <Pill tone="blue">IMAP</Pill>}
+                                                </span>
                                             </TableCell>
                                             <TableCell className="pr-5 text-right">
                                                 <DropdownMenu>
@@ -240,6 +270,17 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
                                                             <KeyRound className="mr-2 h-4 w-4" />
                                                             Reset password
                                                         </DropdownMenuItem>
+                                                        {imapOn(user) ? (
+                                                            <DropdownMenuItem onClick={() => setImapOffEmail(user.email)} disabled={imapSaving}>
+                                                                <ServerOff className="mr-2 h-4 w-4" />
+                                                                Turn off IMAP
+                                                            </DropdownMenuItem>
+                                                        ) : (
+                                                            <DropdownMenuItem onClick={() => void setImap(user.email, true)} disabled={imapSaving}>
+                                                                <Server className="mr-2 h-4 w-4" />
+                                                                Turn on IMAP
+                                                            </DropdownMenuItem>
+                                                        )}
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem
                                                             onClick={() => handleDeleteClick(user)}
@@ -289,6 +330,32 @@ export function UserManagement({ users }: { users: FetchAllUsersRootObject[] }) 
                     </DialogContent>
                 </Dialog>
             )}
+
+            <AlertDialog open={imapOffEmail !== null} onOpenChange={(open) => !open && !imapSaving && setImapOffEmail(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Turn off IMAP for {imapOffEmail}?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Mail apps signed in over IMAP (Outlook, Thunderbird, phones) are disconnected and can no longer sign in, and the
+                            IMAP server deletes its copy of this mailbox. The mail itself stays in AirSend and on the web. If you turn IMAP
+                            on again, the mailbox is loaded fresh and mail apps download it again.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={imapSaving}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                            disabled={imapSaving}
+                            onClick={(e) => {
+                                e.preventDefault()
+                                if (imapOffEmail) void setImap(imapOffEmail, false)
+                            }}
+                            className="bg-red-600 text-white hover:bg-red-700"
+                        >
+                            {imapSaving ? "Turning off…" : "Turn off IMAP"}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             <AlertDialog open={isUserDeleteDialodOpen} onOpenChange={setIsUserDeleteDialodOpen}>
                 <AlertDialogContent>

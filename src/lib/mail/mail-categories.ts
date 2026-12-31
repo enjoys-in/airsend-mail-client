@@ -32,11 +32,15 @@ export const CATEGORY_LABELS: Record<MailCategory, string> = {
   updates: "Updates",
 };
 
-/** Chip colors (light and dark). Primary has no chip. */
+/**
+ * Chip colors (light and dark). Primary has no chip. Tailwind 3 only has opacity steps of 5 (bg-x/10, /15): a /12 or
+ * /14 is never generated and the chip loses its background.
+ */
 export const CATEGORY_CHIP_CLASSES: Record<Exclude<MailCategory, "primary">, string> = {
-  promotions: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
-  social: "bg-sky-500/12 text-sky-700 dark:text-sky-400",
-  updates: "bg-amber-500/14 text-amber-700 dark:text-amber-400",
+  promotions:
+    "bg-emerald-500/10 text-emerald-700 ring-emerald-600/25 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/30",
+  social: "bg-sky-500/10 text-sky-700 ring-sky-600/25 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/30",
+  updates: "bg-amber-500/10 text-amber-700 ring-amber-600/25 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30",
 };
 
 /** The category of a mail from its tags. */

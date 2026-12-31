@@ -10,7 +10,7 @@ export function CategoryChip({ tags, className }: { tags: readonly string[] | nu
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded-md px-1.5 text-[10px] font-medium leading-none",
+        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10px] font-medium leading-none ring-1 ring-inset",
         CATEGORY_CHIP_CLASSES[category],
         className,
       )}
