@@ -8,8 +8,8 @@ import type { EmailSettings as EmailSettingsType } from "@/lib/types/get-user-se
 import { ShieldAlert, Layers, Sliders } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 
-/** Saved, but the mail server does not apply it yet: shown switched off and locked. */
-const notYet = <Badge variant="secondary" className="text-[10px]">Soon</Badge>
+/** How the mail server always works: shown switched on and locked. */
+const alwaysOn = <Badge variant="secondary" className="text-[10px]">Always on</Badge>
 
 interface MessageTogglesProps {
     local: EmailSettingsType | undefined
@@ -35,7 +35,7 @@ function MessageToggles({ local, onChange }: MessageTogglesProps) {
                     checked
                     disabled
                     onCheckedChange={() => { }}
-                    badge={<Badge variant="secondary" className="text-[10px]">Always on</Badge>}
+                    badge={alwaysOn}
                 />
                 <SettingToggleRow
                     label="Keep messages in Sent & Drafts"
@@ -45,22 +45,24 @@ function MessageToggles({ local, onChange }: MessageTogglesProps) {
                     onCheckedChange={(v) => onChange("keepMessages", v)}
                 />
                 <SettingToggleRow
-                    label="Exclude Spam/Trash from 'All Mail'"
-                    description="Hide filtered spam and trashed emails from general search"
-                    tooltip="Hide spam and trash messages from the all-mail view"
-                    checked={false}
+                    label="Keep Spam and Trash apart"
+                    description="Spam and trashed mail show only in their own folders, never in other views or conversations"
+                    tooltip="A conversation opened from another folder leaves out its spam, trashed and draft messages; opened from Spam or Trash it shows them"
+                    // The server keeps them apart: there is no all-mail view, and a conversation leaves them out (ThreadView)
+                    checked
                     disabled
                     onCheckedChange={() => { }}
-                    badge={notYet}
+                    badge={alwaysOn}
                 />
                 <SettingToggleRow
                     label="Sticky labels"
-                    description="Keep custom labels attached even when messages are moved across folders"
-                    tooltip="Keep applied labels even when messages are moved"
-                    checked={false}
+                    description="Labels stay on a message when it moves to another folder"
+                    tooltip="Moving mail here or in a mail app (IMAP) changes only its folder; its labels stay"
+                    // A move changes the mail's folder, never its labels (mails_data.tags), on the web and over IMAP
+                    checked
                     disabled
                     onCheckedChange={() => { }}
-                    badge={notYet}
+                    badge={alwaysOn}
                 />
             </SettingsSection>
 
