@@ -5,7 +5,6 @@ import { Hammer, Lock, RefreshCw, Search, ServerCog, TriangleAlert } from "lucid
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -14,6 +13,7 @@ import {
 import { useToast } from "@/components/ui/use-toast"
 import { API } from "@/lib/api/handler"
 import { EmptyState, PageHeader, PageShell, Pill, RowsSkeleton, Section, Stat, StatGrid } from "@/components/h-panel/kit"
+import { ImapSettingsSection, type ImapSettingsView } from "./ImapSettings"
 
 /** What one reconcile changed (airsend-imap-server, connector.ReconcileReport). */
 interface ReconcileReport {
@@ -41,13 +41,8 @@ interface ImapAccount {
   lastReconcile?: ReconcileReport
 }
 
-interface ImapSettings {
-  syncLimit: number
-  reconcileMinutes: number
-}
-
 interface ServerStatus {
-  settings: { set: ImapSettings; effective: ImapSettings; defaults: ImapSettings }
+  settings: ImapSettingsView
   accounts: ImapAccount[]
   resyncAll?: { startedAt: string; finishedAt?: string; total: number; done: number; failed: number }
 }
@@ -91,8 +86,8 @@ function changes(report: ReconcileReport): string {
 /**
  * h-panel, super admin only: the IMAP server (airsend-imap-server). The database is the source of truth; IMAP is
  * reconciled with it every few minutes, at start, and when the web empties a folder. Here the super admin sees each
- * account's last reconcile, runs one now (Resync), rebuilds an account's IMAP copy from the database, and sets how
- * many messages IMAP shows and how often it reconciles. Nothing here changes mail in the database.
+ * account's last reconcile, runs one now (Resync), rebuilds an account's IMAP copy from the database, and sets the
+ * server's settings (ImapSettings.tsx). Nothing here changes mail in the database.
  */
 export function ImapServer() {
   const { toast } = useToast()
@@ -110,9 +105,6 @@ export function ImapServer() {
   // "<action>:<email>" while it runs
   const [running, setRunning] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<string | null>(null)
-  // What the super admin typed; until then the form shows what is set (blank = default)
-  const [edited, setEdited] = useState<{ syncLimit: string; reconcileMinutes: string } | null>(null)
-  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -146,12 +138,6 @@ export function ImapServer() {
     return () => clearInterval(timer)
   }, [resyncAllRunning, load])
 
-  const form = edited ?? (status && {
-    syncLimit: status.settings.set.syncLimit ? String(status.settings.set.syncLimit) : "",
-    reconcileMinutes: status.settings.set.reconcileMinutes ? String(status.settings.set.reconcileMinutes) : "",
-  })
-  const setForm = setEdited
-
   const act = useCallback(async (action: "resync" | "rebuild", email?: string) => {
     setRunning(`${action}:${email ?? "*"}`)
     try {
@@ -170,24 +156,6 @@ export function ImapServer() {
       load()
     }
   }, [toast, load])
-
-  const saveSettings = async () => {
-    if (!form) return
-    const syncLimit = form.syncLimit.trim() === "" ? 0 : Number(form.syncLimit)
-    const reconcileMinutes = form.reconcileMinutes.trim() === "" ? 0 : Number(form.reconcileMinutes)
-    setSaving(true)
-    try {
-      const { data: body } = await API.setImapSettings({ syncLimit, reconcileMinutes })
-      if (!body.success) throw new Error(body.message)
-      toast({ title: body.message })
-      setEdited(null)
-      load()
-    } catch (error) {
-      toast({ variant: "destructive", title: errorMessage(error, "Could not save the settings") })
-    } finally {
-      setSaving(false)
-    }
-  }
 
   const accounts = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -212,9 +180,6 @@ export function ImapServer() {
       </PageShell>
     )
   }
-
-  const effective = status?.settings.effective
-  const defaults = status?.settings.defaults
 
   return (
     <PageShell>
@@ -258,49 +223,7 @@ export function ImapServer() {
         <p className="mb-4 text-xs text-red-600">{replicaErrors.join(" · ")}</p>
       )}
 
-      <Section
-        className="mb-6"
-        title="Sync settings"
-        description="For every account on every IMAP server. Leave a field empty for the server's default."
-      >
-        {form && effective && defaults ? (
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="imap-sync-limit">Messages per folder</Label>
-              <Input
-                id="imap-sync-limit"
-                inputMode="numeric"
-                className="h-9 w-44"
-                placeholder={`Default ${defaults.syncLimit}`}
-                value={form.syncLimit}
-                onChange={(e) => setForm({ ...form, syncLimit: e.target.value.replace(/[^\d]/g, "") })}
-              />
-              <p className="text-xs text-muted-foreground">Newest mail IMAP shows. Now {effective.syncLimit}.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="imap-reconcile">Reconcile every (minutes)</Label>
-              <Input
-                id="imap-reconcile"
-                inputMode="numeric"
-                className="h-9 w-44"
-                placeholder={`Default ${defaults.reconcileMinutes === -1 ? "off" : defaults.reconcileMinutes}`}
-                value={form.reconcileMinutes}
-                onChange={(e) => setForm({ ...form, reconcileMinutes: e.target.value.replace(/[^\d-]/g, "") })}
-              />
-              <p className="text-xs text-muted-foreground">
-                -1 turns it off. Now {effective.reconcileMinutes === -1 ? "off" : `every ${effective.reconcileMinutes} min`}.
-              </p>
-            </div>
-            <Button size="sm" className="mb-6" onClick={() => void saveSettings()} disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </Button>
-          </div>
-        ) : failed ? (
-          <p className="text-sm text-muted-foreground">Settings show once the IMAP server answers.</p>
-        ) : (
-          <RowsSkeleton rows={2} />
-        )}
-      </Section>
+      <ImapSettingsSection settings={status?.settings ?? null} failed={Boolean(failed)} onSaved={load} />
 
       <Section flush>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3">

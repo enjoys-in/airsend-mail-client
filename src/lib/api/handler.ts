@@ -203,7 +203,8 @@ export class API {
     /** Without email: every account, in the background. */
     static imapResync(email?: string) { return instance.post(adminRoutes('/super/imap/resync'), email ? { email } : {}) }
     static imapRebuild(email: string) { return instance.post(adminRoutes('/super/imap/rebuild'), { email }) }
-    static setImapSettings(settings: { syncLimit: number; reconcileMinutes: number }) {
+    /** Merged like a PATCH: only the settings given change; null (0 for a number) puts one back to its default. */
+    static setImapSettings(settings: Record<string, number | string | boolean | null>) {
         return instance.put(adminRoutes('/super/imap/settings'), settings)
     }
 
