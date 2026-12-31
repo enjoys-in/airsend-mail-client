@@ -157,6 +157,7 @@ export function ScheduledMailsView() {
         from: m.from ? [m.from] : undefined,
         draftMessageId: draft.message_id,
         attachments: draft.attachments,
+        priority: draft.priority,
       });
       // An older API keeps no attachments: say so, they must be added again
       if (draft.kept) toast.success("Cancelled and reopened as a draft.");

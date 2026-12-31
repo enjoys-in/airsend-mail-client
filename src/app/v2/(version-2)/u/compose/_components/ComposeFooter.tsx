@@ -53,9 +53,12 @@ export interface ComposeFooterProps {
   onSendCustom?: (payload: any) => Promise<void> | void;
   accountEmail?: string;
   className?: string;
+  /** The priority, when the composer holds it (so its draft keeps it); otherwise the footer keeps its own. */
+  priority?: MailPriority;
+  onPriorityChange?: (priority: MailPriority) => void;
 }
 
-type MailPriority = "high" | "normal" | "low";
+export type MailPriority = "high" | "normal" | "low";
 const PRIORITY_LABEL: Record<MailPriority, string> = { high: "High priority", normal: "Normal priority", low: "Low priority" };
 
 /** The API's limit on inline (cid:) images per message. */
@@ -73,6 +76,8 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   onSendCustom,
   accountEmail: explicitAccountEmail,
   className,
+  priority: controlledPriority,
+  onPriorityChange,
 }) => {
   const { editor, getHTML, getSendContent, getPlainText, getBodyText, hasAiDrafts, pendingImageUploads, attachments, signatures, insertSignature, submitRef } = useHtmlEditor();
   const reduxAccount = useAppSelector((state) => state.accounts.currAccount);
@@ -86,7 +91,12 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   const [warnings, setWarnings] = useState<SendWarning[] | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   /** Sent as X-Priority / Importance (the API writes them); recipients' apps show high and low. */
-  const [priority, setPriority] = useState<MailPriority>("normal");
+  const [ownPriority, setOwnPriority] = useState<MailPriority>("normal");
+  const priority = controlledPriority ?? ownPriority;
+  const setPriority = useCallback(
+    (p: MailPriority) => (onPriorityChange ? onPriorityChange(p) : setOwnPriority(p)),
+    [onPriorityChange]
+  );
   // Hidden only when the API has no scheduled-mail routes (cached 404 probe, per account).
   const { available: scheduleSendAvailable } = useScheduledMails({ staleTime: 5 * 60_000 });
   /** Send time chosen for the message waiting on the warnings dialog. */

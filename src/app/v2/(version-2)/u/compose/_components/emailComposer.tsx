@@ -14,6 +14,7 @@ import { MailEditor } from "./mail-editor/mail-editor";
 import ComposeFooter from "./ComposeFooter";
 import { ExternalRecipientsBanner } from "./ExternalRecipientsBanner";
 import RecipientChips, { avatarColor, parseEmailChip, type RecipientSuggestion } from "./RecipientChips";
+import type { MailPriority } from "./ComposeFooter";
 import { spaceEndsRecipient, splitRecipients } from "./recipient-split";
 import { searchContacts, contactToRecipient } from "@/db/contacts";
 import { forgetSuggested } from "@/lib/contacts/sync";
@@ -49,6 +50,8 @@ export interface ComposeInitialData {
   draftMessageId?: string;
   /** Uploads the server already holds for this draft (a cancelled scheduled mail): listed as attached. */
   attachments?: { file_id: string; filename: string; contentType: string; size: number }[];
+  /** The draft's priority (a reopened draft); a new mail, reply or forward starts at normal. */
+  priority?: MailPriority;
 }
 
 export interface EmailComposerProps {
@@ -149,8 +152,12 @@ export function EmailComposer({
       bcc: initialData?.bcc,
       subject: initialData?.subject,
       html: initialData?.body,
+      priority: initialData?.priority ?? "normal",
     },
   });
+
+  // Kept with the draft (auto-save) and sent with the mail; the picker is in the footer
+  const [priority, setPriority] = useState<MailPriority>(initialData?.priority ?? "normal");
 
   const [selectedAccount, setSelectedAccount] = useState({
     email: initialCurrAccount?.email || "",
@@ -339,12 +346,13 @@ export function EmailComposer({
         bcc: bccChips.map((c) => c.email),
         subject,
         html: body,
+        priority,
       });
     }, 400);
     return () => {
       if (draftUpdateTimer.current) clearTimeout(draftUpdateTimer.current);
     };
-  }, [toChips, ccChips, bccChips, subject, body, selectedAccount?.email, updateDraft]);
+  }, [toChips, ccChips, bccChips, subject, body, priority, selectedAccount?.email, updateDraft]);
 
   const recipients = React.useMemo(
     () => [...toChips, ...ccChips, ...bccChips].filter((chip) => chip.isValid).map((chip) => chip.email),
@@ -605,6 +613,8 @@ export function EmailComposer({
                 accountEmail={selectedAccount.email}
                 onDiscardDraft={handleDiscardDraft}
                 onSendCustom={onSend}
+                priority={priority}
+                onPriorityChange={setPriority}
                 data={{
                   from: `${selectedAccount?.name} <${selectedAccount.email}>`,
                   to: toChips.map((chip) => chip.email),

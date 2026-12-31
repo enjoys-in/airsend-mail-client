@@ -19,6 +19,8 @@ export interface DraftData {
   bcc?: string[];
   subject?: string;
   html?: string;
+  /** high / normal / low: saved with the draft (sent as X-Priority / Importance); absent means normal */
+  priority?: "high" | "normal" | "low";
 }
 
 /** Check if draft has no meaningful user content */
@@ -79,6 +81,8 @@ export function isDraftEqual(a?: DraftData | null, b?: DraftData | null): boolea
 
   if (normalizeHtml(a.html) !== normalizeHtml(b.html)) return false;
 
+  if ((a.priority ?? "normal") !== (b.priority ?? "normal")) return false;
+
   return true;
 }
 
@@ -91,6 +95,7 @@ function cloneDraft(data?: DraftData | null): DraftData {
     bcc: data.bcc ? [...data.bcc] : [],
     subject: data.subject ?? "",
     html: data.html ?? "",
+    priority: data.priority ?? "normal",
   };
 }
 

@@ -100,6 +100,8 @@ export interface CancelledDraft {
   kept: boolean;
   attachments: KeptAttachment[];
   inline_attachments: KeptInlineImage[];
+  /** The priority it was scheduled with (an older API sends none: normal). */
+  priority: "high" | "normal" | "low";
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -136,6 +138,7 @@ export async function cancelScheduledMail(messageId: string): Promise<CancelledD
       kept,
       attachments: keptList<KeptAttachment>(draft.attachments, false),
       inline_attachments: keptList<KeptInlineImage>(draft.inline_attachments, true),
+      priority: draft.priority === "high" || draft.priority === "low" ? draft.priority : "normal",
     };
   } catch (e) {
     throw e instanceof ScheduledMailError ? e : refusal(e, "Could not cancel the scheduled mail");

@@ -324,10 +324,10 @@ export class API {
         return instance.get(`/api/v1/client/get`)
     }
     // DRAFTS
-    static saveDraft(data: { to?: string[]; cc?: string[]; bcc?: string[]; subject?: string; html?: string; message_id?: string }) {
+    static saveDraft(data: { to?: string[]; cc?: string[]; bcc?: string[]; subject?: string; html?: string; message_id?: string; priority?: "high" | "normal" | "low" }) {
         return instance.post<ApiResponse<{ message_id: string; uid: string }>>(`/api/v1/draft`, data)
     }
-    static updateDraft(messageId: string, data: { to?: string[]; cc?: string[]; bcc?: string[]; subject?: string; html?: string }) {
+    static updateDraft(messageId: string, data: { to?: string[]; cc?: string[]; bcc?: string[]; subject?: string; html?: string; priority?: "high" | "normal" | "low" }) {
         return instance.put<ApiResponse<{ message_id: string; uid: string }>>(`/api/v1/draft/${messageId}`, data)
     }
     static deleteDraft(messageId: string) {
