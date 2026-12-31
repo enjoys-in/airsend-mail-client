@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Archive, Check, ChevronDown, Clock, Flag, MoreHorizontal, RefreshCw, Shield, Trash2 } from "lucide-react"
 import { useMailStore } from "@/store/mails"
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useRef } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { CustomEventKey, useCustomEvent } from "@/hooks/use-custom-event"
 import { runMailAction, type MailActionRequest } from "@/lib/mail/mail-actions"
 import { useParams, useRouter } from "next/navigation"
@@ -44,13 +45,31 @@ export function SpotToolbar() {
     return () => { unsubscribe() }
   }, [listen, handleImapEvents])
 
+  // The count as it was while sliding out (the selection is already empty then)
+  const lastCount = useRef(0)
+  if (checkedItems.length > 0) lastCount.current = checkedItems.length
+
   // The toolbar only shows on the mail list (not the message page), the dialogs everywhere
-  if (params.message_id || checkedItems.length === 0) return <MailActionDialogs />
+  if (params.message_id) return <MailActionDialogs />
+  const show = checkedItems.length > 0
 
   return (
     <>
       <MailActionDialogs />
-      <div className="flex z-40 sticky top-12 items-center justify-between w-full bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 border-b border-border/40 text-foreground px-3 h-10 animate-in slide-in-from-top-1 duration-300 ease-out shadow-sm">
+      {/* A zero-height anchor: the toolbar lies over the top of the list instead of pushing the (paged, fixed-height)
+          list down, and slides in and out inside a clip of its own height. */}
+      <div className="sticky top-12 z-40 h-0">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-12 overflow-hidden">
+          <AnimatePresence initial={false}>
+            {show && (
+              <motion.div
+                key="spot-toolbar"
+                initial={{ y: "-100%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: "-100%", opacity: 0 }}
+                transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
+                className="pointer-events-auto flex items-center justify-between w-full bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 border-b border-border/40 text-foreground px-3 h-10 shadow-sm"
+              >
         <div className="flex items-center gap-0.5">
           <Button variant="ghost" size="sm" className="h-7 text-xs rounded-lg gap-1.5" onClick={checkedItems.length === all_emails?.length ? handleUnselecteAll : handleSelectAll}>
             <Check className="w-3.5 h-3.5" />
@@ -127,8 +146,12 @@ export function SpotToolbar() {
         </div>
 
         <span className="text-[11px] text-muted-foreground tabular-nums font-medium">
-          {checkedItems.length} selected
+          {lastCount.current} selected
         </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </>
   )
