@@ -17,6 +17,7 @@ import {
     Inbox,
     LifeBuoy,
     Gem,
+    ServerCog,
     Webhook,
 } from "lucide-react"
 export const ABOUT_US = [
@@ -329,6 +330,15 @@ export const MenuList = {
             title: "Paid Features",
             url: "/h-panel/paid-features",
             icon: Gem,
+            isActive: true,
+            enabled: true,
+            superAdminOnly: true,
+            items: [],
+        },
+        {
+            title: "IMAP Server",
+            url: "/h-panel/imap",
+            icon: ServerCog,
             isActive: true,
             enabled: true,
             superAdminOnly: true,

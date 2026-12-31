@@ -79,8 +79,17 @@ export class API {
     static handleGoogleLogin() {
         return instance.get('/api/v1/oauth2/google/connect')
     }
-    static handleGoogleCallback(code: string) {
-        return instance.get('/api/v1/oauth2/google/callback?code=' + code, { withCredentials: true })
+    static handleGoogleCallback(code: string, state: string) {
+        const query = new URLSearchParams({ code, state })
+        return instance.get('/api/v1/oauth2/google/callback?' + query.toString(), { withCredentials: true })
+    }
+    /** h-panel sign-in by email: mails a one-time code and link (10 minutes). */
+    static requestAdminEmailCode(email: string) {
+        return instance.post('/api/v1/auth/admin/email/request', { email })
+    }
+    /** h-panel sign-in by email: the code typed in, or the token from the emailed link. */
+    static verifyAdminEmailLogin(body: { email: string; code: string } | { token: string }) {
+        return instance.post('/api/v1/auth/admin/email/verify', body, { withCredentials: true })
     }
 
     // DOMAIN
@@ -139,6 +148,15 @@ export class API {
     }
     static setPaidFeature(userId: string, feature: string, enabled: boolean) {
         return instance.patch(adminRoutes(`/super/paid-features/${encodeURIComponent(userId)}`), { feature, enabled })
+    }
+
+    // IMAP SERVER (super admin only): accounts and their last reconcile, resync, rebuild, settings. Always fresh.
+    static imapStatus() { return instance.get(adminRoutes('/super/imap'), { cachePolicy: 'reload' }) }
+    /** Without email: every account, in the background. */
+    static imapResync(email?: string) { return instance.post(adminRoutes('/super/imap/resync'), email ? { email } : {}) }
+    static imapRebuild(email: string) { return instance.post(adminRoutes('/super/imap/rebuild'), { email }) }
+    static setImapSettings(settings: { syncLimit: number; reconcileMinutes: number }) {
+        return instance.put(adminRoutes('/super/imap/settings'), settings)
     }
 
     // SUPPORT TICKETS (support chat; super admin only). Attachments are never cached in the browser.
