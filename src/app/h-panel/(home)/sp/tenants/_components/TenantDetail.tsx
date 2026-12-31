@@ -185,7 +185,7 @@ export function TenantDetail({ id }: { id: string }) {
   const deleteTenant = () =>
     ask({
       title: `Delete ${tenant.email}?`,
-      description: `This deletes the tenant, its ${domains.length} domains and ${mailboxes.length} mailboxes with all their mail. It cannot be undone. To keep them out without deleting anything, ban them instead.`,
+      description: `This deletes everything of the tenant: its ${domains.length} domains, its ${mailboxes.length} mailboxes with all their mail, attachments and IMAP data, its ${orgs.length} organizations, and the account itself. It cannot be undone. To keep them out without deleting anything, ban them instead.`,
       action: "Delete tenant",
       danger: true,
       typeToConfirm: tenant.email,
