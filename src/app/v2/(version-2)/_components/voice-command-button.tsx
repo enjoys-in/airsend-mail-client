@@ -11,6 +11,7 @@ import { useVoiceEnabled } from "@/store/voice"
 import { useMultiTabStore } from "@/store/settings/multiTabSystem"
 import { useVoiceInput } from "@/lib/voice/use-voice-input"
 import { parseVoiceCommand } from "@/lib/voice/commands"
+import { VoiceCaption } from "@/components/voice/voice-caption"
 
 /**
  * Voice commands (lib/voice): click, say "open inbox", "go to sent", "new email"…, click again. Shown in the header
@@ -20,8 +21,8 @@ export const VoiceCommandButton = React.memo(() => {
     const enabled = useVoiceEnabled()
     const router = useRouter()
     const createTab = useMultiTabStore((s) => s.createTab)
-    const { state, toggle } = useVoiceInput(
-        (text) => {
+    const { state, partial, toggle } = useVoiceInput({
+        onText: (text) => {
             const command = parseVoiceCommand(text)
             if (!command) {
                 toast(`Heard “${text}”`, { description: "That is not a command. Try “Open inbox” or “New email”." })
@@ -31,13 +32,15 @@ export const VoiceCommandButton = React.memo(() => {
             else router.push(command.path)
             toast.success(command.label, { description: `“${text}”` })
         },
-        (message) => toast.error(message),
-    )
+        onError: (message) => toast.error(message),
+    })
 
     if (!enabled) return null
 
     const label = state === "recording" ? "Listening… click when done" : state === "transcribing" ? "Understanding…" : "Voice command"
     return (
+        <>
+        <VoiceCaption state={state} partial={partial} hint="Say a command, like “Open inbox”" />
         <Tooltip delayDuration={100}>
             <TooltipTrigger asChild>
                 <Button
@@ -59,6 +62,7 @@ export const VoiceCommandButton = React.memo(() => {
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs">{label}</TooltipContent>
         </Tooltip>
+        </>
     )
 })
 VoiceCommandButton.displayName = "VoiceCommandButton"

@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { create } from "zustand"
+import { toast } from "sonner"
 import { loadModel } from "@/lib/voice/asr-client"
 
 /**
@@ -9,6 +10,9 @@ import { loadModel } from "@/lib/voice/asr-client"
  * so turning it on again needs no download.
  */
 const KEY = "airsend.voice.enabled"
+const TOAST_ID = "voice-model-download"
+
+const mb = (bytes: number) => `${(bytes / 1_048_576).toFixed(bytes < 10 * 1_048_576 ? 1 : 0)} MB`
 
 const readEnabled = () => {
   try {
@@ -41,12 +45,33 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
   enable: async () => {
     if (get().downloading) return
     set({ downloading: true, progress: null, error: null })
+    // A notification that follows the download wherever the user goes, updated in place
+    toast.loading("Downloading the speech model…", { id: TOAST_ID, description: "Starting…", duration: Infinity })
+    let shown = -1
     try {
-      await loadModel((loaded, total) => set({ progress: total > 0 ? Math.min(1, loaded / total) : null }))
+      await loadModel((loaded, total) => {
+        const progress = total > 0 ? Math.min(1, loaded / total) : null
+        set({ progress })
+        const pct = progress === null ? -1 : Math.floor(progress * 100)
+        if (pct === shown) return
+        shown = pct
+        toast.loading("Downloading the speech model…", {
+          id: TOAST_ID,
+          duration: Infinity,
+          description: progress === null ? `${mb(loaded)} so far` : `${pct}% · ${mb(loaded)} of ${mb(total)}`,
+        })
+      })
       try { window.localStorage.setItem(KEY, "1") } catch { /* private mode: on for this visit only */ }
       set({ enabled: true, downloading: false, progress: 1 })
+      toast.success("Voice is ready", {
+        id: TOAST_ID,
+        duration: 5000,
+        description: "Use the microphone in the composer to dictate, or the one in the top bar for commands.",
+      })
     } catch (error) {
-      set({ downloading: false, error: error instanceof Error ? error.message : "The speech model could not be downloaded" })
+      const message = error instanceof Error ? error.message : "The speech model could not be downloaded"
+      set({ downloading: false, error: message })
+      toast.error("The speech model could not be downloaded", { id: TOAST_ID, duration: 8000, description: message })
     }
   },
   disable: () => {

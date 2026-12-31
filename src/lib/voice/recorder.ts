@@ -3,14 +3,20 @@
  * after MAX_SECONDS. The microphone is released as soon as recording stops or is cancelled.
  */
 export const SAMPLE_RATE = 16_000
-export const MAX_SECONDS = 60
+// Moonshine reads short clips best: one dictation is at most this long (click again to go on)
+export const MAX_SECONDS = 30
 
 export interface Recording {
   /** Stops and returns the audio as 16 kHz mono samples. */
   stop: () => Promise<Float32Array>
   /** Stops and throws the audio away. */
   cancel: () => void
+  /** The audio so far, still recording (for the live caption); empty until the first second is in. */
+  snapshot: () => Promise<Float32Array>
 }
+
+/** How often the recorder hands over what it has, so a snapshot can be taken while it runs. */
+const SLICE_MS = 1000
 
 export async function startRecording(onAutoStop?: () => void): Promise<Recording> {
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -21,7 +27,7 @@ export async function startRecording(onAutoStop?: () => void): Promise<Recording
   recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data) }
   const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve() })
   const release = () => stream.getTracks().forEach((t) => t.stop())
-  recorder.start()
+  recorder.start(SLICE_MS)
   const limit = setTimeout(() => { if (recorder.state === "recording") onAutoStop?.() }, MAX_SECONDS * 1000)
 
   const finish = async (): Promise<Blob> => {
@@ -35,6 +41,10 @@ export async function startRecording(onAutoStop?: () => void): Promise<Recording
   return {
     stop: async () => toMono16k(await finish()),
     cancel: () => { void finish() },
+    // The slices from the start make a whole file (its header is in the first one)
+    snapshot: async () => (chunks.length === 0
+      ? new Float32Array(0)
+      : toMono16k(new Blob(chunks.slice(), { type: recorder.mimeType || "audio/webm" })).catch(() => new Float32Array(0))),
   }
 }
 

@@ -19,12 +19,11 @@ import { SettingsSection, SettingToggleRow } from "../shared"
  */
 function VoiceDictation() {
     const enabled = useVoiceEnabled()
-    const { downloading, progress, error, enable, disable } = useVoiceStore()
+    const { downloading, progress, enable, disable } = useVoiceStore()
     const [asking, setAsking] = useState(false)
     const [supported, setSupported] = useState(true)
 
     useEffect(() => setSupported(voiceSupported()), [])
-    useEffect(() => { if (error) toast.error(error) }, [error])
 
     const onToggle = (on: boolean) => {
         if (!on) {
@@ -35,10 +34,10 @@ function VoiceDictation() {
         setAsking(true)
     }
 
+    // The download's notification (progress, ready, failed) comes from the store
     const download = async () => {
         setAsking(false)
         await enable()
-        if (useVoiceStore.getState().enabled) toast.success("Voice is on", { description: "Use the microphone in the composer, or in the top bar for commands." })
     }
 
     return (
