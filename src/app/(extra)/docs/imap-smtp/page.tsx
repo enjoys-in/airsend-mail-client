@@ -325,9 +325,12 @@ export default function ImapSmtpDocs() {
       <section id="shared-mailboxes" className="space-y-4 scroll-mt-20">
         <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">Shared Mailboxes</h2>
         <p className="text-neutral-600 dark:text-neutral-400">
-          A mailbox someone shared with you can be added to your mail app as a separate IMAP account. You sign in with your
-          own password; the username names both the shared mailbox and you. <strong>Settings → IMAP/SMTP</strong> lists each
-          mailbox shared with you with its username ready to copy.
+          A mailbox someone shared with you shows in your own account in your mail app, under{" "}
+          <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">Shared/support@yourdomain.com/</code>,
+          with nothing to set up. You can also add it as a separate IMAP account (below): you sign in with your own
+          password, and the username names both the shared mailbox and you. <strong>Settings → IMAP/SMTP</strong> lists each
+          mailbox shared with you with its username ready to copy. Mail can&apos;t be copied or moved between your mailbox
+          and a shared one.
         </p>
 
         <Card className="border-neutral-200 dark:border-neutral-800">

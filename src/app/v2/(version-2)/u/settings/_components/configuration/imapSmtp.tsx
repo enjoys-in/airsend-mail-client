@@ -150,7 +150,7 @@ function IMAPSMTP({ email }: { email: string }) {
                 {activeShared && (
                     <SettingsSection
                         title={`IMAP login for ${activeShared.name || activeShared.owner_email}`}
-                        description={`You're working in this shared mailbox (${activeShared.owner_email}). Add it to your mail app as a separate account: IMAP port 993 with SSL/TLS. Your own account's settings are below.`}
+                        description={`You're working in this shared mailbox (${activeShared.owner_email}). Your mail app shows it in your own account under Shared/${activeShared.owner_email}/, or add it as a separate account: IMAP port 993 with SSL/TLS. Your own account's settings are below.`}
                         icon={<Users className="size-4" />}
                         badge={<Badge variant="outline" className="text-xs font-normal">{ROLE_LABEL[activeShared.role]}</Badge>}
                         cardClassName="divide-y-0"
@@ -190,7 +190,7 @@ function IMAPSMTP({ email }: { email: string }) {
                 {sharedList.length > 0 && (
                     <SettingsSection
                         title="Shared mailboxes in your mail app"
-                        description="Add each mailbox shared with you as a separate IMAP account: server mail.enjoys.in, port 993, SSL/TLS"
+                        description="Each mailbox shared with you shows in your own account in your mail app, under Shared/<its address>/. To keep one apart, add it as a separate IMAP account: server mail.enjoys.in, port 993, SSL/TLS"
                         icon={<Users className="size-4" />}
                     >
                         <div className="space-y-1.5 pb-3 text-xs text-muted-foreground">
