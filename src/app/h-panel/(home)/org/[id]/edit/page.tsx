@@ -9,7 +9,7 @@ import { OrgPage, PageHeader } from "../../_components/kit"
 export default function EditOrganizationPage() {
     const { id } = useParams<{ id: string }>()
     const render = (org: any) => (
-        <OrgPage narrow>
+        <OrgPage>
             <PageHeader
                 back={{ href: "/h-panel/org", label: "Organizations" }}
                 title={org?.name ? `Edit ${org.name}` : "Edit organization"}

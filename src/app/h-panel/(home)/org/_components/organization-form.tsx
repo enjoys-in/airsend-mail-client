@@ -203,30 +203,37 @@ export function OrganizationForm({ mode, initialData }: OrganizationFormProps) {
         <TooltipProvider>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                    <IdentitySection
-                        form={form}
-                        orgSlug={orgSlug}
-                        logoMode={logoMode}
-                        setLogoMode={setLogoMode}
-                        logoPreview={logoPreview}
-                        setLogoPreview={setLogoPreview}
-                        uploadingLogo={uploadingLogo}
-                        fileInputRef={fileInputRef}
-                        onFileChange={handleFileChange}
-                    />
+                    {/* Full width: identity and contact on the left, the domains on the right (one column on small screens) */}
+                    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+                        <div className="min-w-0 space-y-5">
+                            <IdentitySection
+                                form={form}
+                                orgSlug={orgSlug}
+                                logoMode={logoMode}
+                                setLogoMode={setLogoMode}
+                                logoPreview={logoPreview}
+                                setLogoPreview={setLogoPreview}
+                                uploadingLogo={uploadingLogo}
+                                fileInputRef={fileInputRef}
+                                onFileChange={handleFileChange}
+                            />
+                            <ContactSection form={form} />
+                        </div>
 
-                    <DomainsSection
-                        availableDomains={availableDomains}
-                        selectedDomains={selectedDomains}
-                        toggleDomain={toggleDomain}
-                        orgSlug={orgSlug}
-                        primaryDomain={primaryDomain}
-                    />
-
-                    <ContactSection form={form} />
+                        <div className="min-w-0">
+                            <DomainsSection
+                                availableDomains={availableDomains}
+                                selectedDomains={selectedDomains}
+                                toggleDomain={toggleDomain}
+                                orgSlug={orgSlug}
+                                primaryDomain={primaryDomain}
+                            />
+                        </div>
+                    </div>
 
                     {/* Footer */}
-                    <div className="flex items-center justify-end gap-2 border-t border-border/70 pt-5">
+                    {/* Stays in view at the bottom while scrolling a long form */}
+                    <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-2 border-t border-border/70 bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
                         <Button type="button" variant="ghost" onClick={() => router.push("/h-panel/org")} disabled={submitting}>
                             Cancel
                         </Button>
@@ -459,7 +466,7 @@ function DomainsSection({
                         }
                     />
                 ) : (
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 2xl:grid-cols-3">
                         {availableDomains.map((dom) => {
                             const isSelected = selectedDomains.includes(dom.domain_name)
                             const isVerified = dom.status === DOMAIN_STATUS.VERIFIED

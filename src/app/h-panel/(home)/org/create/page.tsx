@@ -5,7 +5,7 @@ import { OrgPage, PageHeader } from "../_components/kit"
 
 export default function CreateOrganizationPage() {
     return (
-        <OrgPage narrow>
+        <OrgPage>
             <PageHeader
                 back={{ href: "/h-panel/org", label: "Organizations" }}
                 title="Create organization"

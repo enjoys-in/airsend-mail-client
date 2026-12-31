@@ -47,7 +47,7 @@ export default function ManageSettingsPage() {
     }, [selectedAccount])
 
     return (
-        <OrgPage narrow>
+        <OrgPage>
             <PageHeader
                 back={{ href: "/h-panel/org", label: "Organizations" }}
                 title="Account settings"
