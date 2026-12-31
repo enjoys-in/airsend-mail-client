@@ -1,5 +1,6 @@
 "use client"
 
+import { OrgSecurityCard } from "./_components/OrgSecurityCard"
 import * as React from "react"
 import { Building2, ShieldCheck, UserCheck, Users } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -184,7 +185,10 @@ export default function DirectoryAndAppsPage() {
                         />
                     </TabsContent>
 
-                    <TabsContent value="org-apps" className="mt-0">
+                    <TabsContent value="org-apps" className="mt-0 space-y-4">
+                        {selectedOrgId && (
+                            <OrgSecurityCard orgId={selectedOrgId} orgName={orgs.find((o) => String(o.id) === String(selectedOrgId))?.name} />
+                        )}
                         <EnterpriseAppsTable
                             orgs={orgs}
                             selectedOrgId={selectedOrgId}

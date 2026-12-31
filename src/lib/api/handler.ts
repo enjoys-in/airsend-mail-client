@@ -736,6 +736,13 @@ export class API {
     static adminUpdateOrgApps(orgId: string, apps: Record<string, boolean>) {
         return instance.put(adminRoutes(`/organization/${orgId}/apps`), { apps })
     }
+    /** The organization's security rules for all its mailboxes: two-factor required, passkeys allowed. */
+    static adminGetOrgSecurity(orgId: string) {
+        return instance.get(adminRoutes(`/organization/${orgId}/security`), { cachePolicy: 'reload' })
+    }
+    static adminUpdateOrgSecurity(orgId: string, policy: { require_mfa?: boolean; passkeys_allowed?: boolean }) {
+        return instance.put(adminRoutes(`/organization/${orgId}/security`), policy)
+    }
 
     // V2 USER PASSKEY & TOTP (Not h-panel)
     static getMfaStatus() {
