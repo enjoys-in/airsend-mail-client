@@ -69,6 +69,7 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
           domainId={result.id}
           domainName={result.domain_name}
           initialEnabled={result.workspace_enabled ?? false}
+          orgName={(result as { org_id?: string | null; org_name?: string | null }).org_id ? ((result as { org_name?: string | null }).org_name || "its organization") : null}
         />
 
         <CatchAllCard domainId={result.id} />

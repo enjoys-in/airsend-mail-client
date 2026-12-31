@@ -8,6 +8,8 @@ interface DomainItem {
     id: string
     domain_name: string
     status: string
+    org_id?: string | null
+    workspace_enabled?: boolean
 }
 
 export default function WorkspaceListPage() {
@@ -15,8 +17,11 @@ export default function WorkspaceListPage() {
         <CachedApi url="/api/v1/admin/domains">
             {(domains: DomainItem[]) => (
                 <PageShell>
-                    <PageHeader title="Workspace" description="Select a domain to manage its workspace members and what each of them can use." />
-                    <DomainList domains={domains || []} />
+                    <PageHeader
+                        title="Workspace"
+                        description="Domains outside an organization: select one to manage its workspace members and what each of them can use. A domain in an organization has its workspace managed in Organization."
+                    />
+                    <DomainList domains={(domains || []).filter((d) => !d.org_id)} />
                 </PageShell>
             )}
         </CachedApi>

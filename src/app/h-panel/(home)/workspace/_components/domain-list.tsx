@@ -8,6 +8,7 @@ interface DomainItem {
     id: string
     domain_name: string
     status: string
+    workspace_enabled?: boolean
 }
 
 const statusTone = (status: string): Tone => {
@@ -28,7 +29,7 @@ export function DomainList({ domains }: { domains: DomainItem[] }) {
     if (domains.length === 0) {
         return (
             <Panel>
-                <EmptyState icon={Boxes} title="No domains found" description="Add a domain first, then enable its workspace to manage members here." />
+                <EmptyState icon={Boxes} title="No domains outside an organization" description="Domains in an organization have their workspace managed in Organization. Add a domain without one, then enable its workspace to manage members here." />
             </Panel>
         )
     }
@@ -43,9 +44,12 @@ export function DomainList({ domains }: { domains: DomainItem[] }) {
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium">{domain.domain_name}</p>
-                            <div className="mt-1">
+                            <div className="mt-1 flex flex-wrap gap-1.5">
                                 <Pill tone={statusTone(domain.status)} className="capitalize">
                                     {domain.status.toLowerCase()}
+                                </Pill>
+                                <Pill tone={domain.workspace_enabled ? "green" : "neutral"}>
+                                    {domain.workspace_enabled ? "Workspace on" : "Workspace off"}
                                 </Pill>
                             </div>
                         </div>

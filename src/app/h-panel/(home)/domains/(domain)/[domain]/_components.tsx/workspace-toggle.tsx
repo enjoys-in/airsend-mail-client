@@ -13,9 +13,11 @@ interface WorkspaceToggleProps {
     domainId: string
     domainName: string
     initialEnabled: boolean
+    /** The organization the domain is in: its workspace is managed there, not switched here. */
+    orgName?: string | null
 }
 
-export function WorkspaceToggle({ domainId, domainName, initialEnabled }: WorkspaceToggleProps) {
+export function WorkspaceToggle({ domainId, domainName, initialEnabled, orgName }: WorkspaceToggleProps) {
     const { toast } = useToast()
     const [enabled, setEnabled] = useState(initialEnabled)
     const [loading, setLoading] = useState(false)
@@ -32,6 +34,24 @@ export function WorkspaceToggle({ domainId, domainName, initialEnabled }: Worksp
         } finally {
             setLoading(false)
         }
+    }
+
+    if (orgName) {
+        return (
+            <Section title="Workspace" description="A shared workspace for the members of this domain." actions={<Pill tone="blue">Organization</Pill>}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <p className="text-sm font-medium">Managed by {orgName}</p>
+                        <p className="text-xs text-muted-foreground">
+                            This domain is in an organization: its workspace members, roles and app access are set in the Organization section.
+                        </p>
+                    </div>
+                    <Button asChild variant="outline" size="sm">
+                        <Link href="/h-panel/org/members">Open Organization</Link>
+                    </Button>
+                </div>
+            </Section>
+        )
     }
 
     return (

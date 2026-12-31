@@ -19,6 +19,26 @@ export default function WorkspacePage() {
 
 function WorkspaceView({ domainId, result }: { domainId: string; result: WorkspaceResponse }) {
         const { workspace, available_accounts } = result
+        const org = result as WorkspaceResponse & { managed_by_org?: boolean; org_name?: string | null }
+
+        if (org.managed_by_org) {
+            return (
+                <PageShell>
+                    <PageHeader back={{ href: "/h-panel/workspace", label: "Workspace" }} title="Workspace" />
+                    <Panel>
+                        <EmptyState
+                            title={`Managed by ${org.org_name || "its organization"}`}
+                            description="This domain is in an organization, so its workspace members, roles and app access are managed in the Organization section."
+                            action={
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href="/h-panel/org/members">Open Organization</Link>
+                                </Button>
+                            }
+                        />
+                    </Panel>
+                </PageShell>
+            )
+        }
 
         if (!workspace) {
             return (
