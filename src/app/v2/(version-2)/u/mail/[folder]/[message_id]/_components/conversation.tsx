@@ -17,6 +17,7 @@ import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
 import { isVerifiedSender } from "@/lib/mail/mail-categories";
 import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 import MailBody from "./decoding-component";
+import { recipientSummary } from "./recipient-summary";
 
 /** "Name <address>" or a bare address: the name to show, and the address. */
 function sender(from: string | null | undefined): { name: string; address: string } {
@@ -106,7 +107,8 @@ export default function Conversation({
         const mine = !!mailbox && from.address.toLowerCase() === mailbox;
         const name = mine ? "me" : from.name || from.address;
         const initial = (from.name || from.address || "?").charAt(0).toUpperCase();
-        const recipients = Array.isArray(m.receipients) ? m.receipients.join(", ") : "";
+        const recipientList: string[] = Array.isArray(m.receipients) ? m.receipients : [];
+        const recipients = recipientSummary(recipientList);
         return (
           <div key={m.message_id} ref={opened ? openedRef : undefined} className="border-b border-border/50">
             <button
@@ -140,7 +142,11 @@ export default function Conversation({
                     {when(m).calendar(null, { sameElse: "MMM D, YYYY" })}
                   </time>
                 </div>
-                <p className="truncate text-xs text-muted-foreground">
+                {/* contain: the line never widens the pane, however long it is */}
+                <p
+                  className="truncate text-xs text-muted-foreground [contain:inline-size]"
+                  title={item.expanded && recipientList.length ? recipientList.join(", ") : undefined}
+                >
                   {item.expanded ? (recipients ? `to ${recipients}` : "") : String(m.plain_text ?? "").replace(/\s+/g, " ").slice(0, 160)}
                 </p>
               </div>

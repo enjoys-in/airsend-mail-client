@@ -64,6 +64,7 @@ import { OtpCard } from "@/components/common/otp-card";
 import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/mail/otp-detector";
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
 import { headerAddresses, isFromAddress, mailedByDomain, mailingList, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
+import { recipientSummary } from "./recipient-summary";
 
 const ClientDisplay = ({
     folder,
@@ -291,7 +292,7 @@ const ClientDisplay = ({
                             </AvatarFallback>
                         </Avatar>
                     )}
-                    <div className="flex flex-col ml-2 md:ml-0">
+                    <div className="flex min-w-0 flex-1 flex-col ml-2 md:ml-0">
                         <div className="flex flex-col sm:flex-row gap-2 align-text-bottom">
                             <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
                                 {sender.name && <span className="font-semibold">{sender.name}</span>}
@@ -306,10 +307,13 @@ const ClientDisplay = ({
                                 )}
                             </div>
                         </div>
-                        <div className="flex flex-row gap-2 items-center">
+                        <div className="flex min-w-0 flex-row gap-2 items-center">
                             {selectedMail.folder === "sent" ? (
-                                <div className="text-sm text-muted-foreground">
-                                    To: {decryptedRecipients.join(", ")}
+                                <div
+                                    className="min-w-0 truncate text-sm text-muted-foreground [contain:inline-size]"
+                                    title={decryptedRecipients.join(", ")}
+                                >
+                                    To: {recipientSummary(decryptedRecipients)}
                                 </div>
                             ) : (
                                 <span className="group relative text-xs text-zinc-500 cursor-pointer">
@@ -358,7 +362,7 @@ const ClientDisplay = ({
                                             )}
 
                                             <div className="text-right text-muted-foreground">to:</div>
-                                            <div className="break-all">
+                                            <div className="max-h-32 overflow-y-auto break-all">
                                                 {shownFields?.to.length
                                                     ? shownFields.to.join(", ")
                                                     : selectedMail.folder === "sent"
@@ -369,7 +373,7 @@ const ClientDisplay = ({
                                             {ccShown.length > 0 && (
                                                 <>
                                                     <div className="text-right text-muted-foreground">cc:</div>
-                                                    <div className="break-all">{ccShown.join(", ")}</div>
+                                                    <div className="max-h-32 overflow-y-auto break-all">{ccShown.join(", ")}</div>
                                                 </>
                                             )}
 
