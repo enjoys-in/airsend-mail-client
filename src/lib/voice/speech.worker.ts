@@ -16,6 +16,8 @@ env.allowLocalModels = false
 env.useBrowserCache = true
 
 const SAMPLE_RATE = 16_000
+/** Sent with every result: the console shows which worker answered (asr-client.ts logs it). */
+const WORKER_VERSION = "speech-2"
 
 type Transcriber = (audio: Float32Array, options?: { max_new_tokens?: number }) => Promise<{ text: string } | { text: string }[]>
 
@@ -42,8 +44,10 @@ function load(): Promise<Transcriber> {
   return transcriber
 }
 
-self.onmessage = async (event: MessageEvent<{ id: number; type: "load" | "transcribe"; samples?: number[] | Float32Array }>) => {
-  const { id, type, samples } = event.data
+self.onmessage = async (event: MessageEvent<{ id: number; type: "load" | "transcribe"; samples?: number[] | Float32Array; audio?: Float32Array }>) => {
+  // samples, or audio (the same copy, sent under both names for workers of older builds)
+  const { id, type } = event.data
+  const samples = event.data.samples ?? event.data.audio
   try {
     const asr = await load()
     if (type === "load") {
@@ -64,7 +68,7 @@ self.onmessage = async (event: MessageEvent<{ id: number; type: "load" | "transc
     const out = await asr(audio, { max_new_tokens })
     const text = (Array.isArray(out) ? out.map((o) => o.text).join(" ") : out.text ?? "").trim()
     console.info(`[voice:worker] ${audio.length} samples (${seconds.toFixed(1)} s), ${max_new_tokens} tokens max, ${Math.round(performance.now() - started)} ms:`, JSON.stringify(text))
-    self.postMessage({ id, type: "result", text })
+    self.postMessage({ id, type: "result", text, worker: WORKER_VERSION })
   } catch (error) {
     console.error("[voice:worker] failed:", error)
     self.postMessage({ id, type: "error", message: error instanceof Error ? error.message : String(error) })

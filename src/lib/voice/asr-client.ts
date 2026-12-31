@@ -1,5 +1,5 @@
 /**
- * The page's side of the speech worker (asr.worker.ts): one worker for the whole app, started on first use.
+ * The page's side of the speech worker (speech.worker.ts): one worker for the whole app, started on first use.
  * loadModel() downloads the model once (or reads it from the browser's cache); transcribe() turns 16 kHz mono
  * audio into text. Nothing is downloaded until loadModel() or transcribe() is called.
  */
@@ -12,13 +12,16 @@ const progressListeners = new Set<(loaded: number, total: number) => void>()
 
 function getWorker(): Worker {
   if (worker) return worker
-  worker = new Worker(new URL("./asr.worker.ts", import.meta.url), { type: "module", name: "airsend-asr" })
-  worker.onmessage = (event: MessageEvent<{ id?: number; type: string; text?: string; message?: string; loaded?: number; total?: number }>) => {
+  // speech.worker.ts (was asr.worker.ts: renamed so a copy cached under the old URL is never run again)
+  worker = new Worker(new URL("./speech.worker.ts", import.meta.url), { type: "module", name: "airsend-speech" })
+  worker.onmessage = (event: MessageEvent<{ id?: number; type: string; text?: string; message?: string; loaded?: number; total?: number; worker?: string }>) => {
     const msg = event.data
     if (msg.type === "progress") {
       for (const listener of progressListeners) listener(msg.loaded ?? 0, msg.total ?? 0)
       return
     }
+    // Which worker answered: a reply without a version is an old worker (a cached copy, or a tab not reloaded)
+    if (msg.type === "result") console.debug(`[voice] answered by speech worker ${msg.worker ?? "(old, no version)"}`)
     const job = msg.id !== undefined ? pending.get(msg.id) : undefined
     if (!job) return
     pending.delete(msg.id!)
@@ -39,10 +42,13 @@ function send(message: { type: "load" } | { type: "transcribe"; audio: Float32Ar
   const id = nextId++
   return new Promise<string>((resolve, reject) => {
     pending.set(id, { resolve, reject })
-    // Copied, not transferred: a few hundred KB, and the samples arrive whole however the page made them
-    // (with the buffer transferred instead, the worker answered at once with no text)
-    if (message.type === "transcribe") getWorker().postMessage({ id, type: "transcribe", samples: message.audio.slice() })
-    else getWorker().postMessage({ id, ...message })
+    // Copied, not transferred: a few hundred KB, and the samples arrive whole however the page made them (with the
+    // buffer transferred instead, the worker answered at once with no text). Under both names, so a worker of an
+    // older build still running in an open tab (it reads `audio`) gets them as well as the current one (`samples`).
+    if (message.type === "transcribe") {
+      const copy = message.audio.slice()
+      getWorker().postMessage({ id, type: "transcribe", samples: copy, audio: copy })
+    } else getWorker().postMessage({ id, ...message })
   })
 }
 
