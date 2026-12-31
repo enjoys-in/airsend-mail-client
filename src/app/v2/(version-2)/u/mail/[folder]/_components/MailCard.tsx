@@ -27,6 +27,7 @@ import { useSettingsStore } from '@/store/settings';
 import { useInboxLayout } from '@/hooks/use-inbox-layout';
 import { useInboxCategoryMode } from '@/hooks/use-inbox-category-mode';
 import { CategoryChip } from './CategoryChip';
+import { PriorityMark } from './PriorityMark';
 import { canUnsubscribe } from '@/lib/mail/mail-categories';
 import { cleanPreview, fullDate, labelsOf, rowDate, senderLabel } from '@/lib/mail/row-display';
 import { folderTint } from '@/lib/mail/folder-menu';
@@ -392,6 +393,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                 "text-sm truncate",
                                 unread ? "text-foreground font-semibold" : "text-foreground/80"
                             )}>
+                                <PriorityMark priority={item.priority} className="mr-1 align-[-2px]" />
                                 {decryptedSubject}
                             </p>
                             {/* Row 3: preview + attachments */}
@@ -440,6 +442,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
 
                             {/* Subject + Preview — fills remaining space, truncates */}
                             <div className="flex-1 min-w-0 flex items-center">
+                                <PriorityMark priority={item.priority} className="mr-1" />
                                 <span className={cn(
                                     isCompact ? "text-xs" : "text-sm",
                                     "truncate flex-shrink min-w-0",

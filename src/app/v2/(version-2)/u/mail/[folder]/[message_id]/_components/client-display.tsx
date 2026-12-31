@@ -54,6 +54,7 @@ import type { MailMenuRequest } from "../../_components/mail-menu-items";
 import { removesMail, runMailAction } from "@/lib/mail/mail-actions";
 import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
+import { PriorityMark } from "../../_components/PriorityMark";
 import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
 import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
 import { isVerifiedSender } from "@/lib/mail/mail-categories";
@@ -248,6 +249,7 @@ const ClientDisplay = ({
                     <div className="flex items-center gap-3 min-w-0">
                         <h2 className="text-lg font-bold truncate min-w-0">{decryptedSubject}</h2>
                         <MailStatusIndicators item={selectedMail as any} />
+                        <PriorityMark priority={selectedMail?.priority} withLabel />
                         {(selectedMail?.has_attachments || (Array.isArray(selectedMail?.hasAttachment) && (selectedMail?.hasAttachment as any[]).length > 0)) && (
                             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground flex-shrink-0">
                                 <Paperclip className="w-3.5 h-3.5" />

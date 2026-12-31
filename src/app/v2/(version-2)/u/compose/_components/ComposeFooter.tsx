@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pen, Eye, Clock, ChevronDown, Send, Loader2, Check, Undo2, AlertTriangle } from "lucide-react";
+import { Pen, Eye, Clock, ChevronDown, Send, Loader2, Check, Undo2, AlertTriangle, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { airsendDB } from "@/db";
 import { useAppSelector } from "@/store/hooks";
@@ -55,6 +55,9 @@ export interface ComposeFooterProps {
   className?: string;
 }
 
+type MailPriority = "high" | "normal" | "low";
+const PRIORITY_LABEL: Record<MailPriority, string> = { high: "High priority", normal: "Normal priority", low: "Low priority" };
+
 /** The API's limit on inline (cid:) images per message. */
 const MAX_INLINE_IMAGES = 50;
 
@@ -82,6 +85,8 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [warnings, setWarnings] = useState<SendWarning[] | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  /** Sent as X-Priority / Importance (the API writes them); recipients' apps show high and low. */
+  const [priority, setPriority] = useState<MailPriority>("normal");
   // Hidden only when the API has no scheduled-mail routes (cached 404 probe, per account).
   const { available: scheduleSendAvailable } = useScheduledMails({ staleTime: 5 * 60_000 });
   /** Send time chosen for the message waiting on the warnings dialog. */
@@ -117,7 +122,8 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         inline.length ? { inline_attachments: inline } : {},
         data.inReplyTo ? { inReplyTo: data.inReplyTo } : {},
         data.references ? { references: data.references } : {},
-        data.thread_id ? { thread_id: data.thread_id } : {}
+        data.thread_id ? { thread_id: data.thread_id } : {},
+        priority !== "normal" ? { priority } : {}
       );
 
       if (newObject.to.concat(newObject.cc, newObject.bcc).length === 0) {
@@ -135,7 +141,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       // The local Sent copy keeps the in-app image addresses, so it still shows the images.
       return { payload: newObject, text: getPlainText(), localHtml: getHTML() };
     }
-  }, [getHTML, getSendContent, getPlainText, data, attachments]);
+  }, [getHTML, getSendContent, getPlainText, data, attachments, priority]);
 
   /** Sends; `tabId` is the composer tab the writer pressed Send in (it closes afterwards). */
   const deliver = useCallback(async (newObject: NonNullable<ReturnType<typeof buildPayload>>["payload"], plainText: string, localHtml: string, tabId: number, scheduleAt?: Date) => {
@@ -195,7 +201,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         is_replied: false,
         is_starred: false,
         message_id: res.data.result.message_id,
-        priority: "normal",
+        priority: (newObject as { priority?: MailPriority }).priority ?? "normal",
         receipient: accountEmail,
         receipients: newObject.to,
         thread_id: res.data.result.thread_id,
@@ -383,6 +389,43 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
             )}
           </PopoverContent>
         </Popover>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              title={priority === "normal" ? "Priority" : PRIORITY_LABEL[priority]}
+              aria-label={`Priority: ${PRIORITY_LABEL[priority]}`}
+              className={cn(
+                "h-8.5 w-8.5 rounded-lg hover:bg-muted/70 transition-colors",
+                priority === "high"
+                  ? "text-red-600 dark:text-red-400 bg-red-500/10"
+                  : priority === "low"
+                    ? "text-sky-600 dark:text-sky-400 bg-sky-500/10"
+                    : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {priority === "high" ? <ArrowUp size={15} strokeWidth={2.5} /> : priority === "low" ? <ArrowDown size={15} strokeWidth={2.5} /> : <ArrowUpDown size={15} />}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="end" className="w-44 rounded-xl shadow-lg border-border">
+            {(["high", "normal", "low"] as const).map((p) => (
+              <DropdownMenuItem key={p} className="flex items-center gap-2 text-xs py-2 cursor-pointer" onClick={() => setPriority(p)}>
+                {p === "high" ? (
+                  <ArrowUp size={14} className="text-red-600 dark:text-red-400" />
+                ) : p === "low" ? (
+                  <ArrowDown size={14} className="text-sky-600 dark:text-sky-400" />
+                ) : (
+                  <ArrowUpDown size={14} className="text-muted-foreground" />
+                )}
+                <span className="flex-1">{PRIORITY_LABEL[p]}</span>
+                {priority === p && <Check size={13} className="text-muted-foreground" />}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {/* Send Split Button */}
         <DropdownMenu>
