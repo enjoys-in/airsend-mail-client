@@ -53,6 +53,9 @@ export interface TenantOrg {
   id: number
   name: string
   title: string | null
+  phone: string | null
+  address: string | null
+  report_email: string | null
   created_at: string
   domains: number
 }

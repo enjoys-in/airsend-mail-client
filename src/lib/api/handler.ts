@@ -187,6 +187,12 @@ export class API {
     static superDeleteMailbox(email: string) {
         return instance.delete(adminRoutes(`/super/mailboxes/${encodeURIComponent(email)}`))
     }
+    static superUpdateOrg(orgId: number, body: { name?: string; title?: string; phone?: string; address?: string; report_email?: string }) {
+        return instance.put(adminRoutes(`/super/orgs/${encodeURIComponent(String(orgId))}`), body)
+    }
+    static superDeleteOrg(orgId: number, confirm: string) {
+        return instance.delete(adminRoutes(`/super/orgs/${encodeURIComponent(String(orgId))}`), { data: { confirm } })
+    }
 
     // IMAP SERVER (super admin only): accounts and their last reconcile, resync, rebuild, settings. Always fresh.
     static imapStatus() { return instance.get(adminRoutes('/super/imap'), { cachePolicy: 'reload' }) }

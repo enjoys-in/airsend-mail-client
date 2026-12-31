@@ -20,8 +20,10 @@ import { API } from "@/lib/api/handler"
 import { EmptyState, Initials, PageHeader, PageShell, Pill, RowsSkeleton, Section, Stat, StatGrid } from "@/components/h-panel/kit"
 import {
   STATUS_TONE, errorMessage, formatBytes,
-  type TenantDetailData, type TenantDomain, type TenantMailbox, type TenantStatus,
+  type TenantDetailData, type TenantDomain, type TenantMailbox, type TenantOrg, type TenantStatus,
 } from "./types"
+
+const EMPTY_ORG_FORM = { name: "", title: "", phone: "", address: "", report_email: "" }
 
 /** One confirmation for every change: optional reason, optional "type this to confirm". */
 interface Confirm {
@@ -69,6 +71,8 @@ export function TenantDetail({ id }: { id: string }) {
   const [adding, setAdding] = useState(false)
   const [mailbox, setMailbox] = useState({ local: "", domain: "", name: "", password: "" })
   const [shownPassword, setShownPassword] = useState<{ email: string; password: string } | null>(null)
+  const [editingOrg, setEditingOrg] = useState<TenantOrg | null>(null)
+  const [orgForm, setOrgForm] = useState(EMPTY_ORG_FORM)
 
   const load = useCallback(async () => {
     try {
@@ -221,6 +225,38 @@ export function TenantDetail({ id }: { id: string }) {
       typeToConfirm: m.email,
       run: () => change(API.superDeleteMailbox(m.email), `${m.email} deleted`),
     })
+
+  const openOrgEdit = (o: TenantOrg) => {
+    setOrgForm({ name: o.name ?? "", title: o.title ?? "", phone: o.phone ?? "", address: o.address ?? "", report_email: o.report_email ?? "" })
+    setEditingOrg(o)
+  }
+
+  const orgDelete = (o: TenantOrg) =>
+    ask({
+      title: `Delete ${o.name}?`,
+      description: `The organization, its roles and its members' org access are deleted. Its ${o.domains} domains and their mailboxes stay, without an organization.`,
+      action: "Delete organization",
+      danger: true,
+      typeToConfirm: o.name,
+      run: () => change(API.superDeleteOrg(o.id, o.name), `${o.name} deleted`),
+    })
+
+  const saveOrg = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!editingOrg) return
+    setBusy(true)
+    try {
+      await change(API.superUpdateOrg(editingOrg.id, {
+        name: orgForm.name.trim(), title: orgForm.title.trim(), phone: orgForm.phone.trim(),
+        address: orgForm.address.trim(), report_email: orgForm.report_email.trim(),
+      }), `${orgForm.name.trim()} updated`)
+      setEditingOrg(null)
+    } catch (error) {
+      toast({ variant: "destructive", title: errorMessage(error, "Could not update the organization") })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const saveEdit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -486,7 +522,9 @@ export function TenantDetail({ id }: { id: string }) {
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="pl-5">Organization</TableHead>
                     <TableHead>Domains</TableHead>
-                    <TableHead className="pr-5">Created</TableHead>
+                    <TableHead>Report email</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead className="w-12 pr-5" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -497,7 +535,22 @@ export function TenantDetail({ id }: { id: string }) {
                         {o.title && <div className="text-xs text-muted-foreground">{o.title}</div>}
                       </TableCell>
                       <TableCell className="text-sm tabular-nums text-muted-foreground">{o.domains}</TableCell>
-                      <TableCell className="pr-5 text-sm text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{o.report_email || "None"}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</TableCell>
+                      <TableCell className="pr-5">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-7 px-2" aria-label={`Actions for ${o.name}`}><MoreHorizontal className="h-4 w-4" /></Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => openOrgEdit(o)}><Pencil className="mr-2 h-4 w-4" /> Edit organization</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => orgDelete(o)} className="text-red-600 focus:text-red-600">
+                              <Trash2 className="mr-2 h-4 w-4" /> Delete organization
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -506,6 +559,43 @@ export function TenantDetail({ id }: { id: string }) {
           </Section>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={editingOrg !== null} onOpenChange={(open) => !open && !busy && setEditingOrg(null)}>
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={saveOrg} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Edit {editingOrg?.name}</DialogTitle>
+              <DialogDescription>Changes show for the tenant and its members at once. Its logo and domains stay as the tenant set them.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor="org-name">Name</Label>
+              <Input id="org-name" required maxLength={255} value={orgForm.name} onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="org-title">Title</Label>
+              <Input id="org-title" maxLength={255} value={orgForm.title} onChange={(e) => setOrgForm({ ...orgForm, title: e.target.value })} placeholder="Optional" />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="org-phone">Phone</Label>
+                <Input id="org-phone" maxLength={255} value={orgForm.phone} onChange={(e) => setOrgForm({ ...orgForm, phone: e.target.value })} placeholder="Optional" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="org-report">Report email</Label>
+                <Input id="org-report" type="email" maxLength={255} value={orgForm.report_email} onChange={(e) => setOrgForm({ ...orgForm, report_email: e.target.value })} placeholder="Optional" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="org-address">Address</Label>
+              <Textarea id="org-address" maxLength={1000} value={orgForm.address} onChange={(e) => setOrgForm({ ...orgForm, address: e.target.value })} placeholder="Optional" />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={busy} onClick={() => setEditingOrg(null)}>Cancel</Button>
+              <Button type="submit" disabled={busy || !orgForm.name.trim()}>Save</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Every change asks first */}
       <Dialog open={confirm !== null} onOpenChange={(open) => !open && !busy && setConfirm(null)}>
