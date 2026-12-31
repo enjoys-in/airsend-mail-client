@@ -27,6 +27,10 @@ function SaveSettingsBar({
     if (!show) return null
 
     return (
+        <>
+        {/* The bar floats over the page; this spacer (its height plus its gap from the bottom) lets the page's
+            last rows scroll up above it instead of hiding under it. Every page puts the bar at its end. */}
+        <div aria-hidden className="h-24 shrink-0" />
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[calc(100vw-2rem)] animate-in fade-in slide-in-from-bottom-4 duration-200">
             <div className="flex items-center gap-3 bg-background/95 backdrop-blur-md border border-border/80 rounded-2xl shadow-xl px-4 py-2.5 sm:px-5 sm:py-3">
                 <div className="hidden sm:flex items-center gap-2 pr-2 border-r border-border/60">
@@ -72,6 +76,7 @@ function SaveSettingsBar({
                 </Button>
             </div>
         </div>
+        </>
     )
 }
 

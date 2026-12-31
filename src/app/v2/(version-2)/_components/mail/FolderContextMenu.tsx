@@ -60,6 +60,7 @@ import {
   renameFolder,
 } from "@/lib/mail/folder-actions"
 import { useFolderCountDisplay } from "./use-folder-count-display"
+import { useFolderColorOptions } from "./use-folder-colors"
 
 /** The colors offered in "Change color". */
 export const FOLDER_COLORS = [
@@ -114,6 +115,7 @@ export function FolderContextMenu({
   const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail)
   const { emit: refreshQuota } = useCustomEvent<{ mailbox: string }>(CustomEventKey.RefreshQuota)
   const { modeOf, setMode } = useFolderCountDisplay(account)
+  const colorOptions = useFolderColorOptions()
   const [pending, setPending] = useState<Pending>(null)
   const [name, setName] = useState("")
   const [busy, setBusy] = useState(false)
@@ -225,6 +227,8 @@ export function FolderContextMenu({
           <ContextMenuItem disabled={!state.rename || !saved} onSelect={() => open("rename")}>
             <Pencil className="mr-2 size-4" /> Rename
           </ContextMenuItem>
+          {/* Settings, "Enable custom folder colors" off: the sidebar draws no colors, so none is offered */}
+          {colorOptions.use && (
           <ContextMenuSub>
             <ContextMenuSubTrigger disabled={!state.color || !saved}>
               <Palette className="mr-2 size-4" /> Change color
@@ -252,6 +256,7 @@ export function FolderContextMenu({
               </ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
+          )}
           <ContextMenuSub>
             <ContextMenuSubTrigger disabled={!state.count}>
               <Hash className="mr-2 size-4" /> Change folder count

@@ -636,3 +636,25 @@ html:has([data-composer-root]) .support-chat {
     display: none;
   }
 }
+
+/*
+ * Read-only text fields, everywhere (any component, a plain <input> or <textarea>, Mail, Files, Tasks, h-panel):
+ * a value to read and copy, not a field to type in. No blinking caret and no focus ring; text still selects.
+ * CSS :read-only also matches disabled fields and inputs that never take text (checkbox, color, file…): left alone.
+ * Unlayered on purpose, so it also wins over the Tasks stylesheet's layered (Tailwind v4) utilities.
+ */
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="color"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea):read-only:not(:disabled) {
+  caret-color: transparent;
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="color"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea):read-only:not(:disabled):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* Tasks' Input draws its border, fill and focus ring on a wrapper; there --input and --muted are whole colors */
+.tasks-root [data-slot="input-control"]:has(> input:read-only:not(:disabled)) {
+  background-color: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.tasks-root [data-slot="input-control"]:has(> input:read-only:not(:disabled):focus-visible) {
+  border-color: var(--input);
+  box-shadow: none;
+}

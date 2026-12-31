@@ -20,6 +20,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { EmptyState, PageHeader, PageShell, Pill, Section, type Tone } from '@/components/h-panel/kit'
 import { ClearLogsButton } from './ClearLogsButton'
 
@@ -62,6 +63,47 @@ const statusTone = (status?: string): Tone => {
 }
 
 const PERIOD_DAYS: Record<string, number> = { "3days": 3, "7days": 7, "30days": 30 }
+
+/** The API joins recipients with bare commas; split them so a long list can't stretch the table. */
+const splitRecipients = (to?: string) =>
+    (to ?? "").split(/[,;]/).map((a) => a.trim()).filter(Boolean)
+
+/** First recipient inline; the rest sit behind a "+N" button that opens the full list. */
+function Recipients({ to }: { to?: string }) {
+    const list = splitRecipients(to)
+    if (list.length === 0) return <span className="text-muted-foreground/60">—</span>
+    const [first, ...rest] = list
+    return (
+        <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate" title={first}>{first}</span>
+            {rest.length > 0 && (
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <button
+                            type="button"
+                            className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-foreground hover:bg-muted/70"
+                            aria-label={`Show all ${list.length} recipients`}
+                        >
+                            +{rest.length}
+                        </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="w-80 p-0">
+                        <div className="border-b border-border/70 px-3 py-2 text-xs font-medium">
+                            {list.length} recipients
+                        </div>
+                        <ul className="max-h-64 overflow-auto py-1 font-mono text-xs">
+                            {list.map((address, i) => (
+                                <li key={`${address}-${i}`} className="truncate px-3 py-1 select-all" title={address}>
+                                    {address}
+                                </li>
+                            ))}
+                        </ul>
+                    </PopoverContent>
+                </Popover>
+            )}
+        </div>
+    )
+}
 
 export function MailEventsLogs({ data }: { data: MailEvents[] | [] }) {
     const [search, setSearch] = React.useState("")
@@ -167,8 +209,12 @@ export function MailEventsLogs({ data }: { data: MailEvents[] | [] }) {
                                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                                             {moment(event.timestamp).format("YYYY-MM-DD hh:mm:ss A")}
                                         </TableCell>
-                                        <TableCell className="font-mono text-xs">{event.from}</TableCell>
-                                        <TableCell className="font-mono text-xs text-muted-foreground">{event.to}</TableCell>
+                                        <TableCell className="max-w-[240px] truncate font-mono text-xs" title={event.from}>
+                                            {event.from}
+                                        </TableCell>
+                                        <TableCell className="max-w-[280px] font-mono text-xs text-muted-foreground">
+                                            <Recipients to={event.to} />
+                                        </TableCell>
                                         <TableCell className="max-w-[420px] truncate text-sm text-muted-foreground" title={event.message}>
                                             {event.message}
                                         </TableCell>

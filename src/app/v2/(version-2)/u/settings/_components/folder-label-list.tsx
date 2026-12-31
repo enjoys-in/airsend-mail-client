@@ -16,8 +16,11 @@ const DEFAULT_COLOR = "#6366f1"
 const errorMessage = (error: unknown, fallback: string) =>
   (error as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback
 
-/** The user's folders or labels (folders CRUD of the API), kept in step with the sidebar lists. */
-export function FolderLabelList({ kind }: { kind: Kind }) {
+/**
+ * The user's folders or labels (folders CRUD of the API), kept in step with the sidebar lists. With `colors` off
+ * ("Enable custom folder colors"), no color is picked or sent; a stored one is kept for when colors are back on.
+ */
+export function FolderLabelList({ kind, colors = true }: { kind: Kind; colors?: boolean }) {
   const noun = kind === "FOLDER" ? "folder" : "label"
   const setAllFolders = useMailStore((s) => s.setAllFolders)
   const setAllLabels = useMailStore((s) => s.setAllLabels)
@@ -67,7 +70,7 @@ export function FolderLabelList({ kind }: { kind: Kind }) {
     // "Trash", "Junk", "Sent Items" … are system mailboxes (the API answers 400 reserved_mailbox_name)
     const reserved = reservedMailboxMessage(title)
     if (reserved) throw { response: { data: { message: reserved } } }
-    const { data } = await API.createFolder({ title, type: kind, color: newColor })
+    const { data } = await API.createFolder({ title, type: kind, ...(colors ? { color: newColor } : {}) })
     if (!data?.success) throw { response: { data } }
     publish([...(items ?? []), data.result])
     setNewTitle("")
@@ -105,14 +108,16 @@ export function FolderLabelList({ kind }: { kind: Kind }) {
         <ul className="space-y-1.5">
           {items.map((item) => (
             <li key={item.id} className="flex items-center gap-2 p-2 rounded-xl border border-border/60 bg-background/50">
-              <input
-                type="color"
-                aria-label={`Color of ${item.title}`}
-                className="size-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
-                value={typeof item.color === "string" && item.color ? item.color : DEFAULT_COLOR}
-                disabled={busy}
-                onChange={(e) => update(item, { color: e.target.value })}
-              />
+              {colors && (
+                <input
+                  type="color"
+                  aria-label={`Color of ${item.title}`}
+                  className="size-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                  value={typeof item.color === "string" && item.color ? item.color : DEFAULT_COLOR}
+                  disabled={busy}
+                  onChange={(e) => update(item, { color: e.target.value })}
+                />
+              )}
               {editingId === item.id ? (
                 <>
                   <Input
@@ -150,7 +155,9 @@ export function FolderLabelList({ kind }: { kind: Kind }) {
 
       {creating ? (
         <div className="flex items-center gap-2 pt-1">
-          <input type="color" aria-label={`New ${noun} color`} className="size-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0" value={newColor} onChange={(e) => setNewColor(e.target.value)} />
+          {colors && (
+            <input type="color" aria-label={`New ${noun} color`} className="size-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0" value={newColor} onChange={(e) => setNewColor(e.target.value)} />
+          )}
           <Input
             autoFocus
             placeholder={`New ${noun} name`}

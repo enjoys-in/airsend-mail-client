@@ -7,7 +7,7 @@ import { airsendDB } from '@/db'
 import { syncUserSettings } from '@/lib/api/sync-user-settings'
 import { useAppSelector } from '@/store/hooks'
 import { MobileSettingsNav } from './mobile-settings-nav'
-import { isSettingsKeyAllowed, isSettingsKeyReadOnly } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
+import { isSettingsKeyAllowed, isSettingsKeyReadOnly, settingsLabel } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
 import { useFeatureAccess } from '@/hooks/use-feature-access'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Lock, Settings2 } from 'lucide-react'
@@ -39,7 +39,6 @@ export const DisplayTabComponent = () => {
     const activeItem = useSettingsStore((s) => s.activeItem)
     const setSettings = useSettingsStore((s) => s.setSettings)
     const settings = useSettingsStore((s) => s.settings)
-    const keys = useSettingsStore((s) => s.keys)
     const currAccount = useAppSelector((state) => state.accounts.currAccount)
     const { isRestrictedSettings, isGuest } = useFeatureAccess()
 
@@ -85,7 +84,7 @@ export const DisplayTabComponent = () => {
             <MobileSettingsNav />
 
             {/* Active Settings Tab View */}
-            <React.Suspense fallback={<SettingsSkeleton title={keys[activeItem] || activeItem} />}>
+            <React.Suspense fallback={<SettingsSkeleton title={settingsLabel(activeItem)} />}>
                 {readOnly && componentMap[effectiveKey] !== undefined ? (
                     // Shown, not changeable: the organization admin sets these (the API refuses changes too)
                     <div className="space-y-3">
@@ -100,7 +99,7 @@ export const DisplayTabComponent = () => {
                 ) : TabComponent ? (
                     <TabComponent email={currAccount?.email ?? ""} />
                 ) : (
-                    <SettingsSkeleton title={keys[activeItem] || activeItem} />
+                    <SettingsSkeleton title={settingsLabel(activeItem)} />
                 )}
             </React.Suspense>
         </div>

@@ -14,6 +14,7 @@ import { useMailStore } from "@/store/mails";
 import { capitalCase } from "change-case";
 import { useParams, usePathname } from "next/navigation";
 import { useSettingsStore } from "@/store/settings";
+import { settingsLabel } from "./mail/settingsMenu";
 
 import { RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,6 @@ const BreadcrumbInfo = React.memo(() => {
     const params = useParams();
 
     const activeItem = useSettingsStore((s) => s.activeItem);
-    const keys = useSettingsStore((s) => s.keys);
 
     const { emit } = useCustomEvent(CustomEventKey.SyncSettings);
     const pathname = usePathname();
@@ -46,7 +46,7 @@ const BreadcrumbInfo = React.memo(() => {
                             <>
                                 <BreadcrumbLink href="/v2/u/mail">Settings</BreadcrumbLink>
                                 <BreadcrumbSeparator />
-                                <BreadcrumbPage>{keys[activeItem]}</BreadcrumbPage>
+                                <BreadcrumbPage>{settingsLabel(activeItem)}</BreadcrumbPage>
                                 <BreadcrumbSeparator />
                                 <Button
                                     onClick={emit}

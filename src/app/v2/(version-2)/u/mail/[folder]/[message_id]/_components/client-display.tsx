@@ -65,7 +65,7 @@ import { OtpCard } from "@/components/common/otp-card";
 import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/mail/otp-detector";
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
 import { headerAddresses, isFromAddress, mailedByDomain, mailingList, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
-import { recipientSummary } from "./recipient-summary";
+import { RecipientLine } from "./recipient-line";
 
 const ClientDisplay = ({
     folder,
@@ -311,12 +311,11 @@ const ClientDisplay = ({
                         </div>
                         <div className="flex min-w-0 flex-row gap-2 items-center">
                             {selectedMail.folder === "sent" ? (
-                                <div
-                                    className="min-w-0 truncate text-sm text-muted-foreground [contain:inline-size]"
-                                    title={decryptedRecipients.join(", ")}
-                                >
-                                    To: {recipientSummary(decryptedRecipients)}
-                                </div>
+                                <RecipientLine
+                                    recipients={decryptedRecipients}
+                                    prefix="To:"
+                                    className="text-sm text-muted-foreground [contain:inline-size]"
+                                />
                             ) : (
                                 <span className="group relative text-xs text-zinc-500 cursor-pointer">
                                     To me

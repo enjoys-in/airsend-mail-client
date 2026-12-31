@@ -37,6 +37,9 @@ function FoldersAndLabels({ email }: { email: string }) {
     setDirty(true)
   }
 
+  // Off: no color is drawn, picked or inherited (follows the switch before it is saved)
+  const colorsOn = local.use_folder_colors !== false
+
   const handleSave = () => {
     save("folders_settings", local)
     setDirty(false)
@@ -95,6 +98,7 @@ function FoldersAndLabels({ email }: { email: string }) {
             tooltip="Child folders will use the same color as their parent"
             checked={local.inherit_parent_color}
             onCheckedChange={(v) => update("inherit_parent_color", v)}
+            disabled={!colorsOn}
           />
         </SettingsSection>
 
@@ -104,7 +108,7 @@ function FoldersAndLabels({ email }: { email: string }) {
           description="Create, rename, recolor or delete your own folders (deleting one moves its mails to the trash)"
           icon={<Folder className="size-4" />}
         >
-          <FolderLabelList kind="FOLDER" />
+          <FolderLabelList kind="FOLDER" colors={colorsOn} />
         </SettingsSection>
 
         {/* Labels Section */}
@@ -116,7 +120,7 @@ function FoldersAndLabels({ email }: { email: string }) {
           <p className="text-xs sm:text-sm text-muted-foreground px-1 pt-2">
             Labels allow you to tag messages across multiple categories without moving them from your inbox.
           </p>
-          <FolderLabelList kind="LABEL" />
+          <FolderLabelList kind="LABEL" colors={colorsOn} />
         </SettingsSection>
       </div>
 

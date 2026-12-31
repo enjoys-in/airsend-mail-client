@@ -102,6 +102,11 @@ export const mailItems: SettingsMenuItem[] = [
 
 export const allSettingsItems: SettingsMenuItem[] = [...accountItems, ...mailItems]
 
+/** A settings tab's name, as its menu entry shows it (breadcrumb, loading title): one list, so a new tab has one. */
+export function settingsLabel(key: string): string {
+    return allSettingsItems.find((i) => i.key === key)?.label ?? key
+}
+
 export const SettingsMenu = () => {
     const activeItem = useSettingsStore((s) => s.activeItem)
     const setActiveItem = useSettingsStore((s) => s.setActiveItem)
