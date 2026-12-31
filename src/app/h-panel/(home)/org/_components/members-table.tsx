@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import * as React from "react"
 import {
     MoreHorizontal,
@@ -12,6 +13,7 @@ import {
     KeyRound,
     RefreshCw,
     Loader2,
+    Settings2,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -470,6 +472,14 @@ export function MembersTable({ data, onUpdated, orgId, loading }: MembersTablePr
                                                     <Sliders className="mr-2 h-4 w-4" />
                                                     Edit access scopes
                                                 </DropdownMenuItem>
+                                                {member.org_id && (
+                                                    <DropdownMenuItem asChild>
+                                                        <Link href={`/h-panel/org/${member.org_id}/mailbox/${encodeURIComponent(member.email)}/settings`}>
+                                                            <Settings2 className="mr-2 h-4 w-4" />
+                                                            Mailbox settings
+                                                        </Link>
+                                                    </DropdownMenuItem>
+                                                )}
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem
                                                     onClick={() => {
