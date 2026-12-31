@@ -35,6 +35,17 @@ const nextConfig = {
         destination: "/h-panel/sp/tenants",
         permanent: false,
       },
+      // Templates, relay and SMTP providers were never wired up; they now point to Notifuse (settings/email-tools)
+      {
+        source: "/h-panel/settings/templates",
+        destination: "/h-panel/settings/email-tools",
+        permanent: true,
+      },
+      {
+        source: "/h-panel/settings/smtp/:path*",
+        destination: "/h-panel/settings/email-tools",
+        permanent: true,
+      },
     ];
   },
   // Browser caching for the static files in /public. Next serves them with `max-age=0` by default, so every visit re-asks the

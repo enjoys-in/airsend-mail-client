@@ -386,18 +386,9 @@ export const MenuList = {
             enabled: false,
             items: [
                 {
-                    title: "Templates",
-                    url: "/h-panel/settings/templates",
+                    title: "Templates & SMTP",
+                    url: "/h-panel/settings/email-tools",
                 },
-                {
-                    title: "Relay",
-                    url: "/h-panel/settings/smtp/relay",
-                },
-                {
-                    title: "SMTP",
-                    url: "/h-panel/settings/smtp/providers",
-                },
-              
             ],
         },
         {

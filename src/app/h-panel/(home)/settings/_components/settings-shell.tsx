@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Bell, LayoutGrid, LayoutTemplate, Monitor, Palette, Router, Server, User, type LucideIcon } from "lucide-react"
+import { Bell, LayoutGrid, LayoutTemplate, Monitor, Palette, User, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAppSelector } from "@/store/hooks"
 import { PageShell } from "@/components/h-panel/kit"
@@ -47,9 +47,7 @@ function useGroups(pathname: string): { label: string; items: NavItem[] }[] {
     groups.push({
         label: "Email",
         items: [
-            { title: "Templates", href: "/h-panel/settings/templates", icon: LayoutTemplate },
-            { title: "Relay", href: "/h-panel/settings/smtp/relay", icon: Router },
-            { title: "SMTP providers", href: "/h-panel/settings/smtp/providers", icon: Server },
+            { title: "Templates & SMTP", href: "/h-panel/settings/email-tools", icon: LayoutTemplate },
         ],
     })
     return groups

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowUpRight, Bell, LayoutTemplate, Monitor, Palette, Router, Server, User, type LucideIcon } from "lucide-react"
+import { ArrowUpRight, Bell, LayoutTemplate, Monitor, Palette, User, type LucideIcon } from "lucide-react"
 import { useAppSelector } from "@/store/hooks"
 import { Initials, PageHeader, Panel, Pill, Section } from "@/components/h-panel/kit"
 
@@ -44,9 +44,7 @@ export function SettingsOverview() {
           ]
         : []
     const email: Card[] = [
-        { title: "Templates", description: "Build an email layout and copy its HTML.", href: "/h-panel/settings/templates", icon: LayoutTemplate },
-        { title: "Relay", description: "SMTP relay servers for outbound routing.", href: "/h-panel/settings/smtp/relay", icon: Router },
-        { title: "SMTP providers", description: "Provider credentials and send priority.", href: "/h-panel/settings/smtp/providers", icon: Server },
+        { title: "Templates & SMTP providers", description: "Templates, campaigns and other SMTP providers: use Notifuse with your AirSend mailbox.", href: "/h-panel/settings/email-tools", icon: LayoutTemplate },
     ]
 
     return (
@@ -72,7 +70,7 @@ export function SettingsOverview() {
                 </Section>
             )}
 
-            <Section title="Email" description="Templates, relay and delivery providers." flush>
+            <Section title="Email" description="Templates, campaigns and delivery providers." flush>
                 <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-3">
                     {email.map((card) => (
                         <SectionCard key={card.href} card={card} />
