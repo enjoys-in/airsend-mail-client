@@ -17,6 +17,12 @@ export const catchAllApi = {
     if (!data?.success || !data.result) throw new Error(data?.message || "Could not load the catch-all setting");
     return data.result;
   },
+  /** The owner's own switch (PUT /api/v1/catch-all): this mailbox receives the domain's catch-all mail, or stops. */
+  set: async (enabled: boolean): Promise<CatchAllStatus> => {
+    const { data } = await instance.put<ApiResponse<CatchAllStatus | null>>("/api/v1/catch-all", { enabled });
+    if (!data?.success || !data.result) throw new Error(data?.message || "Could not change the catch-all");
+    return data.result;
+  },
   /** Fetcher for useCachedQuery(catchAllKey(scope), …). */
   fetcher: (async () => catchAllApi.status()) as Fetcher<CatchAllStatus>,
 };

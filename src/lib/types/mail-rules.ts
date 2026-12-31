@@ -113,4 +113,6 @@ export interface CatchAllStatus {
   enabled: boolean
   mailbox: string | null
   is_this_mailbox: boolean
+  /** The owner may make this mailbox the catch-all, or stop it (their organization admin allows it). */
+  can_set?: boolean
 }

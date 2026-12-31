@@ -27,6 +27,15 @@ export interface AccountPlanInfo {
     max_aliases: number | null;
     footer_locked: boolean;
     default_footer_enabled: boolean;
+    /** An organization member: what their admin lets them do by themselves (max_aliases above is their allowance). */
+    org_limits?: OrgMailboxLimits;
+}
+export interface OrgMailboxLimits {
+    aliases_allowed: boolean;
+    /** null = unlimited */
+    max_aliases: number | null;
+    forwarding_allowed: boolean;
+    catch_all_allowed: boolean;
 }
 export interface UserOrgSummary {
     id: number;

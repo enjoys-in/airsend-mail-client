@@ -32,11 +32,21 @@ export default function MyAddresses() {
     }, [settings?.aliases, currAccount?.email]);
 
     const limitReached = maxAliases !== null && aliases.length >= maxAliases;
+    // An organization member: their admin decides whether they add aliases themselves, and how many
+    const orgLimits = isUnderOrg ? planInfo?.org_limits : undefined;
+    const orgManaged = !!orgLimits && !orgLimits.aliases_allowed;
+    const orgLimited = !!orgLimits && orgLimits.aliases_allowed && maxAliases !== null;
 
     const handleAddAlias = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (orgManaged) {
+            toast.error("Your organization admin manages your aliases.");
+            return;
+        }
         if (limitReached) {
-            toast.error(`Free plan allows at most ${maxAliases} alias (main + 1 alias). Upgrade to add more.`);
+            toast.error(orgLimited
+                ? `Your organization allows at most ${maxAliases} alias${maxAliases === 1 ? "" : "es"} for this mailbox.`
+                : `Free plan allows at most ${maxAliases} alias (main + 1 alias). Upgrade to add more.`);
             return;
         }
         const trimmed = newAlias.trim().toLowerCase();
@@ -93,19 +103,28 @@ export default function MyAddresses() {
             <SettingsSection
                 title="Configured Addresses & Aliases"
                 description={
-                    maxAliases !== null
-                        ? `Free plan includes your main address + up to ${maxAliases} alias (${aliases.length}/${maxAliases} alias used).`
-                        : "Addresses associated with your Airsend Mail account"
+                    orgManaged
+                        ? "Your organization admin manages your aliases."
+                        : orgLimited
+                          ? `Your organization allows up to ${maxAliases} alias${maxAliases === 1 ? "" : "es"} for this mailbox (${aliases.length}/${maxAliases} used).`
+                          : maxAliases !== null
+                            ? `Free plan includes your main address + up to ${maxAliases} alias (${aliases.length}/${maxAliases} alias used).`
+                            : "Addresses associated with your Airsend Mail account"
                 }
                 icon={<Mail className="size-4" />}
                 badge={
                     <Badge variant={limitReached ? "destructive" : "secondary"} className="text-[11px] font-medium">
-                        {maxAliases !== null ? `${aliases.length} / ${maxAliases} Alias (Main + 1)` : `${aliases.length} Aliases`}
+                        {orgManaged
+                            ? `${aliases.length} Aliases`
+                            : orgLimited
+                              ? `${aliases.length} / ${maxAliases} Aliases`
+                              : maxAliases !== null ? `${aliases.length} / ${maxAliases} Alias (Main + 1)` : `${aliases.length} Aliases`}
                     </Badge>
                 }
             >
                 <div className="space-y-4 pt-2">
-                    {/* Add Alias Form */}
+                    {/* Add Alias Form (not for an organization member whose admin manages their aliases) */}
+                    {!orgManaged && (
                     <form onSubmit={handleAddAlias} className="flex flex-col sm:flex-row gap-2">
                         <Input
                             value={newAlias}
@@ -128,8 +147,15 @@ export default function MyAddresses() {
                             Add Alias
                         </Button>
                     </form>
+                    )}
 
-                    {limitReached && (
+                    {limitReached && orgLimited && (
+                        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+                            Your organization&apos;s alias limit for this mailbox is reached. Ask your admin for more.
+                        </div>
+                    )}
+
+                    {limitReached && !orgManaged && !orgLimited && (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs">
                             <span className="text-muted-foreground">
                                 Free plan limit reached: maximum 1 alias allowed per account (main address + 1 alias).
@@ -206,6 +232,9 @@ export default function MyAddresses() {
                                             </Badge>
                                         </td>
                                         <td className="py-3.5 px-4 text-right">
+                                            {orgManaged ? (
+                                                <span className="text-xs text-muted-foreground">Set by your admin</span>
+                                            ) : (
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
@@ -216,6 +245,7 @@ export default function MyAddresses() {
                                                 <Trash2 className="size-3.5 mr-1" />
                                                 Remove
                                             </Button>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

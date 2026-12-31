@@ -1,5 +1,6 @@
 "use client"
 
+import { LimitsSection, type OrgMailboxLimits } from "../../_components/settings/limits-section"
 import * as React from "react"
 import { useParams } from "next/navigation"
 import { Label } from "@/components/ui/label"
@@ -95,11 +96,18 @@ export default function ManageSettingsPage() {
                 )}
 
                 {selectedAccount && !loading && settingsData && (
-                    <SettingsForm
-                        key={selectedAccount}
-                        account={selectedAccount}
-                        initialData={settingsData}
-                    />
+                    <>
+                        <LimitsSection
+                            key={`limits-${selectedAccount}`}
+                            account={selectedAccount}
+                            initial={(settingsData as { org_limits?: Partial<OrgMailboxLimits> | null }).org_limits}
+                        />
+                        <SettingsForm
+                            key={selectedAccount}
+                            account={selectedAccount}
+                            initialData={settingsData}
+                        />
+                    </>
                 )}
 
                 {selectedAccount && !loading && settingsData && (
