@@ -14,6 +14,7 @@ import {
     Users,
     FolderKey,
     Inbox,
+    UsersRound,
     Webhook,
 } from "lucide-react"
 export const ABOUT_US = [
@@ -284,6 +285,14 @@ export const MenuList = {
             title: "Shared Mailboxes",
             url: "/h-panel/shared-mailboxes",
             icon: Inbox,
+            isActive: false,
+            enabled: true,
+            items: [],
+        },
+        {
+            title: "Groups",
+            url: "/h-panel/groups",
+            icon: UsersRound,
             isActive: false,
             enabled: true,
             items: [],

@@ -15,6 +15,21 @@ const PLAIN_CREDENTIALS = { 'X-Plain-Credentials': '1' } as const
 /** Names the mailbox a request is about (else the interceptor sends the one open in the sidebar). */
 const mailboxHeader = (mailbox?: string) => (mailbox ? { headers: { "X-Mailbox-Email": mailbox } } : undefined)
 
+/** POST/PUT /admin/groups body (local_part and domain_id only on create). */
+export interface GroupBody {
+    name: string
+    description?: string | null
+    kind: "static" | "dynamic"
+    dynamic_source?: "org" | "domain" | null
+    /** A number in the contract; an organization id that is not numeric is sent as is. */
+    org_id?: number | string | null
+    source_domain_id?: string | null
+    members?: string[]
+    allow_senders?: "anyone" | "organization" | "members"
+    reply_to_group?: boolean
+    enabled?: boolean
+}
+
 /** POST /folders/mark-read and /folders/empty: mails changed, counts of the folders involved, and whether the folder is done. */
 export interface FolderWideResult {
     affected: number
@@ -647,6 +662,27 @@ export class API {
                 'X-App-Name': 'Airsend',
             },
         })
+    }
+
+    // ADMIN: DISTRIBUTION GROUPS (team@domain: mail goes to every member, who sees only the group address)
+    static adminListGroups() {
+        return instance.get(adminRoutes('/groups'), { cachePolicy: 'reload' })
+    }
+    static adminGetGroup(id: string) {
+        return instance.get(adminRoutes(`/groups/${encodeURIComponent(id)}`), { cachePolicy: 'reload' })
+    }
+    /** Who a group would include: dynamic (an organization or a domain) or static (the given addresses, checked). */
+    static adminPreviewGroup(params: { kind: 'static' | 'dynamic'; dynamic_source?: 'org' | 'domain'; org_id?: number | string; domain_id?: string; members?: string }) {
+        return instance.get(adminRoutes('/groups/preview'), { params, cachePolicy: 'reload' })
+    }
+    static adminCreateGroup(body: GroupBody & { local_part: string; domain_id: string }) {
+        return instance.post(adminRoutes('/groups'), body)
+    }
+    static adminUpdateGroup(id: string, body: Partial<GroupBody>) {
+        return instance.put(adminRoutes(`/groups/${encodeURIComponent(id)}`), body)
+    }
+    static adminDeleteGroup(id: string) {
+        return instance.delete(adminRoutes(`/groups/${encodeURIComponent(id)}`))
     }
 
     // ADMIN: EXCHANGE SHARED MAILBOXES & NATIVE CASBIN AD DIRECTORY
