@@ -21,13 +21,18 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import type { MailboxFolderItem, ScopeType, ShareRole } from "./types"
+import { API } from "@/lib/api/handler"
+import { ALL_DOMAINS, domainOf, type DomainAccountItem, type DomainItem, type MailboxFolderItem, type ScopeType, type ShareRole } from "./types"
 
 interface GrantAccessDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     mailboxEmail: string
     folders: MailboxFolderItem[]
+    /** The organization domains: the mailbox picker filters by all of them or one */
+    domains: DomainItem[]
+    /** The page's domain filter: the picker starts on it */
+    initialDomainId?: string
     submitting: boolean
     onSubmit: (payload: {
         invitee_email: string
@@ -43,9 +48,40 @@ export function GrantAccessDialog({
     onOpenChange,
     mailboxEmail,
     folders,
+    domains,
+    initialDomainId = ALL_DOMAINS,
     submitting,
     onSubmit,
 }: GrantAccessDialogProps) {
+    // Pick a member from the mailboxes: all organization domains or one; a guest's address is still typed
+    const [pickDomainId, setPickDomainId] = React.useState(initialDomainId)
+    const [allMailboxes, setAllMailboxes] = React.useState<DomainAccountItem[]>([])
+    const [search, setSearch] = React.useState("")
+    React.useEffect(() => {
+        if (!open) return
+        setPickDomainId(initialDomainId)
+        let alive = true
+        API.handleGetAllUsers()
+            .then((res) => {
+                if (!alive) return
+                const list: DomainAccountItem[] = Array.isArray(res.data?.result) ? res.data.result : []
+                setAllMailboxes(list.filter((m) => !!m?.email))
+            })
+            .catch(() => alive && setAllMailboxes([]))
+        return () => {
+            alive = false
+        }
+    }, [open, initialDomainId])
+    const pickable = React.useMemo(() => {
+        const names = new Set(domains.map((d) => d.domain_name.toLowerCase()))
+        const one = domains.find((d) => String(d.id) === pickDomainId)?.domain_name.toLowerCase()
+        const q = search.trim().toLowerCase()
+        return allMailboxes
+            .filter((m) => m.email.toLowerCase() !== mailboxEmail.toLowerCase())
+            .filter((m) => (one ? domainOf(m.email) === one : names.has(domainOf(m.email))))
+            .filter((m) => !q || m.email.toLowerCase().includes(q) || (m.name ?? "").toLowerCase().includes(q))
+            .slice(0, 200)
+    }, [allMailboxes, domains, pickDomainId, search, mailboxEmail])
     const [inviteeEmail, setInviteeEmail] = React.useState("")
     const [inviteeName, setInviteeName] = React.useState("")
     const [role, setRole] = React.useState<ShareRole>("send_as")
@@ -86,6 +122,50 @@ export function GrantAccessDialog({
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="space-y-1.5">
+                        <Label>Pick a mailbox</Label>
+                        <div className="flex gap-2">
+                            <Select value={pickDomainId} onValueChange={setPickDomainId}>
+                                <SelectTrigger className="w-44 shrink-0">
+                                    <SelectValue placeholder="All domains" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={ALL_DOMAINS}>All domains</SelectItem>
+                                    {domains.map((d) => (
+                                        <SelectItem key={d.id} value={String(d.id)}>
+                                            {d.domain_name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search mailboxes" />
+                        </div>
+                        <div className="max-h-40 overflow-y-auto rounded-md border border-border/70">
+                            {pickable.length === 0 ? (
+                                <p className="px-3 py-2 text-xs text-muted-foreground">No mailboxes{search ? " match" : " on these domains"}.</p>
+                            ) : (
+                                pickable.map((m) => {
+                                    const picked = inviteeEmail.trim().toLowerCase() === m.email.toLowerCase()
+                                    return (
+                                        <button
+                                            key={m.email}
+                                            type="button"
+                                            onClick={() => {
+                                                setInviteeEmail(m.email)
+                                                setInviteeName(m.name ?? "")
+                                            }}
+                                            className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm hover:bg-muted/60 ${picked ? "bg-muted" : ""}`}
+                                        >
+                                            <span className="min-w-0 truncate">{m.name ? `${m.name} ` : ""}<span className="text-muted-foreground">{m.email}</span></span>
+                                            {picked && <span className="shrink-0 text-xs text-muted-foreground">Selected</span>}
+                                        </button>
+                                    )
+                                })
+                            )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">Or type an address below (a guest gets an invitation).</p>
+                    </div>
+
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
                             <Label htmlFor="share-email">Member or Guest Email</Label>

@@ -13,32 +13,39 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { DomainItem } from "./types"
 
 interface CreateSharedMailboxDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
+    /** The domain the page is filtered to; none (All domains) lets the dialog pick from `domains`. */
     selectedDomain?: DomainItem
+    domains: DomainItem[]
     creating: boolean
-    onSubmit: (payload: { localPart: string; displayName: string }) => Promise<boolean>
+    onSubmit: (payload: { localPart: string; displayName: string; domain: DomainItem }) => Promise<boolean>
 }
 
 export function CreateSharedMailboxDialog({
     open,
     onOpenChange,
     selectedDomain,
+    domains,
     creating,
     onSubmit,
 }: CreateSharedMailboxDialogProps) {
     const [localPart, setLocalPart] = React.useState("")
     const [displayName, setDisplayName] = React.useState("")
+    const [pickedId, setPickedId] = React.useState("")
+    const domain = selectedDomain ?? domains.find((d) => String(d.id) === pickedId) ?? domains[0]
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!localPart.trim()) return
+        if (!localPart.trim() || !domain) return
         const ok = await onSubmit({
             localPart: localPart.trim(),
             displayName: displayName.trim() || localPart.trim(),
+            domain,
         })
         if (ok) {
             setLocalPart("")
@@ -67,11 +74,23 @@ export function CreateSharedMailboxDialog({
                                 placeholder="support"
                                 required
                             />
-                            {selectedDomain && !localPart.includes("@") && (
-                                <span className="shrink-0 text-xs text-muted-foreground">
-                                    @{selectedDomain.domain_name}
-                                </span>
-                            )}
+                            {!localPart.includes("@") &&
+                                (selectedDomain ? (
+                                    <span className="shrink-0 text-xs text-muted-foreground">@{selectedDomain.domain_name}</span>
+                                ) : (
+                                    <Select value={domain ? String(domain.id) : ""} onValueChange={setPickedId}>
+                                        <SelectTrigger className="h-9 w-48 shrink-0 text-sm">
+                                            <SelectValue placeholder="Domain" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {domains.map((d) => (
+                                                <SelectItem key={d.id} value={String(d.id)}>
+                                                    @{d.domain_name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                ))}
                         </div>
                     </div>
                     <div className="space-y-1.5">
@@ -88,7 +107,7 @@ export function CreateSharedMailboxDialog({
                         <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
                             Cancel
                         </Button>
-                        <Button type="submit" size="sm" disabled={creating || !selectedDomain}>
+                        <Button type="submit" size="sm" disabled={creating || !domain}>
                             {creating && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
                             Create Mailbox
                         </Button>

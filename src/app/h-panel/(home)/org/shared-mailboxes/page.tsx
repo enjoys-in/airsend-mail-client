@@ -27,13 +27,14 @@ import type {
     ShareRole,
     SharedMailboxItem,
 } from "./_components/types"
+import { ALL_DOMAINS, domainOf } from "./_components/types"
 import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
 export default function SharedMailboxesAdminPage() {
     const { toast } = useToast()
 
     const [domains, setDomains] = React.useState<DomainItem[]>([])
-    const [selectedDomainId, setSelectedDomainId] = React.useState<string>("")
+    const [selectedDomainId, setSelectedDomainId] = React.useState<string>(ALL_DOMAINS)
     const [sharedMailboxes, setSharedMailboxes] = React.useState<SharedMailboxItem[]>([])
     const [domainAccounts, setDomainAccounts] = React.useState<DomainAccountItem[]>([])
     const [loading, setLoading] = React.useState(true)
@@ -54,6 +55,13 @@ export default function SharedMailboxesAdminPage() {
         () => domains.find((d) => String(d.id) === String(selectedDomainId)),
         [domains, selectedDomainId],
     )
+    // The shared mailboxes on the organization domains, or on the one domain picked
+    const shownSharedMailboxes = React.useMemo(() => {
+        const names = new Set(domains.map((d) => d.domain_name.toLowerCase()))
+        return sharedMailboxes.filter((m) =>
+            selectedDomain ? domainOf(m.email) === selectedDomain.domain_name.toLowerCase() : names.has(domainOf(m.email)),
+        )
+    }, [sharedMailboxes, domains, selectedDomain])
 
     const loadInitial = React.useCallback(async () => {
         setLoading(true)
@@ -62,11 +70,10 @@ export default function SharedMailboxesAdminPage() {
                 API.handleGetAllDomains(),
                 API.adminListSharedMailboxes(),
             ])
-            const domList: DomainItem[] = Array.isArray(domRes.data?.result) ? domRes.data.result : []
+            // Org section: only domains in an organization (and their mailboxes)
+            const domList: DomainItem[] = (Array.isArray(domRes.data?.result) ? domRes.data.result : []).filter((d: DomainItem) => !!d.org_id)
             setDomains(domList)
-            if (domList.length > 0) {
-                setSelectedDomainId((prev) => prev || String(domList[0].id))
-            }
+            setSelectedDomainId((prev) => (prev === ALL_DOMAINS || domList.some((d) => String(d.id) === prev) ? prev : ALL_DOMAINS))
 
             const smList: SharedMailboxItem[] = Array.isArray(smRes.data?.result) ? smRes.data.result : []
             setSharedMailboxes(smList)
@@ -86,14 +93,18 @@ export default function SharedMailboxesAdminPage() {
         loadInitial()
     }, [loadInitial, cacheTick])
 
+    // Every mailbox of the organization domains, or of the one domain picked
+    const orgDomainNames = React.useMemo(() => new Set(domains.map((d) => d.domain_name.toLowerCase())), [domains])
     React.useEffect(() => {
-        if (!selectedDomain?.domain_name) return
-        API.handleGetAllAccounts(selectedDomain.domain_name)
+        if (selectedDomainId !== ALL_DOMAINS && !selectedDomain?.domain_name) return
+        const request = selectedDomain ? API.handleGetAllAccounts(selectedDomain.domain_name) : API.handleGetAllUsers()
+        request
             .then((res) => {
-                setDomainAccounts(Array.isArray(res.data?.result) ? res.data.result : [])
+                const list: DomainAccountItem[] = Array.isArray(res.data?.result) ? res.data.result : []
+                setDomainAccounts(list.filter((a) => !!a?.email && orgDomainNames.has(domainOf(a.email))))
             })
             .catch(() => setDomainAccounts([]))
-    }, [selectedDomain?.domain_name, cacheTick])
+    }, [selectedDomainId, selectedDomain?.domain_name, orgDomainNames, cacheTick])
 
     const loadSharesFor = React.useCallback(async (email: string) => {
         if (!email) return
@@ -131,18 +142,18 @@ export default function SharedMailboxesAdminPage() {
     }, [activeMailboxEmail, loadSharesFor, cacheTick])
 
     const handleCreateSharedMailbox = React.useCallback(
-        async ({ localPart, displayName }: { localPart: string; displayName: string }) => {
-            if (!selectedDomain?.domain_name || !localPart) return false
+        async ({ localPart, displayName, domain }: { localPart: string; displayName: string; domain: DomainItem }) => {
+            if (!domain?.domain_name || !localPart) return false
             const email = localPart.includes("@")
                 ? localPart.toLowerCase()
-                : `${localPart.toLowerCase()}@${selectedDomain.domain_name}`
+                : `${localPart.toLowerCase()}@${domain.domain_name}`
 
             setCreating(true)
             try {
                 const { data } = await API.adminCreateSharedMailbox({
                     email,
                     name: displayName,
-                    domain_id: String(selectedDomain.id),
+                    domain_id: String(domain.id),
                 })
                 if (!data?.success) throw new Error(data?.message || "Failed to create shared mailbox")
                 toast({ title: "Shared mailbox created", description: email })
@@ -160,7 +171,7 @@ export default function SharedMailboxesAdminPage() {
                 setCreating(false)
             }
         },
-        [selectedDomain, toast, loadInitial],
+        [toast, loadInitial],
     )
 
     const handleDeleteSharedMailbox = React.useCallback(
@@ -298,9 +309,10 @@ export default function SharedMailboxesAdminPage() {
                         {domains.length > 0 && (
                             <Select value={selectedDomainId} onValueChange={setSelectedDomainId}>
                                 <SelectTrigger className="h-9 w-52 text-sm">
-                                    <SelectValue placeholder="Select domain" />
+                                    <SelectValue placeholder="All domains" />
                                 </SelectTrigger>
                                 <SelectContent>
+                                    <SelectItem value={ALL_DOMAINS}>All domains</SelectItem>
                                     {domains.map((d) => (
                                         <SelectItem key={d.id} value={String(d.id)}>
                                             {d.domain_name}
@@ -327,7 +339,7 @@ export default function SharedMailboxesAdminPage() {
                             type="button"
                             size="sm"
                             className="h-9 gap-1.5"
-                            disabled={!selectedDomain}
+                            disabled={domains.length === 0}
                             onClick={() => setCreateOpen(true)}
                         >
                             <Plus className="h-4 w-4" />
@@ -339,14 +351,14 @@ export default function SharedMailboxesAdminPage() {
 
             <div className="space-y-5">
                 <StatGrid>
-                    <Stat label="Shared mailboxes" value={sharedMailboxes.length} loading={loading} icon={Inbox} />
+                    <Stat label="Shared mailboxes" value={shownSharedMailboxes.length} loading={loading} icon={Inbox} />
                     <Stat label="Domain mailboxes" value={domainAccounts.length} icon={MailCheck} />
                     <Stat label="Delegated members" value={totalAssigned} loading={loading} icon={Users} />
                     <Stat label="Pending invites" value={totalPending} loading={loading} icon={UserCheck} />
                 </StatGrid>
 
                 <MailboxesTable
-                    sharedMailboxes={sharedMailboxes}
+                    sharedMailboxes={shownSharedMailboxes}
                     domainAccounts={domainAccounts}
                     activeMailboxEmail={activeMailboxEmail}
                     loading={loading}
@@ -371,6 +383,7 @@ export default function SharedMailboxesAdminPage() {
                 open={createOpen}
                 onOpenChange={setCreateOpen}
                 selectedDomain={selectedDomain}
+                domains={domains}
                 creating={creating}
                 onSubmit={handleCreateSharedMailbox}
             />
@@ -380,6 +393,8 @@ export default function SharedMailboxesAdminPage() {
                 onOpenChange={setGrantOpen}
                 mailboxEmail={activeMailboxEmail}
                 folders={folders}
+                domains={domains}
+                initialDomainId={selectedDomainId}
                 submitting={submittingShare}
                 onSubmit={handleGrantAccess}
             />

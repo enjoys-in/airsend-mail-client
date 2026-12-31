@@ -6,7 +6,15 @@ export type ScopeType = "mailbox" | "folders"
 export interface DomainItem {
     id: string | number
     domain_name: string
+    /** The organization the domain is in; the Org section shows only domains that have one. */
+    org_id?: string | null
 }
+
+/** "all" or a domain id: which domain's mailboxes are listed. */
+export const ALL_DOMAINS = "all"
+
+/** The domain part of an address, lower-cased. */
+export const domainOf = (email: string) => (email.split("@")[1] ?? "").toLowerCase()
 
 export interface SharedMailboxItem {
     email: string

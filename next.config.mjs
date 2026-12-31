@@ -24,6 +24,11 @@ const nextConfig = {
         destination: "/v2/tasks/dashboard",
         permanent: false,
       },
+      // Shared mailboxes, groups and the directory moved into the Organization section
+      ...["shared-mailboxes", "groups", "directory"].flatMap((page) => [
+        { source: `/h-panel/${page}`, destination: `/h-panel/org/${page}`, permanent: true },
+        { source: `/h-panel/${page}/:path*`, destination: `/h-panel/org/${page}/:path*`, permanent: true },
+      ]),
       // The super admin pages live under /h-panel/sp: the IMAP page moved there, and /sp itself opens Tenants.
       {
         source: "/h-panel/imap",

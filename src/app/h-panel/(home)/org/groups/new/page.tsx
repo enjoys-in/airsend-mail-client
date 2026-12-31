@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <PageShell>
       <PageHeader
-        back={{ href: "/h-panel/groups", label: "Groups" }}
+        back={{ href: "/h-panel/org/groups", label: "Groups" }}
         title="New group"
         description="Mail sent to the group goes to each member's own mailbox. Members only see the group address."
       />

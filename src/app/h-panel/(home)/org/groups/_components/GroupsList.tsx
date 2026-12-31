@@ -84,7 +84,7 @@ export function GroupsList() {
                             Refresh
                         </Button>
                         <Button size="sm" className="h-9 gap-1.5" asChild>
-                            <Link href="/h-panel/groups/new">
+                            <Link href="/h-panel/org/groups/new">
                                 <Plus className="h-4 w-4" />
                                 New group
                             </Link>
@@ -122,7 +122,7 @@ export function GroupsList() {
                         description="Create an address like team@ or hr@. Mail sent to it goes to each member's own mailbox, and they only see the group address. Pick the members, or include everyone in an organization or domain."
                         action={
                             <Button size="sm" className="gap-1.5" asChild>
-                                <Link href="/h-panel/groups/new">
+                                <Link href="/h-panel/org/groups/new">
                                     <Plus className="h-4 w-4" />
                                     New group
                                 </Link>
@@ -146,9 +146,9 @@ export function GroupsList() {
                             </TableHeader>
                             <TableBody className={loading ? "opacity-60" : undefined}>
                                 {shown.map((group) => (
-                                    <TableRow key={group.id} className="cursor-pointer" onClick={() => router.push(`/h-panel/groups/${group.id}`)}>
+                                    <TableRow key={group.id} className="cursor-pointer" onClick={() => router.push(`/h-panel/org/groups/${group.id}`)}>
                                         <TableCell className="pl-5">
-                                            <Link href={`/h-panel/groups/${group.id}`} className="flex items-center gap-2.5" onClick={(e) => e.stopPropagation()}>
+                                            <Link href={`/h-panel/org/groups/${group.id}`} className="flex items-center gap-2.5" onClick={(e) => e.stopPropagation()}>
                                                 <Initials text={group.name || group.address} />
                                                 <div className="min-w-0">
                                                     <div className="truncate text-sm font-medium">{group.name || group.address}</div>
@@ -172,7 +172,7 @@ export function GroupsList() {
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
-                                                    <DropdownMenuItem onClick={() => router.push(`/h-panel/groups/${group.id}`)}>
+                                                    <DropdownMenuItem onClick={() => router.push(`/h-panel/org/groups/${group.id}`)}>
                                                         <Pencil className="mr-2 h-4 w-4" /> Edit
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem onClick={() => toggle(group)}>

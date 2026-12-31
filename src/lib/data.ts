@@ -12,9 +12,6 @@ import {
     Shield,
     Text,
     Users,
-    FolderKey,
-    Inbox,
-    UsersRound,
     Webhook,
 } from "lucide-react"
 export const ABOUT_US = [
@@ -282,30 +279,6 @@ export const MenuList = {
             items: [],
         },
         {
-            title: "Shared Mailboxes",
-            url: "/h-panel/shared-mailboxes",
-            icon: Inbox,
-            isActive: false,
-            enabled: true,
-            items: [],
-        },
-        {
-            title: "Groups",
-            url: "/h-panel/groups",
-            icon: UsersRound,
-            isActive: false,
-            enabled: true,
-            items: [],
-        },
-        {
-            title: "Directory & Apps",
-            url: "/h-panel/directory",
-            icon: FolderKey,
-            isActive: false,
-            enabled: true,
-            items: [],
-        },
-        {
             title: "Emails Events",
             url: "/h-panel/emails-events",
             icon: MailCheckIcon,
@@ -356,6 +329,18 @@ export const MenuList = {
                 {
                     title: "Roles & Permissions",
                     url: "/h-panel/org/roles",
+                },
+                {
+                    title: "Shared Mailboxes",
+                    url: "/h-panel/org/shared-mailboxes",
+                },
+                {
+                    title: "Groups",
+                    url: "/h-panel/org/groups",
+                },
+                {
+                    title: "Directory & Apps",
+                    url: "/h-panel/org/directory",
                 },
                 {
                     title: "Org Domains",

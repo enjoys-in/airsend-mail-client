@@ -152,7 +152,7 @@ export function GroupForm({ group, onSaved }: { group?: GroupDetail; onSaved?: (
                 const { data } = await API.adminCreateGroup({ ...body, local_part: localPart.trim().toLowerCase(), domain_id: domainId })
                 const saved = (data as { result?: Group })?.result
                 toast({ title: "Group created", description: saved?.address ?? address })
-                router.push(saved?.id ? `/h-panel/groups/${saved.id}` : "/h-panel/groups")
+                router.push(saved?.id ? `/h-panel/org/groups/${saved.id}` : "/h-panel/org/groups")
             }
         } catch (err) {
             setServerError(errorMessage(err, "Could not save the group."))
@@ -182,7 +182,7 @@ export function GroupForm({ group, onSaved }: { group?: GroupDetail; onSaved?: (
                                     {editing ? "Save changes" : "Create group"}
                                 </Button>
                                 <Button type="button" size="sm" variant="ghost" asChild>
-                                    <Link href="/h-panel/groups">Cancel</Link>
+                                    <Link href="/h-panel/org/groups">Cancel</Link>
                                 </Button>
                             </FormActions>
                         </Panel>

@@ -117,7 +117,7 @@ export const TOPICS: Record<TopicId, Topic> = {
       `• **Share your mailbox or some folders**: ${settings("Shared Access", "shared-access")}, with teammates on your ` +
         "domain or invited guests, as **Read only**, **Read & Manage** (folders, flags, delete) or **Send As**",
       "• **Organization shared mailboxes** (no login of their own): admins create them and grant access in " +
-        `${link("Admin › Shared Mailboxes", "/h-panel/shared-mailboxes")}. They appear under **Shared Mailboxes** in the mail sidebar`,
+        `${link("Admin › Shared Mailboxes", "/h-panel/org/shared-mailboxes")}. They appear under **Shared Mailboxes** in the mail sidebar`,
       `• **Aliases**: ${settings("Identity and addresses", "identity-and-addresses")} › Configured Addresses & Aliases. ` +
         "In an organization, your admin manages them",
       "• **Catch-all** is set per domain by your domain's admin",

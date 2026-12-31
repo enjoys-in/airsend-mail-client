@@ -34,7 +34,7 @@ export function GroupEditor({ id }: { id: string }) {
         load()
     }, [load])
 
-    const back = { href: "/h-panel/groups", label: "Groups" }
+    const back = { href: "/h-panel/org/groups", label: "Groups" }
 
     if (failed && !group) {
         return (
@@ -80,7 +80,7 @@ export function GroupEditor({ id }: { id: string }) {
             <DeleteGroupDialog
                 group={deleting ? group : null}
                 onOpenChange={setDeleting}
-                onDeleted={() => router.push("/h-panel/groups")}
+                onDeleted={() => router.push("/h-panel/org/groups")}
             />
         </PageShell>
     )
