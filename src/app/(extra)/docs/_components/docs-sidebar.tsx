@@ -208,6 +208,8 @@ const DOCS_NAV_ITEMS: NavItem[] = [
       { title: "IMAP Configuration", href: "/docs/imap-smtp#imap" },
       { title: "SMTP Configuration", href: "/docs/imap-smtp#smtp" },
       { title: "Email Clients", href: "/docs/imap-smtp#email-clients" },
+      { title: "Folders & Labels", href: "/docs/imap-smtp#folders-labels" },
+      { title: "Shared Mailboxes", href: "/docs/imap-smtp#shared-mailboxes" },
     ],
   },
   {

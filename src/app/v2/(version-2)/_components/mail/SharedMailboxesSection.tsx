@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
-import { ChevronDown, ChevronRight, Inbox, Mail, Send, FileText, Trash2, Archive, ShieldAlert, Folder, Users, RefreshCcw } from "lucide-react"
+import { ChevronDown, ChevronRight, Inbox, Mail, Send, FileText, Trash2, Archive, ShieldAlert, Folder, Users, RefreshCcw, MonitorSmartphone } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { setActiveMailbox, getActiveMailbox } from "@/lib/api/mailbox-context"
@@ -17,6 +17,9 @@ import { countDisplayKey, countShown, folderColorOf, folderTint, folderTree, sha
 import { useFolderColorOptions } from "./use-folder-colors"
 import { FolderContextMenu } from "./FolderContextMenu"
 import { useFolderCountDisplay } from "./use-folder-count-display"
+import { useSettingsStore } from "@/store/settings"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
+import { isSettingsKeyAllowed } from "./settingsMenu"
 
 const ROLE_BADGE: Record<SharedMailboxRole, string> = {
     read: "Read",
@@ -51,6 +54,15 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
     /** "<mailbox>/<folder>" being refreshed */
     const [syncing, setSyncing] = useState<string | null>(null)
     const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail)
+    // "Use in your mail app": Settings -> IMAP/SMTP lists each shared mailbox's IMAP login (when that tab is open to this user)
+    const setSettingsItem = useSettingsStore((s) => s.setActiveItem)
+    const { isRestrictedSettings, isGuest } = useFeatureAccess()
+    const canOpenImapSettings = isSettingsKeyAllowed("imap-smtp", isRestrictedSettings, isGuest)
+    const openImapSettings = () => {
+        setSettingsItem("imap-smtp")
+        router.push("/v2/u/settings#imap-smtp")
+        onNavigate?.()
+    }
 
     // From IndexedDB through a live query (db/shared-mailboxes.ts): no request here. The list is
     // fetched at sign-in, on Sync and on @@SHARED_MAILBOX_UPDATED, and shows here as soon as it is written.
@@ -202,6 +214,16 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
                                             <div className="truncate px-2 pb-0.5 text-[10px] text-muted-foreground/70" title={box.shared_by}>
                                                 Shared by {box.shared_by_name || box.shared_by}
                                             </div>
+                                        )}
+                                        {canOpenImapSettings && (
+                                            <button
+                                                type="button"
+                                                onClick={openImapSettings}
+                                                className="flex items-center gap-1 px-2 pb-0.5 text-[10px] text-muted-foreground/70 hover:text-foreground transition-colors"
+                                            >
+                                                <MonitorSmartphone size={11} className="shrink-0" />
+                                                Use in your mail app
+                                            </button>
                                         )}
                                         {folderTree(box.folders).map(({ item: folder, depth }) => {
                                             const folderLower = folder.path.toLowerCase()

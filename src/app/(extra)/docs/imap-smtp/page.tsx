@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Info, ShieldCheck } from "lucide-react"
+import { Info, Send, ShieldCheck } from "lucide-react"
 
 export const metadata = pageMetadata("docs/imap-smtp");
 
@@ -277,6 +277,140 @@ export default function ImapSmtpDocs() {
         </div>
       </section>
 
+      {/* Folders, sub-folders and labels */}
+      <section id="folders-labels" className="space-y-4 scroll-mt-20">
+        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">Folders, Sub-folders &amp; Labels</h2>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          Your mail app shows the same folders and labels as webmail. Outlook&apos;s and Gmail&apos;s names for the system
+          folders (<strong>Sent Items</strong>, <strong>Deleted Items</strong>, <strong>Junk Email</strong>,
+          <strong> Trash</strong>) are AirSend&apos;s Sent, Deleted and Spam folders, not new folders.
+        </p>
+
+        <div className="space-y-4">
+          <Card className="border-neutral-200 dark:border-neutral-800">
+            <CardContent className="pt-6 space-y-3">
+              <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">Sub-folders</h3>
+              <ul className="list-disc list-inside space-y-2 text-neutral-600 dark:text-neutral-400 text-sm">
+                <li>A sub-folder shows under its parent: <strong>Projects</strong> inside <strong>Work</strong> is <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">Work/Projects</code></li>
+                <li>Creating <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">Work/Reports</code> in your mail app makes a real sub-folder of Work, which webmail shows too</li>
+                <li>As on the web, system folders (Inbox, Sent, Drafts, ...) can&apos;t have sub-folders, and a folder with sub-folders can&apos;t be deleted until they are gone</li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="border-neutral-200 dark:border-neutral-800">
+            <CardContent className="pt-6 space-y-3">
+              <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">Labels as folders</h3>
+              <ul className="list-disc list-inside space-y-2 text-neutral-600 dark:text-neutral-400 text-sm">
+                <li>Each label is a folder under <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">Labels/</code> (for example <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">Labels/Invoices</code>) holding every mail with that label</li>
+                <li>Copying a mail into a label folder adds the label; deleting it from there removes only the label</li>
+                <li>The mail itself stays in its folder: a label folder never holds a second copy</li>
+                <li>Labels are created, renamed and deleted in webmail (<strong>Settings → Folders and labels</strong>), not in the mail app</li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertTitle>Gmail-style labels and threads</AlertTitle>
+          <AlertDescription>
+            AirSend also speaks Gmail&apos;s IMAP extension (labels, message and thread IDs), so apps that understand Gmail
+            accounts, such as Thunderbird, can show labels and conversations the way they do for Gmail.
+          </AlertDescription>
+        </Alert>
+      </section>
+
+      {/* Shared mailboxes */}
+      <section id="shared-mailboxes" className="space-y-4 scroll-mt-20">
+        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">Shared Mailboxes</h2>
+        <p className="text-neutral-600 dark:text-neutral-400">
+          A mailbox someone shared with you can be added to your mail app as a separate IMAP account. You sign in with your
+          own password; the username names both the shared mailbox and you. <strong>Settings → IMAP/SMTP</strong> lists each
+          mailbox shared with you with its username ready to copy.
+        </p>
+
+        <Card className="border-neutral-200 dark:border-neutral-800">
+          <CardContent className="pt-6 space-y-3">
+            <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">Shared mailbox account (IMAP)</h3>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-44">Setting</TableHead>
+                  <TableHead>Value</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium">Server / Port</TableCell>
+                  <TableCell><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">mail.enjoys.in</code>, port <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">993</code>, SSL/TLS (as for your own account)</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Username</TableCell>
+                  <TableCell>
+                    The shared mailbox&apos;s address, a <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">*</code>, then your own address, for example 
+                    <code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">support@yourdomain.com*you@yourdomain.com</code>
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Password</TableCell>
+                  <TableCell>Your own mailbox password (not the shared mailbox&apos;s)</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">IMAP access</TableCell>
+                  <TableCell>Must be on for both accounts: yours and the shared mailbox&apos;s</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card className="border-neutral-200 dark:border-neutral-800">
+          <CardContent className="pt-6 space-y-3">
+            <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">What you can do</h3>
+            <p className="text-neutral-600 dark:text-neutral-400 text-sm">
+              Your mail app follows the share exactly as webmail does. Changes to a share (a new role, folders added or
+              removed, access taken away) reach the mail app within about a minute.
+            </p>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-44">Role</TableHead>
+                  <TableHead>In your mail app</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium">Read</TableCell>
+                  <TableCell>Read mail and mark it read or unread. Anything else is refused (your app may say &quot;no permission&quot;)</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Manage / Send As</TableCell>
+                  <TableCell>Change mail too: move, delete, flag and label it</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Folders</TableCell>
+                  <TableCell>Creating, renaming and deleting folders needs Manage (or Send As) on the whole mailbox</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Some folders shared</TableCell>
+                  <TableCell>Only those folders show, and no labels</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Alert>
+          <Send className="h-4 w-4" />
+          <AlertTitle>Sending as a shared mailbox</AlertTitle>
+          <AlertDescription>
+            The shared username works for IMAP only. The SMTP server signs in only your own address (or your aliases), so
+            mail apps can&apos;t send as a shared mailbox. Send as it from webmail, which needs the Send As role.
+          </AlertDescription>
+        </Alert>
+      </section>
+
       {/* Quick Reference */}
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">Quick Reference</h2>
@@ -317,6 +451,7 @@ export default function ImapSmtpDocs() {
             <li>Check that <strong>Enable IMAP access</strong> (and <strong>Enable SMTP submission</strong> for sending) is on in Settings → IMAP/SMTP</li>
             <li>Use your mailbox password: app passwords from Settings → Calendar only work for calendar apps (CalDAV)</li>
             <li>Verify your domain is fully verified in your Airsend workspace before connecting</li>
+            <li>For a shared mailbox, sign in as <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">shared@domain*you@domain</code> with your own password, and check that IMAP is on for both accounts</li>
           </ul>
         </AlertDescription>
       </Alert>
