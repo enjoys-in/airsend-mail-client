@@ -53,6 +53,7 @@ import { ColorGrid, HIGHLIGHT_COLORS, TEXT_COLORS, Tip, ToolButton, ToolSeparato
 import { LinkForm } from "./link-form";
 import { AiToolsMenu } from "./ai/ai-tools-menu";
 import { DictationButton } from "./dictation-button";
+import { InsertBookingLinkItem } from "./insert-booking-link";
 import { COMPOSE_FONTS } from "@/lib/mail/compose-fonts";
 
 export const FONTS: readonly string[] = COMPOSE_FONTS;
@@ -627,6 +628,7 @@ export const MailToolbar: React.FC<MailToolbarProps> = ({ className, hideAttachm
                   <MenuTool icon={SubIcon} label="Subscript" shortcut="Mod-," active={state.sub} onSelect={() => chain().toggleSubscript().run()} />
                   <MenuTool icon={SupIcon} label="Superscript" shortcut="Mod-." active={state.sup} onSelect={() => chain().toggleSuperscript().run()} />
                   <MenuTool icon={Minus} label="Divider" onSelect={() => chain().setHorizontalRule().run()} />
+                  <InsertBookingLinkItem editor={editor} />
                   <DropdownMenuSeparator />
                   <MenuTool icon={RemoveFormatting} label="Clear formatting" onSelect={() => chain().unsetAllMarks().clearNodes().run()} />
                 </DropdownMenuContent>

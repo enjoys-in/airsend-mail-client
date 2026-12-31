@@ -103,7 +103,8 @@ function SlotPicker({ slug, duration, tz, maxDaysAhead, refreshKey = 0, confirmL
   // A day that has lost its times (refresh, other duration or zone) is no longer selected
   useEffect(() => {
     if (loading) return;
-    if (selected && !available.has(selected) && monthOfKey(selected).month === month.month) {
+    // (the month on screen is all that is loaded, so a day of another month goes too)
+    if (selected && !available.has(selected)) {
       setSelected(null);
       setPending(null);
     }
@@ -114,7 +115,7 @@ function SlotPicker({ slug, duration, tz, maxDaysAhead, refreshKey = 0, confirmL
         setSelected([...available].sort()[0]);
       }
     }
-  }, [loading, available, selected, month.month]);
+  }, [loading, available, selected]);
 
   useEffect(() => setPending(null), [duration, tz, refreshKey]);
 

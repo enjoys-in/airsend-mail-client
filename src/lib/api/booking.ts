@@ -160,6 +160,9 @@ async function call<T>(request: Promise<AxiosResponse<Envelope<T>>>): Promise<T>
 
 export const DEFAULT_BOOKING_URL_BASE = "https://airsend.in/book/";
 
+/** Settings › Calendar, scrolled to the booking page section. */
+export const BOOKING_SETTINGS_HREF = "/v2/u/settings?section=booking-page#calendar";
+
 /** The signed-in person's link, cached briefly for the toolbar and the composer (link null = no page). */
 let ownLink: { link: { url: string; enabled: boolean } | null; at: number } | null = null;
 const LINK_TTL = 60_000;

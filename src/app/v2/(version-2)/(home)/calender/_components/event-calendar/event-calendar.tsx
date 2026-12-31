@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import SidebarCalendar from "../sidebar-calendar";
+import BookingPageButton from "../booking-page-button";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -454,6 +455,8 @@ export function EventCalendar({
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
+
+              <BookingPageButton />
 
               <Button
                 variant="ghost"

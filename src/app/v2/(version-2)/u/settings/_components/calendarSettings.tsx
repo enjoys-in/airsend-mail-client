@@ -7,6 +7,7 @@ import { SettingsPageHeader, SaveSettingsBar } from "./shared";
 import CalendarGeneral from "./calendar/calendar-general";
 import ConnectedCalendars from "./calendar/connected-calendars";
 import AppPasswordsSection from "./calendar/app-passwords";
+import BookingPageSettings from "./calendar/booking-page/booking-page-settings";
 import { useAppSelector } from "@/store/hooks";
 import { useUserConfigStore } from "@/store/settings/user-config";
 import { useSettingsStore } from "@/store/settings";
@@ -110,6 +111,8 @@ function CalendarSettings({ email }: { email: string }) {
 
       <div className="space-y-6">
         <CalendarGeneral email={email} local={local} onChange={handleChange} onSave={handleSaveAndHydrate} />
+
+        <BookingPageSettings />
 
         <AppPasswordsSection
           email={email}
