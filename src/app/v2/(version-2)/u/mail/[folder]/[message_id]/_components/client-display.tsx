@@ -63,7 +63,7 @@ import { useInboxLayout } from "@/hooks/use-inbox-layout";
 import { OtpCard } from "@/components/common/otp-card";
 import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/mail/otp-detector";
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
-import { isFromAddress, mailedByDomain, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
+import { headerAddresses, isFromAddress, mailedByDomain, mailingList, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
 
 const ClientDisplay = ({
     folder,
@@ -115,20 +115,27 @@ const ClientDisplay = ({
         () => (selectedMail ? mailText(selectedMail.receipient) : ""),
         [selectedMail?.receipient]
     );
-    // From the raw mail the body loads too (cached): "mailed-by", the envelope sender's domain (Return-Path), and
-    // "reply-to", where a reply goes (Reply-To, else the sender)
-    const [rawFields, setRawFields] = useState<{ id: string; mailedBy: string | null; replyTo: string[] } | null>(null);
+    // From the raw mail the body loads too (cached): "mailed-by", the envelope sender's domain (Return-Path),
+    // "reply-to", where a reply goes (Reply-To, else the sender), every To and Cc address, and the mailing list (List-Id)
+    const [rawFields, setRawFields] = useState<{
+        id: string; mailedBy: string | null; replyTo: string[]; to: string[]; cc: string[]; list: string | null;
+    } | null>(null);
     useEffect(() => {
         let cancelled = false;
         loadRawMail(message_id)
             .then((raw) => {
-                if (!cancelled) setRawFields({ id: message_id, mailedBy: mailedByDomain(raw), replyTo: replyToAddresses(raw) });
+                if (!cancelled) setRawFields({
+                    id: message_id, mailedBy: mailedByDomain(raw), replyTo: replyToAddresses(raw),
+                    to: headerAddresses(raw, "to"), cc: headerAddresses(raw, "cc"), list: mailingList(raw),
+                });
             })
-            .catch(() => { if (!cancelled) setRawFields({ id: message_id, mailedBy: null, replyTo: [] }); });
+            .catch(() => { if (!cancelled) setRawFields({ id: message_id, mailedBy: null, replyTo: [], to: [], cc: [], list: null }); });
         return () => { cancelled = true; };
     }, [message_id]);
     const shownFields = rawFields?.id === message_id ? rawFields : null;
     const mailedByShown = shownFields?.mailedBy ?? null;
+    const ccShown = shownFields?.cc ?? [];
+    const mailingListShown = shownFields?.list ?? null;
     // The sender's name and address, apart (the header used to show them run together)
     const sender = useMemo(() => nameAndAddress(senderEmail), [senderEmail]);
     // The account's own mail shows its profile picture, when it has one
@@ -352,10 +359,19 @@ const ClientDisplay = ({
 
                                             <div className="text-right text-muted-foreground">to:</div>
                                             <div className="break-all">
-                                                {selectedMail.folder === "sent"
-                                                    ? decryptedRecipients.join(", ")
-                                                    : decryptedRecipient}
+                                                {shownFields?.to.length
+                                                    ? shownFields.to.join(", ")
+                                                    : selectedMail.folder === "sent"
+                                                        ? decryptedRecipients.join(", ")
+                                                        : decryptedRecipient}
                                             </div>
+
+                                            {ccShown.length > 0 && (
+                                                <>
+                                                    <div className="text-right text-muted-foreground">cc:</div>
+                                                    <div className="break-all">{ccShown.join(", ")}</div>
+                                                </>
+                                            )}
 
                                             <div className="text-right text-muted-foreground">date:</div>
                                             <div>
@@ -364,6 +380,13 @@ const ClientDisplay = ({
 
                                             <div className="text-right text-muted-foreground">subject:</div>
                                             <div className="line-clamp-2 break-all">{decryptedSubject}</div>
+
+                                            {mailingListShown && (
+                                                <>
+                                                    <div className="text-right text-muted-foreground">mailing list:</div>
+                                                    <div className="break-all">{mailingListShown}</div>
+                                                </>
+                                            )}
 
                                             {mailedByShown && (
                                                 <>
