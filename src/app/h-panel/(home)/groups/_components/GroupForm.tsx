@@ -225,6 +225,14 @@ export function GroupForm({ group, onSaved }: { group?: GroupDetail; onSaved?: (
                                 </div>
                             )}
                             {editing && <p className="text-xs text-muted-foreground">The address can&apos;t be changed. Create a new group for a different one.</p>}
+                            {!editing && !options.loading && options.domains.length === 0 && (
+                                <p className="text-xs text-amber-600 dark:text-amber-400">
+                                    Groups live on domains in an organization, and none of your domains is in one yet. Add a domain to an organization first.
+                                </p>
+                            )}
+                            {!editing && options.domains.length > 0 && (
+                                <p className="text-xs text-muted-foreground">Only domains in an organization are listed; members are mailboxes in an organization.</p>
+                            )}
                         </Field>
 
                         <Field label="Description" htmlFor="group-description" optional>
@@ -496,7 +504,7 @@ function MemberPicker({
                         <Loader2 className="h-4 w-4 animate-spin" /> Loading mailboxes…
                     </div>
                 ) : shown.length === 0 ? (
-                    <EmptyState className="py-8" title={all.length ? "No mailbox matches" : "No mailboxes yet"} description={all.length ? undefined : "Create mailboxes on your domains first."} />
+                    <EmptyState className="py-8" title={all.length ? "No mailbox matches" : "No mailboxes yet"} description={all.length ? undefined : "Only mailboxes on domains in an organization can be members."} />
                 ) : (
                     <ul className="divide-y divide-border/70">
                         {shown.map((m) => {

@@ -109,11 +109,14 @@ const BADGE_TONES: Record<OrgServiceRole, Tone> = {
 
 /** Compact "Files Admin · Tasks Member · Workspace Member" row for the members table. */
 export function ServiceRoleBadges({ roles }: { roles?: IServiceRoles }) {
-    if (!roles) return <span className="text-xs text-muted-foreground">—</span>
+    // null = no role in the organization: shown as nothing, never as "member" (a mailbox outside an organization has
+    // no Files / Tasks / Workspace access at all)
+    const given = ORG_SERVICES.filter(({ key }) => roles?.[key])
+    if (!roles || given.length === 0) return <span className="text-xs text-muted-foreground">No access</span>
     return (
         <div className="flex max-w-[240px] flex-wrap items-center gap-1">
-            {ORG_SERVICES.map(({ key, label }) => {
-                const role = roles[key] ?? "member"
+            {given.map(({ key, label }) => {
+                const role = roles[key]!
                 return (
                     <span key={key} title={`${label}: ${roleLabel(role)}`}>
                         <Pill tone={BADGE_TONES[role] ?? "neutral"}>

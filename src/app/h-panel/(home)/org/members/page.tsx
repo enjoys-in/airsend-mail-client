@@ -30,7 +30,8 @@ export default function MembersPage() {
                 API.getOrganizations().catch(() => ({ data: { result: [] } })),
             ])
 
-            setMembers(mRes.data?.result || mRes.data || [])
+            // Only mailboxes on a domain in an organization are members (the API lists only those; an older API did not)
+            setMembers(((mRes.data?.result || mRes.data || []) as IMember[]).filter((m) => !!m.org_id))
             setInvitations(iRes.data?.result || iRes.data || [])
             setOrganizations(oRes.data?.result || oRes.data || [])
         } finally {

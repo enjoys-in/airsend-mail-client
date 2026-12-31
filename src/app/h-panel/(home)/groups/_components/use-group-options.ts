@@ -5,7 +5,10 @@ import { API } from "@/lib/api/handler"
 import { useAdminCacheTick } from "@/hooks/use-cached-api"
 import { resultList, type DomainOption, type MailboxOption, type OrgOption } from "./types"
 
-/** The tenant's domains, mailboxes and organizations: what a group can be made of. */
+/**
+ * What a group can be made of: the tenant's domains that are in an organization, the mailboxes on those domains, and
+ * the organizations. A domain in no organization (and its mailboxes) has no org access, groups included.
+ */
 export function useGroupOptions({ mailboxes = true, orgs = true }: { mailboxes?: boolean; orgs?: boolean } = {}) {
     const [domains, setDomains] = React.useState<DomainOption[]>([])
     const [mailboxList, setMailboxList] = React.useState<MailboxOption[]>([])
@@ -24,8 +27,11 @@ export function useGroupOptions({ mailboxes = true, orgs = true }: { mailboxes?:
         ])
             .then(([d, m, o]) => {
                 if (!alive) return
+                const orgDomains = resultList<{ id: string | number; domain_name: string; status?: string; current_org_id?: string | number | null }>(d.data)
+                    .filter((x) => x.current_org_id != null && x.current_org_id !== "")
+                const inOrg = new Set(orgDomains.map((x) => x.domain_name.toLowerCase()))
                 setDomains(
-                    resultList<{ id: string | number; domain_name: string; status?: string }>(d.data).map((x) => ({
+                    orgDomains.map((x) => ({
                         id: String(x.id),
                         domain_name: x.domain_name,
                         status: x.status,
@@ -33,7 +39,7 @@ export function useGroupOptions({ mailboxes = true, orgs = true }: { mailboxes?:
                 )
                 setMailboxList(
                     resultList<{ email: string; name?: string | null }>(m.data)
-                        .filter((x) => !!x?.email)
+                        .filter((x) => !!x?.email && inOrg.has(x.email.split("@")[1]?.toLowerCase() ?? ""))
                         .map((x) => ({ email: x.email.toLowerCase(), name: x.name ?? null })),
                 )
                 setOrgList(
