@@ -49,5 +49,32 @@ export function spaceEndsRecipient(text: string): boolean {
   return !quote && !angle && text.includes("@");
 }
 
+/**
+ * Splits what is in the field into the recipients already ended by a separator (`finished`) and the one still being
+ * typed (`rest`). Catches separators that arrive without a key event: phone keyboards (key "Unidentified"), drag and
+ * drop, autofill, a paste the browser handled itself.
+ */
+export function splitTyped(text: string): { finished: string; rest: string } {
+  let quote = false;
+  let angle = false;
+  let segmentHasAt = false;
+  let cut = -1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' && !angle) quote = !quote;
+    else if (ch === "<" && !quote) angle = true;
+    else if (ch === ">" && !quote) angle = false;
+    else if (!quote && !angle) {
+      if (ch === "," || ch === ";" || ch === "\n" || ch === "\r" || (/\s/.test(ch) && segmentHasAt)) {
+        cut = i;
+        segmentHasAt = false;
+        continue;
+      }
+    }
+    if (ch === "@") segmentHasAt = true;
+  }
+  return { finished: text.slice(0, cut + 1), rest: text.slice(cut + 1) };
+}
+
 /** Whether pasted text holds more than a plain single address, so it is split instead of pasted as is. */
 export const hasRecipientSeparator = (text: string): boolean => /[,;\s]/.test(text.trim());

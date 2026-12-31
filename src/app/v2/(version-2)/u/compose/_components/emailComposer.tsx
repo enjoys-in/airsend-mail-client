@@ -213,6 +213,9 @@ export function EmailComposer({
     [selectedAccount.email]
   );
 
+  /** Puts the cursor in a field that is shown on this render (the Cc / Bcc row opened by its toggle). */
+  const focusSoon = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
+
   function validateEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const namedEmailRegex = /^.+<([^\s@]+@[^\s@]+\.[^\s@]+)>$/;
@@ -474,7 +477,10 @@ export function EmailComposer({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => setShowCc(!showCc)}
+                onClick={() => {
+                  if (!showCc) focusSoon("cc-recipients-input");
+                  setShowCc(!showCc);
+                }}
                 className={toggleClass(showCc)}
               >
                 Cc
@@ -483,7 +489,10 @@ export function EmailComposer({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => setShowBcc(!showBcc)}
+                onClick={() => {
+                  if (!showBcc) focusSoon("bcc-recipients-input");
+                  setShowBcc(!showBcc);
+                }}
                 className={toggleClass(showBcc)}
               >
                 Bcc

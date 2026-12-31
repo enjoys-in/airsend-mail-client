@@ -1,6 +1,6 @@
 // Run: node_modules/.bin/jiti "src/app/v2/(version-2)/u/compose/_components/recipient-split.test.ts"
 import assert from "node:assert/strict";
-import { hasRecipientSeparator, spaceEndsRecipient, splitRecipients } from "./recipient-split";
+import { hasRecipientSeparator, spaceEndsRecipient, splitRecipients, splitTyped } from "./recipient-split";
 
 // The pasted list from the report: commas, no spaces
 assert.deepEqual(
@@ -30,5 +30,14 @@ assert.equal(hasRecipientSeparator("a@x.com"), false);
 assert.equal(hasRecipientSeparator(" a@x.com \n"), false, "surrounding white space alone");
 assert.equal(hasRecipientSeparator("a@x.com,b@y.com"), true);
 assert.equal(hasRecipientSeparator("a@x.com\nb@y.com"), true);
+
+// What reaches onChange without a key event (phone keyboards, drag and drop, autofill)
+assert.deepEqual(splitTyped("a@x.com"), { finished: "", rest: "a@x.com" }, "still typing");
+assert.deepEqual(splitTyped("a@x.com,"), { finished: "a@x.com,", rest: "" });
+assert.deepEqual(splitTyped("a@x.com "), { finished: "a@x.com ", rest: "" }, "a space after an address");
+assert.deepEqual(splitTyped("a@x.com, b@y.com; c@z"), { finished: "a@x.com, b@y.com;", rest: " c@z" });
+assert.deepEqual(splitTyped("John Doe"), { finished: "", rest: "John Doe" }, "a name keeps its space");
+assert.deepEqual(splitTyped("John Doe <john@x.com> "), { finished: "John Doe <john@x.com> ", rest: "" });
+assert.deepEqual(splitTyped('"Doe, John" <john@x'), { finished: "", rest: '"Doe, John" <john@x' }, "comma in a quoted name");
 
 console.log("recipient-split.test: ok");

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { X, AlertCircle, History } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -8,7 +8,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { hasRecipientSeparator } from "./recipient-split";
+import { hasRecipientSeparator, splitTyped } from "./recipient-split";
 
 export type Chip = {
   id: string;
@@ -109,11 +109,16 @@ export default function RecipientChips({
   onRemoveSuggestion,
 }: RecipientChipsProps) {
   const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fieldId = inputId ?? `${type}-recipients-input`;
   const [active, setActive] = useState(0);
   // With an empty field the recent list is only a hint: Enter/Tab must not pick from it
   // until the user has moved into it with the arrow keys.
   const [navigated, setNavigated] = useState(false);
-  const open = focused && !disabled && suggestions.length > 0;
+  const listable = focused && !disabled && suggestions.length > 0;
+  // The list opens once something is typed, or with the arrow keys on an empty field. Opening it on focus put it
+  // over the Cc / Bcc rows below: a click meant for Bcc landed on a contact and added it to To instead.
+  const open = listable && (inputValue.trim() !== "" || navigated);
 
   // A new list (typing narrows it) starts from the top again.
   useEffect(() => {
@@ -124,6 +129,11 @@ export default function RecipientChips({
   const pick = (s: RecipientSuggestion) => onSelectSuggestion?.(s.value, type);
 
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (listable && !open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      setActive(0);
+      return setNavigated(true);
+    }
     if (open) {
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -147,6 +157,7 @@ export default function RecipientChips({
       }
       if (e.key === "Escape") {
         e.preventDefault();
+        setNavigated(false);
         return setFocused(false);
       }
     }
@@ -162,7 +173,7 @@ export default function RecipientChips({
     >
       {/* Label */}
       <label
-        htmlFor={inputId}
+        htmlFor={fieldId}
         className="w-12 shrink-0 pt-1 text-xs font-medium text-muted-foreground/80 select-none tracking-tight"
       >
         {label}
@@ -171,7 +182,15 @@ export default function RecipientChips({
       {/* Chips container & input */}
       <PopoverPrimitive.Root open={open}>
       <PopoverPrimitive.Anchor asChild>
-      <div className="flex flex-1 min-w-0 flex-wrap items-center gap-1.5 min-h-[30px]">
+      <div
+        className="flex flex-1 min-w-0 flex-wrap items-center gap-1.5 min-h-[30px] cursor-text"
+        // A press on the free space of the row (beside or under the chips) types into the field.
+        onMouseDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          e.preventDefault();
+          inputRef.current?.focus();
+        }}
+      >
         {chips.map((chip) => {
           const { name, address } = parseEmailChip(chip.email);
           return (
@@ -252,24 +271,40 @@ export default function RecipientChips({
 
         {/* Text input */}
         <input
-          type="email"
-          id={inputId}
+          // text, not email: an email input trims spaces and drops line breaks from its value as it is typed or
+          // pasted, so "a@x.com b@y.com" or a trailing space never reached the splitting below.
+          type="text"
+          inputMode="email"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          ref={inputRef}
+          id={fieldId}
           disabled={disabled}
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={(e) => {
+            const { finished, rest } = splitTyped(e.target.value);
+            if (!finished.trim()) return setInputValue(e.target.value);
+            handleBlur(finished, type);
+            setInputValue(rest.trimStart());
+          }}
           // A pasted list becomes one chip per address (the composer splits it, recipient-split). Read from the
-          // clipboard: an email input drops line breaks, which would glue a one-per-line list together.
+          // clipboard: a one-line input drops line breaks, which would glue a one-per-line list together.
           onPaste={(e) => {
             const pasted = e.clipboardData.getData("text");
             if (!hasRecipientSeparator(pasted)) return;
             e.preventDefault();
-            handleBlur(`${inputValue} ${pasted}`, type);
+            const el = e.currentTarget;
+            const start = el.selectionStart ?? inputValue.length;
+            const end = el.selectionEnd ?? inputValue.length;
+            handleBlur(`${inputValue.slice(0, start)} ${pasted} ${inputValue.slice(end)}`, type);
           }}
           autoComplete="off"
           onFocus={() => setFocused(true)}
           onKeyDown={onInputKeyDown}
           onBlur={(e) => {
             setFocused(false);
+            setNavigated(false);
             handleBlur(e.target.value, type);
           }}
           placeholder={
