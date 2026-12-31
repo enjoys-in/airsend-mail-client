@@ -3,9 +3,8 @@
  * a separate IMAP account whose username is `<shared mailbox>*<member>` (a literal "*"), signed in with the
  * member's own password. What the app may do follows the share, as on the web (shareAccess).
  *
- * SMTP has no such login: apiv2's submission server (OutgoingMailHandlers.HandleAuthenticate) signs in only a
- * mailbox's own address or alias, and its sender rule (SenderPolicy.smtpSenderVerdict) has no shared mailboxes,
- * so sending as a shared mailbox is done from webmail (Send As role).
+ * The same login sends over SMTP (apiv2 SharedSmtpLogin.ts, port 587 STARTTLS) when the share has the Send As
+ * role and SMTP is on for both accounts; the session then sends as the shared mailbox.
  *
  * No React here, so it runs under the unit test (shared-imap-login.test.ts).
  */

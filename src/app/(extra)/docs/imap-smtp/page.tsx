@@ -405,8 +405,11 @@ export default function ImapSmtpDocs() {
           <Send className="h-4 w-4" />
           <AlertTitle>Sending as a shared mailbox</AlertTitle>
           <AlertDescription>
-            The shared username works for IMAP only. The SMTP server signs in only your own address (or your aliases), so
-            mail apps can&apos;t send as a shared mailbox. Send as it from webmail, which needs the Send As role.
+            With the Send As role, the same username and your own password also sign in to the outgoing server
+            (<code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mail.enjoys.in</code>, port 587, STARTTLS), and your
+            app sends as the shared mailbox: its address, limits and Sent folder. SMTP must be on for your account and for
+            the shared mailbox. Without Send As, the SMTP sign-in is refused (&quot;needs the Send As role&quot;), as sending
+            is in webmail.
           </AlertDescription>
         </Alert>
       </section>

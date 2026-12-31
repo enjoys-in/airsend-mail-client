@@ -72,8 +72,8 @@ function SharedMailboxLogin({ box, member, prominent }: { box: SharedMailboxItem
                 {access.notes.map((note) => <li key={note}>{note}</li>)}
                 <li>
                     {box.role === "send_as"
-                        ? "To send as this mailbox, use webmail: mail apps can't send as it over SMTP"
-                        : "Sending as this mailbox needs the Send As role, and is done from webmail"}
+                        ? `Your app can send as this mailbox too: outgoing server ${IMAP_HOST}, port 587, STARTTLS, with the same username and password (SMTP must be on for your account and for the shared mailbox)`
+                        : "Sending as this mailbox, from webmail or a mail app, needs the Send As role"}
                 </li>
             </ul>
         </div>
@@ -150,7 +150,7 @@ function IMAPSMTP({ email }: { email: string }) {
                 {activeShared && (
                     <SettingsSection
                         title={`IMAP login for ${activeShared.name || activeShared.owner_email}`}
-                        description={`You're working in this shared mailbox (${activeShared.owner_email}). Add it to your mail app as a separate IMAP account, port 993 with SSL/TLS. Your own account's settings are below.`}
+                        description={`You're working in this shared mailbox (${activeShared.owner_email}). Add it to your mail app as a separate account: IMAP port 993 with SSL/TLS. Your own account's settings are below.`}
                         icon={<Users className="size-4" />}
                         badge={<Badge variant="outline" className="text-xs font-normal">{ROLE_LABEL[activeShared.role]}</Badge>}
                         cardClassName="divide-y-0"
@@ -204,8 +204,8 @@ function IMAPSMTP({ email }: { email: string }) {
                                 {!imapSaved && <span className="text-amber-700 dark:text-amber-400"> Yours is off: turn on Enable IMAP access above.</span>}
                             </p>
                             <p>
-                                These logins are for IMAP only: the SMTP server signs in only your own address, so to send as a
-                                shared mailbox, use webmail.{" "}
+                                With the Send As role the same login also sends over SMTP (port 587, STARTTLS), as the shared
+                                mailbox; SMTP must be on for your account and for the shared mailbox.{" "}
                                 <Link href="/docs/imap-smtp#shared-mailboxes" className="underline underline-offset-2 hover:text-foreground">
                                     Setup guide
                                 </Link>
