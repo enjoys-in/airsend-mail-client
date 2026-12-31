@@ -150,6 +150,44 @@ export class API {
         return instance.patch(adminRoutes(`/super/paid-features/${encodeURIComponent(userId)}`), { feature, enabled })
     }
 
+    // SUPER ADMIN: tenants, their domains and mailboxes (/h-panel/sp/tenants)
+    static superTenants(params: { q?: string; status?: string; page?: number } = {}) {
+        return instance.get(adminRoutes('/super/tenants'), { params, cachePolicy: 'reload' })
+    }
+    static superTenant(id: string) {
+        return instance.get(adminRoutes(`/super/tenants/${encodeURIComponent(id)}`), { cachePolicy: 'reload' })
+    }
+    static superCreateTenant(body: { email: string; name?: string; plan?: string }) {
+        return instance.post(adminRoutes('/super/tenants'), body)
+    }
+    static superUpdateTenant(id: string, body: { name?: string; plan?: string }) {
+        return instance.patch(adminRoutes(`/super/tenants/${encodeURIComponent(id)}`), body)
+    }
+    static superSetTenantStatus(id: string, status: string, reason?: string) {
+        return instance.post(adminRoutes(`/super/tenants/${encodeURIComponent(id)}/status`), { status, reason })
+    }
+    static superDeleteTenant(id: string, confirm: string) {
+        return instance.delete(adminRoutes(`/super/tenants/${encodeURIComponent(id)}`), { data: { confirm } })
+    }
+    static superCreateMailbox(tenantId: string, body: { name: string; email: string; password: string; domain_name_id: string }) {
+        return instance.post(adminRoutes(`/super/tenants/${encodeURIComponent(tenantId)}/mailboxes`), body)
+    }
+    static superSetDomainSuspended(domainId: string, suspended: boolean) {
+        return instance.post(adminRoutes(`/super/domains/${encodeURIComponent(domainId)}/status`), { suspended })
+    }
+    static superDeleteDomain(domainId: string, confirm: string) {
+        return instance.delete(adminRoutes(`/super/domains/${encodeURIComponent(domainId)}`), { data: { confirm } })
+    }
+    static superSetMailboxStatus(email: string, status: string) {
+        return instance.post(adminRoutes(`/super/mailboxes/${encodeURIComponent(email)}/status`), { status })
+    }
+    static superResetMailboxPassword(email: string) {
+        return instance.post(adminRoutes(`/super/mailboxes/${encodeURIComponent(email)}/password`))
+    }
+    static superDeleteMailbox(email: string) {
+        return instance.delete(adminRoutes(`/super/mailboxes/${encodeURIComponent(email)}`))
+    }
+
     // IMAP SERVER (super admin only): accounts and their last reconcile, resync, rebuild, settings. Always fresh.
     static imapStatus() { return instance.get(adminRoutes('/super/imap'), { cachePolicy: 'reload' }) }
     /** Without email: every account, in the background. */

@@ -24,6 +24,17 @@ const nextConfig = {
         destination: "/v2/tasks/dashboard",
         permanent: false,
       },
+      // The super admin pages live under /h-panel/sp: the IMAP page moved there, and /sp itself opens Tenants.
+      {
+        source: "/h-panel/imap",
+        destination: "/h-panel/sp/imap",
+        permanent: true,
+      },
+      {
+        source: "/h-panel/sp",
+        destination: "/h-panel/sp/tenants",
+        permanent: false,
+      },
     ];
   },
   // Browser caching for the static files in /public. Next serves them with `max-age=0` by default, so every visit re-asks the
