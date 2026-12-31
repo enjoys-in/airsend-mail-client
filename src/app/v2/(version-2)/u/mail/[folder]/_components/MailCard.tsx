@@ -50,6 +50,19 @@ const SWIPE_ICONS: Record<SwipeAction, React.ElementType | null> = {
 }
 
 /** Strip HTML tags and decode entities to plain text */
+/** How many messages the conversation holds, next to the sender: a small pill that reads in light and dark. */
+function ThreadCountBadge({ count }: { count: number }) {
+    return (
+        <span
+            className="ml-1.5 inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full border border-border bg-muted px-1.5 align-middle text-[11px] font-semibold leading-none tabular-nums text-foreground/80"
+            aria-label={`${count} messages`}
+            title={`${count} messages in this conversation`}
+        >
+            {count}
+        </span>
+    )
+}
+
 function stripHtml(html: string): string {
     if (!html) return ""
     // Remove HTML tags
@@ -352,7 +365,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                                 )}
                                             </>
                                         ) : senderText}
-                                        {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground" aria-label={`${threadCount} messages`}>{threadCount}</span>}
+                                        {threadCount && <ThreadCountBadge count={threadCount} />}
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -413,7 +426,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                             )}
                                         </>
                                     ) : senderText}
-                                    {threadCount && <span className="ml-1 text-xs font-normal text-muted-foreground" aria-label={`${threadCount} messages`}>{threadCount}</span>}
+                                    {threadCount && <ThreadCountBadge count={threadCount} />}
                                 </span>
                             </div>
 
