@@ -53,7 +53,6 @@ import { MailDropdown } from "./menu-dropdown";
 import type { MailMenuRequest } from "../../_components/mail-menu-items";
 import { removesMail, runMailAction } from "@/lib/mail/mail-actions";
 import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
-import { useMailRenderSettings } from "@/store/mails/mail-render-settings";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
 import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
 import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
@@ -74,8 +73,6 @@ const ClientDisplay = ({
     message_id: string;
 }) => {
     const router = useRouter();
-    const { setRenderStyle, renderStyle, setRenderMode, renderMode } =
-        useMailRenderSettings();
 
     // Granular selectors — destructuring the whole store re-rendered the header
     // on every unrelated change (all_emails, checkedItems, loading, ...).

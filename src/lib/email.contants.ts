@@ -57,56 +57,5 @@ export const ALLOWED_HTML_STYLES = {
   },
 };
 
-export const EMAIL_HTML_TEMPLATE = `
-<!DOCTYPE html>
-  <html>
-    <head>
-      <base target="_blank" />
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
-      <style>
-        /* The frame is sized to the mail (mail-iframe): the mail never scrolls inside it, and a mail that sets
-           html/body to the frame's height can't keep it from growing. Wide mails still scroll sideways. */
-        html {
-          height: auto !important;
-          min-height: 0 !important;
-          overflow-y: hidden !important;
-        }
-        body {
-          min-height: 0 !important;
-          overflow-x: auto;
-        }
-        body {
-          margin: 0;
-          padding: 16px;
-          font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-          line-height: 1.5;
-          height: fit-content;
-          background-color: rgb(245, 245, 245) !important;
-        }
-        @media (prefers-color-scheme: dark) {
-          body {
-            background-color: rgb(10, 10, 10) !important;
-          }
-        }
-        .auto-details summary::marker {
-           content: "...";
-           cursor: pointer;
-        }
-        .geist-400 {
-          font-family: "Geist", serif;
-          font-optical-sizing: auto;
-          font-weight: 400;
-          font-style: normal;
-        }
-      </style>
-    </head>
-    <body>
-
-    </body>
-  </html>`;
 
  
