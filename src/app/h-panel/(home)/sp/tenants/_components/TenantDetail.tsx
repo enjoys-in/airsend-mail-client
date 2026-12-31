@@ -370,6 +370,38 @@ export function TenantDetail({ id }: { id: string }) {
         }
       />
 
+      {tenant.scheduled_action && tenant.scheduled_at && (
+        <div className="mb-6 flex flex-wrap items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm">
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">
+              {tenant.scheduled_action === "delete" ? "Scheduled for deletion" : "Inactivity cleanup scheduled"} on {new Date(tenant.scheduled_at).toLocaleString()}
+            </p>
+            <p className="text-muted-foreground">
+              {tenant.scheduled_action === "delete"
+                ? "Everything of this tenant is deleted then: domains, mailboxes with their mail, organizations and the account."
+                : "Its mailboxes, their mail and IMAP data are deleted then; the tenant and its domains stay."}
+              {tenant.scheduled_by ? ` Scheduled by ${tenant.scheduled_by}.` : ""}
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                await call(API.superBulkTenants({ ids: [tenant.id], action: "unschedule" }))
+                toast({ title: "Scheduled action cancelled" })
+                await load()
+              } catch (error) {
+                toast({ variant: "destructive", title: errorMessage(error, "Could not cancel it") })
+              }
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      )}
+
       {tenant.inactivity_warned_at && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />

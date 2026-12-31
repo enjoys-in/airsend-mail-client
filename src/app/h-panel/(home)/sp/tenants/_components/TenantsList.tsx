@@ -3,7 +3,7 @@
 import axios from "axios"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Ban, Building2, ChevronLeft, ChevronRight, Eraser, ExternalLink, Lock, MoreHorizontal, PauseCircle, PlayCircle, Plus, Search, Trash2, Users, X } from "lucide-react"
+import { Ban, Building2, CalendarClock, CalendarX, ChevronLeft, ChevronRight, Eraser, ExternalLink, Lock, MoreHorizontal, PauseCircle, PlayCircle, Plus, Search, Trash2, Users, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -24,7 +24,7 @@ import { STATUS_TONE, errorMessage, lastActiveLabel, type TenantsPage } from "./
 
 const ALL = "all"
 
-type BulkAction = "suspend" | "ban" | "activate" | "cleanup" | "delete"
+type BulkAction = "suspend" | "ban" | "activate" | "cleanup" | "delete" | "schedule" | "unschedule"
 
 /** What each action says in the confirmation, and whether it asks for a reason or a typed confirmation. */
 const BULK: Record<BulkAction, { verb: string; danger: boolean; reason?: boolean; typed?: boolean; explain: string }> = {
@@ -33,7 +33,12 @@ const BULK: Record<BulkAction, { verb: string; danger: boolean; reason?: boolean
   activate: { verb: "Reactivate", danger: false, explain: "Their domains go back to the status they had and accept mail again; they and their mailboxes can sign in again." },
   cleanup: { verb: "Run inactivity cleanup for", danger: true, typed: true, explain: "Every mailbox of each tenant is deleted with all its mail and IMAP data. The tenants, their domains and organizations stay. It cannot be undone." },
   delete: { verb: "Delete", danger: true, typed: true, explain: "Everything of each tenant is deleted: domains, mailboxes with all their mail, attachments and IMAP data, organizations, and the account. It cannot be undone." },
+  schedule: { verb: "Schedule for", danger: true, typed: true, explain: "The action runs by itself at the time you choose, exactly as if you ran it then. Until then you can cancel it from the table or the tenant’s page." },
+  unschedule: { verb: "Cancel the scheduled action of", danger: false, explain: "The scheduled delete or cleanup will not run. Nothing else changes." },
 }
+
+/** A datetime-local value (local time, minutes) for a date. */
+const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 
 /**
  * h-panel /sp/tenants, super admin only: every tenant (an h-panel admin: signs in with Google or an email code), with
@@ -56,6 +61,9 @@ export function TenantsList() {
   const [bulkReason, setBulkReason] = useState("")
   const [bulkTyped, setBulkTyped] = useState("")
   const [bulkRunning, setBulkRunning] = useState(false)
+  // Schedule…: what runs later, and when (a datetime-local value)
+  const [schedAction, setSchedAction] = useState<"delete" | "cleanup">("delete")
+  const [schedAt, setSchedAt] = useState("")
   const [data, setData] = useState<TenantsPage | null>(null)
   const [answered, setAnswered] = useState<string | null>(null)
   const loading = answered !== key
@@ -94,6 +102,8 @@ export function TenantsList() {
   const askBulk = (action: BulkAction, ids: string[], label: string) => {
     setBulkReason("")
     setBulkTyped("")
+    setSchedAction("delete")
+    setSchedAt(localInput(new Date(Date.now() + 7 * 86_400_000)))
     setBulk({ action, ids, label })
   }
 
@@ -106,6 +116,8 @@ export function TenantsList() {
         action: bulk.action,
         reason: BULK[bulk.action].reason ? bulkReason.trim() || undefined : undefined,
         confirm: BULK[bulk.action].typed ? bulkTyped.trim() : undefined,
+        scheduled_action: bulk.action === "schedule" ? schedAction : undefined,
+        at: bulk.action === "schedule" && schedAt ? new Date(schedAt).toISOString() : undefined,
       })
       if (!body.success) throw new Error(body.message)
       const results = (body.result?.results ?? []) as { email?: string; ok: boolean; error?: string }[]
@@ -166,7 +178,8 @@ export function TenantsList() {
       return next
     })
   const selectedIds = onPage.filter((t) => selected.has(t.id)).map((t) => t.id)
-  const bulkTypedNeeded = bulk ? `${bulk.action} ${bulk.ids.length}` : ""
+  // What to type: the action itself, or for a schedule the action it schedules ("delete 3")
+  const bulkTypedNeeded = bulk ? `${bulk.action === "schedule" ? schedAction : bulk.action} ${bulk.ids.length}` : ""
 
   return (
     <PageShell>
@@ -232,6 +245,14 @@ export function TenantsList() {
             <Button size="sm" variant="ghost" className="h-7 gap-1.5 text-red-600 hover:text-red-600" onClick={() => askBulk("delete", selectedIds, `${selectedIds.length} tenants`)}>
               <Trash2 className="h-3.5 w-3.5" /> Delete
             </Button>
+            <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => askBulk("schedule", selectedIds, `${selectedIds.length} tenants`)}>
+              <CalendarClock className="h-3.5 w-3.5" /> Schedule…
+            </Button>
+            {onPage.some((t) => selected.has(t.id) && t.scheduled_action) && (
+              <Button size="sm" variant="ghost" className="h-7 gap-1.5" onClick={() => askBulk("unschedule", selectedIds, `${selectedIds.length} tenants`)}>
+                <CalendarX className="h-3.5 w-3.5" /> Cancel schedule
+              </Button>
+            )}
             <Button size="sm" variant="ghost" className="ml-auto h-7 gap-1 text-muted-foreground" onClick={() => setSelected(new Set())}>
               <X className="h-3.5 w-3.5" /> Clear
             </Button>
@@ -291,7 +312,14 @@ export function TenantsList() {
                       </Link>
                     </TableCell>
                     <TableCell>
-                      <Pill tone={STATUS_TONE[tenant.status] ?? "neutral"}>{tenant.status.toLowerCase()}</Pill>
+                      <span className="inline-flex flex-wrap items-center gap-1.5">
+                        <Pill tone={STATUS_TONE[tenant.status] ?? "neutral"}>{tenant.status.toLowerCase()}</Pill>
+                        {tenant.scheduled_action && tenant.scheduled_at && (
+                          <span title={`Scheduled by ${tenant.scheduled_by ?? "the super admin"} for ${new Date(tenant.scheduled_at).toLocaleString()}`}>
+                            <Pill tone="red">{tenant.scheduled_action} on {new Date(tenant.scheduled_at).toLocaleDateString()}</Pill>
+                          </span>
+                        )}
+                      </span>
                     </TableCell>
                     <TableCell><Pill tone={tenant.plan === "free" ? "neutral" : "violet"}>{tenant.plan}</Pill></TableCell>
                     <TableCell className="text-sm tabular-nums text-muted-foreground">{tenant.domains}</TableCell>
@@ -329,6 +357,15 @@ export function TenantsList() {
                           {tenant.status !== "BANNED" && (
                             <DropdownMenuItem onClick={() => askBulk("ban", [tenant.id], tenant.email)}>
                               <Ban className="mr-2 h-4 w-4" /> Ban
+                            </DropdownMenuItem>
+                          )}
+                          {tenant.scheduled_action ? (
+                            <DropdownMenuItem onClick={() => askBulk("unschedule", [tenant.id], tenant.email)}>
+                              <CalendarX className="mr-2 h-4 w-4" /> Cancel scheduled {tenant.scheduled_action}
+                            </DropdownMenuItem>
+                          ) : (
+                            <DropdownMenuItem onClick={() => askBulk("schedule", [tenant.id], tenant.email)}>
+                              <CalendarClock className="mr-2 h-4 w-4" /> Schedule delete or cleanup…
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuSeparator />
@@ -380,6 +417,27 @@ export function TenantsList() {
               <Textarea id="bulk-reason" value={bulkReason} onChange={(e) => setBulkReason(e.target.value)} maxLength={500} placeholder="For example: unpaid invoice, spam reports" />
             </div>
           )}
+          {bulk?.action === "schedule" && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>What runs</Label>
+                <Select value={schedAction} onValueChange={(v) => setSchedAction(v as "delete" | "cleanup")}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="delete">Delete the tenant</SelectItem>
+                    <SelectItem value="cleanup">Run inactivity cleanup</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="sched-at">When</Label>
+                <Input id="sched-at" type="datetime-local" value={schedAt} min={localInput(new Date(Date.now() + 2 * 60_000))} onChange={(e) => setSchedAt(e.target.value)} />
+              </div>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                {schedAction === "delete" ? BULK.delete.explain : BULK.cleanup.explain}
+              </p>
+            </div>
+          )}
           {bulk && BULK[bulk.action].typed && (
             <div className="space-y-2">
               <Label htmlFor="bulk-typed">Type <span className="font-mono">{bulkTypedNeeded}</span> to confirm</Label>
@@ -389,11 +447,11 @@ export function TenantsList() {
           <DialogFooter>
             <Button variant="outline" disabled={bulkRunning} onClick={() => setBulk(null)}>Cancel</Button>
             <Button
-              disabled={bulkRunning || (!!bulk && !!BULK[bulk.action].typed && bulkTyped.trim().toLowerCase() !== bulkTypedNeeded)}
+              disabled={bulkRunning || (!!bulk && !!BULK[bulk.action].typed && bulkTyped.trim().toLowerCase() !== bulkTypedNeeded) || (bulk?.action === "schedule" && !schedAt)}
               className={bulk && BULK[bulk.action].danger ? "bg-red-600 text-white hover:bg-red-700" : undefined}
               onClick={() => void runBulk()}
             >
-              {bulkRunning ? "Working…" : bulk ? BULK[bulk.action].verb.replace(/ for$/, "") : ""}
+              {bulkRunning ? "Working…" : bulk?.action === "schedule" ? "Schedule" : bulk?.action === "unschedule" ? "Cancel schedule" : bulk ? BULK[bulk.action].verb.replace(/ for$/, "") : ""}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -18,6 +18,10 @@ export interface TenantRow {
   inactivity_warned_at: string | null
   /** When its mailboxes were deleted for inactivity. */
   inactivity_purged_at: string | null
+  /** A delete or cleanup the super admin scheduled, and when it runs. */
+  scheduled_action: "delete" | "cleanup" | null
+  scheduled_at: string | null
+  scheduled_by: string | null
   domains: number
   mailboxes: number
 }
