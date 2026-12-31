@@ -16,6 +16,7 @@ import { Bell, Settings } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area"
 import BreadcrumbInfo from "./breadcrumb"
 import { SyncAllButton } from "./syncButton"
+import { VoiceCommandButton } from "./voice-command-button"
 import Link from "next/link";
 import { setHeaderSlot } from "@/components/common/header-slot";
 import { ThemeSwitchButton } from "@/components/themes/theme-switch-button";
@@ -64,6 +65,7 @@ export const HeaderV2 = React.memo(() => {
 
                 {/* Right: actions */}
                 <div className="flex items-center gap-1">
+                    <VoiceCommandButton />
                     <SyncAllButton />
                     <ThemeSwitchButton />
                     <HeaderIconBtn tooltip="Settings" href="/v2/u/settings">

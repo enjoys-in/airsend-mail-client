@@ -47,6 +47,7 @@ import { useHtmlEditor } from "./mail-editor";
 import { ColorGrid, HIGHLIGHT_COLORS, TEXT_COLORS, Tip, ToolButton, ToolSeparator, formatShortcut } from "./toolbar-parts";
 import { LinkForm } from "./link-form";
 import { AiToolsMenu } from "./ai/ai-tools-menu";
+import { DictationButton } from "./dictation-button";
 import { COMPOSE_FONTS } from "@/lib/mail/compose-fonts";
 
 export const FONTS: readonly string[] = COMPOSE_FONTS;
@@ -402,7 +403,8 @@ export const MailToolbar: React.FC<MailToolbarProps> = ({ className, hideAttachm
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <div className="ml-auto flex shrink-0 items-center pl-1">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 pl-1">
+        <DictationButton />
         <AiToolsMenu />
       </div>
     </div>

@@ -6,6 +6,7 @@ import { useSettingsPersist } from "@/hooks/use-settings-persist";
 import { SettingsPageHeader, SaveSettingsBar } from "./shared";
 import MessageToggles from "./messages/message-toggles";
 import FooterSystemEmail from "./messages/footer-system-email";
+import VoiceDictation from "./messages/voice-dictation";
 import { MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -83,6 +84,9 @@ function EmailSettings({ email }: { email: string }) {
           onSystemReplyChange={setSystemReply}
           onChange={handleChange}
         />
+
+        {/* Per device, applies at once: not part of the Save bar */}
+        <VoiceDictation />
       </div>
 
       <SaveSettingsBar onSave={handleSave} onReset={handleReset} show={dirty} isSaving={isSaving} />
