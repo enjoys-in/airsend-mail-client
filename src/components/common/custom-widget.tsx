@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from 'react'
-import { LogoImage } from '../logo-image';
+import { AirsendMark } from '@/components/shared/airsend-logo';
 
 interface CustomWidgetProps {
     /** Hold the splash screen until `ready` becomes true (used on `/v2` while `/api/v1/profile` loads). */
@@ -53,7 +53,12 @@ const CustomWidget = ({ waitForReady = false, ready = false, failed = false, onR
             id="splash"
             className={`fixed top-0 left-0 w-full h-full flex flex-col items-center justify-center gap-6 bg-black z-[99999] transition-opacity duration-300 dark:bg-black ${fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"}`}
         >
-            <LogoImage w={500} />
+            {/* The splash's own large logo: LogoImage tops out at navbar size, and its ink follows the light theme,
+                which is all but invisible on this black screen */}
+            <span className="inline-flex items-center gap-4 text-[#f5f4f6] sm:gap-5" aria-label="AirSend">
+                <AirsendMark className="h-14 w-14 sm:h-20 sm:w-20" />
+                <span className="select-none text-5xl font-semibold leading-none tracking-[-0.04em] sm:text-7xl">airsend</span>
+            </span>
             {waitForReady && failed ? (
                 <div className="flex flex-col items-center gap-3 text-center px-4">
                     <p className="text-sm text-zinc-400">Taking longer than expected to load your profile.</p>

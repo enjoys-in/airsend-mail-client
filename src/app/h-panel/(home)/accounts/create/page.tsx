@@ -34,7 +34,8 @@ const userSchema = z.object({
     usage_alert: z.number().min(0).max(100, "Usage alert must be between 0 and 100").optional(),
     monthly_limit: z.number().int().min(0, "Monthly limit must be 0 or greater").optional(),
     thresold_limit: z.number().int().min(0, "Threshold cap must be 0 or greater").optional(),
-    aliases: z.array(z.object({ alias: z.string().min(1, "Alias is required") })).optional(),
+    // Optional: empty rows are skipped
+    aliases: z.array(z.object({ alias: z.string() })).optional(),
     catch_all: z.string().email("Invalid catch-all email address").or(z.literal("")).optional(),
     forward_to: z.string().email("Invalid forward-to email address").or(z.literal("")).optional(),
 })
@@ -88,6 +89,14 @@ const Page = () => {
                 input.username = input.username.split("@")[0]
             }
 
+            const email = `${input.username}@${selectedDomain.domain_name}`
+            // The aliases typed, if any: a name alone is on the mailbox's domain; empty rows and the mailbox itself are skipped
+            const aliases = [...new Set((input.aliases ?? [])
+                .map((a) => a.alias.trim().toLowerCase())
+                .filter(Boolean)
+                .map((a) => (a.includes("@") ? a : `${a}@${selectedDomain.domain_name}`.toLowerCase())))]
+                .filter((a) => a !== email.toLowerCase())
+
             const { data } = await API.handleAddUser({
                 name: input.name,
                 password: input.password,
@@ -96,7 +105,7 @@ const Page = () => {
                 usage_alert: input.usage_alert,
                 ...(input.monthly_limit && input.monthly_limit > 0 ? { monthly_limit: input.monthly_limit } : {}),
                 ...(input.thresold_limit && input.thresold_limit > 0 ? { thresold_limit: input.thresold_limit } : {}),
-                email: `${input.username}@${selectedDomain.domain_name}`,
+                email,
             })
             if (!data.success) {
                 throw new Error(data.message)
@@ -105,6 +114,19 @@ const Page = () => {
                 title: data.message,
                 variant: "default",
             })
+            // Aliases are the mailbox's settings: saved once it exists; the mailbox stays if they could not be
+            if (aliases.length > 0) {
+                try {
+                    const { data: saved } = await API.handleUpdateAccountSettings(email, { aliases })
+                    if (!saved?.success) throw new Error(saved?.message)
+                } catch (aliasError: any) {
+                    toast({
+                        title: "Mailbox created, aliases not saved",
+                        description: `${aliasError?.response?.data?.message || aliasError?.message || "Something went wrong"}. Add them in the mailbox's settings.`,
+                        variant: "destructive",
+                    })
+                }
+            }
             setIsSubmitting(false)
             router.back()
         } catch (error: any) {
@@ -320,9 +342,9 @@ const Page = () => {
                                     <div className="flex flex-1 flex-col gap-1">
                                         <Input
                                             type="text"
-                                            placeholder="Alias"
+                                            placeholder="Optional, for example sales or sales@yourdomain"
                                             className="h-9"
-                                            {...register(`aliases.${index}.alias`, { required: "Email Alias is required" })}
+                                            {...register(`aliases.${index}.alias`)}
                                             aria-invalid={errors.aliases?.[index]?.alias ? "true" : "false"}
                                         />
                                         <FieldError message={errors.aliases?.[index]?.alias?.message} />

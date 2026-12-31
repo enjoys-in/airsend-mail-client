@@ -72,21 +72,27 @@ function stripHtml(html: string): string {
 }
 
 /** Hover action button */
-const ActionBtn = React.memo(({ icon: Icon, hoverColor, onClick, label }: {
+/** A row action. `active`: the state it toggles is on (starred, important, unread), shown as a filled icon in `activeClass`. */
+const ActionBtn = React.memo(({ icon: Icon, hoverColor, onClick, label, active = false, activeClass, fillOpacity = 1 }: {
     icon: React.ElementType; hoverColor: string; onClick: (e: React.MouseEvent) => void; label: string
+    active?: boolean; activeClass?: string
+    /** How solid the fill is when active (below 1 keeps inner lines, like the envelope's flap, visible). */
+    fillOpacity?: number
 }) => (
     <button
         type="button"
         title={label}
         aria-label={label}
+        aria-pressed={activeClass ? active : undefined}
         className={cn(
             "p-1.5 rounded-md transition-all duration-150",
             "text-muted-foreground hover:bg-accent",
-            hoverColor
+            hoverColor,
+            active && activeClass
         )}
         onClick={onClick}
     >
-        <Icon size={16} strokeWidth={1.8} />
+        <Icon size={16} strokeWidth={1.8} fill={active ? "currentColor" : "none"} fillOpacity={active ? fillOpacity : undefined} />
     </button>
 ))
 ActionBtn.displayName = "ActionBtn"
@@ -488,22 +494,30 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                     >
                         {/* Star is the IMAP flag (\Flagged: "Flag" in Outlook and Thunderbird); Important is the $Important
                             keyword. Named as such, so the two match what mail apps show. */}
+                        {/* Filled when on: starred, important, unread (the state each one toggles) */}
                         <ActionBtn
                             icon={Star}
                             label={item.is_starred ? "Unstar" : "Star (flagged in mail apps)"}
                             hoverColor="hover:text-yellow-500"
+                            active={!!item.is_starred}
+                            activeClass="text-yellow-500"
                             onClick={handleAction(item.is_starred ? "unstar" : "star")}
                         />
                         <ActionBtn
                             icon={Flag}
                             label={item.is_important ? "Not important" : "Mark as important"}
                             hoverColor="hover:text-blue-500"
+                            active={!!item.is_important}
+                            activeClass="text-blue-500"
                             onClick={handleAction(item.is_important ? "unimportance" : "importance")}
                         />
                         <ActionBtn
-                            icon={unread ? MailOpen : Mail}
+                            icon={unread ? Mail : MailOpen}
                             label={unread ? "Mark as read" : "Mark as unread"}
                             hoverColor="hover:text-foreground"
+                            active={unread}
+                            activeClass="text-foreground"
+                            fillOpacity={0.3}
                             onClick={handleAction(unread ? "mark_as_read" : "mark_as_unread")}
                         />
                         <ActionBtn icon={Clock} label="Snooze" hoverColor="hover:text-violet-500" onClick={handleAction("snooze")} />
