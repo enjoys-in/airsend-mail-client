@@ -29,8 +29,9 @@ export default function AddMemberPage() {
         ])
             .then(([oRes, dRes, rRes]) => {
                 const orgList: IOrganization[] = oRes.data?.result || oRes.data || []
+                // Members are made on verified domains of an organization only
                 const domainList = (dRes.data?.result || dRes.data || []).filter(
-                    (d: any) => d.status === DOMAIN_STATUS.VERIFIED
+                    (d: any) => d.status === DOMAIN_STATUS.VERIFIED && !!d.org_id
                 )
                 const roleList: IRole[] = rRes.data?.result || rRes.data || []
 

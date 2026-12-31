@@ -84,7 +84,12 @@ export function InviteExternalMemberForm({
     const [email, setEmail] = React.useState("")
     const [name, setName] = React.useState("")
     const [orgId, setOrgId] = React.useState(initialOrgId || (organizations[0] ? String(organizations[0].id) : ""))
-    const [domainId, setDomainId] = React.useState(initialDomainId || (domains[0] ? String(domains[0].id) : ""))
+    // Only the chosen organization's own domains: the guest's mailbox must be on one (the API refuses others)
+    const orgDomains = React.useMemo(
+        () => domains.filter((d) => String(d.org_id ?? d.current_org_id ?? "") === String(orgId)),
+        [domains, orgId]
+    )
+    const [domainId, setDomainId] = React.useState(initialDomainId || "")
     const [role, setRole] = React.useState("member")
     const [submitting, setSubmitting] = React.useState(false)
 
@@ -105,11 +110,12 @@ export function InviteExternalMemberForm({
         }
     }, [organizations, orgId])
 
+    // A domain of the chosen organization: the first one when none is picked or the organization changed
     React.useEffect(() => {
-        if (!domainId && domains.length > 0) {
-            setDomainId(String(domains[0].id))
+        if (!orgDomains.some((d) => String(d.id) === String(domainId))) {
+            setDomainId(orgDomains[0] ? String(orgDomains[0].id) : "")
         }
-    }, [domains, domainId])
+    }, [orgDomains, domainId])
 
     // Deferred values: Decouple user typing from background preview calculations
     const deferredEmail = React.useDeferredValue(email)
@@ -126,8 +132,8 @@ export function InviteExternalMemberForm({
         [organizations, orgId]
     )
     const selectedDomain = React.useMemo(
-        () => domains.find((d) => String(d.id) === String(domainId)),
-        [domains, domainId]
+        () => orgDomains.find((d) => String(d.id) === String(domainId)),
+        [orgDomains, domainId]
     )
 
     const orgSlug = selectedOrg ? slugify(selectedOrg.name) : "org"
@@ -332,12 +338,12 @@ export function InviteExternalMemberForm({
                         <Label className="text-sm">
                             Domain <span className="text-destructive">*</span>
                         </Label>
-                        <Select value={domainId} onValueChange={setDomainId}>
+                        <Select value={domainId} onValueChange={setDomainId} disabled={orgDomains.length === 0}>
                             <SelectTrigger className="h-9 text-sm">
-                                <SelectValue placeholder="Select domain" />
+                                <SelectValue placeholder={orgDomains.length ? "Select domain" : "This organization has no verified domain"} />
                             </SelectTrigger>
                             <SelectContent>
-                                {domains.map((dom) => (
+                                {orgDomains.map((dom) => (
                                     <SelectItem key={dom.id} value={String(dom.id)} className="text-sm">
                                         @{dom.domain_name}
                                     </SelectItem>

@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react"
 import { API } from "@/lib/api/handler"
 import type { AccountSettings } from "@/lib/types/account-settings.interface"
 import { SettingsForm } from "../../_components/settings/settings-form"
+import { EncryptionKeySection } from "../../_components/settings/encryption-key-section"
 import { OrgPage, PageHeader, Section } from "../../_components/kit"
 import { useAdminCacheTick } from "@/hooks/use-cached-api"
 
@@ -24,7 +25,8 @@ export default function ManageSettingsPage() {
     const cacheTick = useAdminCacheTick()
     React.useEffect(() => {
         API.handleGetAllDomains().then(({ data }) => {
-            if (data.success) setDomains(data.result || [])
+            // This organization's domains only
+            if (data.success) setDomains((data.result || []).filter((d: any) => String(d.org_id ?? d.current_org_id ?? "") === String(params.id)))
         }).catch(() => {})
     }, [cacheTick])
 
@@ -98,6 +100,10 @@ export default function ManageSettingsPage() {
                         account={selectedAccount}
                         initialData={settingsData}
                     />
+                )}
+
+                {selectedAccount && !loading && settingsData && (
+                    <EncryptionKeySection key={`pgp-${selectedAccount}`} account={selectedAccount} />
                 )}
             </div>
         </OrgPage>

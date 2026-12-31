@@ -121,7 +121,8 @@ export default function DomainsPage() {
             API.handleGetAllDomains().then((res) => res.data?.result || res.data || []),
             API.getOrganizations().then((res) => res.data?.result || res.data || []),
         ]).then(([d, o]) => {
-            setDomains(d)
+            // The Org section shows only domains in an organization; the rest are on the Domains page (h-panel/domains)
+            setDomains((d as IDomain[]).filter((x) => !!x.org_id))
             setOrganizations(o)
         }).catch(() => {}).finally(() => setLoading(false))
     }, [cacheTick])
@@ -150,12 +151,13 @@ export default function DomainsPage() {
         })
     }, [domains, search, statusFilter])
 
-    const assignedCount = React.useMemo(() => domains.filter((d) => !!d.org_id).length, [domains])
+    const verifiedCount = React.useMemo(() => domains.filter((d) => ["VERIFIED", "ACTIVE"].includes(String(d.status).toUpperCase())).length, [domains])
+    const orgCount = React.useMemo(() => new Set(domains.map((d) => d.org_id)).size, [domains])
 
     const handleAddDomain = async () => {
-        if (!newDomain.trim()) return
+        if (!newDomain.trim() || !newDomainOrg) return
         try {
-            const effectiveOrg = newDomainOrg && newDomainOrg !== "none" ? newDomainOrg : null
+            const effectiveOrg = newDomainOrg
             const { data } = await API.addNewDomain({ domain_name: newDomain.trim().toLowerCase(), org_id: effectiveOrg })
             const domain = data?.result || {
                 id: `dom_${Date.now()}`,
@@ -206,7 +208,8 @@ export default function DomainsPage() {
             await API.updateDomain(selectedDomain.id, { org_id: effectiveOrg, auto_sync: settingsAutoSync })
             const org = effectiveOrg ? organizations.find((o) => o.id === effectiveOrg) : null
             setDomains((prev) =>
-                prev.map((d) =>
+                // Out of every organization: it leaves the Org section
+                (effectiveOrg ? prev : prev.filter((d) => d.id !== selectedDomain.id)).map((d) =>
                     d.id === selectedDomain.id
                         ? {
                               ...d,
@@ -250,8 +253,8 @@ export default function DomainsPage() {
 
             <StatGrid className="mb-6 lg:grid-cols-3">
                 <Stat label="Total domains" value={domains.length} icon={Globe} loading={loading} />
-                <Stat label="In an organization" value={assignedCount} icon={Building2} loading={loading} />
-                <Stat label="Not assigned" value={domains.length - assignedCount} icon={ArrowRightLeft} loading={loading} />
+                <Stat label="Verified" value={verifiedCount} icon={ArrowRightLeft} loading={loading} />
+                <Stat label="Organizations" value={orgCount} icon={Building2} loading={loading} />
             </StatGrid>
 
             <Section flush>
@@ -420,13 +423,12 @@ export default function DomainsPage() {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label>Assign to organization (optional)</Label>
+                            <Label>Organization</Label>
                             <Select value={newDomainOrg} onValueChange={setNewDomainOrg}>
                                 <SelectTrigger>
-                                    <SelectValue placeholder="None — unassigned" />
+                                    <SelectValue placeholder="Choose an organization" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="none">None</SelectItem>
                                     {organizations.map((o) => (
                                         <SelectItem key={o.id} value={o.id}>
                                             {o.name}
@@ -440,7 +442,7 @@ export default function DomainsPage() {
                         <Button variant="outline" onClick={() => setIsAddOpen(false)}>
                             Cancel
                         </Button>
-                        <Button onClick={handleAddDomain} disabled={!newDomain.trim()}>
+                        <Button onClick={handleAddDomain} disabled={!newDomain.trim() || !newDomainOrg}>
                             <Plus className="mr-2 h-4 w-4" />
                             Add domain
                         </Button>
@@ -463,7 +465,8 @@ export default function DomainsPage() {
                                     <SelectValue placeholder="None — unassigned" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="none">None</SelectItem>
+                                    {/* Taking it out of every organization: it leaves this list (and loses its org access) */}
+                                    <SelectItem value="none">None (remove from organizations)</SelectItem>
                                     {organizations.map((o) => (
                                         <SelectItem key={o.id} value={o.id}>
                                             {o.name}
