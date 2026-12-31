@@ -37,7 +37,12 @@ export function DomainList({ domains }: { domains: DomainItem[] }) {
     return (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {domains.map((domain) => (
-                <Link key={domain.id} href={`/h-panel/workspace/${domain.id}`} className="group">
+                <Link
+                    key={domain.id}
+                    href={domain.workspace_enabled ? `/h-panel/workspace/${domain.id}` : `/h-panel/domains/${domain.id}`}
+                    title={domain.workspace_enabled ? undefined : "Workspace is off: turn it on in the domain settings"}
+                    className="group"
+                >
                     <Panel className="flex items-center gap-3 p-4 transition-colors group-hover:border-foreground/20 group-hover:bg-muted/30">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                             <Boxes className="h-4 w-4" />

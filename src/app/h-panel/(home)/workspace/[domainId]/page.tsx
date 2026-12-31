@@ -59,6 +59,9 @@ function WorkspaceView({ domainId, result }: { domainId: string; result: Workspa
             )
         }
 
+        // Turned off: the members are shown, nothing can be changed (the API refuses changes too)
+        const off = workspace.enabled === false
+
         return (
             <PageShell>
                 <PageHeader
@@ -67,12 +70,26 @@ function WorkspaceView({ domainId, result }: { domainId: string; result: Workspa
                     description="Manage members and their access scopes."
                 />
 
+                {off && (
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium">Workspace is turned off for this domain</p>
+                            <p className="text-xs text-muted-foreground">Members can&apos;t use it, and nothing here can be changed until it is turned on again.</p>
+                        </div>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href={`/h-panel/domains/${domainId}`}>Go to domain settings</Link>
+                        </Button>
+                    </div>
+                )}
+
+                <fieldset disabled={off} aria-disabled={off} className={off ? "pointer-events-none select-none opacity-60" : "contents"}>
                 <WorkspaceManager
                     domainId={domainId}
                     workspaceName={workspace.name}
                     initialMembers={workspace.members}
                     availableAccounts={available_accounts}
                 />
+                </fieldset>
             </PageShell>
         )
 }
