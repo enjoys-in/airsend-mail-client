@@ -21,7 +21,7 @@ export const VoiceCommandButton = React.memo(() => {
     const enabled = useVoiceEnabled()
     const router = useRouter()
     const createTab = useMultiTabStore((s) => s.createTab)
-    const { state, partial, toggle } = useVoiceInput({
+    const { state, partial, level, toggle } = useVoiceInput({
         onText: (text) => {
             const command = parseVoiceCommand(text)
             if (!command) {
@@ -40,7 +40,7 @@ export const VoiceCommandButton = React.memo(() => {
     const label = state === "recording" ? "Listening… click when done" : state === "transcribing" ? "Understanding…" : "Voice command"
     return (
         <>
-        <VoiceCaption state={state} partial={partial} hint="Say a command, like “Open inbox”" />
+        <VoiceCaption state={state} partial={partial} level={level} hint="Say a command, like “Open inbox”" />
         <Tooltip delayDuration={100}>
             <TooltipTrigger asChild>
                 <Button

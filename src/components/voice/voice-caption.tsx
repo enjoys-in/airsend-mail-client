@@ -13,7 +13,32 @@ const CAPTION_CHARS = 220
  * The live caption while the microphone is on (lib/voice): bottom center of the screen, "Listening…" and what has
  * been said so far, then "Writing it down…" while the final text is read. Gone once the text is in.
  */
-export function VoiceCaption({ state, partial, hint }: { state: VoiceInputState; partial: string; hint?: string }) {
+/** Five bars that follow the microphone's input level: flat bars mean no sound is reaching it. */
+function LevelMeter({ level }: { level: () => number }) {
+  const [value, setValue] = useState(0)
+  useEffect(() => {
+    let frame = 0
+    const tick = () => {
+      setValue(level())
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [level])
+  return (
+    <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+      {[0.15, 0.35, 0.55, 0.75, 0.9].map((threshold, i) => (
+        <span
+          key={i}
+          className={`w-[3px] rounded-full transition-[height,background-color] duration-75 ${value >= threshold * 0.6 ? "bg-red-500" : "bg-muted-foreground/30"}`}
+          style={{ height: `${Math.max(3, Math.min(14, 3 + value * 14 * (0.6 + i * 0.12)))}px` }}
+        />
+      ))}
+    </span>
+  )
+}
+
+export function VoiceCaption({ state, partial, hint, level }: { state: VoiceInputState; partial: string; hint?: string; level?: () => number }) {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   if (!mounted) return null
@@ -42,6 +67,7 @@ export function VoiceCaption({ state, partial, hint }: { state: VoiceInputState;
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             )}
             <span>{state === "recording" ? "Listening…" : "Writing it down…"}</span>
+            {state === "recording" && level && <LevelMeter level={level} />}
             {state === "recording" && hint && <span className="ml-auto font-normal text-muted-foreground/70">{hint}</span>}
           </div>
           <p className="mt-1.5 min-h-[1.25rem] text-sm text-foreground">

@@ -43,7 +43,7 @@ export function DictationButton() {
     }
   };
 
-  const { state, partial, toggle } = useVoiceInput({
+  const { state, partial, level, toggle } = useVoiceInput({
     onStart: () => {
       if (!editor) return;
       // At the cursor (after the selection, if any), a space after words already there
@@ -92,7 +92,7 @@ export function DictationButton() {
           <Mic className="h-4 w-4" />
         )}
       </ToolButton>
-      <VoiceCaption state={state} partial={partial} hint="Writing into your email · click ■ when done" />
+      <VoiceCaption state={state} partial={partial} level={level} hint="Writing into your email · click ■ when done" />
     </>
   );
 }
