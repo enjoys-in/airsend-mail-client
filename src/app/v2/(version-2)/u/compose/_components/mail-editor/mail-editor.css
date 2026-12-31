@@ -121,8 +121,4 @@
 .dark .mail-editor-content .hljs-type, .dark .mail-editor-content .hljs-name, .dark .mail-editor-content .hljs-tag { color: #7ee787; }
 .dark .mail-editor-content a, .dark .mail-editor-content .mail-mention { color: #8ab4f8; }
 
-/* Quoted original / signature previews */
-.mail-raw-html { font-size: 0.95em; overflow-x: auto; }
-.mail-raw-html img { max-width: 100%; height: auto; }
-.mail-raw-html a { color: #1a73e8; text-decoration: underline; }
-.mail-raw-html p { margin: 0; }
+/* Quoted original / signature: shown in a shadow root with mail defaults (RawMailHtml), untouched by these styles */

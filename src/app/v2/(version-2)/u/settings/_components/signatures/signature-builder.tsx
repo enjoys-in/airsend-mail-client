@@ -22,6 +22,7 @@ import {
   type SignatureLayout,
 } from "@/lib/mail/signature-builder"
 import { cleanSignatureHtml } from "./signature-editor"
+import { RawMailHtml } from "@/components/mail/raw-mail-html"
 
 /** Longest side of an uploaded photo, in pixels: sharp at 2× in the signature, small in every mail. */
 const PHOTO_PX = 192
@@ -350,7 +351,7 @@ export function SignatureBuilder({
             <p className="text-gray-700">Thanks for your time today. I&apos;ll send the details tomorrow.</p>
             <div className="text-gray-400">--</div>
             {html ? (
-              <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: html }} />
+              <RawMailHtml html={html} className="dark:p-0" />
             ) : (
               <p className="text-xs italic text-gray-400">Fill in your details to see the signature.</p>
             )}

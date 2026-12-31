@@ -8,6 +8,7 @@ import { MoreHorizontal, PenLine, X } from "lucide-react";
 import { RAW_BLOCK_NODE } from "@/lib/mail/editor/email-serializer";
 import { QUOTE_ATTR, SIGNATURE_ATTR } from "@/lib/mail/editor/mail-content";
 import { cn } from "@/lib/utils";
+import { RawMailHtml } from "@/components/mail/raw-mail-html";
 
 export type RawBlockKind = "quote" | "signature";
 
@@ -30,7 +31,7 @@ function RawBlockView({ node, deleteNode, selected }: ReactNodeViewProps) {
           selected && "border-primary/40"
         )}
       >
-        <div className="mail-raw-html text-muted-foreground" dangerouslySetInnerHTML={{ __html: safe }} />
+        <RawMailHtml html={safe} />
         <span className="pointer-events-none absolute -top-2 left-1 hidden items-center gap-1 rounded bg-background px-1 text-[10px] text-muted-foreground group-hover/sig:flex">
           <PenLine className="h-2.5 w-2.5" /> Signature
         </span>
@@ -70,7 +71,7 @@ function RawBlockView({ node, deleteNode, selected }: ReactNodeViewProps) {
           </button>
         )}
       </div>
-      {open && <div className="mail-raw-html mt-2 select-text" dangerouslySetInnerHTML={{ __html: safe }} />}
+      {open && <RawMailHtml html={safe} className="mt-2 select-text" />}
     </NodeViewWrapper>
   );
 }

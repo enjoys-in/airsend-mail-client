@@ -20,6 +20,8 @@ import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { isImageSignature } from "@/lib/mail/editor/mail-content"
+import { RawMailHtml } from "@/components/mail/raw-mail-html"
+import { cleanSignatureHtml } from "./signature-editor"
 
 /* ------------------------------------------------------------------ */
 /*  Validation helpers                                                 */
@@ -515,7 +517,8 @@ function SignatureCreator({ email }: { email: string }) {
                       {selected.type}
                     </Badge>
                   </div>
-                  <div className="p-3 rounded-lg bg-background border border-border/40">
+                  {/* On paper white, as the recipient's mail app shows it */}
+                  <div className="p-3 rounded-lg bg-white border border-border/40">
                     {selected.type === "blob" || selected.type === "upload" ? (
                       <img
                         src={selected.line}
@@ -523,10 +526,7 @@ function SignatureCreator({ email }: { email: string }) {
                         className="max-h-24 max-w-full object-contain"
                       />
                     ) : (
-                      <div
-                        dangerouslySetInnerHTML={{ __html: selected.line }}
-                        className="text-xs sm:text-sm prose prose-sm dark:prose-invert max-w-none"
-                      />
+                      <RawMailHtml html={cleanSignatureHtml(selected.line)} className="dark:p-0" />
                     )}
                   </div>
                 </div>
