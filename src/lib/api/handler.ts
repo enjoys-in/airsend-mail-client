@@ -133,6 +133,14 @@ export class API {
     static setCorsOriginActive(id: string, is_active: boolean) { return instance.patch(adminRoutes(`/cors-origins/${encodeURIComponent(id)}`), { is_active }) }
     static removeCorsOrigin(id: string) { return instance.delete(adminRoutes(`/cors-origins/${encodeURIComponent(id)}`)) }
 
+    // PAID FEATURES of each h-panel admin (super admin only). Always fresh: a change shows at once.
+    static paidFeatures(params: { q?: string; page?: number } = {}) {
+        return instance.get(adminRoutes('/super/paid-features'), { params, cachePolicy: 'reload' })
+    }
+    static setPaidFeature(userId: string, feature: string, enabled: boolean) {
+        return instance.patch(adminRoutes(`/super/paid-features/${encodeURIComponent(userId)}`), { feature, enabled })
+    }
+
     // SUPPORT TICKETS (support chat; super admin only). Attachments are never cached in the browser.
     static supportTickets(params: { status?: string; q?: string; page?: number } = {}) {
         return instance.get(adminRoutes('/support/tickets'), { params, cachePolicy: 'reload' })

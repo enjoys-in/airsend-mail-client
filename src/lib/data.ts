@@ -16,6 +16,7 @@ import {
     FolderKey,
     Inbox,
     LifeBuoy,
+    Gem,
     Webhook,
 } from "lucide-react"
 export const ABOUT_US = [
@@ -319,6 +320,15 @@ export const MenuList = {
             title: "Allowed Origins",
             url: "/h-panel/cors-origins",
             icon: Globe,
+            isActive: true,
+            enabled: true,
+            superAdminOnly: true,
+            items: [],
+        },
+        {
+            title: "Paid Features",
+            url: "/h-panel/paid-features",
+            icon: Gem,
             isActive: true,
             enabled: true,
             superAdminOnly: true,
