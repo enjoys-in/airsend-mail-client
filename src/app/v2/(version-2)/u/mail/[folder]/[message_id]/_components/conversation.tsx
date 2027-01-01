@@ -206,7 +206,11 @@ export default function Conversation({
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className={cn("truncate text-sm", !m.is_read ? "font-semibold text-foreground" : "font-medium text-foreground/90")}>
+                  <span
+                    className={cn("truncate text-sm", !m.is_read ? "font-semibold text-foreground" : "font-medium text-foreground/90")}
+                    // "me": your address on hover
+                    title={mine ? from.address : undefined}
+                  >
                     {name}
                     {!mine && isVerifiedSender(m.tags, isSpam) && (
                       <VerifiedSenderTick from={m.from_email} className="ml-1 align-[-2px]" />
@@ -219,13 +223,14 @@ export default function Conversation({
                     {when(m).calendar(null, { sameElse: "MMM D, YYYY" })}
                   </time>
                 </div>
-                {/* Who it went to, then this message's own details under its own chevron ("to me ▾", "to: x@y ▾");
-                    contain: the line never widens the pane, however long it is */}
+                {/* Who it went to, then this message's own details under its own chevron ("to me ▾",
+                    "to: a, b, c +N more ▾"); min-w-0 down the row truncates a long list instead of widening the pane
+                    (inline-size containment here squeezed the names to nothing, leaving only "+N more") */}
                 <div className="flex min-w-0 items-center gap-1">
                   {toMe ? (
                     <span className="shrink-0 text-xs text-muted-foreground">to me</span>
                   ) : (
-                    <RecipientLine recipients={recipientList} prefix="to:" className="min-w-0 text-xs text-muted-foreground [contain:inline-size]" />
+                    <RecipientLine recipients={recipientList} prefix="to:" className="min-w-0 text-xs text-muted-foreground" />
                   )}
                   <MessageDetails
                     messageId={m.message_id}
