@@ -27,7 +27,7 @@ interface DomainFaviconProps {
     email: string
     initials: string
     colorClass: string
-    /** Mail in the spam folder: no BIMI logo, which would load from the sender's server. */
+    /** Mail in the spam folder: no logo at all (no favicon or BIMI request), only the initials. Callers show SpamSenderAvatar instead. */
     isSpam?: boolean
     /** Size of the avatar (default h-9 w-9). */
     className?: string
@@ -42,9 +42,10 @@ export const DomainFavicon = React.memo(({ email, initials, colorClass, isSpam =
     const [found, setFound] = useState<{ domain: string; isSpam: boolean; logo: string | null } | null>(null)
 
     useEffect(() => {
-        if (!domain) return
+        // Never a spammer's logo: not even asked for
+        if (!domain || isSpam) return
         let cancelled = false
-        senderLogo(domain, { bimi: !isSpam }).then((logo) => {
+        senderLogo(domain, { bimi: true }).then((logo) => {
             if (!cancelled) setFound({ domain, isSpam, logo })
         })
         return () => {
@@ -52,7 +53,7 @@ export const DomainFavicon = React.memo(({ email, initials, colorClass, isSpam =
         }
     }, [domain, isSpam])
 
-    const logo = found && found.domain === domain && found.isSpam === isSpam ? found.logo : null
+    const logo = !isSpam && found && found.domain === domain && found.isSpam === isSpam ? found.logo : null
 
     return (
         <Avatar className={cn("h-9 w-9", className)}>
