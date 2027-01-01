@@ -81,7 +81,8 @@ const ClientDisplay = ({
 
     const { handleMarkRead } = useMailActions();
     // More than one message: the top bar acts on the whole conversation, and says so
-    const inConversation = useConversationSize(message_id) > 1;
+    const conversationSize = useConversationSize(message_id);
+    const inConversation = conversationSize > 1;
 
     const senderEmail = useMemo(
         () => (selectedMail ? mailText(selectedMail.from_email) : ""),
@@ -258,6 +259,11 @@ const ClientDisplay = ({
             )}
 
             <div className="flex flex-row justify-between items-start gap-2 md:px-4 pb-2 md:pl-1">
+                {/* In a conversation each message has its own sender, details chevron and toolbar below; this row
+                    holds the whole conversation's actions. A mail alone shows its sender and details here. */}
+                {inConversation ? (
+                    <p className="self-center pl-3 text-xs text-muted-foreground md:pl-3">{conversationSize} messages</p>
+                ) : (
                 <div className="flex min-w-0 flex-[0_1_auto] items-center text-sm md:gap-2">
                     {ownPicture ? (
                         <Avatar className="h-9 w-9">
@@ -399,6 +405,7 @@ const ClientDisplay = ({
                         </div>
                     </div>
                 </div>
+                )}
                 <MailActionBar
                     mail={selectedMail}
                     extra={

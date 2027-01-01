@@ -21,6 +21,7 @@ import MailBody from "./decoding-component";
 import { RecipientLine } from "./recipient-line";
 import { useConversationStore } from "./conversation-store";
 import { MessageToolbar } from "./message-toolbar";
+import { MessageDetails } from "./message-details";
 
 /** "Name <address>" or a bare address: the name to show, and the address. */
 function sender(from: string | null | undefined): { name: string; address: string } {
@@ -162,11 +163,20 @@ export default function Conversation({
         return (
           <div key={m.message_id} ref={opened ? openedRef : undefined} className="border-b border-border/50">
             <div className="flex items-start hover:bg-muted/30">
-            <button
-              type="button"
+            {/* The row opens and closes the message (a div, as it holds the details chevron, itself a button) */}
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => toggle(m.message_id)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                e.preventDefault();
+                toggle(m.message_id);
+              }}
               aria-expanded={item.expanded}
+              aria-label={`${name}, ${when(m).format("LLL")}`}
               className={cn(
+                "cursor-pointer",
                 "flex min-w-0 flex-1 items-start gap-3 py-2.5 pl-4 pr-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 !item.expanded && "py-2",
               )}
@@ -194,15 +204,26 @@ export default function Conversation({
                   </time>
                 </div>
                 {/* contain: the line never widens the pane, however long it is */}
-                {item.expanded ? (
-                  <RecipientLine recipients={recipientList} prefix="to" className="text-xs text-muted-foreground [contain:inline-size]" />
-                ) : (
-                  <p className="truncate text-xs text-muted-foreground [contain:inline-size]">
-                    {String(m.plain_text ?? "").replace(/\s+/g, " ").slice(0, 160)}
-                  </p>
-                )}
+                {/* This message's own details under its own chevron */}
+                <div className="flex min-w-0 items-center gap-1">
+                  {item.expanded ? (
+                    <RecipientLine recipients={recipientList} prefix="to" className="min-w-0 text-xs text-muted-foreground [contain:inline-size]" />
+                  ) : (
+                    <p className="min-w-0 truncate text-xs text-muted-foreground [contain:inline-size]">
+                      {String(m.plain_text ?? "").replace(/\s+/g, " ").slice(0, 160)}
+                    </p>
+                  )}
+                  <MessageDetails
+                    messageId={m.message_id}
+                    from={m.from_email}
+                    to={recipientList}
+                    subject={m.subject}
+                    date={m.timestamp || m.created_at}
+                    inSent={mine || canonicalSystemPath(m.folder) === "sent"}
+                  />
+                </div>
               </div>
-            </button>
+            </div>
             {/* This message's own actions: on it alone, in its own folder */}
             <MessageToolbar
               message={m}
