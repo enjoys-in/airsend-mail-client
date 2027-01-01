@@ -3,6 +3,7 @@
 import { memo } from "react"
 import { useAppSelector } from "@/store/hooks"
 import { useSettingsPersist } from "@/hooks/use-settings-persist"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import {
   SettingsPageHeader,
   SettingsSection,
@@ -18,6 +19,9 @@ import { readTrustedImageSenders, withoutTrustedImageSender } from "@/lib/mail/t
 function EmailPrivacy() {
   const currAccount = useAppSelector((state) => state.accounts.currAccount)
   const { settings, save } = useSettingsPersist(currAccount?.email)
+  // Remote images and tracker blocking are an organization member's admin's, and not shown to them; the favicons and
+  // the senders whose images always load stay theirs
+  const { isRestrictedSettings: orgManaged } = useFeatureAccess()
 
   const handleChange = (field: "autoShowImages" | "block_email_tracking" | "show_sender_favicon", checked: boolean) => {
     const updated = {
@@ -49,10 +53,16 @@ function EmailPrivacy() {
 
       <div className="space-y-6">
         <SettingsSection
-          title="Remote Content & Tracker Protections"
-          description="Control how external assets and tracking pixels are handled when reading incoming messages"
+          title={orgManaged ? "Sender avatars" : "Remote Content & Tracker Protections"}
+          description={
+            orgManaged
+              ? "How senders show in the mail list. Your organization admin sets remote images and tracker blocking."
+              : "Control how external assets and tracking pixels are handled when reading incoming messages"
+          }
           icon={<EyeOff className="size-4" />}
         >
+          {!orgManaged && (
+          <>
           <SettingToggleRow
             label="Auto-load remote images"
             description="Automatically display images hosted on external servers. Disabling prevents senders from logging your IP address."
@@ -75,6 +85,8 @@ function EmailPrivacy() {
               </Badge>
             }
           />
+          </>
+          )}
 
           <SettingToggleRow
             label="Show sender domain favicon"

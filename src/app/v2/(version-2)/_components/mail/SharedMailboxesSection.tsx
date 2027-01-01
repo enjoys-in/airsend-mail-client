@@ -18,8 +18,7 @@ import { useFolderColorOptions } from "./use-folder-colors"
 import { FolderContextMenu } from "./FolderContextMenu"
 import { useFolderCountDisplay } from "./use-folder-count-display"
 import { useSettingsStore } from "@/store/settings"
-import { useFeatureAccess } from "@/hooks/use-feature-access"
-import { isSettingsKeyAllowed } from "./settingsMenu"
+import { isSettingsKeyAllowed, useSettingsTabAccess } from "./settingsMenu"
 
 const ROLE_BADGE: Record<SharedMailboxRole, string> = {
     read: "Read",
@@ -56,8 +55,7 @@ export function SharedMailboxesSection({ onNavigate }: { onNavigate?: () => void
     const { emit: reloadOpenFolder } = useCustomEvent(CustomEventKey.SyncMail)
     // "Use in your mail app": Settings -> IMAP/SMTP lists each shared mailbox's IMAP login (when that tab is open to this user)
     const setSettingsItem = useSettingsStore((s) => s.setActiveItem)
-    const { isRestrictedSettings, isGuest } = useFeatureAccess()
-    const canOpenImapSettings = isSettingsKeyAllowed("imap-smtp", isRestrictedSettings, isGuest)
+    const canOpenImapSettings = isSettingsKeyAllowed("imap-smtp", useSettingsTabAccess())
     const openImapSettings = () => {
         setSettingsItem("imap-smtp")
         router.push("/v2/u/settings#imap-smtp")

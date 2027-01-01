@@ -19,6 +19,8 @@ export interface UserAuthz {
     org_id: string;
     roles: Record<string, string | null>;
     apps?: Record<string, UserAppGrant>;
+    /** The organization's switches without roles (h-panel › Directory): booking pages. Absent (an older API): on. */
+    toggles?: { booking?: boolean };
 }
 export interface AccountPlanInfo {
     plan: "free" | "paid" | "org";

@@ -9,13 +9,13 @@ import FooterSystemEmail from "./messages/footer-system-email";
 import VoiceDictation from "./messages/voice-dictation";
 import { MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useSettingsReadOnly } from "./settings-read-only";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
 
 function EmailSettings({ email }: { email: string }) {
   const { settings, save, isSaving } = useSettingsPersist(email);
-  // An organization member sees the mailbox settings (email_settings, their admin's) read-only; voice dictation is
-  // per device and stays theirs
-  const readOnly = useSettingsReadOnly();
+  // The mailbox settings here (email_settings: messages, quotas, footer, system mailbox) are an organization member's
+  // admin's and not shown to them; voice dictation is per device and stays theirs
+  const { isRestrictedSettings: orgManaged } = useFeatureAccess();
 
   const [local, setLocal] = useState<EmailSettingsType | undefined>(undefined);
   const [footerText, setFooterText] = useState("Sent with ❤️ by Airsend");
@@ -72,30 +72,36 @@ function EmailSettings({ email }: { email: string }) {
     <div className="w-full space-y-8 animate-in fade-in duration-150">
       <SettingsPageHeader
         title="Messages and composing"
-        description="Fine-tune conversation grouping, spam behavior, sending thresholds, and system footers."
+        description={
+          orgManaged
+            ? "Voice dictation on this device. Your organization admin sets how messages are handled."
+            : "Fine-tune conversation grouping, spam behavior, sending thresholds, and system footers."
+        }
         icon={<MessageSquare className="size-5" />}
         badge={<Badge variant="outline" className="text-xs font-normal">Messages</Badge>}
       />
 
       <div className="space-y-6">
-        <fieldset disabled={readOnly} aria-readonly={readOnly} className="contents">
-          <MessageToggles local={local} onChange={handleChange} />
+        {!orgManaged && (
+          <>
+            <MessageToggles local={local} onChange={handleChange} />
 
-          <FooterSystemEmail
-            local={local}
-            footerText={footerText}
-            systemReply={systemReply}
-            onFooterTextChange={setFooterText}
-            onSystemReplyChange={setSystemReply}
-            onChange={handleChange}
-          />
-        </fieldset>
+            <FooterSystemEmail
+              local={local}
+              footerText={footerText}
+              systemReply={systemReply}
+              onFooterTextChange={setFooterText}
+              onSystemReplyChange={setSystemReply}
+              onChange={handleChange}
+            />
+          </>
+        )}
 
         {/* Per device, applies at once: not part of the Save bar */}
         <VoiceDictation />
       </div>
 
-      <SaveSettingsBar onSave={handleSave} onReset={handleReset} show={dirty && !readOnly} isSaving={isSaving} />
+      <SaveSettingsBar onSave={handleSave} onReset={handleReset} show={dirty && !orgManaged} isSaving={isSaving} />
     </div>
   );
 }

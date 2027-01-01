@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, memo } from "react";
 import { useSettingsPersist } from "@/hooks/use-settings-persist";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
 import type { IComposingSettings, IDisplay, IPersonalization } from "@/lib/types/get-user-settings-response";
 import {
   SettingsPageHeader,
@@ -57,6 +58,8 @@ const SWIPE_OPTIONS = SWIPE_ACTIONS.map((a) => ({ value: a, label: SWIPE_ACTION_
 
 export default function MailAppearance({ email }: { email: string }) {
   const { settings, saveMultiple, isSaving } = useSettingsPersist(email);
+  // The right sidebar (display.showRightSidebar) is an organization member's admin's: their layout choice leaves it as set
+  const { isRestrictedSettings: orgManaged } = useFeatureAccess();
 
   /* local copies for dirty-tracking */
   const [composing, setComposing] = useState<IComposingSettings>(DEFAULT_COMPOSING);
@@ -153,12 +156,12 @@ export default function MailAppearance({ email }: { email: string }) {
     await saveMultiple(
       {
         "settings.composing": composing,
-        "settings.display": displayUpdate,
+        ...(orgManaged ? {} : { "settings.display": displayUpdate }),
         "settings.personalization": personUpdate,
       },
       {
         composing,
-        display: displayUpdate,
+        ...(orgManaged ? {} : { display: displayUpdate }),
         personalization: personUpdate,
       },
     );

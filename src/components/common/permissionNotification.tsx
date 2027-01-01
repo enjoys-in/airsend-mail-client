@@ -10,6 +10,7 @@ import { useSettingsStore } from '@/store/settings'
 import { airsendDB } from '@/db'
 import { enablePush, pushSupported, subscribeToPush, watchPushKey } from '@/lib/web-push'
 import { toast } from 'sonner'
+import { useFeatureAccess } from '@/hooks/use-feature-access'
 
 /**
  * Offers new-mail push notifications once. Permission is asked only from the Allow click; with
@@ -19,6 +20,9 @@ export default function NotificationRequest() {
     const [isVisible, setIsVisible] = React.useState(false);
     const currAcc = useAppSelector((state) => state.accounts.currAccount)
     const pushOn = useSettingsStore((s) => s.settings?.notifications?.push_notification)
+    // An organization member's notifications are their admin's: the browser is asked only when their admin turned push
+    // on, and their answer doesn't change the setting
+    const { isRestrictedSettings } = useFeatureAccess()
 
     useEffect(() => {
         if (!pushSupported() || !currAcc || currAcc.role !== "USER") return
@@ -27,12 +31,12 @@ export default function NotificationRequest() {
                 if (pushOn) subscribeToPush().catch((err) => console.error("Push subscription failed", err))
                 return
             }
-            if (Notification.permission === "default" && localStorage.getItem('notificationPreference') === null) {
+            if ((!isRestrictedSettings || pushOn) && Notification.permission === "default" && localStorage.getItem('notificationPreference') === null) {
                 setIsVisible(true)
             }
         }, 2000)
         return () => clearTimeout(timer)
-    }, [currAcc, pushOn])
+    }, [currAcc, pushOn, isRestrictedSettings])
 
     // a VAPID key rotated on the server while the app is open: subscribe again with the new key
     useEffect(() => {
@@ -53,6 +57,7 @@ export default function NotificationRequest() {
             toast.error("Notifications are blocked or unavailable in this browser")
             return
         }
+        if (isRestrictedSettings) return
         const current = useSettingsStore.getState().settings?.notifications
         const notifications = { ...(current ?? {}), push_notification: true } as NonNullable<typeof current>
         if (currAcc?.email) await airsendDB.updateNestedItem("settings", currAcc.email, "settings.notifications", notifications).catch(() => {})

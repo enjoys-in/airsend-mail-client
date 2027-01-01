@@ -23,6 +23,7 @@ import {
 } from "@/lib/api/mcp";
 import { cacheKey, getCached, setCached, updateCached } from "@/lib/cache";
 import { useAppSelector } from "@/store/hooks";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
 
 // Server info, connected apps and the latest activity show at once from the shared cache (per account) and are
 // refreshed from the API. API keys are never cached: their list always comes from the API.
@@ -194,6 +195,11 @@ export default function AiConnectors({ email: _email }: { email: string }) {
 
     const isBlocked = (s: string) => !!blocked?.scopes.has(s);
     const scopeBlocked = isBlocked(scope);
+    // An organization member (or guest) whose organization turned a server off isn't offered it at all (its URL, new
+    // keys for it); keys and apps they already have stay listed, to revoke. Owners and admins see it marked instead.
+    const { isRestrictedSettings } = useFeatureAccess();
+    const hideBlocked = isRestrictedSettings && !!blocked;
+    const offeredServers = hideBlocked ? servers.filter((s) => !isBlocked(s.scope)) : servers;
     // A refused scope can't be picked for a new key: move to one the API allows
     useEffect(() => {
         if (!blocked?.scopes.has(scope)) return;
@@ -279,7 +285,9 @@ export default function AiConnectors({ email: _email }: { email: string }) {
 
     return (
         <div className="flex flex-col gap-6">
-            {blocked && (
+            {hideBlocked ? (
+                <p className="text-xs text-muted-foreground">{blocked!.reason}.</p>
+            ) : blocked && (
                 // The API refuses new keys and connections for these scopes; the page shows why and doesn't offer them
                 <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
                     <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -298,7 +306,7 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4 text-sm">
-                    {servers.map((s) => (
+                    {offeredServers.map((s) => (
                         <div key={s.scope} className="flex flex-col gap-2">
                             <Label className="flex items-center gap-2">
                                 {scopeName(s.scope)} server URL
@@ -375,8 +383,9 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                             <Label htmlFor="mcp-key-scope">For</Label>
                             <select id="mcp-key-scope" className="h-9 rounded-md border bg-background px-2 text-sm"
                                 value={scope} onChange={(e) => setScope(e.target.value as McpScope)}>
-                                <option value="mail" disabled={isBlocked("mail")}>Mail{isBlocked("mail") ? " (turned off)" : ""}</option>
-                                <option value="calendar" disabled={isBlocked("calendar")}>Calendar{isBlocked("calendar") ? " (turned off)" : ""}</option>
+                                {(["mail", "calendar"] as McpScope[]).filter((s) => !(hideBlocked && isBlocked(s))).map((s) => (
+                                    <option key={s} value={s} disabled={isBlocked(s)}>{scopeName(s)}{isBlocked(s) ? " (turned off)" : ""}</option>
+                                ))}
                             </select>
                         </div>
                         <div className="flex flex-col gap-2">

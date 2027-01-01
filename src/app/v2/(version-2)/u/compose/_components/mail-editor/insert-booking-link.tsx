@@ -7,6 +7,7 @@ import { CalendarClock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { BOOKING_SETTINGS_HREF, getMyBookingLink, toBookingError } from "@/lib/api/booking";
+import { useBookingAllowed } from "@/hooks/use-booking-allowed";
 
 /**
  * "Insert booking link" in the composer's More formatting menu: puts "Book a time with me", linked to the sender's
@@ -15,6 +16,8 @@ import { BOOKING_SETTINGS_HREF, getMyBookingLink, toBookingError } from "@/lib/a
 export function InsertBookingLinkItem({ editor }: { editor: Editor }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  // Not offered when the organization turned booking pages off
+  const bookingAllowed = useBookingAllowed();
 
   const insert = async () => {
     if (busy) return;
@@ -45,6 +48,8 @@ export function InsertBookingLinkItem({ editor }: { editor: Editor }) {
       setBusy(false);
     }
   };
+
+  if (!bookingAllowed) return null;
 
   return (
     <DropdownMenuItem className="justify-between text-xs" disabled={busy} onClick={() => void insert()}>

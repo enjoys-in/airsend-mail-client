@@ -18,6 +18,7 @@ import {
   MAX_CONDITIONS,
   OPERATOR_LABELS,
   REPEATABLE_ACTIONS,
+  isSendAction,
   newAction,
   newCondition,
   operatorsFor,
@@ -29,6 +30,7 @@ import {
 } from "./rule-form"
 import { LIVE_ACTIONS, LIVE_FIELDS, useRuleTargets } from "./rule-targets"
 import { ForwardTargetBadge, useForwardTargets } from "./forwardTargetBadge"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 
 interface RuleBuilderProps {
   initial: RuleForm
@@ -49,6 +51,13 @@ export function RuleBuilder({ initial, otherNames, saving, onSave, onCancel, onT
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitted, setSubmitted] = useState(false)
   const { folders, labels } = useRuleTargets()
+  // An organization member's forwarding is their admin's: forward and redirect aren't offered, and a rule's existing
+  // ones aren't shown (they are kept as they are when the rule is saved; the API refuses a new or changed one)
+  const { isRestrictedSettings: forwardingHidden } = useFeatureAccess()
+  const offeredActions = useMemo(
+    () => (forwardingHidden ? LIVE_ACTIONS.filter((t) => !isSendAction(t)) : LIVE_ACTIONS),
+    [forwardingHidden],
+  )
 
   const update = (patch: Partial<RuleForm>) => {
     const next = { ...form, ...patch }
@@ -67,10 +76,10 @@ export function RuleBuilder({ initial, otherNames, saving, onSave, onCancel, onT
   )
   // add_flag / remove_flag aren't offered, but a rule that has them keeps them
   const actionChoices = (current: RuleActionType) =>
-    [...LIVE_ACTIONS, ...(LIVE_ACTIONS.includes(current) ? [] : [current])].filter((t) => t === current || !usedActions.has(t))
-  const sends = form.actions.some((a) => a.type === "forward" || a.type === "redirect")
+    [...offeredActions, ...(offeredActions.includes(current) ? [] : [current])].filter((t) => t === current || !usedActions.has(t))
+  const sends = !forwardingHidden && form.actions.some((a) => a.type === "forward" || a.type === "redirect")
   // Whether forwarding addresses need confirming (null: the server doesn't, or hasn't answered yet)
-  const forwardTargets = useForwardTargets()
+  const forwardTargets = useForwardTargets(!forwardingHidden)
   const confirms = !!forwardTargets.data
 
   const submit = () => {
@@ -243,7 +252,7 @@ export function RuleBuilder({ initial, otherNames, saving, onSave, onCancel, onT
       {/* Actions */}
       <div className="rounded-xl border border-border/70 bg-card/50 p-3 sm:p-4 space-y-3">
         <p className="text-xs sm:text-sm font-medium">Then</p>
-        {form.actions.map((a, i) => (
+        {form.actions.map((a, i) => forwardingHidden && isSendAction(a.type) ? null : (
           <div key={i} className="space-y-1">
             <div className="flex flex-col sm:flex-row gap-2">
               <Select value={a.type} onValueChange={(v) => setAction(i, newAction(v as RuleActionType))}>
@@ -385,9 +394,9 @@ export function RuleBuilder({ initial, otherNames, saving, onSave, onCancel, onT
           variant="outline"
           size="sm"
           className="h-8 rounded-lg text-xs gap-1"
-          disabled={form.actions.length >= MAX_ACTIONS + 1 || LIVE_ACTIONS.every((t) => usedActions.has(t))}
+          disabled={form.actions.length >= MAX_ACTIONS + 1 || offeredActions.every((t) => usedActions.has(t))}
           onClick={() => {
-            const free = LIVE_ACTIONS.find((t) => !usedActions.has(t))
+            const free = offeredActions.find((t) => !usedActions.has(t))
             if (free) update({ actions: [...form.actions, newAction(free)] })
           }}
         >

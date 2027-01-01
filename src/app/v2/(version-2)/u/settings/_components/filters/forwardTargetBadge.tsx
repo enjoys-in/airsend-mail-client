@@ -16,10 +16,13 @@ import {
 } from "@/lib/api/forward-targets"
 import { isEmailAddress } from "./rule-form"
 
-/** The forwarding addresses and their confirmation state, from the shared cache (refreshed on focus: links get clicked elsewhere). */
-export function useForwardTargets() {
+/**
+ * The forwarding addresses and their confirmation state, from the shared cache (refreshed on focus: links get clicked
+ * elsewhere). enabled false (an organization member, whose admin manages forwarding): not asked.
+ */
+export function useForwardTargets(enabled = true) {
   const scope = useAppSelector((s) => s.accounts.currAccount?.email)?.trim().toLowerCase()
-  return useCachedQuery(scope ? forwardTargetsKey(scope) : null, forwardTargetsApi.fetcher)
+  return useCachedQuery(enabled && scope ? forwardTargetsKey(scope) : null, forwardTargetsApi.fetcher)
 }
 
 const LABELS: Record<ForwardAddressStatus, { text: string; className: string; hint?: string }> = {

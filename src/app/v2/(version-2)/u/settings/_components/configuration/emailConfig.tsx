@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useSettingsReadOnly } from "../settings-read-only"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -45,9 +45,12 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export default function EmailSettingsForm({ email }: { email: string }) {
-  // An organization member sees these read-only; the catch-all switch stays, it follows its own admin setting
-  const readOnly = useSettingsReadOnly()
+  // An organization member's auto reply and vacation reply are their admin's, and not shown to them; the catch-all
+  // shows when the admin lets them set it (org_limits.catch_all_allowed). Blocking stays theirs.
+  const { isRestrictedSettings: orgManaged } = useFeatureAccess()
   const { currAccount } = useAppSelector((state) => state.accounts)
+  const showCatchAll = !orgManaged || !!currAccount?.plan_info?.org_limits?.catch_all_allowed
+  const tabCount = orgManaged ? (showCatchAll ? 2 : 1) : 4
   const settings = useSettingsStore((s) => s.settings)
   const setSettings = useSettingsStore((s) => s.setSettings)
   const [newBlockedSender, setNewBlockedSender] = useState("")
@@ -98,13 +101,12 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     if (!currAccount?.email) return
     setIsSubmitting(true)
     try {
-      const obj = {
-        blocked_recepient_domain: data.blockedRecipients.map((r) => r.value).filter(Boolean) as string[],
-        auto_reply: data.autoReply,
-      }
+      const blocked_recepient_domain = data.blockedRecipients.map((r) => r.value).filter(Boolean) as string[]
+      // An organization member saves only the blocked recipients (auto reply is their admin's)
+      const obj = orgManaged ? { blocked_recepient_domain } : { blocked_recepient_domain, auto_reply: data.autoReply }
       await airsendDB.updateMultipleNestedItems("settings", currAccount.email, {
-        "settings.blocked_recepient_domain": obj.blocked_recepient_domain,
-        "settings.auto_reply": data.autoReply as any || {},
+        "settings.blocked_recepient_domain": blocked_recepient_domain,
+        ...(orgManaged ? {} : { "settings.auto_reply": data.autoReply as any || {} }),
       })
       setSettings(obj as any)
       toast.success("Email configuration updated")
@@ -165,7 +167,11 @@ export default function EmailSettingsForm({ email }: { email: string }) {
     <div className="w-full space-y-8 animate-in fade-in duration-150">
       <SettingsPageHeader
         title="Email Config"
-        description="Manage domain-level spam blocklists, catch-all routing, automated responses, and vacation responders."
+        description={
+          orgManaged
+            ? "Manage your blocked and allowed senders and blocked recipients."
+            : "Manage domain-level spam blocklists, catch-all routing, automated responses, and vacation responders."
+        }
         icon={<Sliders className="size-5" />}
         badge={<Badge variant="outline" className="text-xs font-normal">Delivery</Badge>}
       />
@@ -175,29 +181,38 @@ export default function EmailSettingsForm({ email }: { email: string }) {
           <Tabs defaultValue="blocking" className="w-full">
             {/* Responsive Scrollable Tab List */}
             <div className="overflow-x-auto no-scrollbar pb-1">
-              <TabsList className="h-10 p-1 bg-muted/60 rounded-xl inline-flex min-w-full sm:min-w-0 sm:grid sm:grid-cols-4">
+              <TabsList
+                className={`h-10 p-1 bg-muted/60 rounded-xl inline-flex min-w-full sm:min-w-0 sm:grid ${
+                  tabCount === 4 ? "sm:grid-cols-4" : tabCount === 2 ? "sm:grid-cols-2" : "sm:grid-cols-1"
+                }`}
+              >
                 <TabsTrigger value="blocking" className="rounded-lg text-xs sm:text-sm gap-1.5 flex-1 whitespace-nowrap">
                   <Ban className="size-3.5" />
                   <span>Blocking</span>
                 </TabsTrigger>
-                <TabsTrigger value="catchall" className="rounded-lg text-xs sm:text-sm gap-1.5 flex-1 whitespace-nowrap">
-                  <Inbox className="size-3.5" />
-                  <span>Catch All</span>
-                </TabsTrigger>
-                <TabsTrigger value="autoreply" className="rounded-lg text-xs sm:text-sm gap-1.5 flex-1 whitespace-nowrap">
-                  <MessageSquare className="size-3.5" />
-                  <span>Auto Reply</span>
-                </TabsTrigger>
-                <TabsTrigger value="vacation" className="rounded-lg text-xs sm:text-sm gap-1.5 flex-1 whitespace-nowrap">
-                  <Palmtree className="size-3.5" />
-                  <span>Vacation</span>
-                </TabsTrigger>
+                {showCatchAll && (
+                  <TabsTrigger value="catchall" className="rounded-lg text-xs sm:text-sm gap-1.5 flex-1 whitespace-nowrap">
+                    <Inbox className="size-3.5" />
+                    <span>Catch All</span>
+                  </TabsTrigger>
+                )}
+                {!orgManaged && (
+                  <>
+                    <TabsTrigger value="autoreply" className="rounded-lg text-xs sm:text-sm gap-1.5 flex-1 whitespace-nowrap">
+                      <MessageSquare className="size-3.5" />
+                      <span>Auto Reply</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="vacation" className="rounded-lg text-xs sm:text-sm gap-1.5 flex-1 whitespace-nowrap">
+                      <Palmtree className="size-3.5" />
+                      <span>Vacation</span>
+                    </TabsTrigger>
+                  </>
+                )}
               </TabsList>
             </div>
 
             {/* ---- Blocking Tab ---- */}
             <TabsContent value="blocking" className="space-y-6 pt-2">
-              <fieldset disabled={readOnly} aria-readonly={readOnly} className="contents">
               <Card className="rounded-2xl border-border/70 bg-card/70 shadow-xs">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base sm:text-lg">Blocked Senders</CardTitle>
@@ -309,18 +324,19 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                   </div>
                 </CardContent>
               </Card>
-              </fieldset>
             </TabsContent>
 
             {/* ---- Catch All Tab ---- */}
-            <TabsContent value="catchall" className="space-y-6 pt-2">
-              {/* Read-only: catch-all is a per-domain setting the domain's admin changes */}
-              <CatchAllStatusCard />
-            </TabsContent>
+            {showCatchAll && (
+              <TabsContent value="catchall" className="space-y-6 pt-2">
+                {/* The domain's admin sets it; an organization member whose admin allows it switches it for this mailbox */}
+                <CatchAllStatusCard />
+              </TabsContent>
+            )}
 
             {/* ---- Auto Reply Tab ---- */}
+            {!orgManaged && (
             <TabsContent value="autoreply" className="space-y-6 pt-2">
-              <fieldset disabled={readOnly} aria-readonly={readOnly} className="contents">
               <Card className="rounded-2xl border-border/70 bg-card/70 shadow-xs">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
@@ -370,20 +386,20 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                   </CardContent>
                 )}
               </Card>
-              </fieldset>
             </TabsContent>
+            )}
 
             {/* ---- Vacation Tab ---- */}
-            <TabsContent value="vacation" className="space-y-6 pt-2">
-              <fieldset disabled={readOnly} aria-readonly={readOnly} className="contents">
-              {/* Saved on its own (PUT /api/v1/vacation), not with the Save button below */}
-              <VacationResponder />
-              </fieldset>
-            </TabsContent>
+            {!orgManaged && (
+              <TabsContent value="vacation" className="space-y-6 pt-2">
+                {/* Saved on its own (PUT /api/v1/vacation), not with the Save button below */}
+                <VacationResponder />
+              </TabsContent>
+            )}
           </Tabs>
 
-          <div className={readOnly ? "hidden" : "flex justify-end pt-2"}>
-            <Button type="submit" disabled={isSubmitting || readOnly} className="rounded-xl px-6 gap-1.5">
+          <div className="flex justify-end pt-2">
+            <Button type="submit" disabled={isSubmitting} className="rounded-xl px-6 gap-1.5">
               {isSubmitting ? (
                 "Saving..."
               ) : (

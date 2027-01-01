@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Fingerprint, KeyRound, Loader2, Lock, ShieldCheck, Trash2 } from "lucide-react";
+import { Fingerprint, KeyRound, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -175,27 +175,11 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
     }
 
     const canSelfManagePolicy = !isUnderOrg && !isGuest;
+    // Passkeys an organization (or a guest's host) turned off: not offered at all
+    const passkeysOff = !policy.passkey_enabled && (isUnderOrg || isGuest);
 
     return (
         <div className="space-y-6 pt-4">
-            {isUnderOrg && (
-                <Card className="border-primary/30 bg-primary/5">
-                    <CardContent className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-medium">
-                            Security policies are managed by your organization administrator.
-                        </span>
-                        <div className="flex gap-2">
-                            <Badge variant={policy.passkey_enabled ? "default" : "secondary"}>
-                                Passkeys: {policy.passkey_enabled ? "Allowed" : "Disabled by Admin"}
-                            </Badge>
-                            <Badge variant={policy.mfa_enforced ? "default" : "outline"}>
-                                MFA: {policy.mfa_enforced ? "Required by Org" : "Optional"}
-                            </Badge>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
-
             {/* TOTP Authenticator Section */}
             <Card>
                 <CardHeader>
@@ -269,18 +253,16 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                     )}
 
                     {policy.mfa_enforced && (
-                        // The API refuses turning 2FA off then (MfaService.disableTotp): said here, and the form is disabled
-                        <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
-                            <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                        // Turning 2FA off is not offered then (the API refuses it too: MfaService.disableTotp)
+                        <p className="text-xs text-muted-foreground">
                             {totpEnabled
-                                ? `Two-factor authentication is enforced by your organization admin, so it can't be turned off (${backupRemaining} backup codes remaining).`
-                                : "Two-factor authentication is enforced by your organization admin. Set up an authenticator app to keep signing in."}
-                        </div>
+                                ? `Your organization requires two-factor authentication (${backupRemaining} backup codes remaining).`
+                                : "Your organization requires two-factor authentication: set up an authenticator app."}
+                        </p>
                     )}
 
-                    {totpEnabled && (
+                    {totpEnabled && !policy.mfa_enforced && (
                         <form onSubmit={handleDisableTotp} className="flex flex-wrap items-end gap-3 pt-2">
-                            <fieldset disabled={policy.mfa_enforced} aria-readonly={policy.mfa_enforced} className="contents">
                             <div className="space-y-1">
                                 <Label className="text-xs">Enter current code to disable 2FA ({backupRemaining} backup codes left)</Label>
                                 <Input
@@ -291,8 +273,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                                     required
                                 />
                             </div>
-                            <Button type="submit" variant="destructive" disabled={busy || policy.mfa_enforced}>Disable 2FA</Button>
-                            </fieldset>
+                            <Button type="submit" variant="destructive" disabled={busy}>Disable 2FA</Button>
                         </form>
                     )}
 
@@ -300,6 +281,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
             </Card>
 
             {/* Passkeys Section */}
+            {!passkeysOff && (
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center justify-between text-base">
@@ -324,11 +306,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {!policy.passkey_enabled ? (
-                        <p className="text-sm text-muted-foreground">
-                            {isUnderOrg || isGuest
-                                ? "Your organization admin has turned off passkey sign-in."
-                                : "Passkey sign-in is currently disabled."}
-                        </p>
+                        <p className="text-sm text-muted-foreground">Passkey sign-in is currently disabled.</p>
                     ) : (
                         <>
                             <div className="flex flex-wrap items-end gap-3">
@@ -374,6 +352,7 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                     )}
                 </CardContent>
             </Card>
+            )}
         </div>
     );
 }

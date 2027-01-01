@@ -11,15 +11,15 @@ import { catchAllApi, catchAllKey } from "@/lib/api/catch-all"
 import { Switch } from "@/components/ui/switch"
 import { useState } from "react"
 import { toast } from "sonner"
-import { useSettingsReadOnly } from "../settings-read-only"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 
 /**
  * The domain's catch-all as this mailbox sees it. The domain's admin sets it in the admin panel; the switch shows only
- * when the API allows the owner's own change (can_set: an organization mailbox whose admin set catch_all_allowed), so
- * it stays usable for an organization member even though the rest of Email config is read-only for them.
+ * when the API allows the owner's own change (can_set: an organization mailbox whose admin set catch_all_allowed).
+ * An organization member sees this card only then (Email config leaves it out otherwise).
  */
 export function CatchAllStatusCard() {
-  const orgManaged = useSettingsReadOnly()
+  const { isRestrictedSettings: orgManaged } = useFeatureAccess()
   const scope = useAppSelector((s) => s.accounts.currAccount?.email)?.trim().toLowerCase()
   const query = useCachedQuery(scope ? catchAllKey(scope) : null, catchAllApi.fetcher, { revalidateOnFocus: false })
   const status = query.data

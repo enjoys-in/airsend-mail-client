@@ -45,12 +45,14 @@ import { cn } from "@/lib/utils"
 import { useSettingsStore } from "@/store/settings"
 import { useAppSelector } from "@/store/hooks"
 import { useCachedQuery } from "@/hooks/use-cached-query"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { mailRulesApi, mailRulesKey } from "@/lib/api/mail-rules"
 import type { MailRule } from "@/lib/types/mail-rules"
 import { SettingsPageHeader, SettingsSection } from "../shared"
 import {
   describeRule,
   duplicateRule,
+  isSendAction,
   emptyRuleForm,
   formToRule,
   moveItem,
@@ -156,9 +158,11 @@ export default function EmailFilters({ email }: { email: string }) {
   const rulesQuery = useCachedQuery(accountEmail ? mailRulesKey(accountEmail) : null, mailRulesApi.fetcher, { revalidateOnFocus: false })
   const rules = rulesQuery.data
   const { folders } = useRuleTargets()
-  const describe = (rule: MailRule) => describeRule(rule, (p) => folderDisplayName(p, folders))
+  // An organization member sets their own rules, but their admin manages forwarding: forwards aren't shown to them
+  const { isRestrictedSettings: forwardingHidden } = useFeatureAccess()
+  const describe = (rule: MailRule) => describeRule(rule, (p) => folderDisplayName(p, folders), { hideForwards: forwardingHidden })
   // Saving a rule with a new forward/redirect address makes the server mail it a confirmation link
-  const forwardTargets = useForwardTargets()
+  const forwardTargets = useForwardTargets(!forwardingHidden)
   const sendsMail = (rule: Pick<MailRule, "actions">) => rule.actions.some((a) => a.type === "forward" || a.type === "redirect")
 
   const [busy, setBusy] = useState(false)
@@ -212,10 +216,11 @@ export default function EmailFilters({ email }: { email: string }) {
     if (saved) {
       setEditing(null)
       // Addresses that weren't known before this save have just been mailed a confirmation link
-      const linked = rule.actions.flatMap((a) =>
+      // (none for an organization member: they add no forwards)
+      const linked = forwardingHidden ? [] : rule.actions.flatMap((a) =>
         (a.type === "forward" || a.type === "redirect") && forwardAddressStatus(forwardTargets.data, a.to) === "unknown" ? [a.to] : [],
       )
-      if (sendsMail(rule)) void forwardTargets.revalidate()
+      if (!forwardingHidden && sendsMail(rule)) void forwardTargets.revalidate()
       toast.success(exists ? "Rule updated" : "Rule created", linked.length
         ? { description: `A confirmation link was sent to ${linked.join(", ")}. Nothing is forwarded until it is clicked.` }
         : undefined)
@@ -263,7 +268,11 @@ export default function EmailFilters({ email }: { email: string }) {
             <div className="py-6 text-center space-y-1">
               <p className="text-xs sm:text-sm text-foreground">No rules yet</p>
               <p className="text-[11px] sm:text-xs text-muted-foreground">
-                {rulesQuery.error ? "Could not load your rules." : "Sort, label, forward or answer incoming mail automatically."}
+                {rulesQuery.error
+                  ? "Could not load your rules."
+                  : forwardingHidden
+                    ? "Sort, label or answer incoming mail automatically."
+                    : "Sort, label, forward or answer incoming mail automatically."}
               </p>
               {!!rulesQuery.error && (
                 <Button variant="outline" size="sm" className="mt-2 h-8 rounded-xl text-xs" onClick={() => void rulesQuery.revalidate()}>
@@ -292,6 +301,8 @@ export default function EmailFilters({ email }: { email: string }) {
                       onDuplicate={() => {
                         // The copy is added at the end (the server's id first), then moved under the original
                         const copy = duplicateRule(rule, rules.map((r) => r.name))
+                        // An organization member's copy leaves out the forwards (they add none; the API refuses them)
+                        if (forwardingHidden) copy.actions = copy.actions.filter((a) => !isSendAction(a.type))
                         void persist(null, async () => {
                           const after = await mailRulesApi.create(copy)
                           const added = after.find((r) => !rules.some((old) => old.id === r.id))

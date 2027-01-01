@@ -7,11 +7,9 @@ import { airsendDB } from '@/db'
 import { syncUserSettings } from '@/lib/api/sync-user-settings'
 import { useAppSelector } from '@/store/hooks'
 import { MobileSettingsNav } from './mobile-settings-nav'
-import { isSettingsKeyAllowed, isSettingsKeyReadOnly, ORG_SELF_GATED_SETTINGS_KEYS, settingsLabel } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
-import { SettingsReadOnlyContext } from './settings-read-only'
-import { useFeatureAccess } from '@/hooks/use-feature-access'
+import { isSettingsKeyAllowed, settingsLabel, useSettingsTabAccess } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Lock, Settings2 } from 'lucide-react'
+import { Settings2 } from 'lucide-react'
 
 // Module-level lazy map – created once, never re-created on re-render
 const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType<{ email: string }>>> = {
@@ -42,24 +40,16 @@ export const DisplayTabComponent = () => {
     const setSettings = useSettingsStore((s) => s.setSettings)
     const settings = useSettingsStore((s) => s.settings)
     const currAccount = useAppSelector((state) => state.accounts.currAccount)
-    const { isRestrictedSettings, isGuest } = useFeatureAccess()
+    // What an organization member's admin sets is not shown to them: a tab that is all the admin's isn't offered (and
+    // its link opens Appearance), the other tabs leave the admin's parts out themselves
+    const access = useSettingsTabAccess()
 
     const { listen } = useCustomEvent(CustomEventKey.SyncSettings)
 
-    const effectiveKey = isSettingsKeyAllowed(activeItem, isRestrictedSettings, isGuest)
+    const effectiveKey = isSettingsKeyAllowed(activeItem, access)
         ? activeItem
         : "appearance"
     const TabComponent = componentMap[effectiveKey]
-    const readOnly = isSettingsKeyReadOnly(effectiveKey, isRestrictedSettings)
-    const orgLimits = currAccount?.plan_info?.org_limits
-    // What the admin turned off for this tab, said plainly above it
-    const orgNote = effectiveKey === "email-forwarding" && orgLimits?.forwarding_allowed === false
-        ? "Your organization admin has turned off forwarding for this mailbox."
-        : effectiveKey === "email-config" && orgLimits?.catch_all_allowed
-            ? "Your organization admin manages these settings. You can still change the catch-all for your domain."
-            : effectiveKey === "messages-and-composing"
-                ? "Your organization admin manages these settings. Voice dictation on this device is still yours to change."
-                : "Your organization admin manages these settings. You can see them but not change them."
     const updateSettingsToStore = React.useCallback(
         async () => {
             if (!currAccount?.email) return
@@ -96,24 +86,7 @@ export const DisplayTabComponent = () => {
 
             {/* Active Settings Tab View */}
             <React.Suspense fallback={<SettingsSkeleton title={settingsLabel(activeItem)} />}>
-                {readOnly && componentMap[effectiveKey] !== undefined ? (
-                    // Shown, not changeable: the organization admin sets these (the API refuses changes too)
-                    <div className="space-y-3">
-                        <div className="mx-auto flex max-w-4xl items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
-                            <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                            {orgNote}
-                        </div>
-                        {ORG_SELF_GATED_SETTINGS_KEYS.has(effectiveKey) ? (
-                            <SettingsReadOnlyContext.Provider value>
-                                <TabComponent email={currAccount?.email ?? ""} />
-                            </SettingsReadOnlyContext.Provider>
-                        ) : (
-                            <fieldset disabled aria-readonly className="contents">
-                                <TabComponent email={currAccount?.email ?? ""} />
-                            </fieldset>
-                        )}
-                    </div>
-                ) : TabComponent ? (
+                {TabComponent ? (
                     <TabComponent email={currAccount?.email ?? ""} />
                 ) : (
                     <SettingsSkeleton title={settingsLabel(activeItem)} />

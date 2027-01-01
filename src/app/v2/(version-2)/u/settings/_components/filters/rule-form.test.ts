@@ -191,6 +191,15 @@ assert.equal(
   describeRule(saved, (p) => (p === "Newsletters" ? "News" : p)),
   'If from ends with "@news.example.com" or header "List-Id" contains "weekly" (match case) or size is over 5 MB or size is under 1.5 KB or has no attachment: move to News, add flag $News, forward a copy to x@example.org, auto-reply, then stop',
 );
+// An organization member isn't shown forwards (their admin manages forwarding)
+assert.equal(
+  describeRule(saved, (p) => (p === "Newsletters" ? "News" : p), { hideForwards: true }),
+  'If from ends with "@news.example.com" or header "List-Id" contains "weekly" (match case) or size is over 5 MB or size is under 1.5 KB or has no attachment: move to News, add flag $News, auto-reply, then stop',
+);
+assert.equal(
+  describeRule({ ...saved, stop: false, actions: [{ type: "redirect", to: "x@example.org" }] }, undefined, { hideForwards: true }).endsWith(": what your organization admin set"),
+  true,
+);
 
 assert.deepEqual(moveItem(["a", "b", "c", "d"], 0, 2), ["b", "c", "a", "d"]);
 assert.deepEqual(moveItem(["a", "b", "c", "d"], 3, 0), ["d", "a", "b", "c"]);

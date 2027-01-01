@@ -11,6 +11,8 @@ import BookingPageSettings from "./calendar/booking-page/booking-page-settings";
 import { useAppSelector } from "@/store/hooks";
 import { useUserConfigStore } from "@/store/settings/user-config";
 import { useSettingsStore } from "@/store/settings";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
+import { useBookingAllowed } from "@/hooks/use-booking-allowed";
 import { Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -26,6 +28,11 @@ const DEFAULT_CALENDAR: ICalenderConfig = {
 function CalendarSettings({ email }: { email: string }) {
   const { settings, save, isSaving } = useSettingsPersist(email);
   const mid = useAppSelector((s) => s.accounts?.currAccount?.mid);
+  // An organization member's calendar settings (on, reminders, sharing, sync interval) are their admin's and not shown
+  // to them; their booking page shows unless the organization turned booking pages off. App passwords and calendars
+  // stay theirs.
+  const { isRestrictedSettings: orgManaged } = useFeatureAccess();
+  const bookingAllowed = useBookingAllowed();
 
   const [local, setLocal] = useState<ICalenderConfig>(DEFAULT_CALENDAR);
   const [dirty, setDirty] = useState(false);
@@ -104,15 +111,19 @@ function CalendarSettings({ email }: { email: string }) {
     <div className="w-full space-y-8 animate-in fade-in duration-150">
       <SettingsPageHeader
         title="Calendar"
-        description="Configure CalDAV server synchronization, reminders, sharing, and subscribed external calendar feeds."
+        description={
+          orgManaged
+            ? "Your booking page, app passwords for calendar apps, and your calendars."
+            : "Configure CalDAV server synchronization, reminders, sharing, and subscribed external calendar feeds."
+        }
         icon={<Calendar className="size-5" />}
         badge={<Badge variant="outline" className="text-xs font-normal">Scheduling</Badge>}
       />
 
       <div className="space-y-6">
-        <CalendarGeneral email={email} local={local} onChange={handleChange} onSave={handleSaveAndHydrate} />
+        {!orgManaged && <CalendarGeneral email={email} local={local} onChange={handleChange} onSave={handleSaveAndHydrate} />}
 
-        <BookingPageSettings />
+        {bookingAllowed && <BookingPageSettings />}
 
         <AppPasswordsSection
           email={email}
@@ -129,7 +140,7 @@ function CalendarSettings({ email }: { email: string }) {
       <SaveSettingsBar
         onSave={handleSave}
         onReset={handleReset}
-        show={dirty}
+        show={dirty && !orgManaged}
         isSaving={isSaving}
       />
     </div>

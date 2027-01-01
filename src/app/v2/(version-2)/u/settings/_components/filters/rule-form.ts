@@ -330,13 +330,25 @@ export function describeAction(a: RuleAction, folderLabel: (path: string) => str
   }
 }
 
-/** "If from contains "x" and subject is "y": move to Archive, mark as read, then stop". */
-export function describeRule(rule: MailRuleInput, folderLabel?: (path: string) => string): string {
+/** Whether an action sends the mail on to another address (forward, redirect). */
+export const isSendAction = (type: RuleActionType) => SEND_ACTIONS.has(type)
+
+/**
+ * "If from contains "x" and subject is "y": move to Archive, mark as read, then stop". hideForwards: leaves out the
+ * forwards and redirects (an organization member, whose admin manages forwarding, isn't shown them).
+ */
+export function describeRule(
+  rule: MailRuleInput,
+  folderLabel?: (path: string) => string,
+  options: { hideForwards?: boolean } = {},
+): string {
   const join = rule.match === "any" ? " or " : " and "
   const when = rule.conditions.length ? rule.conditions.map(describeCondition).join(join) : "any mail"
-  const actions = rule.actions.filter((a) => a.type !== "stop").map((a) => describeAction(a, folderLabel))
+  const actions = rule.actions
+    .filter((a) => a.type !== "stop" && !(options.hideForwards && SEND_ACTIONS.has(a.type)))
+    .map((a) => describeAction(a, folderLabel))
   const stops = rule.stop || rule.actions.some((a) => a.type === "stop")
-  return `If ${when}: ${actions.join(", ")}${stops ? ", then stop" : ""}`
+  return `If ${when}: ${actions.length ? actions.join(", ") : "what your organization admin set"}${stops ? ", then stop" : ""}`
 }
 
 /** Moves the item at `from` to `to` (drag to reorder). */

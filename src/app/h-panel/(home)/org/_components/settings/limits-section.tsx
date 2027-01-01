@@ -31,7 +31,8 @@ const DEFAULTS: OrgMailboxLimits = {
 
 /**
  * What the mailbox's owner may do by themselves (account_settings.org_limits, enforced by the API): add aliases (how
- * many; empty = unlimited), forward mail (off also stops forwards already set up), make this mailbox the domain's
+ * many; empty = unlimited), have mail forwarded (the forwarding the admin set up: the owner never adds any; off also
+ * stops forwards already set up), make this mailbox the domain's
  * catch-all, send mail merges (off pauses a running one), send follow-ups automatically (reminders stay). Saved on its
  * own, apart from the settings form above.
  */
@@ -106,7 +107,7 @@ export function LimitsSection({ account, initial }: { account: string; initial?:
                 </div>
                 {row(
                     "Forward mail",
-                    "Forwarding addresses and forwarding rules. Off stops forwards already set up, too.",
+                    "Let mail to this mailbox be forwarded as you set it up. The owner never adds forwarding themselves. Off stops forwards already set up, too.",
                     <Switch
                         checked={limits.forwarding_allowed}
                         onCheckedChange={(v) => setLimits((l) => ({ ...l, forwarding_allowed: v }))}

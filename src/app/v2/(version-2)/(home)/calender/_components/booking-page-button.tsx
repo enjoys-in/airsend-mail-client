@@ -7,11 +7,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BOOKING_SETTINGS_HREF, getMyBookingLink, toBookingError } from "@/lib/api/booking";
+import { useBookingAllowed } from "@/hooks/use-booking-allowed";
 
 /** Calendar toolbar: copies the booking page link, or opens its settings when there is no page yet. */
 function BookingPageButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  // Not offered when the organization turned booking pages off
+  const bookingAllowed = useBookingAllowed();
 
   const onClick = async () => {
     if (busy) return;
@@ -38,6 +41,8 @@ function BookingPageButton() {
       setBusy(false);
     }
   };
+
+  if (!bookingAllowed) return null;
 
   return (
     <Tooltip>

@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils"
 import { useMailStore } from "@/store/mails"
 import { mailRulesApi } from "@/lib/api/mail-rules"
 import type { MailRuleInput, RuleSampleMessage, RuleTestResult } from "@/lib/types/mail-rules"
-import { describeAction, describeCondition } from "./rule-form"
+import { describeAction, describeCondition, isSendAction } from "./rule-form"
+import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { folderDisplayName, useRuleTargets } from "./rule-targets"
 
 const EMPTY_SAMPLE: RuleSampleMessage = { from: "", to: "", cc: "", subject: "", body: "", size: undefined, has_attachment: false }
@@ -21,6 +22,8 @@ const EMPTY_SAMPLE: RuleSampleMessage = { from: "", to: "", cc: "", subject: "",
 /** "Test this rule": runs the rule (as it is in the builder, saved or not) on a message; nothing is changed. */
 export function RuleTestPanel({ rule, initialMessageId }: { rule: MailRuleInput; initialMessageId?: string }) {
   const { folders } = useRuleTargets()
+  // An organization member isn't shown forwards (their admin manages forwarding)
+  const { isRestrictedSettings: forwardingHidden } = useFeatureAccess()
   const loadedMails = useMailStore((s) => s.all_emails)
   const mails = (loadedMails ?? []).slice(0, 50)
   const [mode, setMode] = useState<"sample" | "message">(initialMessageId || mails.length ? "message" : "sample")
@@ -153,9 +156,12 @@ export function RuleTestPanel({ rule, initialMessageId }: { rule: MailRuleInput;
           </ul>
           <div className="border-t border-border/40 pt-2">
             <p className="text-muted-foreground mb-1">Actions that would run</p>
-            {result.actions.length ? (
+            {result.actions.some((a) => !(forwardingHidden && isSendAction(a.type))) ? (
               <p>
-                {result.actions.map((a) => describeAction(a, (p) => folderDisplayName(p, folders))).join(", ")}
+                {result.actions
+                  .filter((a) => !(forwardingHidden && isSendAction(a.type)))
+                  .map((a) => describeAction(a, (p) => folderDisplayName(p, folders)))
+                  .join(", ")}
                 {result.stopped && ", then stop processing more rules"}
               </p>
             ) : (

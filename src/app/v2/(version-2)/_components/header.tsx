@@ -21,6 +21,7 @@ import Link from "next/link";
 import { setHeaderSlot } from "@/components/common/header-slot";
 import { ThemeSwitchButton } from "@/components/themes/theme-switch-button";
 import { SystemNoticeList, useSystemNoticeCount } from "@/components/system-notifications/SystemNotices";
+import { isSettingsKeyAllowed, useSettingsTabAccess } from "./mail/settingsMenu";
 
 /** Icon button used in the header toolbar  */
 const HeaderIconBtn = React.memo(({ children, tooltip, href }: {
@@ -83,6 +84,9 @@ HeaderV2.displayName = "HeaderV2"
 const Notifications = React.memo(() => {
     // Notices from the AirSend super admin (the banner under this bar shows the top one)
     const noticeCount = useSystemNoticeCount()
+    // An organization member's notification settings are their admin's: no link to a tab they don't have
+    const settingsAccess = useSettingsTabAccess()
+    const canOpenSettings = isSettingsKeyAllowed("notifications", settingsAccess)
     return (
         <DropdownMenu>
             <Tooltip delayDuration={100}>
@@ -109,11 +113,13 @@ const Notifications = React.memo(() => {
                 <div className="p-4 border-b border-border/40">
                     <div className="flex items-center justify-between">
                         <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
-                        <Button asChild variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground">
-                            <Link href="/v2/u/settings#notifications" aria-label="Notification settings">
-                                <Settings className="h-3.5 w-3.5" />
-                            </Link>
-                        </Button>
+                        {canOpenSettings && (
+                            <Button asChild variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground">
+                                <Link href="/v2/u/settings#notifications" aria-label="Notification settings">
+                                    <Settings className="h-3.5 w-3.5" />
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
                 <ScrollArea className="h-64">

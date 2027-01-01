@@ -2,8 +2,7 @@
 
 import React, { useRef, useEffect } from "react"
 import { useSettingsStore } from "@/store/settings"
-import { allSettingsItems, SAFE_RESTRICTED_SETTINGS_KEYS, isSettingsKeyAllowed } from "@/app/v2/(version-2)/_components/mail/settingsMenu"
-import { useFeatureAccess } from "@/hooks/use-feature-access"
+import { allSettingsItems, isSettingsKeyAllowed, useSettingsTabAccess } from "@/app/v2/(version-2)/_components/mail/settingsMenu"
 import { cn } from "@/lib/utils"
 import {
     Select,
@@ -20,21 +19,17 @@ import { SlidersHorizontal, ChevronDown } from "lucide-react"
 export function MobileSettingsNav() {
     const activeItem = useSettingsStore((s) => s.activeItem)
     const setActiveItem = useSettingsStore((s) => s.setActiveItem)
-    const { isRestrictedSettings, isUnderOrg, isGuest } = useFeatureAccess()
+    // The same tabs as the menu: an organization member's admin-only tabs are not offered
+    const access = useSettingsTabAccess()
     const pillsRef = useRef<HTMLDivElement>(null)
 
     const visibleAccountItems = React.useMemo(
-        () => accountItems.filter((i) => isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)),
-        [isRestrictedSettings, isGuest],
+        () => accountItems.filter((i) => isSettingsKeyAllowed(i.key, access)),
+        [access],
     )
     const visibleMailItems = React.useMemo(
-        () =>
-            mailItems.filter((i) => {
-                if (i.key === "shared-access" && (isUnderOrg || isGuest)) return false
-                if (!isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)) return false
-                return true
-            }),
-        [isRestrictedSettings, isUnderOrg, isGuest],
+        () => mailItems.filter((i) => isSettingsKeyAllowed(i.key, access)),
+        [access],
     )
     const visibleAllItems = React.useMemo(
         () => [...visibleAccountItems, ...visibleMailItems],

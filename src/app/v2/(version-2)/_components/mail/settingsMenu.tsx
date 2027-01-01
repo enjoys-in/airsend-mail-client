@@ -28,6 +28,7 @@ import {
 } from "lucide-react"
 import { useSettingsStore } from "@/store/settings"
 import { useFeatureAccess } from "@/hooks/use-feature-access"
+import { useAppSelector } from "@/store/hooks"
 import { EnvelopeOpenIcon } from "@radix-ui/react-icons"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -51,54 +52,58 @@ export const accountItems: SettingsMenuItem[] = [
     { icon: <Import size={16} />, label: "Import via Easy Switch", key: "import-via-easy-switch", description: "Migrate from other providers" },
 ]
 
-export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
-    "security",
-    "ai-connectors",
-    "appearance",
+/**
+ * Tabs whose every setting an organization member's (or guest's) admin sets in h-panel (Organization › mailbox ›
+ * settings: notifications, security and the profile, IMAP/SMTP, encryption keys), or that the member never manages
+ * (forwarding): hidden from them, and the API refuses their change. Every other tab shows, without the admin's parts.
+ */
+export const ORG_MANAGED_SETTINGS_KEYS: ReadonlySet<string> = new Set([
+    // Display name (user), footer and secure badge (email_settings), password (the API refuses a member's change)
+    "account-and-password",
     "notifications",
-    "signatures",
-    "templates",
-    // The page follows the admin's alias limits itself (org_limits.aliases_allowed / max_aliases)
-    "identity-and-addresses",
-]);
-
-/**
- * Settings an organization member (or guest) sees but cannot change: their admin sets them, and the API refuses a
- * change (email_privacy, calender_config, imap_config and smtp_config are not theirs to write).
- */
-export const READ_ONLY_RESTRICTED_SETTINGS_KEYS = new Set([
-    "email-privacy",
     "imap-smtp",
-    "calendar",
-    "contacts",
-    // Forwarding rules and the blocklists / auto reply / vacation are the admin's (the API refuses a member's change)
+    "encryption-and-keys",
     "email-forwarding",
-    "email-config",
-    // Threading, footer and system reply are email_settings, the admin's; voice dictation (per device) stays usable
-    "messages-and-composing",
-]);
-
-/**
- * Read-only tabs with a part the member may still use, so the tab disables the rest itself (SettingsReadOnlyContext)
- * instead of the whole tab being disabled: Email config's catch-all switch (org_limits.catch_all_allowed), and
- * Messages and composing's voice dictation (per device).
- */
-export const ORG_SELF_GATED_SETTINGS_KEYS = new Set(["email-config", "messages-and-composing"]);
-
-/** Whether a settings tab is shown to this user read-only. */
-export function isSettingsKeyReadOnly(key: string, isRestrictedSettings: boolean): boolean {
-    return isRestrictedSettings && READ_ONLY_RESTRICTED_SETTINGS_KEYS.has(key)
-}
+])
 
 /** Account settings guest accounts never see, even though restricted users may. */
 export const GUEST_HIDDEN_SETTINGS_KEYS = new Set([
     "ai-connectors",
 ]);
 
-/** Whether a settings tab may be shown (and opened) for this user. */
-export function isSettingsKeyAllowed(key: string, isRestrictedSettings: boolean, isGuest: boolean): boolean {
-    if (isGuest && GUEST_HIDDEN_SETTINGS_KEYS.has(key)) return false
-    return !isRestrictedSettings || SAFE_RESTRICTED_SETTINGS_KEYS.has(key) || READ_ONLY_RESTRICTED_SETTINGS_KEYS.has(key)
+/** What decides which settings tabs this user sees (useSettingsTabAccess). */
+export interface SettingsTabAccess {
+    /** An organization member who is not its owner or admin, or a guest: their admin's settings are hidden. */
+    isRestrictedSettings: boolean
+    isGuest: boolean
+    isUnderOrg: boolean
+    /** The admin lets them add aliases themselves (org_limits.aliases_allowed). */
+    aliasesAllowed: boolean
+    /** The organization keeps the calendar app on for them. */
+    calendarAllowed: boolean
+}
+
+/** Whether a settings tab may be shown (and opened) for this user; a tab that may not falls back to Appearance. */
+export function isSettingsKeyAllowed(key: string, access: SettingsTabAccess): boolean {
+    // Sharing a mailbox is the organization admin's (the API allows only them), and no guest's
+    if (key === "shared-access" && (access.isUnderOrg || access.isGuest)) return false
+    if (access.isGuest && GUEST_HIDDEN_SETTINGS_KEYS.has(key)) return false
+    if (!access.isRestrictedSettings) return true
+    if (ORG_MANAGED_SETTINGS_KEYS.has(key)) return false
+    // The page is the member's aliases: shown when their admin lets them add their own
+    if (key === "identity-and-addresses") return access.aliasesAllowed
+    if (key === "calendar") return access.calendarAllowed
+    return allSettingsItems.some((i) => i.key === key)
+}
+
+/** This user's SettingsTabAccess, from the profile. */
+export function useSettingsTabAccess(): SettingsTabAccess {
+    const { isRestrictedSettings, isGuest, isUnderOrg, canAccessCalendar } = useFeatureAccess()
+    const aliasesAllowed = useAppSelector((s) => !!s.accounts?.currAccount?.plan_info?.org_limits?.aliases_allowed)
+    return useMemo(
+        () => ({ isRestrictedSettings, isGuest, isUnderOrg, aliasesAllowed: aliasesAllowed && !isGuest, calendarAllowed: canAccessCalendar }),
+        [isRestrictedSettings, isGuest, isUnderOrg, aliasesAllowed, canAccessCalendar],
+    )
 }
 
 export const mailItems: SettingsMenuItem[] = [
@@ -126,28 +131,23 @@ export function settingsLabel(key: string): string {
 export const SettingsMenu = () => {
     const activeItem = useSettingsStore((s) => s.activeItem)
     const setActiveItem = useSettingsStore((s) => s.setActiveItem)
-    const { isRestrictedSettings, isUnderOrg, isGuest } = useFeatureAccess()
+    const access = useSettingsTabAccess()
     const [searchQuery, setSearchQuery] = useState("")
 
     const allowedAccountItems = useMemo(
-        () => accountItems.filter((i) => isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)),
-        [isRestrictedSettings, isGuest],
+        () => accountItems.filter((i) => isSettingsKeyAllowed(i.key, access)),
+        [access],
     )
     const allowedMailItems = useMemo(
-        () =>
-            mailItems.filter((i) => {
-                if (i.key === "shared-access" && (isUnderOrg || isGuest)) return false
-                if (!isSettingsKeyAllowed(i.key, isRestrictedSettings, isGuest)) return false
-                return true
-            }),
-        [isRestrictedSettings, isUnderOrg, isGuest],
+        () => mailItems.filter((i) => isSettingsKeyAllowed(i.key, access)),
+        [access],
     )
 
     useEffect(() => {
-        if (activeItem && !isSettingsKeyAllowed(activeItem, isRestrictedSettings, isGuest)) {
+        if (activeItem && !isSettingsKeyAllowed(activeItem, access)) {
             setActiveItem("appearance")
         }
-    }, [isRestrictedSettings, isGuest, activeItem, setActiveItem])
+    }, [access, activeItem, setActiveItem])
 
     useEffect(() => {
         const updateTabFromHash = () => {

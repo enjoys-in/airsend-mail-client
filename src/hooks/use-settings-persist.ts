@@ -6,14 +6,8 @@ import { useSettingsStore } from "@/store/settings"
 import type { AccountSettings } from "@/lib/types/account-settings.interface"
 import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { useAppSelector } from "@/store/hooks"
+import { memberMayWriteSetting } from "@/lib/org-managed-settings"
 import { toast } from "sonner"
-
-/**
- * What an organization member (or guest) may change themselves; the rest is their admin's, and the API drops or
- * refuses it whatever the client sends (AccountSettingsColumns.SAFE_ORG_SETTINGS_KEYS). Checked here too, so a
- * switch turned on through the page's DOM changes nothing, not even for a moment on this device.
- */
-const MEMBER_SETTINGS_KEYS = new Set(["personalization", "display", "notifications", "signatures", "composing", "folders_settings", "user"])
 
 type SettingsPath = `settings.${string}`
 
@@ -37,8 +31,18 @@ export function useSettingsPersist(email: string | undefined | null) {
     const { isRestrictedSettings } = useFeatureAccess()
     // Aliases: a member whose admin allows it adds their own (the API checks the count and the domains)
     const aliasesAllowed = useAppSelector((s) => !!s.accounts?.currAccount?.plan_info?.org_limits?.aliases_allowed)
+    /**
+     * An organization member (or guest) changes only what their admin doesn't set in h-panel (lib/org-managed-settings,
+     * the API's rule too): checked here as well, so a hidden setting changed through the page's DOM changes nothing,
+     * not even for a moment on this device.
+     */
     const memberMayWrite = useCallback(
-        (key: string) => !isRestrictedSettings || MEMBER_SETTINGS_KEYS.has(key) || (key === "aliases" && aliasesAllowed),
+        (path: string, next: unknown) => {
+            if (!isRestrictedSettings) return true
+            const column = path.replace(/^settings\./, "").split(".")[0]
+            const current = (useSettingsStore.getState().settings as unknown as Record<string, unknown> | null)?.[column]
+            return memberMayWriteSetting(path, next, current, { aliasesAllowed })
+        },
         [isRestrictedSettings, aliasesAllowed],
     )
 
@@ -52,7 +56,7 @@ export function useSettingsPersist(email: string | undefined | null) {
             data: AccountSettings[K],
         ) => {
             if (!email || savingRef.current) return
-            if (!memberMayWrite(String(key))) {
+            if (!memberMayWrite(String(key), data)) {
                 toast.error("Your organization admin manages this setting")
                 return
             }
@@ -84,7 +88,7 @@ export function useSettingsPersist(email: string | undefined | null) {
             storeUpdates?: Partial<AccountSettings>,
         ) => {
             if (!email || savingRef.current) return
-            const blocked = Object.keys(updates).some((path) => !memberMayWrite(path.replace(/^settings\./, "").split(".")[0]))
+            const blocked = Object.entries(updates).some(([path, value]) => !memberMayWrite(path, value))
             if (blocked) {
                 toast.error("Your organization admin manages these settings")
                 return

@@ -18,7 +18,8 @@ export function VacationBanner() {
   const scope = useAppSelector((s) => s.accounts.currAccount?.email)?.trim().toLowerCase()
   const setActiveItem = useSettingsStore((s) => s.setActiveItem)
   const router = useRouter()
-  // An organization member's vacation reply is their admin's: the API refuses their change, so no "Turn off" here
+  // An organization member's vacation reply is their admin's and not in their settings: the banner says it is on,
+  // without Edit or Turn off (the API refuses their change)
   const { isRestrictedSettings } = useFeatureAccess()
   // The mail template remounts on every folder change: a copy up to 5 minutes old isn't re-asked then. A window can
   // open or close while the page is open, so it's also re-asked every 10 minutes (and on focus).
@@ -53,25 +54,25 @@ export function VacationBanner() {
         Your vacation reply is on{until ? ` until ${format(until, "PPP")}` : ""}. Senders get your away message.
         {isRestrictedSettings ? " Your organization admin manages it." : ""}
       </span>
-      <div className="flex items-center gap-1.5">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-7 rounded-lg text-xs hover:bg-amber-500/15"
-          onClick={() => {
-            setActiveItem("email-config")
-            router.push("/v2/u/settings#email-config")
-          }}
-        >
-          {isRestrictedSettings ? "View" : "Edit"}
-        </Button>
-        {!isRestrictedSettings && (
+      {!isRestrictedSettings && (
+        <div className="flex items-center gap-1.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 rounded-lg text-xs hover:bg-amber-500/15"
+            onClick={() => {
+              setActiveItem("email-config")
+              router.push("/v2/u/settings#email-config")
+            }}
+          >
+            Edit
+          </Button>
           <Button type="button" size="sm" variant="outline" className="h-7 rounded-lg text-xs" disabled={busy} onClick={turnOff}>
             {busy ? "Turning off…" : "Turn off"}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
