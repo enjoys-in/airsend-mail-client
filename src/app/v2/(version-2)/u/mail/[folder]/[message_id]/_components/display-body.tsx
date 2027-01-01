@@ -13,7 +13,7 @@ import { useMailStore } from "@/store/mails";
 import { airsendDB } from "@/db";
 import { useAppSelector } from "@/store/hooks";
 import InlineReplyBox from "./inline-reply-box";
-import { type ReplyMode } from "./use-mail-actions";
+import { type ReplyMode, type WrittenReply } from "./use-mail-actions";
 import { openComposeFor } from "./use-mail-actions";
 import Conversation from "./conversation";
 
@@ -66,9 +66,9 @@ export const MailDisplay = ({
     }
   };
 
-  /** Pop-out: the inline reply as a compose tab, with the reply's threading (In-Reply-To, References, thread). */
-  const handlePopOut = (mode: ReplyMode) => {
-    if (selectedMail) openComposeFor(selectedMail, mode);
+  /** Pop-out: the inline reply as a compose tab, with what was written and the reply's threading (In-Reply-To, References, thread). */
+  const handlePopOut = (mode: ReplyMode, written: WrittenReply) => {
+    if (selectedMail) openComposeFor(selectedMail, mode, written);
   };
 
   useEffect(() => {

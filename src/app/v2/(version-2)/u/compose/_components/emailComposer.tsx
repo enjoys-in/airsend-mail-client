@@ -52,6 +52,11 @@ export interface ComposeInitialData {
   attachments?: { file_id: string; filename: string; contentType: string; size: number }[];
   /** The draft's priority (a reopened draft); a new mail, reply or forward starts at normal. */
   priority?: MailPriority;
+  /**
+   * What the message held before the user wrote in it (a reply popped out of the inline reply box, which opens with
+   * what was written there): auto-save compares against this, so the carried text is kept as a draft.
+   */
+  draftBaseline?: { to?: string[]; cc?: string[]; subject?: string; body?: string };
 }
 
 export interface EmailComposerProps {
@@ -140,6 +145,7 @@ export function EmailComposer({
   const resolvedFontSize = explicitDefaultFontSize || `${Number(settingsComposing?.default_font_size) || COMPOSE_DEFAULT_FONT_SIZE}px`;
 
   // ─── Draft Auto-Save ───
+  const baseline = initialData?.draftBaseline ?? initialData;
   const {
     update: updateDraft,
     discard: discardDraft,
@@ -147,11 +153,11 @@ export function EmailComposer({
     existingMessageId: initialData?.draftMessageId,
     initialData: {
       from: explicitAccount?.email || initialCurrAccount?.email,
-      to: initialData?.to,
-      cc: initialData?.cc,
-      bcc: initialData?.bcc,
-      subject: initialData?.subject,
-      html: initialData?.body,
+      to: baseline?.to,
+      cc: baseline?.cc,
+      bcc: initialData?.draftBaseline ? [] : initialData?.bcc,
+      subject: baseline?.subject,
+      html: baseline?.body,
       priority: initialData?.priority ?? "normal",
     },
   });

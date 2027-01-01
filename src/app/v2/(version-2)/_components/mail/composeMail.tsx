@@ -140,13 +140,17 @@ export function ComposerWindows() {
                     );
                 })}
 
-                {/* Visible Tabs */}
-                {visibleTabs.map((tab) => {
+                {/* Every tab stays mounted: a minimized or queued one is only hidden, so what was written in it
+                    (and its draft session) survives restoring it. Shown ones keep their visibleTabs order. */}
+                {tabs.map((tab) => {
+                    const shownAt = visibleTabs.findIndex((t) => t.id === tab.id);
                     const isFullscreen = fullscreenTab?.id === tab.id;
                     const isModalCentered = isPreferredMaximized && !fullscreenTab;
                     return (
                         <Card
                             key={tab.id}
+                            aria-hidden={shownAt < 0 || undefined}
+                            style={{ order: shownAt + 1 }}
                             className={cn(
                                 "flex flex-col shadow-2xl transition-all duration-200 overflow-hidden pointer-events-auto bg-background border border-border/80 ring-1 ring-black/5 dark:ring-white/5",
                                 isFullscreen
@@ -155,7 +159,8 @@ export function ComposerWindows() {
                                         ? "w-full max-w-3xl h-[85vh] max-h-[780px] rounded-2xl border shadow-2xl"
                                         : "w-full sm:w-[620px] md:w-[680px] h-[80vh] min-h-[500px] max-h-[760px] rounded-t-2xl rounded-b-none border-b-0",
                                 // Phones: every open window fills the screen
-                                "max-sm:fixed max-sm:inset-0 max-sm:z-[60] max-sm:m-0 max-sm:h-[100dvh] max-sm:min-h-0 max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pb-[env(safe-area-inset-bottom)]"
+                                "max-sm:fixed max-sm:inset-0 max-sm:z-[60] max-sm:m-0 max-sm:h-[100dvh] max-sm:min-h-0 max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pb-[env(safe-area-inset-bottom)]",
+                                shownAt < 0 && "!hidden"
                             )}
                         >
                             {/* Tab Header */}

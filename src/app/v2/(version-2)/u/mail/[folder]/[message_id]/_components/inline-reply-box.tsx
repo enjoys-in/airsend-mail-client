@@ -25,12 +25,13 @@ import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { airsendDB } from "@/db";
 import { useDefaultReplyFrom } from "@/lib/mail/from-options";
-import { MailEditor, useHtmlEditor, isServerAttachmentId } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
+import { MailEditor, useHtmlEditor, isServerAttachmentId, type AttachmentWithProgress } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/mail-editor";
 import { ExternalRecipientsBanner } from "@/app/v2/(version-2)/u/compose/_components/ExternalRecipientsBanner";
 import { formatShortcut } from "@/app/v2/(version-2)/u/compose/_components/mail-editor/toolbar-parts";
 import { replyThreadingFor } from "@/lib/mail/reply-headers";
 import {
     type ReplyMode,
+    type WrittenReply,
     getDecryptedFields,
     buildReplyBody,
     buildForwardBody,
@@ -161,8 +162,15 @@ function ChipInput({
 // ─── Main component ──────────────────────────────────────────────────────────
 
 interface InlineReplyBoxProps {
-    /** Called when user clicks "pop out" — opens in compose tab popup instead */
-    onPopOut?: (mode: ReplyMode) => void;
+    /** Called when user clicks "pop out": opens a compose tab with what was written here */
+    onPopOut?: (mode: ReplyMode, written: WrittenReply) => void;
+}
+
+/** The editor's content, read from inside it when the reply pops out. */
+interface EditorSnapshot {
+    html: string;
+    /** Inline images still uploading. */
+    pendingImages: number;
 }
 
 export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
@@ -179,6 +187,9 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
     const [sending, setSending] = useState(false);
     /** Quoted original the editor opens with; a new value (reply ↔ forward) reloads it. */
     const [initialBody, setInitialBody] = useState("");
+    /** Kept here (not in the editor) so a pop-out carries them to the compose tab. */
+    const [attachments, setAttachments] = useState<AttachmentWithProgress[]>([]);
+    const snapshotRef = useRef<(() => EditorSnapshot) | null>(null);
 
     // Fetch display_name from IDB settings on mount
     useEffect(() => {
@@ -234,14 +245,33 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
         setCcChips([]);
         setSubject("");
         setInitialBody("");
+        setAttachments([]);
     }, []);
 
+    /** Moves the reply to a compose tab with everything written here: recipients, subject, text, attachments. */
     const handlePopOut = useCallback(() => {
-        if (mode && onPopOut) {
-            onPopOut(mode);
+        if (!mode || !onPopOut) return handleDiscard();
+        const snapshot = snapshotRef.current?.();
+        if (attachments.some((a) => !a.uploaded) || (snapshot?.pendingImages ?? 0) > 0) {
+            toast.error("Wait for the files to finish uploading");
+            return;
         }
+        onPopOut(mode, {
+            to: toChips.map((c) => c.email),
+            cc: ccChips.map((c) => c.email),
+            subject,
+            body: snapshot?.html ?? initialBody,
+            attachments: attachments
+                .filter((a) => a.uploaded && isServerAttachmentId(a.id))
+                .map((a) => ({
+                    file_id: a.id,
+                    filename: a.serverName || a.file.name,
+                    contentType: a.file.type,
+                    size: a.file.size,
+                })),
+        });
         handleDiscard();
-    }, [mode, onPopOut, handleDiscard]);
+    }, [mode, onPopOut, handleDiscard, attachments, toChips, ccChips, subject, initialBody]);
 
     const handleSend = useCallback(async (content: SendContent) => {
         if (!selectedMail || !currAccount?.email) return;
@@ -421,6 +451,8 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                 height="120px"
                 maxHeight="320px"
                 accountEmail={currAccount?.email}
+                attachments={attachments}
+                setAttachments={setAttachments}
                 tabId={`inline-${selectedMail.message_id}`}
                 className="px-2 pb-1"
                 footerElement={
@@ -431,7 +463,7 @@ export default function InlineReplyBox({ onPopOut }: InlineReplyBoxProps) {
                             recipients={recipients}
                             className="mt-2"
                         />
-                        <InlineReplyFooter mode={mode} sending={sending} onSwitch={(m) => activate(m)} onSend={handleSend} />
+                        <InlineReplyFooter mode={mode} sending={sending} onSwitch={(m) => activate(m)} onSend={handleSend} snapshotRef={snapshotRef} />
                     </>
                 }
             />
@@ -457,14 +489,24 @@ function InlineReplyFooter({
     sending,
     onSwitch,
     onSend,
+    snapshotRef,
 }: {
     mode: ReplyMode;
     sending: boolean;
     onSwitch: (mode: ReplyMode) => void;
     onSend: (content: SendContent) => void | Promise<void>;
+    snapshotRef: React.MutableRefObject<(() => EditorSnapshot) | null>;
 }) {
     const { getHTML, getSendContent, getPlainText, pendingImageUploads, attachments, submitRef } = useHtmlEditor();
     const rootRef = useRef<HTMLDivElement>(null);
+
+    // The pop-out button sits outside the editor: it reads the content through this.
+    useEffect(() => {
+        snapshotRef.current = () => ({ html: getHTML(), pendingImages: pendingImageUploads() });
+        return () => {
+            snapshotRef.current = null;
+        };
+    }, [snapshotRef, getHTML, pendingImageUploads]);
 
     const send = useCallback(() => {
         if (attachments.some((a) => !a.uploaded) || pendingImageUploads() > 0) {

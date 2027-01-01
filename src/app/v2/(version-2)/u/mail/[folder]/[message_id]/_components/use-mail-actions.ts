@@ -110,18 +110,41 @@ ${safeBody}
 
 export type ReplyMode = "reply" | "reply-all" | "forward";
 
-/** Opens a compose tab replying to, replying to all of, or forwarding `mail`. */
-export async function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode) {
+/** What was written in the inline reply box, carried into the compose tab it pops out to. */
+export interface WrittenReply {
+    to: string[];
+    cc: string[];
+    subject: string;
+    /** The editor's HTML: the text written, the signature and the quoted original. */
+    body: string;
+    /** Uploaded attachments. */
+    attachments: { file_id: string; filename: string; contentType: string; size: number }[];
+}
+
+/**
+ * Opens a compose tab replying to, replying to all of, or forwarding `mail`. With `written` (the inline reply popped
+ * out), the tab opens with what was written there; the untouched reply stays the draft baseline, so it is auto-saved.
+ */
+export async function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode, written?: WrittenReply) {
     const { createTabWithData } = useMultiTabStore.getState();
     const f = getDecryptedFields(mail);
+    const carry = (untouched: { to: string[]; cc?: string[]; subject: string; body: string }) =>
+        written
+            ? {
+                to: written.to,
+                cc: written.cc.length > 0 ? written.cc : undefined,
+                subject: written.subject,
+                body: written.body,
+                attachments: written.attachments.length > 0 ? written.attachments : undefined,
+                draftBaseline: untouched,
+            }
+            : untouched;
 
     if (mode === "forward") {
-        const body = buildForwardBody(mail, f);
+        const subject = f.subject?.startsWith("Fwd:") ? f.subject : `Fwd: ${f.subject || ""}`;
         createTabWithData(`Fwd: ${f.subject || "(no subject)"}`, {
-            to: [],
             from: replyFromCandidates(mail),
-            subject: f.subject?.startsWith("Fwd:") ? f.subject : `Fwd: ${f.subject || ""}`,
-            body,
+            ...carry({ to: [], subject, body: buildForwardBody(mail, f) }),
         });
         return;
     }
@@ -146,10 +169,12 @@ export async function openComposeFor(mail: GetAllMailsPayload, mode: ReplyMode) 
     const threading = await replyThreadingFor(mail);
 
     createTabWithData(`Re: ${f.subject || "(no subject)"}`, {
-        to: to.filter(Boolean),
-        cc: cc.length > 0 ? cc : undefined,
-        subject: f.subject?.startsWith("Re:") ? f.subject : `Re: ${f.subject || ""}`,
-        body,
+        ...carry({
+            to: to.filter(Boolean),
+            cc: cc.length > 0 ? cc : undefined,
+            subject: f.subject?.startsWith("Re:") ? f.subject : `Re: ${f.subject || ""}`,
+            body,
+        }),
         inReplyTo: threading.inReplyTo,
         references: threading.references,
         thread_id: threading.thread_id,
