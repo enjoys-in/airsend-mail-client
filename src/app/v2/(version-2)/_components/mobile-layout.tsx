@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import MobileNavigation from "./MobileNavigation";
+import { SystemNoticeBanner } from "@/components/system-notifications/SystemNotices";
 
 export const MobileLayoutV2 = ({ children }: { children: ReactNode }) => {
     const pathname = usePathname();
@@ -24,6 +25,8 @@ export const MobileLayoutV2 = ({ children }: { children: ReactNode }) => {
                     // rows ran off the right edge instead of truncating. A block keeps the content at the screen's width.
                     "[&>[data-radix-scroll-area-viewport]>div]:!block"
                 )}>
+                    {/* Notices from the AirSend super admin */}
+                    <SystemNoticeBanner />
                     {children}
                 </ScrollArea>
             </main>

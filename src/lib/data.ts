@@ -239,6 +239,7 @@ export const MenuList = {
                 { title: "Manage IP", url: "/h-panel/manage-ip" },
                 { title: "Allowed Origins", url: "/h-panel/cors-origins" },
                 { title: "Support Tickets", url: "/h-panel/support" },
+                { title: "Notifications", url: "/h-panel/sp/notifications" },
             ],
         },
         {

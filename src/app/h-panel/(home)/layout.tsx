@@ -22,13 +22,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Settings } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { useAppDispatch } from "@/store/hooks"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { fetchAdminFromServer } from "@/store/slices/account/admin"
 import { HPanelBreadcrumbs } from "@/components/common/hpanel-breadcrumbs"
+import SystemNoticesSync from "@/components/system-notifications/SystemNoticesSync"
+import { SystemNoticeBanner, SystemNoticeList, useSystemNoticeCount } from "@/components/system-notifications/SystemNotices"
 
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch()
+  const adminEmail = useAppSelector((state) => state.admin.user?.email)
   React.useEffect(() => {
     dispatch(fetchAdminFromServer());
   }, [dispatch]);
@@ -48,6 +51,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
+        {/* Notices from the AirSend super admin (the top one; all of them under the bell) */}
+        <SystemNoticesSync side="admins" identity={adminEmail} />
+        <SystemNoticeBanner className="px-4 sm:px-4" />
         {children}
       </SidebarInset>
     </SidebarProvider>
@@ -56,6 +62,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 
 const Notifications = () => {
+  // Notices from the AirSend super admin
+  const noticeCount = useSystemNoticeCount()
   return (
     <React.Fragment>
       <DropdownMenu>
@@ -83,7 +91,10 @@ const Notifications = () => {
                     <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                     <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                   </svg>
-                  <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-red-500 ring-2 ring-background" />
+                  {/* A dot only while there is a notice to read */}
+                  {noticeCount > 0 && (
+                    <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-red-500 ring-2 ring-background" />
+                  )}
 
                 </Button>
               </DropdownMenuTrigger>
@@ -106,7 +117,11 @@ const Notifications = () => {
                   className="mb-3 space-y-4 py-2 focus:outline-none focus:ring-1 "
                   tabIndex={0}
                 >
-                  <h1 className="text-sm text-center text-gray-800 dark:text-slate-200">No Notifications</h1>
+                  {noticeCount > 0 ? (
+                    <SystemNoticeList />
+                  ) : (
+                    <h1 className="text-sm text-center text-gray-800 dark:text-slate-200">No Notifications</h1>
+                  )}
                   {/* <div className="relative flex items-center">
                     <div className="ml-4 flex flex-col sm:w-96">
                       <p className="mb-1 font-medium text-gray-700 dark:text-slate-200">Johanson Levinsiki</p>

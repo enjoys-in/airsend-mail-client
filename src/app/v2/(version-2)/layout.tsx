@@ -6,6 +6,7 @@ import { Spinner } from "@/components/common/spinner";
 import SocketContextProvider from "@/context/SocketContext";
 import NewMailRecived from "@/components/common/new-mail-recived";
 import MailboxListsSync from "@/components/common/MailboxListsSync";
+import SystemNoticesSync from "@/components/system-notifications/SystemNoticesSync";
 import NotificationRequest from "@/components/common/permissionNotification";
 import DesktopLayoutV2 from "./_components/desktop-layout";
 import { CalendarProvider } from "./(home)/calender/_components/event-calendar/calendar-context";
@@ -114,6 +115,8 @@ function MainLayout({ children }: { children: ReactNode }) {
           <ComposerWindows />
           <NewMailRecived />
           <MailboxListsSync />
+          {/* Notices from the AirSend super admin: loaded, live over the socket, shown and hidden on time */}
+          <SystemNoticesSync side="webmail" identity={email} />
           <NotificationRequest />
           <MeetingWaitingRoom enabled={canAccessWorkspace} />
           <PresenceSync enabled={canAccessWorkspace} />

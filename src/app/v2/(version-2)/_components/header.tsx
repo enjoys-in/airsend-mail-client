@@ -20,6 +20,7 @@ import { VoiceCommandButton } from "./voice-command-button"
 import Link from "next/link";
 import { setHeaderSlot } from "@/components/common/header-slot";
 import { ThemeSwitchButton } from "@/components/themes/theme-switch-button";
+import { SystemNoticeList, useSystemNoticeCount } from "@/components/system-notifications/SystemNotices";
 
 /** Icon button used in the header toolbar  */
 const HeaderIconBtn = React.memo(({ children, tooltip, href }: {
@@ -80,6 +81,8 @@ export const HeaderV2 = React.memo(() => {
 HeaderV2.displayName = "HeaderV2"
 
 const Notifications = React.memo(() => {
+    // Notices from the AirSend super admin (the banner under this bar shows the top one)
+    const noticeCount = useSystemNoticeCount()
     return (
         <DropdownMenu>
             <Tooltip delayDuration={100}>
@@ -89,9 +92,13 @@ const Notifications = React.memo(() => {
                             variant="ghost"
                             size="icon"
                             className="relative h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors duration-150"
+                            aria-label={noticeCount ? `Notifications (${noticeCount})` : "Notifications"}
                         >
-                            {/* No dot: there is nothing new to point at (it used to ping forever) */}
                             <Bell className="h-4 w-4" />
+                            {/* A dot only while there is a notice to read */}
+                            {noticeCount > 0 && (
+                                <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-red-500 ring-2 ring-background" />
+                            )}
                         </Button>
                     </DropdownMenuTrigger>
                 </TooltipTrigger>
@@ -110,10 +117,14 @@ const Notifications = React.memo(() => {
                     </div>
                 </div>
                 <ScrollArea className="h-64">
-                    <div className="flex flex-col items-center justify-center h-full py-12 text-center">
-                        <Bell className="h-8 w-8 text-muted-foreground/30 mb-3" />
-                        <p className="text-sm text-muted-foreground/60">No notifications yet</p>
-                    </div>
+                    {noticeCount > 0 ? (
+                        <SystemNoticeList />
+                    ) : (
+                        <div className="flex flex-col items-center justify-center h-full py-12 text-center">
+                            <Bell className="h-8 w-8 text-muted-foreground/30 mb-3" />
+                            <p className="text-sm text-muted-foreground/60">No notifications yet</p>
+                        </div>
+                    )}
                 </ScrollArea>
             </DropdownMenuContent>
         </DropdownMenu>
