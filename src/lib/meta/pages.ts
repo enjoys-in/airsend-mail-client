@@ -37,7 +37,7 @@ export const PAGES = {
     path: "/about",
     title: "About Airsend",
     description:
-      "Airsend is a modern, reliable and secure email delivery service built for small businesses, startups, organizations and developers.",
+      "AirSend is an email and workspace suite for small businesses, startups, organizations and developers: custom domain email, calendar, tasks, files, chat and meetings.",
     label: "About us",
     priority: 0.6,
     changeFrequency: "yearly",

@@ -45,7 +45,7 @@ export default function AboutUs() {
             About AirSend
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base font-normal leading-relaxed text-[#5f5d60] sm:text-lg dark:text-[#a2a0a6]">
-            Welcome to Airsend – a modern, reliable, and secure email delivery service designed to simplify your communication needs.
+            Email on your own domain, with the calendar, tasks, files, chat and meetings your team needs, in one place.
           </p>
         </div>
       </section>

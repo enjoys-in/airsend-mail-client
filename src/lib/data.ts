@@ -17,138 +17,75 @@ import {
 export const ABOUT_US = [
     {
         heading: "Who We Are",
-        subheading: "At Airsend, we believe that efficient email delivery is crucial for small businesses, startups ,organizations and developers. Whether you're sending transactional emails, marketing campaigns, or personal messages, our platform ensures that your emails reach inboxes with speed and accuracy. We're here to make email delivery simple, reliable, and secure for everyone.",
+        subheading: "AirSend is an email and workspace suite for small businesses, startups, organizations and developers. It gives your team email on your own domain along with the calendar, tasks, files, chat and meetings you work with every day, all in one place and with one sign-in.",
     },
     {
-        "heading": "What We Offer",
-        "subheading": "",
-        "items": [
+        heading: "What We Offer",
+        subheading: "",
+        items: [
             {
-                "title": "Unlimited Emails",
-                "description": "Send and receive emails with ease."
+                title: "Custom Domain Email",
+                description: "Mailboxes on your own domain, with shared mailboxes for teams."
             },
             {
-                "title": "Unlimited Storage",
-                "description": "Store and manage emails efficiently."
+                title: "IMAP and SMTP Access",
+                description: "Use AirSend in Outlook, Thunderbird or any other mail app, alongside the web, desktop and Android apps."
             },
             {
-                "title": "Reliable Email Delivery",
-                "description": "High deliverability rates to prevent emails from landing in spam folders."
+                title: "Calendar",
+                description: "A CalDAV calendar that lets you RSVP to invitations right from the inbox."
             },
             {
-                "title": "Secure SMTP Service",
-                "description": "End-to-end encryption and authentication to protect your emails."
+                title: "Tasks and Tickets",
+                description: "Kanban boards for tasks and tickets."
             },
             {
-                "title": "Scalable Infrastructure",
-                "description": "Whether you're a startup or an enterprise, our system is designed to handle large volumes effortlessly."
+                title: "Files",
+                description: "Cloud file storage and sharing for your team."
             },
             {
-                "title": "Real-Time Tracking",
-                "description": "Monitor email delivery, open rates, and engagement analytics."
+                title: "Team Chat",
+                description: "Channels and direct messages."
             },
             {
-                "title": "Developer-Friendly API",
-                "description": "Easy-to-integrate API for seamless email automation in your applications."
-            }
-        ]
-    },
-    {
-        "heading": "What’s Coming Next?",
-        "subheading": "We’re constantly innovating to make Airsend even better. Soon, we’ll be introducing:",
-        "items": [
-            {
-                "title": "Additional Features",
-                "description": "SMTP Relay Server, IP Whitelisting, IP Blacklisting, Domain Whitelisting, Domain Blacklisting."
+                title: "Meetings",
+                description: "Video meetings with screen sharing and a whiteboard, plus an AI meeting bot for transcripts and action items."
             },
             {
-                "title": "User Features",
-                "description": "Per user Rate Limiting, Disk Space Quota/Usage Alert, Email Forwarding, Catch-All Email, Unlimited Email Aliases."
-            },
-            {
-                "title": "iCal Events",
-                "description": "Integrated with Google Meet, Cal.com, Calendar, and Teams Meet."
-            },
-            {
-                "title": "Multi Attachments",
-                "description": "Send emails with multiple attachments."
-            },
-            {
-                "title": "AI-Powered Email Optimization",
-                "description": "Smart suggestions to improve engagement and deliverability."
-            },
-            {
-                "title": "Multi SMTP",
-                "description": "Easy-to-use API for sending emails from multiple SMTP servers like SendGrid, Mailgun, Mailchimp, Gmail, Outlook, etc."
-            },
-            {
-                "title": "Advanced Anti-Spam & Security Features",
-                "description": "AI-driven spam filtering and fraud detection."
-            },
-            {
-                "title": "Dedicated Email Templates & Campaign Management",
-                "description": "A streamlined way to design and send beautiful emails."
-            },
-            {
-                "title": "Inbuilt Drag & Drop Editor",
-                "description": "Build Email Campaigns/Templates using our drag-and-drop editor."
-            },
-            {
-                "title": "IMAP Server",
-                "description": "Integrated with IMAP Server, allowing you to log in via Outlook, Roundcube, Thunderbird, etc."
-            },
-            {
-                "title": "Mail Exchanger",
-                "description": "Multiple account login with exchanger—use your Gmail, Outlook, Yahoo, Hotmail, etc., to receive and send mails from Airsend."
-            },
-            {
-                "title": "Workspace",
-                "description": "Register as a Startup/Organization to use our specially designed workspace for Teams."
+                title: "Organizations",
+                description: "Bring your domains, mailboxes and members under one organization, with roles and groups."
             }
         ]
     },
     {
         heading: "Our Story",
-        subheading: "Founded in 2025, what started as a fun personal project quickly turned into something much bigger. We noticed how small startups and developers were struggling with expensive email services, paying hefty fees just to send messages. Seeing this gap, we decided to build a smarter, more affordable alternative—one that doesn’t cut corners on reliability, security, or performance. What began as a simple idea is now Airsend—a powerful yet budget-friendly email solution designed specifically for startups, developers, and businesses tired of overpaying. We’re here to change the game, making email delivery accessible, cost-effective, and built for the future."
+        subheading: "AirSend was founded in 2025 as a personal project. We saw small startups and developers paying high fees for email and collaboration tools, and set out to build an affordable alternative that doesn't cut corners on reliability, security or performance. What began as a simple idea is now a full email and workspace suite for teams that are tired of overpaying."
     },
     {
         heading: "Our Mission",
-        subheading: "To provide an easy-to-use, secure, and reliable email service that is accessible to everyone.We create smart and affordable email solutions for small startups, developers, and businesses that are overpaying for other services. Our goal is to offer a reliable and budget-friendly email platform without sacrificing quality or ease of use.",
-        items: [
-            {
-                title: "Instant Email Creation",
-                description: "Generate disposable email addresses instantly without registration."
-            },
-            {
-                title: "Auto-Expiring Emails",
-                description: "Emails automatically delete after a set duration (e.g., 10 mins, 1 hour, or 24 hours)."
-            },
-            {
-                title: "Privacy & Security",
-                description: "No personal data required; stay anonymous and protect your inbox from spam."
-            }
-        ],
+        subheading: "To provide easy-to-use, secure and reliable email and collaboration tools that every team can afford, without giving up quality.",
     },
     {
         heading: "Our Vision",
-        subheading: "To become the leading email service provider, trusted by millions of users around the world.",
-    }, {
+        subheading: "To become the email and workspace provider that millions of people around the world trust.",
+    },
+    {
         heading: "Our Values",
-        subheading: "At Airsend, we believe in:",
+        subheading: "At AirSend, we believe in:",
         items: [
             {
                 title: "Customer-Centricity",
-                description: "We prioritize our customers' needs and aspirations."
+                description: "We put our customers' needs first."
             },
             {
                 title: "Quality and Reliability",
-                description: "We deliver reliable and secure email services."
+                description: "We build dependable, secure tools."
             }
         ]
     },
     {
         heading: "Get Started Today",
-        subheading: "Join the future of email communication with Airsend. Whether you're a developer, a business, or an enterprise looking for a scalable solution, we’ve got you covered.",
+        subheading: "Whether you're a developer, a startup or a growing business, AirSend gives your team a home for email and everything around it.",
     },
 ]
 export const SITE_METADATA={
@@ -157,7 +94,7 @@ export const SITE_METADATA={
         copyright:"All rights reserved.",
         poweredBy:"Powered by ENJOYS",
         year: new Date(Date.now()).getFullYear(),
-        description:"Send2 - Instant Email Creation, Auto-Expiring Emails, Privacy & Security, Real-Time Inbox, Multiple Domains, Attachment Support, Custom Expiry Time, and more."
+        description:"Send2 - Privacy & Security, Real-Time Inbox, Multiple Domains, Attachment Support, and more."
 
     }
 }
