@@ -7,6 +7,7 @@
 import { airsendDB, db, mailKeyOf } from '@/db';
 import { markCurrentListStale, modifyFolderRows, shiftFolderCount, syncFolderLabels } from '@/db/mailbox-sync';
 import { syncEventCountsApply } from '@/lib/mail/mailbox-rows';
+import { isThreadUnread, rowAfterReadEvent } from '@/lib/mail/thread-row';
 import { BridgeEvent } from './constants';
 import { ARRIVAL_ECHO_WAIT_MS, isArrivalEcho } from './arrival-echo';
 import type {
@@ -207,16 +208,50 @@ const handleMessageNotSpam: EventHandler<AnyMessagePayload> = async (event) => {
 
 // ─── Flag Handlers ───
 
-/** Read/unread: only mails whose state really changes move the unread counter. */
+/**
+ * Read/unread: only mails whose state really changes move the unread counter. A cached mail is a list row, a
+ * conversation: its unread count moves with its own mail (rowAfterReadEvent). When the event may have changed more of
+ * a conversation than this browser can see (mails it never cached, the rest of a conversation still showing unread
+ * after a read), the folder's list is marked stale: the list on screen loads it again (ClientMailCard), others on open.
+ */
 const readState = (isRead: boolean): EventHandler<AnyMessagePayload> => async (event) => {
+  const unsettled = new Set<string>();
+  let uncached = false;
   for (const id of messageIdsOf(event.payload)) {
     const existing = await airsendDB.getItemByKey('mails', id);
-    await airsendDB.updateItem('mails', id, { is_read: isRead });
-    if (existing && !!existing.is_read !== isRead) {
-      await incrementMailboxCount(event.mailbox, existing.folder ?? sourceFolderOf(event.payload), 'unread_count', isRead ? -1 : 1);
+    if (!existing) {
+      uncached = true;
+      continue;
+    }
+    const { changes, settled } = rowAfterReadEvent(existing, isRead);
+    await airsendDB.updateItem('mails', id, changes as any);
+    const folder = existing.folder ?? sourceFolderOf(event.payload);
+    if (!settled && folder) unsettled.add(folder);
+    if (!!existing.is_read !== isRead) {
+      await incrementMailboxCount(event.mailbox, folder, 'unread_count', isRead ? -1 : 1);
     }
   }
+  const folder = sourceFolderOf(event.payload);
+  if (uncached && folder && (await mailsOtherThanRowMayChange(folder, isRead))) unsettled.add(folder);
+  if (unsettled.size > 0) await markCurrentListStale([...unsettled]);
 };
+
+/**
+ * Whether mails of `folder` this browser never cached (older mails of a conversation: a row is its newest) can change
+ * how a cached row shows. A read can only clear a row that shows unread while its own mail is read; an unread can
+ * turn any read row bold.
+ */
+async function mailsOtherThanRowMayChange(folder: string, isRead: boolean): Promise<boolean> {
+  const account = airsendDB.getMailAccount();
+  if (!account) return false;
+  const path = folder.toLowerCase();
+  const row = await db.mails
+    .where('receipient').equalsIgnoreCase(account)
+    .filter((m) => (m.folder ?? '').toLowerCase() === path && (isRead ? !!m.is_read && isThreadUnread(m) : !isThreadUnread(m)))
+    .first()
+    .catch(() => undefined);
+  return !!row;
+}
 
 const handleFlagsRead = readState(true);
 const handleFlagsUnread = readState(false);

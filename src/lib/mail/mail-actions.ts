@@ -102,8 +102,17 @@ const POST_ACTIONS: Record<string, string> = {
   restore: "/api/v1/restore-mail",
 };
 
-/** Client names of server actions. "Flag for follow-up" is the importance flag. */
-const ALIASES: Record<string, string> = { flag: "importance", unflag: "unimportance" };
+/**
+ * Client names of server actions. "Flag for follow-up" is the importance flag. The toolbar's "Mark All as Read /
+ * Unread" (the selected rows) reads or unreads their conversations, as a row's own read does: the server's
+ * mark_all_as_* change the named mails only, which left each row's unread_count for the list to guess.
+ */
+const ALIASES: Record<string, string> = {
+  flag: "importance",
+  unflag: "unimportance",
+  mark_all_as_read: "mark_as_read",
+  mark_all_as_unread: "mark_as_unread",
+};
 
 /** Actions that take mail out of the folder on screen (the server applies them to whole threads). */
 const REMOVING_ACTIONS = new Set([

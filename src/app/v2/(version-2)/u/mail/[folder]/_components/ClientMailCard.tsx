@@ -24,6 +24,7 @@ import { CategoryTabs, useInboxCategoryStore } from './CategoryTabs'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useSettingsStore } from '@/store/settings'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { readThreadRow, rowsReadByFolderCount } from '@/lib/mail/thread-row'
 import { Button } from '@/components/ui/button'
 
 /** Server default page size of GET /api/v1/get-mails (airsend-api MailDataController). */
@@ -176,6 +177,14 @@ const ClientMailCard = () => {
                     .filter((m) => isFullFolder || mailTime(m) >= oldestFresh)
                     .map(mailKeyOf)
                 if (staleKeys.length > 0) await db.mails.bulkDelete(staleKeys as any)
+                // The server counts no unread mail here: older cached conversations still showing unread (a folder
+                // read elsewhere, or by an older version of this app that left their counts) are read too
+                const stale = new Set(staleKeys.map((k) => JSON.stringify(k)))
+                const left = cached.filter((m) => !freshIds.has(m.message_id as string) && !stale.has(JSON.stringify(mailKeyOf(m))))
+                const healed = rowsReadByFolderCount(left, meta?.unread, oldestFresh, mailTime)
+                if (healed.length > 0) {
+                    await db.mails.bulkUpdate(healed.map((m) => ({ key: mailKeyOf(m) as any, changes: readThreadRow() as any })))
+                }
                 if (normalized.length > 0) {
                     // A partial server row (is_partial: a just-sent mail not yet flushed) must
                     // not blank fields the cached copy already has; full rows overwrite.
@@ -323,6 +332,11 @@ const ClientMailCard = () => {
                 storeInDB(1)
             }
         }
+        // Read or unread in another tab or device, beyond what this browser could apply to its rows (the event handler
+        // then marked the folder stale): the list on screen loads again
+        if (event?.type === 'message.flags.read' || event?.type === 'message.flags.unread') {
+            if (email) void needsListFetch(email, folder).then((stale) => { if (stale) storeInDB(1) })
+        }
         // A copy made over IMAP into the folder on screen: it is a new mail, never cached here
         if (event?.type === 'message.copied' && String(event.payload?.toFolder ?? '').toLowerCase() === folder.toLowerCase()) {
             storeInDB(1)
@@ -339,7 +353,7 @@ const ClientMailCard = () => {
                 emitSyncMailCounts(to)
             }
         }
-    }), [listenMailEvents, storeInDB, folder, emitSyncMailCounts])
+    }), [listenMailEvents, storeInDB, folder, email, emitSyncMailCounts])
 
     useEffect(() => {
         const unsubscribe = listen(() => {

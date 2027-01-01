@@ -8,6 +8,7 @@ import { API, type FolderWideResult } from "@/lib/api/handler"
 import { applyFolderCounts, markListStale, syncFolderLabels } from "@/db/mailbox-sync"
 import { normEmail } from "@/lib/mail/mailbox-rows"
 import { reservedMailboxMessage } from "@/lib/mail/mailbox-aliases"
+import { readThreadRow } from "@/lib/mail/thread-row"
 
 /** How many times one menu click calls a folder-wide action again while the API says the folder is not done. */
 const MAX_FOLDER_ROUNDS = 25
@@ -108,12 +109,18 @@ const cachedMails = (mailbox: string, path: string) => {
     .filter((m) => (m.folder ?? "").toLowerCase() === folder)
 }
 
-/** Every unread mail of the folder marked read, on the server and in the cached list. */
+/**
+ * Every unread mail of the folder marked read, on the server and in the cached list. A cached row is a conversation,
+ * bold while its unread_count is above 0 (isThreadUnread), so the count goes to 0 with is_read, or the rows stay bold.
+ * The list is marked stale: its next load (at once when on screen) brings the server's rows.
+ */
 export async function markFolderRead(t: FolderTarget, path: string): Promise<number> {
   const box = normEmail(t.mailbox)
   const { affected, counts } = await folderWide(() => API.markFolderRead(path, box))
-  await cachedMails(box, path).modify((m) => { m.is_read = true }).catch(() => { })
+  const read = readThreadRow()
+  await cachedMails(box, path).modify((m) => { Object.assign(m, read) }).catch(() => { })
   await applyFolderCounts(counts, box)
+  await markListStale(box, [path])
   return affected
 }
 
