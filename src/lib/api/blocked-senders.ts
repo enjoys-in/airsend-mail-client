@@ -8,14 +8,20 @@
 import { instance } from "@/lib/api/api.instance";
 import type { ApiResponse } from "@/lib/types";
 import { accountScope, cacheKey, setCached, type Fetcher } from "@/lib/cache";
+import { getActiveMailbox } from "@/lib/api/mailbox-context";
 
-/** The list in the shared SWR cache (settings show it at once); every change below writes the server's answer. */
-export const blockedSendersKey = (scope: string) => cacheKey(scope, "settings:blocked-senders");
+/**
+ * The list in the shared SWR cache (settings show it at once); every change below writes the server's answer.
+ * `mailbox`: a shared mailbox's own list (the API answers for the tab's mailbox, X-Mailbox-Email); none for the
+ * account's own. Kept under the account's scope, so signing out clears it with the rest.
+ */
+export const blockedSendersKey = (scope: string, mailbox?: string | null) =>
+  cacheKey(scope, "settings:blocked-senders", mailbox ? mailbox.trim().toLowerCase() : undefined);
 
-/** Stores the server's list in the cache, e.g. the `blocked` list a block action answers with. */
+/** Stores the server's list in the cache, e.g. the `blocked` list a block action answers with (for the tab's mailbox). */
 export function rememberBlockedSenders(entries: string[]): string[] {
   const scope = accountScope();
-  if (scope) void setCached(blockedSendersKey(scope), entries).catch(() => undefined);
+  if (scope) void setCached(blockedSendersKey(scope, getActiveMailbox()), entries).catch(() => undefined);
   return entries;
 }
 

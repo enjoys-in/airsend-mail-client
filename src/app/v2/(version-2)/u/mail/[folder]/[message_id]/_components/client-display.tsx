@@ -41,6 +41,9 @@ import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 import { MailStatusIndicators } from "../../_components/MailStatusIndicators";
 import { PriorityMark } from "../../_components/PriorityMark";
 import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
+import { SpamSenderAvatar } from "../../_components/SpamSenderAvatar";
+import { SpamBanner } from "./spam-banner";
+import { isSpamFolder } from "@/lib/mail/spam-reason";
 import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
 import { isVerifiedSender } from "@/lib/mail/mail-categories";
 import { useMailActions, mailText } from "./use-mail-actions";
@@ -196,7 +199,7 @@ const ClientDisplay = ({
 
     // The "more" menu runs through the same dispatcher as the list's right-click menu
     const handleMenuAction = async (request: MailMenuRequest) => {
-        if (!selectedMail) return;
+        if (!selectedMail) return "failed";
         const outcome = await runMailAction({ ...request, message_id: [selectedMail.message_id] }, folder, {
             navigate: router.push,
         });
@@ -208,6 +211,7 @@ const ClientDisplay = ({
             // Starred, flagged…: every message of the conversation changed, so its messages load again
             useConversationStore.getState().reload();
         }
+        return outcome;
     };
     if (!selectedMail)
         return (
@@ -216,6 +220,9 @@ const ClientDisplay = ({
                 <MailDisplaySkeleton />
             </Fragment>
         );
+
+    // Mail in Spam: the warning avatar (never the sender's logo), and why it is there
+    const inSpam = isSpamFolder(selectedMail.folder, folder);
 
     // The opened mail's toolbar: on the subject's row for a conversation (each message has its own toolbar below),
     // on the sender's row for a single mail
@@ -299,7 +306,9 @@ const ClientDisplay = ({
             {!inConversation && (
             <div className="flex flex-row justify-between items-start gap-2 md:px-4 pb-2 md:pl-1">
                 <div className="flex min-w-0 flex-[0_1_auto] items-center text-sm md:gap-2">
-                    {ownPicture ? (
+                    {inSpam && !isSentByMe ? (
+                        <SpamSenderAvatar />
+                    ) : ownPicture ? (
                         <Avatar className="h-9 w-9">
                             <AvatarImage src={ownPicture} alt="You" className="object-cover" />
                             <AvatarFallback className={cn("text-xs font-semibold", getAvatarColor(senderName))}>
@@ -311,7 +320,7 @@ const ClientDisplay = ({
                             email={senderEmail}
                             initials={formattedName(senderName)}
                             colorClass={getAvatarColor(senderName)}
-                            isSpam={canonicalSystemPath(selectedMail.folder) === "spam" || canonicalSystemPath(folder) === "spam"}
+                            isSpam={inSpam}
                         />
                     ) : (
                         <Avatar className="h-9 w-9">
@@ -330,7 +339,7 @@ const ClientDisplay = ({
                                     </span>
                                 )}
                                 {/* On the right of the address; never on mail in Sent or Spam */}
-                                {senderEmail && !inSent && isVerifiedSender(selectedMail.tags, canonicalSystemPath(selectedMail.folder) === "spam" || canonicalSystemPath(folder) === "spam") && (
+                                {senderEmail && !inSent && isVerifiedSender(selectedMail.tags, inSpam) && (
                                     <VerifiedSenderTick from={senderEmail} />
                                 )}
                             </div>
@@ -441,6 +450,17 @@ const ClientDisplay = ({
                 </div>
                 {actionBar}
             </div>
+            )}
+
+            {/* A single mail in Spam: why, with unblock and move to inbox (a conversation shows it per message) */}
+            {!inConversation && (
+                <SpamBanner
+                    from={senderEmail}
+                    folder={selectedMail.folder || folder}
+                    spamInfo={selectedMail.spam_info}
+                    onMoveToInbox={() => handleMenuAction({ action: "unspam", confirmed: true })}
+                    className="mx-2 mb-2 md:mx-4"
+                />
             )}
         </Fragment>
     );

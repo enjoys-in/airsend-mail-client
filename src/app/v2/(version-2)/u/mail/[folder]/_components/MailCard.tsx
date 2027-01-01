@@ -14,6 +14,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { EmailContextMenu } from './EmailContextMenu';
 import { MailStatusIndicators } from './MailStatusIndicators';
 import { DomainFavicon, getAvatarColor } from './DomainFavicon';
+import { SpamSenderAvatar } from './SpamSenderAvatar';
 import { canonicalSystemPath } from '@/lib/mail/mailbox-aliases';
 import { InviteRsvpChip, hasCalendarAttachment } from './InviteRsvpChip';
 import { OtpChip } from '@/components/common/otp-card';
@@ -181,6 +182,8 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
         if (!item.receipient || !decryptedFromEmail) return false
         return decryptedFromEmail.toLowerCase().includes(item.receipient.toLowerCase())
     }, [decryptedFromEmail, item.receipient])
+    // In Spam (Junk…), by the row's own folder or the list on screen
+    const inSpam = canonicalSystemPath(item.folder) === "spam" || canonicalSystemPath(params?.folder as string) === "spam"
 
     // For received mail: show sender (from_email)
     // For sent mail: show first recipient
@@ -316,7 +319,10 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                             "transition-all duration-150",
                             (hovered || anyChecked) ? "opacity-0 scale-75" : "opacity-100 scale-100"
                         )}>
-                            {ownPicture ? (
+                            {/* Mail in Spam: the warning avatar, never the sender's logo */}
+                            {inSpam && !isSentByMe ? (
+                                <SpamSenderAvatar className={isCompact ? "h-6 w-6" : "h-8 w-8"} />
+                            ) : ownPicture ? (
                                 <Avatar className={cn(isCompact ? "h-6 w-6" : "h-8 w-8", "transition-all")}>
                                     <AvatarImage src={ownPicture} alt="You" className="object-cover" />
                                     <AvatarFallback className={cn(isCompact ? "text-[10px]" : "text-xs", "font-semibold", avatarColor)}>
@@ -328,7 +334,7 @@ export const MailCard = React.memo(({ item }: { item: GetAllMailsPayload }) => {
                                     email={decryptedFromEmail}
                                     initials={avatarInitials}
                                     colorClass={avatarColor}
-                                    isSpam={canonicalSystemPath(item.folder) === "spam" || canonicalSystemPath(params?.folder as string) === "spam"}
+                                    isSpam={inSpam}
                                     className={isCompact ? "h-6 w-6" : "h-8 w-8"}
                                 />
                             ) : (

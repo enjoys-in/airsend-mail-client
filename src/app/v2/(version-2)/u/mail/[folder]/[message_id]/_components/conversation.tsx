@@ -14,7 +14,10 @@ import { useMailStore } from "@/store/mails";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { conversationLayout, initiallyExpanded } from "@/lib/mail/conversation-layout";
 import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
+import { SpamSenderAvatar } from "../../_components/SpamSenderAvatar";
 import { useSettingsStore } from "@/store/settings";
+import { runMailAction } from "@/lib/mail/mail-actions";
+import { isSpamFolder } from "@/lib/mail/spam-reason";
 import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
 import { isVerifiedSender } from "@/lib/mail/mail-categories";
 import { canonicalMailboxPath, canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
@@ -23,6 +26,7 @@ import { RecipientLine } from "./recipient-line";
 import { useConversationStore } from "./conversation-store";
 import { MessageToolbar } from "./message-toolbar";
 import { MessageDetails } from "./message-details";
+import { SpamBanner } from "./spam-banner";
 
 /** "Name <address>" or a bare address: the name to show, and the address. */
 function sender(from: string | null | undefined): { name: string; address: string } {
@@ -113,6 +117,18 @@ export default function Conversation({
     },
     [message_id, screenFolder, removeMessages, setSelectedMail, router],
   );
+  /** The spam banner's "Move to Inbox": this message alone, out of Spam (as its own menu's "not spam") */
+  const moveToInbox = useCallback(
+    async (m: GetAllMailsPayload) => {
+      const outcome = await runMailAction(
+        { action: "unspam", confirmed: true, message_id: [m.message_id], whole_thread: false },
+        canonicalMailboxPath(m.folder || "spam"),
+        { navigate: router.push, mails: [m], onMoved: () => onRemoved(m) },
+      );
+      if (outcome === "done") onRemoved(m);
+    },
+    [router, onRemoved],
+  );
   const onChanged = useCallback(
     (m: GetAllMailsPayload, changes: Partial<GetAllMailsPayload>) => patchMessages([m.message_id], changes),
     [patchMessages],
@@ -165,7 +181,7 @@ export default function Conversation({
         const recipientList: string[] = Array.isArray(m.receipients) ? m.receipients : [];
         // "to me" when the mail came to this mailbox; your own mail (and mail to others) names its recipients
         const toMe = !mine && (recipientList.length === 0 || recipientList.some((r) => sender(r).address.toLowerCase() === mailbox));
-        const isSpam = canonicalSystemPath(m.folder) === "spam";
+        const isSpam = isSpamFolder(m.folder);
         return (
           <div key={m.message_id} ref={opened ? openedRef : undefined} className="border-b border-border/50">
             <div className="group/msg flex items-start hover:bg-muted/30">
@@ -187,7 +203,10 @@ export default function Conversation({
                 !item.expanded && "py-2",
               )}
             >
-              {!mine && showFavicon ? (
+              {/* Mail in Spam: the warning avatar, never the sender's logo */}
+              {!mine && isSpam ? (
+                <SpamSenderAvatar className="mt-0.5 h-8 w-8" />
+              ) : !mine && showFavicon ? (
                 <DomainFavicon
                   email={from.address}
                   initials={initial}
@@ -255,6 +274,15 @@ export default function Conversation({
             </div>
             {item.expanded && (
               <div className="pb-2">
+                {isSpam && !mine && (
+                  <SpamBanner
+                    from={m.from_email}
+                    folder={m.folder}
+                    spamInfo={m.spam_info}
+                    onMoveToInbox={() => moveToInbox(m)}
+                    className="mb-2 ml-4 mr-4 md:ml-[3.75rem]"
+                  />
+                )}
                 {opened ? children : <MailBody key={m.message_id} folder={m.folder} message_id={m.message_id} redirectOnMissing={false} />}
               </div>
             )}

@@ -1,4 +1,5 @@
 import { EditorAttachments } from "./editor";
+import type { MailSpamInfo } from "../mail/spam-reason";
 export interface BaseMailData {
     message_id: string;
     from: string;
@@ -168,6 +169,8 @@ export interface GetAllMailsPayload {
     unread_count?: number;
     /** When a snoozed mail comes back to the inbox (RFC3339), null when not snoozed. */
     snoozed_until?: string | null;
+    /** What intake recorded about its spam check (a blocked sender, the spam filter's verdict); null or absent when none. */
+    spam_info?: MailSpamInfo | null;
 }
 
 export interface PGPKeyPair {
