@@ -24,9 +24,9 @@ const ORG_NOTE = "In an organization, your admin manages this for you.";
 export const MAIL_MCP_URL = "https://api.airsend.in/mcp";
 export const CALENDAR_MCP_URL = "https://calender.airsend.in/mcp";
 
-export const CLOSING_NOTICE =
-  "📦 **Airsend Mail is closing soon.** Running it needs heavy infrastructure, so development is complete and " +
-  "the project will be archived: no new features or updates are planned. You can keep using it until it closes.";
+export const ACTIVE_NOTICE =
+  "✅ **Airsend Mail is active.** It isn't closing: development continues, with new features and updates on the way. " +
+  "Your mail, domains and files stay exactly where they are.";
 
 export type TopicId =
   | "start"
@@ -289,7 +289,7 @@ const reply = (patterns: string[], response: string, priority = 0): KeywordRoute
 
 export function supportKeywords(): KeywordRoute[] {
   return [
-    reply(words("closing", "closed", "shut ?down", "archived?", "discontinued?"), CLOSING_NOTICE, 10),
+    reply(words("closing", "closed", "shut ?down", "archived?", "discontinued?"), ACTIVE_NOTICE, 10),
     // Intents that start a form (support-forms.tsx), ahead of the topic answers.
     toStep(words("bugs?", "broken", "crash(es|ed)?", "not working", "doesn'?t work", "report (a|an) (bug|issue|problem)"), "bug", 6),
     toStep(words("human", "agent", "person", "someone", "talk to", "speak to", "contact", "email you"), "human", 5),

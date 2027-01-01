@@ -4,12 +4,12 @@ import type { HomeScreenContext } from "@enjoys/react-chatbot-plugin";
 import { useEffect, useState } from "react";
 import { APP_VERSION, RELEASE_HIGHLIGHT } from "@/constants/version";
 
-// The News tab and the home screen's announcement: the closing notice, then the latest releases from the public
+// The News tab and the home screen's announcement: AirSend is active, then the latest releases from the public
 // changelog (src/app/(extra)/change-logs/data.ts), loaded only when the tab opens.
 
 export const ANNOUNCEMENT = {
-  title: "Airsend Mail is closing soon",
-  description: "Development is complete and the project will be archived. Tap for details and what's new.",
+  title: "Airsend Mail is active",
+  description: "We're not closing: development continues. Tap for details and what's new.",
 };
 
 interface Release {
@@ -47,13 +47,13 @@ function News({ onAsk }: { onAsk?: () => void }) {
   const releases = useReleases();
   return (
     <div className="grid gap-3 p-4 text-[var(--cb-ink)]">
-      <section className={card} aria-labelledby="support-news-closing">
-        <h3 id="support-news-closing" className="m-0 text-sm font-semibold">
-          📦 {ANNOUNCEMENT.title}
+      <section className={card} aria-labelledby="support-news-active">
+        <h3 id="support-news-active" className="m-0 text-sm font-semibold">
+          ✅ {ANNOUNCEMENT.title}
         </h3>
         <p className="mb-0 mt-1 text-[13px] text-[var(--cb-ink-muted)]">
-          Running it needs heavy infrastructure, so development is complete and the project will be archived: no new
-          features or updates are planned. You can keep using it until it closes.
+          It isn&apos;t closing: development continues, with new features and updates on the way. Your mail, domains
+          and files stay exactly where they are.
         </p>
         {onAsk && (
           <button
@@ -110,7 +110,7 @@ function News({ onAsk }: { onAsk?: () => void }) {
 export function NewsTab({ sendMessage }: HomeScreenContext) {
   return (
     <div className="cb-scrollbar min-h-0 flex-1 overflow-y-auto">
-      <News onAsk={() => sendMessage("What does closing mean for my account?")} />
+      <News onAsk={() => sendMessage("Is Airsend Mail closing?")} />
     </div>
   );
 }

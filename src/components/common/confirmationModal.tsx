@@ -11,10 +11,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Archive } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 
-// A new key, so people who dismissed the old "under development" notice still see the closing notice once.
-const SEEN_KEY = 'closingNoticeConfirmed'
+// A new key, so people who dismissed the old closing notice see once that AirSend is active again.
+const SEEN_KEY = 'activeNoticeConfirmed'
 
 interface ConfirmationModalProps {
     title: string
@@ -42,17 +42,16 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({ title, mes
             <AlertDialogContent className="max-w-lg">
                 <AlertDialogHeader>
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/10">
-                            <Archive className="h-5 w-5 text-amber-500" />
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10">
+                            <Sparkles className="h-5 w-5 text-emerald-500" />
                         </div>
                         <AlertDialogTitle className="text-xl">
-                            Airsend Mail is closing soon
+                            Airsend Mail is active
                         </AlertDialogTitle>
                     </div>
                     <AlertDialogDescription className="pt-3 text-sm leading-relaxed">
-                        Running Airsend Mail takes heavy infrastructure, so we&apos;ve decided to close it. Development
-                        is complete and the project will be archived &mdash; no new features or updates are planned.
-                        You can keep using it until it closes.
+                        Airsend Mail isn&apos;t closing. We&apos;re active again and development continues, with new
+                        features and updates on the way. Your mail, domains and files stay exactly where they are.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
