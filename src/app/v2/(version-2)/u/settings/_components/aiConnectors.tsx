@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Activity, Bot, Check, Copy, KeyRound, Loader2, Plug, Trash2 } from "lucide-react";
+import { Activity, Bot, Check, Copy, KeyRound, Loader2, Lock, Plug, Trash2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,7 +87,10 @@ export default function AiConnectors({ email: _email }: { email: string }) {
     const cacheScope = useAppSelector((s) => s.accounts?.currAccount?.email)?.trim().toLowerCase();
     const mcpKey = useCallback((ns: string) => (cacheScope ? cacheKey(cacheScope, ns) : null), [cacheScope]);
 
+    /** Set when the account may not use AI connectors (organization switch, guest): the reason, shown instead of forms. */
+    const [blockedReason, setBlockedReason] = useState<string | null>(null);
     const applyInfo = useCallback((info: McpInfo | null | undefined) => {
+        setBlockedReason(info?.access && !info.access.allowed ? info.access.reason || "AI connectors are turned off for this account" : null);
         const listed = info?.servers ?? [];
         if (listed.length > 0) setServers(listed);
         if (info?.mail_permissions?.length) setMailPermissions(info.mail_permissions);
@@ -255,6 +258,14 @@ export default function AiConnectors({ email: _email }: { email: string }) {
 
     return (
         <div className="flex flex-col gap-6">
+            {blockedReason && (
+                // The API refuses keys and connections then; the page shows why and stays read-only
+                <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+                    <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                    {blockedReason}. Keys and connected apps don&apos;t work until it is turned back on.
+                </div>
+            )}
+            <fieldset disabled={!!blockedReason} aria-readonly={!!blockedReason} className="contents">
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><Bot className="h-5 w-5" /> Connect an AI app</CardTitle>
@@ -434,6 +445,7 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                     )}
                 </CardContent>
             </Card>
+            </fieldset>
         </div>
     );
 }

@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useSettingsReadOnly } from "../settings-read-only"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -44,6 +45,8 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export default function EmailSettingsForm({ email }: { email: string }) {
+  // An organization member sees these read-only; the catch-all switch stays, it follows its own admin setting
+  const readOnly = useSettingsReadOnly()
   const { currAccount } = useAppSelector((state) => state.accounts)
   const settings = useSettingsStore((s) => s.settings)
   const setSettings = useSettingsStore((s) => s.setSettings)
@@ -194,6 +197,7 @@ export default function EmailSettingsForm({ email }: { email: string }) {
 
             {/* ---- Blocking Tab ---- */}
             <TabsContent value="blocking" className="space-y-6 pt-2">
+              <fieldset disabled={readOnly} aria-readonly={readOnly} className="contents">
               <Card className="rounded-2xl border-border/70 bg-card/70 shadow-xs">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base sm:text-lg">Blocked Senders</CardTitle>
@@ -305,6 +309,7 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                   </div>
                 </CardContent>
               </Card>
+              </fieldset>
             </TabsContent>
 
             {/* ---- Catch All Tab ---- */}
@@ -315,6 +320,7 @@ export default function EmailSettingsForm({ email }: { email: string }) {
 
             {/* ---- Auto Reply Tab ---- */}
             <TabsContent value="autoreply" className="space-y-6 pt-2">
+              <fieldset disabled={readOnly} aria-readonly={readOnly} className="contents">
               <Card className="rounded-2xl border-border/70 bg-card/70 shadow-xs">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
@@ -364,17 +370,20 @@ export default function EmailSettingsForm({ email }: { email: string }) {
                   </CardContent>
                 )}
               </Card>
+              </fieldset>
             </TabsContent>
 
             {/* ---- Vacation Tab ---- */}
             <TabsContent value="vacation" className="space-y-6 pt-2">
+              <fieldset disabled={readOnly} aria-readonly={readOnly} className="contents">
               {/* Saved on its own (PUT /api/v1/vacation), not with the Save button below */}
               <VacationResponder />
+              </fieldset>
             </TabsContent>
           </Tabs>
 
-          <div className="flex justify-end pt-2">
-            <Button type="submit" disabled={isSubmitting} className="rounded-xl px-6 gap-1.5">
+          <div className={readOnly ? "hidden" : "flex justify-end pt-2"}>
+            <Button type="submit" disabled={isSubmitting || readOnly} className="rounded-xl px-6 gap-1.5">
               {isSubmitting ? (
                 "Saving..."
               ) : (

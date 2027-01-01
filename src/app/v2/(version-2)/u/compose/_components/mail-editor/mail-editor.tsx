@@ -51,6 +51,7 @@ import {
 } from "./use-attachments";
 import { useSignatures, type MailSignature } from "./use-signatures";
 import { MAIL_TEMPLATES } from "./templates";
+import { useMailTemplates } from "@/hooks/use-mail-tools";
 
 export { isServerAttachmentId, type AttachmentWithProgress } from "./use-attachments";
 
@@ -234,6 +235,8 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
     onDeleteFile,
   });
   const { signatures, defaultSignature, loaded: signaturesLoaded, account: signaturesAccount } = useSignatures(accountEmail);
+  // The mailbox's saved templates, offered first in the "/" menu (the composer's Templates menu fills placeholders)
+  const { items: savedTemplates } = useMailTemplates({ enabled: !readOnly });
 
   const [isDragOver, setIsDragOver] = useState(false);
   const [linkEditor, setLinkEditor] = useState<"toolbar" | "bubble" | null>(null);
@@ -243,10 +246,10 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
 
   // The editor is created once; everything it calls back into goes through refs.
   // Settings, Appearance: "Reading & text direction" (composing.text_direction), for the editor and the sent mail
-  const direction = useSettingsStore((s) => s.settings?.composing?.text_direction) === "rtl" ? "rtl" : "ltr";
-  const live = useRef({ accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures, direction });
+  const direction: "rtl" | "ltr" = useSettingsStore((s) => s.settings?.composing?.text_direction) === "rtl" ? "rtl" : "ltr";
+  const live = useRef({ accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures, direction, savedTemplates });
   useEffect(() => {
-    live.current = { accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures, direction };
+    live.current = { accountEmail, onMention, onChange, fontFamily, fontSize, uploadFiles, addFiles, signatures, direction, savedTemplates };
   });
 
   const editorRef = useRef<Editor | null>(null);
@@ -292,6 +295,14 @@ export const MailEditor: React.FC<HtmlEditorProps> = ({
       { id: "quote", title: "Quote", icon: Quote, keywords: ["blockquote"], run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run() },
       { id: "code", title: "Code block", icon: Code2, keywords: ["pre", "snippet"], run: (e, r) => e.chain().focus().deleteRange(r).toggleCodeBlock().run() },
       { id: "divider", title: "Divider", description: "Horizontal line", icon: Minus, keywords: ["hr", "line", "separator"], run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
+      ...live.current.savedTemplates.map((t) => ({
+        id: `saved-template-${t.id}`,
+        title: `Template: ${t.name}`,
+        description: t.subject || "Saved template",
+        icon: FileText,
+        keywords: ["template", t.name],
+        run: (e: Editor, r: { from: number; to: number }) => e.chain().focus().deleteRange(r).insertContent(t.body).run(),
+      })),
       ...MAIL_TEMPLATES.map((t) => ({
         id: `template-${t.id}`,
         title: `Template: ${t.title}`,

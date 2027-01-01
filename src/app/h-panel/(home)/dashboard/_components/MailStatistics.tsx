@@ -6,6 +6,7 @@ import { useCachedApi } from "@/hooks/use-cached-api"
 import { StatCardSkeleton } from "./CardSkelton"
 import { sentenceCase } from "change-case"
 import { StatGrid, Panel, EmptyState } from "@/components/h-panel/kit"
+import type { DashboardFilter } from "./DashboardView"
 
 export type MailStatisticsResponse = Root2[]
 
@@ -25,8 +26,8 @@ const getIcon = (status: string): InfoCardIcon => {
             return "mail"
     }
 }
-const MailStatistics = () => {
-    const { data, error } = useCachedApi<MailStatisticsResponse>("/api/v1/admin/statistics")
+const MailStatistics = ({ filter }: { filter: DashboardFilter }) => {
+    const { data, error } = useCachedApi<MailStatisticsResponse>(`/api/v1/admin/statistics${filter.query({ range: filter.range })}`)
     if (!data) {
         if (error) {
             return (
@@ -37,10 +38,10 @@ const MailStatistics = () => {
         }
         return <StatCardSkeleton />
     }
-    if (!data.length) {
+    if (!data.length || data.every((item) => !item.total)) {
         return (
             <Panel>
-                <EmptyState title="No mail yet" description="Totals appear here once mail is sent or received." />
+                <EmptyState title={`No mail ${filter.rangeLabel}`} description="Totals appear here once mail is sent or received." />
             </Panel>
         )
     }

@@ -21,6 +21,8 @@ import {
   Check,
   X,
   CalendarClock,
+  BellRing,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +43,7 @@ import { useMailStore } from "@/store/mails";
 import { AccountSwitcherV2 } from "./AccountSwitcher";
 import { MailLablesType } from "@/lib/types/MailBoxListResponse.interface";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
+import { useFollowUps } from "@/hooks/use-mail-tools";
 import { NextMeetingCard } from "./NextMeetingCard";
 import { MailboxCount } from "./MailboxCount";
 import { mailboxTitle, reservedMailboxMessage } from "@/lib/mail/mailbox-aliases";
@@ -82,8 +85,8 @@ export function MobileMailSidebar() {
 
   // The lists come from IndexedDB through a live query (components/common/MailboxListsSync): no request here
 
-  // Extract current folder from pathname (none on the Scheduled view)
-  const onScheduled = pathname.startsWith("/v2/u/scheduled");
+  // Extract current folder from pathname (none on the Scheduled, Follow-ups and Mail merge views)
+  const onScheduled = pathname.startsWith("/v2/u/scheduled") || pathname.startsWith("/v2/u/follow-ups") || pathname.startsWith("/v2/u/mail-merge");
   const folderMatch = pathname.match(/\/mail\/([^/]+)/);
   const currentFolder = folderMatch?.[1] ?? (onScheduled ? "" : "inbox");
 
@@ -127,7 +130,8 @@ export function MobileMailSidebar() {
                   />
                 );
               })}
-              <MobileScheduledEntry selected={onScheduled} onNavigate={() => setSheetOpen(false)} />
+              <MobileScheduledEntry selected={pathname.startsWith("/v2/u/scheduled")} onNavigate={() => setSheetOpen(false)} />
+              <MobileMailToolEntries pathname={pathname} onNavigate={() => setSheetOpen(false)} />
             </nav>
 
             {(all_mailbox || []).length > 0 && (
@@ -442,5 +446,32 @@ function MobileScheduledEntry({ selected, onNavigate }: { selected: boolean; onN
       count={pending}
       onNavigate={onNavigate}
     />
+  );
+}
+
+/** "Follow-ups" and "Mail merge", as on desktop: hidden where the API has no follow-ups. */
+function MobileMailToolEntries({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
+  const { available, attention } = useFollowUps();
+  if (!available) return null;
+  return (
+    <>
+      <MobileMailboxRow
+        href="/v2/u/follow-ups"
+        icon={BellRing}
+        label="Follow-ups"
+        selected={pathname.startsWith("/v2/u/follow-ups")}
+        count={attention}
+        unread={attention > 0}
+        onNavigate={onNavigate}
+      />
+      <MobileMailboxRow
+        href="/v2/u/mail-merge"
+        icon={Users}
+        label="Mail merge"
+        selected={pathname.startsWith("/v2/u/mail-merge")}
+        count={0}
+        onNavigate={onNavigate}
+      />
+    </>
   );
 }

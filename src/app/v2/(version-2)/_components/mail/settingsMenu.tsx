@@ -24,6 +24,7 @@ import {
     ShieldCheck,
     Bot,
     X,
+    FileText,
 } from "lucide-react"
 import { useSettingsStore } from "@/store/settings"
 import { useFeatureAccess } from "@/hooks/use-feature-access"
@@ -44,6 +45,7 @@ export const accountItems: SettingsMenuItem[] = [
     { icon: <ShieldCheck size={16} />, label: "Security (2FA & Passkeys)", key: "security", description: "TOTP authenticator & passkeys" },
     { icon: <Bot size={16} />, label: "AI connectors", key: "ai-connectors", description: "Claude, ChatGPT & API keys" },
     { icon: <Pen size={16} />, label: "Signatures", key: "signatures", description: "Email signature manager" },
+    { icon: <FileText size={16} />, label: "Templates", key: "templates", description: "Messages you send often" },
     { icon: <Paintbrush size={16} />, label: "Appearance", key: "appearance", description: "Themes, layouts, fonts" },
     { icon: <Bell size={16} />, label: "Notifications", key: "notifications", description: "Alerts & push updates" },
     { icon: <Import size={16} />, label: "Import via Easy Switch", key: "import-via-easy-switch", description: "Migrate from other providers" },
@@ -55,7 +57,10 @@ export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
     "appearance",
     "notifications",
     "signatures",
+    "templates",
     "messages-and-composing",
+    // The page follows the admin's alias limits itself (org_limits.aliases_allowed / max_aliases)
+    "identity-and-addresses",
 ]);
 
 /**
@@ -67,7 +72,17 @@ export const READ_ONLY_RESTRICTED_SETTINGS_KEYS = new Set([
     "imap-smtp",
     "calendar",
     "contacts",
+    // Forwarding rules and the blocklists / auto reply / vacation are the admin's (the API refuses a member's change)
+    "email-forwarding",
+    "email-config",
 ]);
+
+/**
+ * Read-only tabs with a part the admin may still let the member use, so the tab disables the rest itself
+ * (SettingsReadOnlyContext) instead of the whole tab being disabled: Email config's catch-all switch
+ * (org_limits.catch_all_allowed).
+ */
+export const ORG_SELF_GATED_SETTINGS_KEYS = new Set(["email-config"]);
 
 /** Whether a settings tab is shown to this user read-only. */
 export function isSettingsKeyReadOnly(key: string, isRestrictedSettings: boolean): boolean {

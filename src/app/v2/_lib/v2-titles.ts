@@ -46,6 +46,8 @@ export function resolveV2Title(pathname: string | null | undefined): string | nu
   }
   if (path.startsWith("/v2/u/compose")) return "Compose - Mail";
   if (path.startsWith("/v2/u/scheduled")) return "Scheduled - Mail";
+  if (path.startsWith("/v2/u/follow-ups")) return "Follow-ups - Mail";
+  if (path.startsWith("/v2/u/mail-merge")) return "Mail merge - Mail";
   if (path.startsWith("/v2/u/settings")) return "Settings";
 
   if (path.startsWith("/v2/calender")) return "Calendar";

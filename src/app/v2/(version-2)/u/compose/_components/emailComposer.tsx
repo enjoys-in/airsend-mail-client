@@ -621,6 +621,7 @@ export function EmailComposer({
                 onSendCustom={onSend}
                 priority={priority}
                 onPriorityChange={setPriority}
+                onSubjectChange={setSubject}
                 data={{
                   from: `${selectedAccount?.name} <${selectedAccount.email}>`,
                   to: toChips.map((chip) => chip.email),

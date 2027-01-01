@@ -78,6 +78,8 @@ export type McpConnection = {
 }
 
 export type McpInfo = {
+    /** Whether this account may use AI connectors (its organization may have turned them off; guests never may). */
+    access?: { allowed: boolean; reason: string | null } | null
     oauth: boolean
     servers: { scope: string; url: string }[]
     mail_permissions?: McpPermission[]

@@ -7,7 +7,8 @@ import { airsendDB } from '@/db'
 import { syncUserSettings } from '@/lib/api/sync-user-settings'
 import { useAppSelector } from '@/store/hooks'
 import { MobileSettingsNav } from './mobile-settings-nav'
-import { isSettingsKeyAllowed, isSettingsKeyReadOnly, settingsLabel } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
+import { isSettingsKeyAllowed, isSettingsKeyReadOnly, ORG_SELF_GATED_SETTINGS_KEYS, settingsLabel } from '@/app/v2/(version-2)/_components/mail/settingsMenu'
+import { SettingsReadOnlyContext } from './settings-read-only'
 import { useFeatureAccess } from '@/hooks/use-feature-access'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Lock, Settings2 } from 'lucide-react'
@@ -18,6 +19,7 @@ const componentMap: Record<string, React.LazyExoticComponent<React.ComponentType
     "security": lazy(() => import("./securitySettings")),
     "ai-connectors": lazy(() => import("./aiConnectors")),
     "signatures": lazy(() => import("./signatures/display-signature")),
+    "templates": lazy(() => import("./templates/mailTemplates")),
     "notifications": lazy(() => import("./notificationsSettings")),
     "appearance": lazy(() => import("./mailAppearance")),
     "calendar": lazy(() => import("./calendarSettings")),
@@ -49,6 +51,13 @@ export const DisplayTabComponent = () => {
         : "appearance"
     const TabComponent = componentMap[effectiveKey]
     const readOnly = isSettingsKeyReadOnly(effectiveKey, isRestrictedSettings)
+    const orgLimits = currAccount?.plan_info?.org_limits
+    // What the admin turned off for this tab, said plainly above it
+    const orgNote = effectiveKey === "email-forwarding" && orgLimits?.forwarding_allowed === false
+        ? "Your organization admin has turned off forwarding for this mailbox."
+        : effectiveKey === "email-config" && orgLimits?.catch_all_allowed
+            ? "Your organization admin manages these settings. You can still change the catch-all for your domain."
+            : "Your organization admin manages these settings. You can see them but not change them."
     const updateSettingsToStore = React.useCallback(
         async () => {
             if (!currAccount?.email) return
@@ -90,11 +99,17 @@ export const DisplayTabComponent = () => {
                     <div className="space-y-3">
                         <div className="mx-auto flex max-w-4xl items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
                             <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                            Your organization admin manages these settings. You can see them but not change them.
+                            {orgNote}
                         </div>
-                        <fieldset disabled aria-readonly className="contents">
-                            <TabComponent email={currAccount?.email ?? ""} />
-                        </fieldset>
+                        {ORG_SELF_GATED_SETTINGS_KEYS.has(effectiveKey) ? (
+                            <SettingsReadOnlyContext.Provider value>
+                                <TabComponent email={currAccount?.email ?? ""} />
+                            </SettingsReadOnlyContext.Provider>
+                        ) : (
+                            <fieldset disabled aria-readonly className="contents">
+                                <TabComponent email={currAccount?.email ?? ""} />
+                            </fieldset>
+                        )}
                     </div>
                 ) : TabComponent ? (
                     <TabComponent email={currAccount?.email ?? ""} />

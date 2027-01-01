@@ -12,9 +12,12 @@ import { syncSharedMailboxes } from "@/db/shared-mailboxes";
 import { onAccessTokenChange } from "@/lib/api/access-token";
 import { eventBridge } from "@/lib/event-bridge";
 import { forgetMailbox, forgetMails } from "@/lib/mail/load-raw-mail";
+import { refreshFollowUps } from "@/lib/api/follow-ups";
+import { refreshMerges } from "@/lib/api/mail-merges";
 import { toast } from "sonner";
 import React, { PropsWithChildren, useRef } from "react";
 import { Socket } from "socket.io-client";
+import { useRouter } from "next/navigation";
 
 export const SocketContext = React.createContext<{ socket: Socket; isConnected: boolean }>({
     socket: appSocket,
@@ -23,6 +26,12 @@ export const SocketContext = React.createContext<{ socket: Socket; isConnected: 
 
 const SocketContextProvider = ({ children }: PropsWithChildren) => {
     const dispatch = useAppDispatch();
+    // Read by handlers attached once (a toast's "Open")
+    const router = useRouter();
+    const routerRef = useRef(router);
+    React.useEffect(() => {
+        routerRef.current = router;
+    }, [router]);
     const currAcc = useAppSelector((state) => state.accounts.currAccount);
     const [isConnected, setIsConnected] = React.useState(appSocket.connected);
     // Track the email we last connected with to avoid redundant cycles
@@ -154,6 +163,29 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 else if (Array.isArray(payload.message_ids)) void forgetMails(payload.email, payload.message_ids);
             };
 
+            // Follow-ups changed (set, replied, sent, failed): the list and the sidebar count load again
+            const handleFollowUpChanged = () => void refreshFollowUps();
+            // A reminder came: nobody replied by the chosen time
+            const handleFollowUpDue = (payload?: { id?: string; subject?: string; to?: string[] }) => {
+                void refreshFollowUps();
+                const to = Array.isArray(payload?.to) ? payload.to.join(", ") : "";
+                toast.info(`No reply yet: ${to || payload?.subject || "a mail you sent"}`, {
+                    description: to && payload?.subject ? payload.subject : undefined,
+                    duration: 10_000,
+                    action: { label: "Open", onClick: () => routerRef.current.push("/v2/u/follow-ups") },
+                });
+            };
+            // A merge started, paused, finished or sent a batch: its list (and an open merge) load again, at most once
+            // a second, and only where it shows (the next visit loads it anyway)
+            let mergeTimer: ReturnType<typeof setTimeout> | null = null;
+            const handleMergeChanged = () => {
+                if (mergeTimer || !window.location.pathname.startsWith("/v2/u/mail-merge")) return;
+                mergeTimer = setTimeout(() => {
+                    mergeTimer = null;
+                    void refreshMerges();
+                }, 1000);
+            };
+
             handlersRef.current = [
                 ["connect", handleConnect],
                 ["disconnect", handleDisconnect],
@@ -164,6 +196,13 @@ const SocketContextProvider = ({ children }: PropsWithChildren) => {
                 [SocketEventConstants.AUTHZ_UPDATED, handleAuthzUpdated],
                 [SocketEventConstants.SHARED_MAILBOX_UPDATED, handleSharedMailboxUpdated],
                 [SocketEventConstants.MAIL_PURGED, handleMailPurged],
+                [SocketEventConstants.FOLLOW_UP_CHANGED, handleFollowUpChanged],
+                [SocketEventConstants.FOLLOW_UP_REPLIED, handleFollowUpChanged],
+                [SocketEventConstants.FOLLOW_UP_SENT, handleFollowUpChanged],
+                [SocketEventConstants.FOLLOW_UP_FAILED, handleFollowUpChanged],
+                [SocketEventConstants.FOLLOW_UP_DUE, handleFollowUpDue],
+                [SocketEventConstants.MAIL_MERGE_CHANGED, handleMergeChanged],
+                [SocketEventConstants.MAIL_MERGE_PROGRESS, handleMergeChanged],
             ];
             for (const [event, handler] of handlersRef.current) appSocket.on(event, handler);
             socketAddListeners(appSocket);

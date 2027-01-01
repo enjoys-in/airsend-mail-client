@@ -5,6 +5,7 @@ import InfoCard from "./InfoCard"
 import { StatGrid, Panel, EmptyState } from "@/components/h-panel/kit"
 import { useCachedApi } from "@/hooks/use-cached-api"
 import { StatCardSkeleton } from "./CardSkelton"
+import type { DashboardFilter } from "./DashboardView"
 
 interface AccountStatisticsResponse {
     totaldomains: string
@@ -13,8 +14,8 @@ interface AccountStatisticsResponse {
     activeaccounts: string
 }
 
-const AccountStatistics = () => {
-    const { data, error } = useCachedApi<AccountStatisticsResponse>("/api/v1/admin/analytics")
+const AccountStatistics = ({ filter }: { filter: DashboardFilter }) => {
+    const { data, error } = useCachedApi<AccountStatisticsResponse>(`/api/v1/admin/analytics${filter.query()}`)
     if (!data) {
         if (error) {
             return (

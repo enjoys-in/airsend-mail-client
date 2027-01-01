@@ -33,7 +33,8 @@ const BreadcrumbInfo = React.memo(() => {
             <Breadcrumb>
                 <BreadcrumbList>
                     <BreadcrumbItem>
-                        {pathname.includes("/v2/u/mail") && (
+                        {/* Mail folders only: not /v2/u/mail-merge */}
+                        {/\/v2\/u\/mail(\/|$)/.test(pathname) && (
                             <>
                                 <BreadcrumbLink href="/v2/u/mail/inbox">Mail</BreadcrumbLink>
                                 <BreadcrumbSeparator />

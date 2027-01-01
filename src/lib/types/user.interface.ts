@@ -36,6 +36,10 @@ export interface OrgMailboxLimits {
     max_aliases: number | null;
     forwarding_allowed: boolean;
     catch_all_allowed: boolean;
+    /** Send mail merges (default off). Absent (an older API): allowed. */
+    mail_merge_allowed?: boolean;
+    /** Send a follow-up automatically when nobody replied (default on); reminders are never limited. */
+    auto_follow_up_allowed?: boolean;
 }
 export interface UserOrgSummary {
     id: number;

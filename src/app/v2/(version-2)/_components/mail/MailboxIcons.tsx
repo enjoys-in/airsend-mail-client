@@ -1,4 +1,4 @@
-import { Archive, CalendarClock, Clock, File, Inbox, Send, Trash, Folder, Mailbox } from "lucide-react";
+import { Archive, BellRing, CalendarClock, Clock, File, Inbox, Send, Trash, Folder, Mailbox, Users } from "lucide-react";
 import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 
 export const MailBoxIcon = ({name}:{name: string}) => {
@@ -30,6 +30,13 @@ export const MailBoxIcon = ({name}:{name: string}) => {
         // The Scheduled view (not a mailbox), drawn like the rows around it
         case "scheduled":
             Icon = CalendarClock
+            break;
+        // The Follow-ups and Mail merge views (not mailboxes)
+        case "follow-ups":
+            Icon = BellRing
+            break;
+        case "mail-merge":
+            Icon = Users
             break;
         case "trash":
         case "deleted":

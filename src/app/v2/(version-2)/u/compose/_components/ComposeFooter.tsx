@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pen, Eye, Clock, ChevronDown, Send, Loader2, Check, Undo2, AlertTriangle, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import { Pen, Eye, Clock, ChevronDown, Send, Loader2, Check, Undo2, AlertTriangle, ArrowUp, ArrowDown, ArrowUpDown, BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { airsendDB } from "@/db";
 import { useAppSelector } from "@/store/hooks";
@@ -33,6 +33,17 @@ import { API } from "@/lib/api/handler";
 import { cn } from "@/lib/utils";
 import { refreshScheduledMails } from "@/lib/api/scheduled-mails";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
+import { useFollowUps } from "@/hooks/use-mail-tools";
+import { refreshFollowUps } from "@/lib/api/follow-ups";
+import { TemplatesMenu } from "./TemplatesMenu";
+import {
+  AutoMessageFields,
+  FOLLOW_UP_OFF,
+  FollowUpTimePicker,
+  choiceLabel,
+  followUpSetting,
+  type FollowUpValue,
+} from "@/app/v2/(version-2)/u/follow-ups/_components/follow-up-fields";
 
 export interface EmailData {
   from: string;
@@ -56,6 +67,8 @@ export interface ComposeFooterProps {
   /** The priority, when the composer holds it (so its draft keeps it); otherwise the footer keeps its own. */
   priority?: MailPriority;
   onPriorityChange?: (priority: MailPriority) => void;
+  /** Sets the composer's subject (a template with a subject, when the subject is empty). */
+  onSubjectChange?: (subject: string) => void;
 }
 
 export type MailPriority = "high" | "normal" | "low";
@@ -78,6 +91,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   className,
   priority: controlledPriority,
   onPriorityChange,
+  onSubjectChange,
 }) => {
   const { editor, getHTML, getSendContent, getPlainText, getBodyText, hasAiDrafts, pendingImageUploads, attachments, signatures, insertSignature, submitRef } = useHtmlEditor();
   const reduxAccount = useAppSelector((state) => state.accounts.currAccount);
@@ -99,6 +113,25 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   );
   // Hidden only when the API has no scheduled-mail routes (cached 404 probe, per account).
   const { available: scheduleSendAvailable } = useScheduledMails({ staleTime: 5 * 60_000 });
+  // "Remind me if no reply": shown where the API has follow-ups (cached 404 probe, per account and mailbox)
+  const { available: followUpsAvailable } = useFollowUps({ staleTime: 5 * 60_000 });
+  const [followUp, setFollowUp] = useState<FollowUpValue>(FOLLOW_UP_OFF);
+  const [followUpOpen, setFollowUpOpen] = useState(false);
+  const followUpOn = followUpsAvailable && !onSendCustom && followUp.choice.kind !== "off";
+  /** settings.follow_up for a send at `scheduleAt` (null: none); a toast and undefined when it is not valid. */
+  const followUpFor = useCallback(
+    (scheduleAt?: Date): object | null | undefined => {
+      if (!followUpOn) return null;
+      try {
+        return followUpSetting(followUp, scheduleAt);
+      } catch (e) {
+        toast.error((e as Error).message);
+        setFollowUpOpen(true);
+        return undefined;
+      }
+    },
+    [followUpOn, followUp]
+  );
   /** Send time chosen for the message waiting on the warnings dialog. */
   const [warnedSchedule, setWarnedSchedule] = useState<Date | null>(null);
   /** While a send is held for undo: when it goes out. */
@@ -154,7 +187,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   }, [getHTML, getSendContent, getPlainText, data, attachments, priority]);
 
   /** Sends; `tabId` is the composer tab the writer pressed Send in (it closes afterwards). */
-  const deliver = useCallback(async (newObject: NonNullable<ReturnType<typeof buildPayload>>["payload"], plainText: string, localHtml: string, tabId: number, scheduleAt?: Date) => {
+  const deliver = useCallback(async (newObject: NonNullable<ReturnType<typeof buildPayload>>["payload"], plainText: string, localHtml: string, tabId: number, scheduleAt?: Date, followUpSettings: object | null = null) => {
     setSending(true);
     try {
 
@@ -170,12 +203,24 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
 
       const res = await API.sendMailOG({
         payload: newObject,
-        // An ISO time with a zone schedules the send; nothing means now.
-        settings: scheduleAt ? { is_scheduled: scheduleAt.toISOString() } : {},
+        // An ISO time with a zone schedules the send; nothing means now. A follow-up counts from the send time.
+        settings: {
+          ...(scheduleAt ? { is_scheduled: scheduleAt.toISOString() } : {}),
+          ...(followUpSettings ? { follow_up: followUpSettings } : {}),
+        },
       });
 
       if (!res.data?.success) {
         throw new Error(res.data?.message || "Failed to send email");
+      }
+
+      // Sent, but the reminder could not be set: say so, the mail is out
+      const sentResult = res.data.result as { follow_up?: unknown; follow_up_error?: string };
+      const followUpNote = followUpSettings && !sentResult?.follow_up_error ? { description: "You'll get a reminder if nobody replies." } : undefined;
+      if (sentResult?.follow_up_error) {
+        toast.warning(`Sent, but the reminder was not set: ${sentResult.follow_up_error}`, { duration: 8000 });
+      } else if (followUpSettings && sentResult?.follow_up) {
+        void refreshFollowUps();
       }
 
       if (scheduleAt) {
@@ -185,7 +230,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
         if (onDiscardDraft) await onDiscardDraft();
         void refreshScheduledMails();
-        toast.success(`Scheduled for ${at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`);
+        toast.success(`Scheduled for ${at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`, followUpNote);
         closeTab(tabId);
         return;
       }
@@ -223,7 +268,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       await airsendDB.addNestedItem("mails", res.data.result.message_id, obj as any);
       void recordContacts(accountEmail || newObject.from, [...newObject.to, ...newObject.cc, ...newObject.bcc]);
       if (onDiscardDraft) await onDiscardDraft();
-      toast.success("Email sent successfully");
+      toast.success("Email sent successfully", followUpNote);
       closeTab(tabId);
     } catch (error: any) {
       if (error instanceof AxiosError && error.response?.data.message === "Validation Error") {
@@ -232,7 +277,9 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         });
         return;
       }
-      toast.error(error.message || "An error occurred while sending");
+      // A refusal keeps the composer open with the message (e.g. the organization turned off automatic follow-ups)
+      const refusal = error instanceof AxiosError ? (error.response?.data as { message?: string } | undefined)?.message : undefined;
+      toast.error(refusal || error.message || "An error occurred while sending");
     } finally {
       setSending(false);
     }
@@ -258,6 +305,8 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
   const holdAndSend = useCallback((scheduleAt?: Date) => {
     const built = buildPayload();
     if (!built) return;
+    const followUpSettings = followUpFor(scheduleAt);
+    if (followUpSettings === undefined) return;
     const tabId = focusedTab;
     editor?.setEditable(false);
     setPendingUntil(Date.now() + UNDO_SEND_SECONDS * 1000);
@@ -268,7 +317,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       clearTimeout(pending.timer);
       toast.dismiss(pending.toastId);
       pendingRef.current = null;
-      void deliver(built.payload, built.text, built.localHtml, tabId, scheduleAt).finally(restoreEditing);
+      void deliver(built.payload, built.text, built.localHtml, tabId, scheduleAt, followUpSettings).finally(restoreEditing);
     };
     const toastId = toast(scheduleAt ? "Scheduling…" : "Sending…", {
       description: scheduleAt ? `The message is queued in ${UNDO_SEND_SECONDS} seconds.` : `Your message goes out in ${UNDO_SEND_SECONDS} seconds.`,
@@ -276,12 +325,13 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       action: { label: "Undo", onClick: () => undoSend() },
     });
     pendingRef.current = { timer: setTimeout(go, UNDO_SEND_SECONDS * 1000), toastId, deliver: go };
-  }, [buildPayload, focusedTab, editor, deliver, restoreEditing, undoSend]);
+  }, [buildPayload, followUpFor, focusedTab, editor, deliver, restoreEditing, undoSend]);
 
   /** Send button / Ctrl+Enter: checks first, then the undo window. */
   const handleSend = useCallback((scheduleAt?: Date) => {
     if (sending || pendingRef.current) return;
     if (!buildPayload()) return;
+    if (followUpFor(scheduleAt) === undefined) return;
     const found = sendWarnings({
       subject: data.subject,
       bodyText: getBodyText(),
@@ -296,7 +346,7 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
       setWarnedSchedule(scheduleAt ?? null);
       setWarnings(found);
     } else holdAndSend(scheduleAt);
-  }, [sending, buildPayload, data, getBodyText, attachments, pendingImageUploads, accountEmail, orgDomains, hasAiDrafts, holdAndSend]);
+  }, [sending, buildPayload, followUpFor, data, getBodyText, attachments, pendingImageUploads, accountEmail, orgDomains, hasAiDrafts, holdAndSend]);
 
   // Closing the composer during the undo window still sends: the writer asked for it.
   useEffect(
@@ -350,8 +400,44 @@ export const ComposeFooter: React.FC<ComposeFooterProps> = ({
         <AiPromptButton />
       </div>
 
-      {/* RIGHT: Signature & Send Split Button */}
+      {/* RIGHT: Templates, Follow-up, Signature & Send Split Button */}
       <div className="flex items-center gap-2">
+        <TemplatesMenu firstRecipient={data.to[0]} subject={data.subject} onSubjectChange={onSubjectChange} />
+
+        {followUpsAvailable && !onSendCustom && (
+          <Popover open={followUpOpen} onOpenChange={setFollowUpOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title={followUpOn ? `Remind me if no reply: ${choiceLabel(followUp.choice)}` : "Remind me if no reply"}
+                aria-label="Remind me if no reply"
+                className={cn(
+                  "h-8.5 w-8.5 rounded-lg hover:bg-muted/70 transition-colors",
+                  followUpOn ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <BellRing size={15} />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent side="top" align="end" className="w-80 space-y-3 p-3 rounded-xl shadow-lg border border-border bg-popover">
+              <div className="space-y-0.5">
+                <h4 className="text-xs font-semibold text-foreground">Remind me if no reply</h4>
+                <p className="text-[11px] text-muted-foreground">
+                  If nobody replies in time, you get a reminder. A scheduled mail counts from when it goes out.
+                </p>
+              </div>
+              <FollowUpTimePicker choice={followUp.choice} onChange={(choice) => setFollowUp((v) => ({ ...v, choice }))} />
+              <AutoMessageFields
+                value={followUp}
+                disabled={followUp.choice.kind === "off"}
+                onChange={(next) => setFollowUp((v) => ({ ...v, ...next }))}
+              />
+            </PopoverContent>
+          </Popover>
+        )}
+
         <Popover open={signatureOpen} onOpenChange={setSignatureOpen}>
           <PopoverTrigger asChild>
             <Button

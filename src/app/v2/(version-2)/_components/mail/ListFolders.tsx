@@ -8,6 +8,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { MailboxCount } from "./MailboxCount";
 import { RefreshCcw } from "lucide-react";
 import { useScheduledMails } from "@/hooks/use-scheduled-mails";
+import { useFollowUps } from "@/hooks/use-mail-tools";
 
 import { useMailStore } from "@/store/mails";
 import { sentenceCase } from "change-case";
@@ -117,6 +118,7 @@ export function ListFolders() {
                     );
                 })}
                 <ScheduledEntry selected={pathname.startsWith("/v2/u/scheduled")} />
+                <MailToolEntries pathname={pathname} />
             </nav>
         </Suspense>
     );
@@ -216,6 +218,37 @@ function ScheduledEntry({ selected }: { selected: boolean }) {
             count={pending}
             onSelect={() => router.push("/v2/u/scheduled")}
         />
+    );
+}
+
+/**
+ * "Follow-ups" (mail waiting for a reply; the count: reminders that came) and "Mail merge". Shown where the API has
+ * follow-ups; mail merge came in the same release, so it shows with it.
+ */
+function MailToolEntries({ pathname }: { pathname: string }) {
+    const router = useRouter();
+    const { available, attention } = useFollowUps();
+    if (!available) return null;
+    return (
+        <>
+            <MailboxRow
+                href="/v2/u/follow-ups"
+                icon="follow-ups"
+                label="Follow-ups"
+                selected={pathname.startsWith("/v2/u/follow-ups")}
+                count={attention}
+                unread={attention > 0}
+                onSelect={() => router.push("/v2/u/follow-ups")}
+            />
+            <MailboxRow
+                href="/v2/u/mail-merge"
+                icon="mail-merge"
+                label="Mail merge"
+                selected={pathname.startsWith("/v2/u/mail-merge")}
+                count={null}
+                onSelect={() => router.push("/v2/u/mail-merge")}
+            />
+        </>
     );
 }
 

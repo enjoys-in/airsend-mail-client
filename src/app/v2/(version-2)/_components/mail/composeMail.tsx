@@ -71,7 +71,7 @@ export function MobileComposeButton() {
 
 /** Routes where composer windows are open: the mail views, as before (leaving mail closes them). */
 function isMailRoute(pathname: string) {
-    return pathname.includes("/v2/u/mail") || pathname.includes("/v2/u/compose") || pathname.startsWith("/v2/u/scheduled");
+    return pathname.includes("/v2/u/mail") || pathname.includes("/v2/u/compose") || pathname.startsWith("/v2/u/scheduled") || pathname.startsWith("/v2/u/follow-ups");
 }
 
 /**

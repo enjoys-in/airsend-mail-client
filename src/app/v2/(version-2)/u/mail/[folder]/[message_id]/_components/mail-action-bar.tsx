@@ -80,6 +80,7 @@ export function MailActionBar({
     canSendAs,
     canManage,
     onAction,
+    extra,
 }: {
     mail: GetAllMailsPayload;
     /** Folder on screen (canonical path) */
@@ -87,6 +88,8 @@ export function MailActionBar({
     canSendAs: boolean;
     canManage: boolean;
     onAction: (request: MailMenuRequest) => void;
+    /** One more button, before the ⋮ menu (e.g. "Remind me if no reply" on mail in Sent); it takes a slot. */
+    extra?: React.ReactNode;
 }) {
     const isMobile = useIsMobile();
     const moveTargets = useMoveTargets();
@@ -99,16 +102,17 @@ export function MailActionBar({
 
     // The bar's width, less the ⋮ button, in button slots
     const barRef = useRef<HTMLDivElement>(null);
+    const hasExtra = !!extra;
     const [slots, setSlots] = useState(0);
     useEffect(() => {
         const el = barRef.current;
         if (!el) return;
-        const measure = () => setSlots(Math.max(0, Math.floor((el.clientWidth - SLOT) / SLOT)));
+        const measure = () => setSlots(Math.max(0, Math.floor((el.clientWidth - SLOT * (hasExtra ? 2 : 1)) / SLOT)));
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(el);
         return () => observer.disconnect();
-    }, []);
+    }, [hasExtra]);
 
     const candidates = useMemo(() => {
         const byKey = new Map(entries.filter((e): e is BarEntry => e.type !== "separator").map((e) => [e.key, e]));
@@ -180,6 +184,8 @@ export function MailActionBar({
                     </Tooltip>
                 )
             )}
+
+            {extra}
 
             <MailDropdown mail={mail} folder={folder} hiddenKeys={onBar} onAction={run}>
                 <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">

@@ -25,10 +25,21 @@ const chartConfig = {
     label: "Received mail",
     color: "#14b8a6",
   },
+  bounced: {
+    label: "Bounced",
+    color: "#f43f5e",
+  },
 
 } satisfies ChartConfig
 
-export function SentReciveChart({ chartData: rawChartData }: { chartData: { month: string, sent: string, received: string }[] }) {
+type Series = "sent" | "received" | "bounced"
+const SERIES: Series[] = ["sent", "received", "bounced"]
+
+export function SentReciveChart({ chartData: rawChartData, periodLabel = "this month" }: {
+  chartData: { date: string, sent: string | number, received: string | number, bounced?: string | number }[]
+  /** The window shown, in lower case ("this month", "last 7 days"). */
+  periodLabel?: string
+}) {
   const [activeChart, setActiveChart] =
     React.useState<keyof typeof chartConfig>("sent")
 
@@ -37,6 +48,7 @@ export function SentReciveChart({ chartData: rawChartData }: { chartData: { mont
       ...item,
       sent: Number(item.sent),
       received: Number(item.received),
+      bounced: Number(item.bounced ?? 0),
     })),
     [rawChartData]
   )
@@ -45,6 +57,7 @@ export function SentReciveChart({ chartData: rawChartData }: { chartData: { mont
     () => ({
       sent: chartData.reduce((acc, curr) => acc + curr.sent, 0),
       received: chartData.reduce((acc, curr) => acc + curr.received, 0),
+      bounced: chartData.reduce((acc, curr) => acc + curr.bounced, 0),
     }),
     [chartData]
   )
@@ -54,11 +67,11 @@ export function SentReciveChart({ chartData: rawChartData }: { chartData: { mont
       <div className="flex flex-col items-stretch border-b border-border/70 sm:flex-row">
         <div className="flex flex-1 flex-col justify-center gap-0.5 px-5 py-4">
           <h2 className="text-sm font-medium">Mail traffic</h2>
-          <p className="text-xs text-muted-foreground">Sent and received mail for the current month. Pick a series to chart it.</p>
+          <p className="text-xs text-muted-foreground">Sent, received and bounced mail, {periodLabel}. Pick a series to chart it.</p>
         </div>
         <div className="flex">
-          {["sent", "received"].map((key) => {
-            const chart = key as "sent" | "received"
+          {SERIES.map((key) => {
+            const chart = key
             return (
               <button
                 key={chart}
@@ -84,7 +97,7 @@ export function SentReciveChart({ chartData: rawChartData }: { chartData: { mont
       </div>
       <div className="px-2 py-4 sm:p-5">
         {chartData.length === 0 ? (
-          <EmptyState title="No traffic this month" description="The chart appears once mail has been sent or received." />
+          <EmptyState title={`No traffic ${periodLabel}`} description="The chart appears once mail has been sent or received." />
         ) : (
           <ChartContainer
             config={chartConfig}

@@ -51,6 +51,7 @@ import { detectOtp, otpCache, OTP_DISCOVERED_EVENT, type OtpInfo } from "@/lib/m
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
 import { headerAddresses, isFromAddress, mailedByDomain, mailingList, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
 import { RecipientLine } from "./recipient-line";
+import { FollowUpAction } from "@/app/v2/(version-2)/u/follow-ups/_components/FollowUpAction";
 
 const ClientDisplay = ({
     folder,
@@ -394,6 +395,15 @@ const ClientDisplay = ({
                 </div>
                 <MailActionBar
                     mail={selectedMail}
+                    extra={
+                        inSent && canSendAs ? (
+                            <FollowUpAction
+                                messageId={selectedMail.message_id}
+                                to={shownFields?.to.length ? shownFields.to : decryptedRecipients}
+                                cc={ccShown}
+                            />
+                        ) : null
+                    }
                     folder={folder}
                     canSendAs={canSendAs}
                     canManage={canManage}

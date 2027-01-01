@@ -16,14 +16,24 @@ export interface OrgMailboxLimits {
     max_aliases: number | null
     forwarding_allowed: boolean
     catch_all_allowed: boolean
+    mail_merge_allowed: boolean
+    auto_follow_up_allowed: boolean
 }
 
-const DEFAULTS: OrgMailboxLimits = { aliases_allowed: false, max_aliases: null, forwarding_allowed: true, catch_all_allowed: false }
+const DEFAULTS: OrgMailboxLimits = {
+    aliases_allowed: false,
+    max_aliases: null,
+    forwarding_allowed: true,
+    catch_all_allowed: false,
+    mail_merge_allowed: false,
+    auto_follow_up_allowed: true,
+}
 
 /**
  * What the mailbox's owner may do by themselves (account_settings.org_limits, enforced by the API): add aliases (how
  * many; empty = unlimited), forward mail (off also stops forwards already set up), make this mailbox the domain's
- * catch-all. Saved on its own, apart from the settings form above.
+ * catch-all, send mail merges (off pauses a running one), send follow-ups automatically (reminders stay). Saved on its
+ * own, apart from the settings form above.
  */
 export function LimitsSection({ account, initial }: { account: string; initial?: Partial<OrgMailboxLimits> | null }) {
     const { toast } = useToast()
@@ -110,6 +120,24 @@ export function LimitsSection({ account, initial }: { account: string; initial?:
                         checked={limits.catch_all_allowed}
                         onCheckedChange={(v) => setLimits((l) => ({ ...l, catch_all_allowed: v }))}
                         aria-label="Owner may set the catch-all"
+                    />,
+                )}
+                {row(
+                    "Mail merge",
+                    "Let the owner send mail merges: one personal message to each person on a list. Off pauses a mail merge that is sending.",
+                    <Switch
+                        checked={limits.mail_merge_allowed}
+                        onCheckedChange={(v) => setLimits((l) => ({ ...l, mail_merge_allowed: v }))}
+                        aria-label="Owner may send mail merges"
+                    />,
+                )}
+                {row(
+                    "Automatic follow-ups",
+                    "Let the owner have a follow-up sent for them when nobody replied. Reminders work either way.",
+                    <Switch
+                        checked={limits.auto_follow_up_allowed}
+                        onCheckedChange={(v) => setLimits((l) => ({ ...l, auto_follow_up_allowed: v }))}
+                        aria-label="Owner may send automatic follow-ups"
                     />,
                 )}
             </div>
