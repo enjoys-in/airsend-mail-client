@@ -16,7 +16,7 @@ import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
-import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuRequest } from "../../_components/mail-menu-items";
+import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuEntry, type MailMenuRequest } from "../../_components/mail-menu-items";
 import { useInboxCategoryMode } from "@/hooks/use-inbox-category-mode";
 
 /** The opened message's "more" menu: the same entries as the list's right-click menu. */
@@ -25,20 +25,34 @@ export function MailDropdown({
     mail,
     folder,
     onAction,
+    hiddenKeys,
 }: {
     children: React.ReactNode;
     mail: GetAllMailsPayload;
     /** Folder on screen (canonical path) */
     folder: string;
     onAction: (request: MailMenuRequest) => void;
+    /** Entries left out, as they are already on the action bar */
+    hiddenKeys?: Set<string>;
 }) {
     const moveTargets = useMoveTargets();
     const labels = useMailLabels();
     const categoryMode = useInboxCategoryMode();
-    const entries = useMemo(
-        () => buildMailMenu({ mail, folder, moveTargets, labels, categories: categoryMode !== "off" }),
-        [mail, folder, moveTargets, labels, categoryMode]
-    );
+    const entries = useMemo(() => {
+        const all = buildMailMenu({ mail, folder, moveTargets, labels, categories: categoryMode !== "off" });
+        if (!hiddenKeys?.size) return all;
+        // Without the hidden entries, a separator is kept only between two groups that still have entries
+        const kept: MailMenuEntry[] = [];
+        for (const e of all) {
+            if (e.type === "separator") {
+                if (kept.length && kept[kept.length - 1].type !== "separator") kept.push(e);
+            } else if (!hiddenKeys.has(e.key)) {
+                kept.push(e);
+            }
+        }
+        if (kept[kept.length - 1]?.type === "separator") kept.pop();
+        return kept;
+    }, [mail, folder, moveTargets, labels, categoryMode, hiddenKeys]);
 
     return (
         <DropdownMenu>

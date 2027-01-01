@@ -2,15 +2,11 @@
 import {
     ChevronDown,
     ChevronLeft,
-    Forward,
     Lock,
-    MoreVertical,
     Paperclip,
-    Reply,
-    Trash2,
 } from "lucide-react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
     Popover,
     PopoverContent,
@@ -19,17 +15,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useOwnAvatar } from "@/hooks/use-own-avatar";
 import { cn, filterNameAndEmail, formattedName } from "@/lib/utils";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import React, { Fragment, useEffect, useMemo, useState } from "react";
 
 import { useRouter } from "next/navigation";
@@ -49,7 +34,7 @@ import { useSettingsStore } from "@/store/settings";
 import { airsendDB } from "@/db";
 import { getActiveMailbox } from "@/lib/api/mailbox-context";
 
-import { MailDropdown } from "./menu-dropdown";
+import { MailActionBar } from "./mail-action-bar";
 import type { MailMenuRequest } from "../../_components/mail-menu-items";
 import { removesMail, runMailAction } from "@/lib/mail/mail-actions";
 import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
@@ -92,13 +77,7 @@ const ClientDisplay = ({
     const inboxLayout = useInboxLayout()
     const isColumnSplit = inboxLayout === "column";
 
-    const {
-        handleReply,
-        handleReplyAll,
-        handleForward,
-        handleDelete,
-        handleMarkRead,
-    } = useMailActions();
+    const { handleMarkRead } = useMailActions();
 
     const senderEmail = useMemo(
         () => (selectedMail ? mailText(selectedMail.from_email) : ""),
@@ -255,7 +234,7 @@ const ClientDisplay = ({
                                 <Paperclip className="w-3.5 h-3.5" />
                             </span>
                         )}
-                        <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0 ml-auto">
+                        <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0 ml-auto mr-2 md:mr-4">
                             {moment(selectedMail?.timestamp).format("MMM DD, YYYY hh:mm A")}
                         </span>
                     </div>
@@ -271,8 +250,8 @@ const ClientDisplay = ({
                 </div>
             )}
 
-            <div className="flex flex-col lg:flex-row justify-between items-start md:px-4 pb-2 md:pl-1">
-                <div className="flex items-center text-sm flex-1 md:gap-2">
+            <div className="flex flex-row justify-between items-start gap-2 md:px-4 pb-2 md:pl-1">
+                <div className="flex min-w-0 flex-[0_1_auto] items-center text-sm md:gap-2">
                     {ownPicture ? (
                         <Avatar className="h-9 w-9">
                             <AvatarImage src={ownPicture} alt="You" className="object-cover" />
@@ -413,82 +392,13 @@ const ClientDisplay = ({
                         </div>
                     </div>
                 </div>
-                <div className="w-full lg:w-auto flex justify-end">
-                    {canSendAs && (
-                    <>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                onClick={handleReply}
-                                variant="ghost"
-                                size="icon"
-                                disabled={!selectedMail}
-                            >
-                                <Reply className="h-4 w-4" />
-                                <span className="sr-only">Reply</span>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Reply</TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                onClick={handleForward}
-                                variant="ghost"
-                                size="icon"
-                                disabled={!selectedMail}
-                            >
-                                <Forward className="h-4 w-4" />
-                                <span className="sr-only">Forward</span>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Forward</TooltipContent>
-                    </Tooltip>
-                    </>
-                    )}
-
-                    {canManage && (
-                    <AlertDialog>
-                        <AlertDialogTrigger
-                            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-                        >
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div>
-                                        <Trash2 className={cn("h-4 w-4")} />
-                                        <span className="sr-only">Trash</span>
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>Delete</TooltipContent>
-                            </Tooltip>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete
-                                    this mail from your account.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction
-                                    className="bg-red-500 hover:bg-red-600 text-white"
-                                    onClick={handleDelete}
-                                >
-                                    Delete
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                    )}
-                    <MailDropdown mail={selectedMail} folder={folder} onAction={(request) => void handleMenuAction(request)}>
-                        <Button variant="ghost" size="icon" disabled={!selectedMail}>
-                            <MoreVertical className="h-4 w-4" />
-                            <span className="sr-only">More</span>
-                        </Button>
-                    </MailDropdown>
-                </div>
+                <MailActionBar
+                    mail={selectedMail}
+                    folder={folder}
+                    canSendAs={canSendAs}
+                    canManage={canManage}
+                    onAction={(request) => void handleMenuAction(request)}
+                />
             </div>
         </Fragment>
     );
