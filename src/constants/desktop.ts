@@ -10,4 +10,4 @@ export const DESKTOP_RELEASE_URL = RELEASES
 export const WINDOWS_APP_URL = `${RELEASES}/download/airsend-mail-windows-x64-setup.exe`
 
 /** Starts the download of the Android app (Android 8 or later, 64-bit phones). */
-export const ANDROID_APP_URL = "https://github.com/enjoys-in/airsend-mail-client/releases/download/desktop-v2.12.1/airsend-mail-android-arm64.apk"
+export const ANDROID_APP_URL = `${RELEASES}/download/airsend-mail-android-arm64.apk`
