@@ -44,6 +44,7 @@ import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
 import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
 import { isVerifiedSender } from "@/lib/mail/mail-categories";
 import { useMailActions, mailText } from "./use-mail-actions";
+import { useConversationSize, useConversationStore } from "./conversation-store";
 import { isThreadUnread } from "@/lib/mail/thread-row";
 import { useInboxLayout } from "@/hooks/use-inbox-layout";
 import { OtpCard } from "@/components/common/otp-card";
@@ -79,6 +80,8 @@ const ClientDisplay = ({
     const isColumnSplit = inboxLayout === "column";
 
     const { handleMarkRead } = useMailActions();
+    // More than one message: the top bar acts on the whole conversation, and says so
+    const inConversation = useConversationSize(message_id) > 1;
 
     const senderEmail = useMemo(
         () => (selectedMail ? mailText(selectedMail.from_email) : ""),
@@ -200,6 +203,9 @@ const ClientDisplay = ({
         if (outcome === "done" && (removesMail(request.action) || request.action === "mark_as_unread")) {
             setSelectedMail(null as any);
             router.push(`/v2/u/mail/${folder}`);
+        } else if (outcome === "done" && inConversation) {
+            // Starred, flagged…: every message of the conversation changed, so its messages load again
+            useConversationStore.getState().reload();
         }
     };
     if (!selectedMail)
@@ -407,6 +413,7 @@ const ClientDisplay = ({
                     folder={folder}
                     canSendAs={canSendAs}
                     canManage={canManage}
+                    conversation={inConversation}
                     onAction={(request) => void handleMenuAction(request)}
                 />
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import moment from "moment";
 import { ChevronsUpDown } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -15,9 +16,11 @@ import { conversationLayout, initiallyExpanded } from "@/lib/mail/conversation-l
 import { getAvatarColor } from "../../_components/DomainFavicon";
 import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
 import { isVerifiedSender } from "@/lib/mail/mail-categories";
-import { canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
+import { canonicalMailboxPath, canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
 import MailBody from "./decoding-component";
 import { RecipientLine } from "./recipient-line";
+import { useConversationStore } from "./conversation-store";
+import { MessageToolbar } from "./message-toolbar";
 
 /** "Name <address>" or a bare address: the name to show, and the address. */
 function sender(from: string | null | undefined): { name: string; address: string } {
@@ -29,10 +32,16 @@ function sender(from: string | null | undefined): { name: string; address: strin
 
 const when = (m: GetAllMailsPayload) => moment(m.timestamp || m.created_at);
 
+/** A folder path as one mailbox: Trash/Deleted, Spam/Junk and Sent/Sent Items are the same. */
+const sameFolder = (a: string | null | undefined, b: string | null | undefined) =>
+  (canonicalMailboxPath(a || "") || "").toLowerCase() === (canonicalMailboxPath(b || "") || "").toLowerCase();
+
 /**
  * The opened mail with the rest of its conversation (GET /mail-thread/:id), oldest first: your replies (Sent) in
  * between, the opened and unread mails expanded, the others one line each that opens on a click. Each body loads on
  * its own (lib/mail/load-raw-mail, cached). A mail alone in its conversation is shown as before (`children`).
+ * Each message has its own toolbar (MessageToolbar): its actions act on it alone, in its own folder; one deleted or
+ * moved leaves the view, which stays open while the conversation has a message in the folder on screen.
  */
 export default function Conversation({
   message_id,
@@ -45,34 +54,76 @@ export default function Conversation({
   const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox);
   const mailbox = (activeSharedMailbox || airsendDB.getMailAccount() || "").toLowerCase();
   const own = useOwnAvatar();
-  const [messages, setMessages] = useState<GetAllMailsPayload[] | null>(null);
+  const router = useRouter();
+  // The folder on screen (the list this conversation was opened from)
+  const screenFolder = String(useParams()?.folder ?? "");
+  const setSelectedMail = useMailStore((s) => s.setSelectedMail);
+  const loadConversation = useConversationStore((s) => s.load);
+  const removeMessages = useConversationStore((s) => s.remove);
+  const patchMessages = useConversationStore((s) => s.patch);
+  const messages = useConversationStore((s) => (s.openedId === message_id ? s.messages : null));
+  const reloadKey = useConversationStore((s) => s.reloadKey);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showAll, setShowAll] = useState(false);
   const openedRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setMessages(null);
-    setShowAll(false);
+    // Loaded again (reloadKey) after an action on the whole conversation: what is open stays open
+    const again = useConversationStore.getState().openedId === message_id && !!useConversationStore.getState().messages;
+    if (!again) {
+      loadConversation(message_id, null);
+      setShowAll(false);
+    }
     API.getMailThread(message_id, mailbox || null)
       .then(({ data }) => {
         if (cancelled || !data?.success) return;
         const list = (data.result?.messages ?? []) as GetAllMailsPayload[];
-        setMessages(list);
-        setExpanded(initiallyExpanded(list, message_id));
+        loadConversation(message_id, list);
+        if (!again) setExpanded(initiallyExpanded(list, message_id));
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [message_id, mailbox]);
+  }, [message_id, mailbox, reloadKey, loadConversation]);
+
+  /**
+   * One message deleted or moved out of its folder: it leaves the view. When it was the opened one, the newest
+   * message left in the folder on screen opens in its place; with none left there, back to the list.
+   */
+  const onRemoved = useCallback(
+    (gone: GetAllMailsPayload) => {
+      const remaining = (useConversationStore.getState().messages ?? []).filter((m) => m.message_id !== gone.message_id);
+      removeMessages([gone.message_id]);
+      if (gone.message_id !== message_id) return;
+      const here = remaining.filter((m) => sameFolder(m.folder, screenFolder));
+      const next = here[here.length - 1];
+      if (!next) {
+        setSelectedMail(null as any);
+        router.push(`/v2/u/mail/${screenFolder}`);
+        return;
+      }
+      setSelectedMail(next as any);
+      router.replace(`/v2/u/mail/${screenFolder}/${encodeURIComponent(next.message_id)}`);
+    },
+    [message_id, screenFolder, removeMessages, setSelectedMail, router],
+  );
+  const onChanged = useCallback(
+    (m: GetAllMailsPayload, changes: Partial<GetAllMailsPayload>) => patchMessages([m.message_id], changes),
+    [patchMessages],
+  );
 
   const items = useMemo(() => (messages ? conversationLayout(messages, expanded, showAll) : []), [messages, expanded, showAll]);
 
-  // The opened mail in view: in a long conversation it is near the end
+  // The opened mail in view once its conversation loads (in a long one it is near the end); not again when one of
+  // its messages is acted on
+  const scrolledFor = useRef<string | null>(null);
   useEffect(() => {
-    if (messages && messages.length > 1) openedRef.current?.scrollIntoView({ block: "start" });
-  }, [messages]);
+    if (!messages || messages.length <= 1 || scrolledFor.current === message_id) return;
+    scrolledFor.current = message_id;
+    openedRef.current?.scrollIntoView({ block: "start" });
+  }, [messages, message_id]);
 
   // Alone in its conversation, or the conversation could not be loaded: the mail as before
   if (!messages || messages.length <= 1) return <>{children}</>;
@@ -110,12 +161,13 @@ export default function Conversation({
         const recipientList: string[] = Array.isArray(m.receipients) ? m.receipients : [];
         return (
           <div key={m.message_id} ref={opened ? openedRef : undefined} className="border-b border-border/50">
+            <div className="flex items-start hover:bg-muted/30">
             <button
               type="button"
               onClick={() => toggle(m.message_id)}
               aria-expanded={item.expanded}
               className={cn(
-                "flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-muted/30",
+                "flex min-w-0 flex-1 items-start gap-3 py-2.5 pl-4 pr-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 !item.expanded && "py-2",
               )}
             >
@@ -151,6 +203,15 @@ export default function Conversation({
                 )}
               </div>
             </button>
+            {/* This message's own actions: on it alone, in its own folder */}
+            <MessageToolbar
+              message={m}
+              senderName={name}
+              onRemoved={onRemoved}
+              onChanged={onChanged}
+              className={cn("pr-2", item.expanded ? "pt-2" : "pt-1.5")}
+            />
+            </div>
             {item.expanded && (
               <div className="pb-2">
                 {opened ? children : <MailBody key={m.message_id} folder={m.folder} message_id={m.message_id} redirectOnMissing={false} />}

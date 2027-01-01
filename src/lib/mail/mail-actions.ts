@@ -24,7 +24,7 @@ import { loadRawMail } from "./load-raw-mail";
 import { useMailDialogStore } from "./mail-dialogs";
 import { canonicalMailboxPath } from "./mailbox-aliases";
 import { CATEGORY_LABELS, readCategory, withCategory, type MailCategory } from "./mail-categories";
-import { markCurrentListStale } from "@/db/mailbox-sync";
+import { markCurrentListStale, markListStale } from "@/db/mailbox-sync";
 import { CustomEventKey } from "@/hooks/use-custom-event";
 import { useMultiTabStore } from "@/store/settings/multiTabSystem";
 
@@ -43,6 +43,11 @@ export interface MailActionRequest {
   allow?: "sender" | "domain";
   /** Set once the user confirmed an action that asks first (block, unspam) */
   confirmed?: boolean;
+  /**
+   * false: only these messages, in `currentFolder` (one message of the conversation view, in its own folder). Omitted:
+   * the server takes each named mail's whole conversation, as a list row shows it.
+   */
+  whole_thread?: boolean;
 }
 
 /** Actions that run in the browser, never sent to the API. */
@@ -145,8 +150,10 @@ function readCountsOf(action: string, row: GetAllMailsPayload): Partial<GetAllMa
   return {};
 }
 
-/** The mail row for an id: from the list on screen, the opened mail, or IndexedDB. */
-async function findMail(id: string): Promise<GetAllMailsPayload | null> {
+/** The mail row for an id: the one the caller gave, from the list on screen, the opened mail, or IndexedDB. */
+async function findMail(id: string, known?: GetAllMailsPayload[]): Promise<GetAllMailsPayload | null> {
+  const given = known?.find((m) => m.message_id === id);
+  if (given) return given;
   const { all_emails, selectedMail } = useMailStore.getState();
   const found = all_emails?.find((m) => m.message_id === id) ?? (selectedMail?.message_id === id ? selectedMail : null);
   if (found) return found;
@@ -204,6 +211,13 @@ async function printMail(raw: string) {
 /** How the caller moves to another page (the app router's push); a full page load without one. */
 export interface MailActionOptions {
   navigate?: (href: string) => void;
+  /**
+   * The rows the action is for, when they may be in neither the list nor the opened mail (a message of the
+   * conversation view): client actions and dialogs read them from here first.
+   */
+  mails?: GetAllMailsPayload[];
+  /** A dialog finished an action that took the mail out of its folder: the caller's own follow-up, in place of going back to the list. */
+  onMoved?: () => void;
 }
 
 async function runClientAction(
@@ -219,7 +233,7 @@ async function runClientAction(
     return "done";
   }
 
-  const mail = await findMail(id);
+  const mail = await findMail(id, options.mails);
   if (!mail) {
     toast.error("This mail is no longer available");
     return "failed";
@@ -275,6 +289,7 @@ async function applyServerResult(
   currentFolder: string,
   result: MailEventResult | null,
   label?: string,
+  wholeThread = true,
 ) {
   const removesMail = REMOVING_ACTIONS.has(action);
   const affected = await applyMailActionResult({ result, fallbackIds: ids, currentFolder, removesMail });
@@ -283,6 +298,16 @@ async function applyServerResult(
     const gone = new Set(affected);
     store.setAllEmails(store.all_emails?.filter((m) => !gone.has(m.message_id)) || []);
     store.setCheckedItems([]);
+  }
+  // The conversation's lists in the other folders it reached (a reply of yours in Sent) load again on their next open
+  const elsewhere = Object.keys(result?.counts ?? {}).filter((f) => f.toLowerCase() !== currentFolder.toLowerCase());
+  if (!removesMail && elsewhere.length > 0) await markListStaleFor(elsewhere);
+  if (!wholeThread) {
+    // One message of a conversation: the conversation's row (its newest mail, its counts) is the server's to work
+    // out, so its lists load again: now for the folder on screen, on their next open for the others
+    await markListStaleFor([currentFolder, ...elsewhere]);
+    window.dispatchEvent(new CustomEvent(CustomEventKey.SyncMail));
+    return affected;
   }
   const isLabel = (action === "add_label" || action === "remove_label") && !!label;
   const changesOf = (m: GetAllMailsPayload): Partial<GetAllMailsPayload> | undefined => {
@@ -305,6 +330,12 @@ async function applyServerResult(
   }
   if (action === "move_all" || action === "delete_all") store.setCheckedItems([]);
   return affected;
+}
+
+/** Marks folder lists of the mailbox on screen stale (a shared mailbox's own lists when one is open). */
+async function markListStaleFor(folders: string[]) {
+  const shared = useMailStore.getState().activeSharedMailbox;
+  await (shared ? markListStale(shared, folders) : markCurrentListStale(folders));
 }
 
 /**
@@ -337,8 +368,8 @@ async function setMailCategory(ids: string[], category: MailCategory, currentFol
  * "Always put mail from this sender in…": saves the rule (future mail) and the API moves the inbox mail already there
  * from that sender; the list loads again so the rows show their new category.
  */
-async function setSenderCategoryRule(id: string, category: MailCategory): Promise<MailActionOutcome> {
-  const mail = await findMail(id);
+async function setSenderCategoryRule(id: string, category: MailCategory, known?: GetAllMailsPayload[]): Promise<MailActionOutcome> {
+  const mail = await findMail(id, known);
   const sender = mail ? senderAddress(getDecryptedFields(mail).fromEmail) : "";
   if (!sender) {
     toast.error("No sender address on this mail");
@@ -424,8 +455,8 @@ export function senderAddress(from: string): string {
  * Blocks the sender domains of these mails ("@example.com" entries in the blocked-senders list). Kept on
  * POST /blocked-senders: servers before PATCH block {scope:"domain"} would block only the address.
  */
-async function blockDomains(ids: string[]): Promise<MailActionOutcome> {
-  const mails = await Promise.all(ids.map(findMail));
+async function blockDomains(ids: string[], known?: GetAllMailsPayload[]): Promise<MailActionOutcome> {
+  const mails = await Promise.all(ids.map((id) => findMail(id, known)));
   const entries = [
     ...new Set(
       mails
@@ -453,6 +484,13 @@ export async function runMailAction(
   options: MailActionOptions = {},
 ): Promise<MailActionOutcome> {
   const ids = request.message_id ?? [];
+  const single = request.whole_thread === false;
+  // A dialog finishes the action itself: with the same scope, rows and follow-up
+  const dialogScope = {
+    ...(single && { wholeThread: false as const }),
+    ...(options.mails && { mails: options.mails }),
+    ...(options.onMoved && { onMoved: options.onMoved }),
+  };
   try {
     if (CLIENT_ACTIONS.has(request.action)) {
       return await runClientAction(request.action, ids, currentFolder, options);
@@ -461,17 +499,17 @@ export async function runMailAction(
     const action = ALIASES[request.action] ?? request.action;
     if ((action === "block" || action === "block_domain") && !request.confirmed) {
       if (ids.length === 0) return "failed";
-      useMailDialogStore.getState().open({ kind: "block", ids, currentFolder });
+      useMailDialogStore.getState().open({ kind: "block", ids, currentFolder, ...dialogScope });
       return "dialog";
     }
-    if (action === "block_domain") return await blockDomains(ids);
+    if (action === "block_domain") return await blockDomains(ids, options.mails);
     if (action === "set_category") {
       if (ids.length === 0) return "failed";
       return await setMailCategory(ids, readCategory(request.category), currentFolder);
     }
     if (action === "set_category_rule") {
       if (ids.length === 0) return "failed";
-      return await setSenderCategoryRule(ids[0], readCategory(request.category));
+      return await setSenderCategoryRule(ids[0], readCategory(request.category), options.mails);
     }
     if (action === "unsubscribe") {
       if (ids.length === 0) return "failed";
@@ -479,7 +517,7 @@ export async function runMailAction(
     }
     if (action === "unspam" && !request.confirmed) {
       if (ids.length === 0) return "failed";
-      useMailDialogStore.getState().open({ kind: "unspam", ids, currentFolder });
+      useMailDialogStore.getState().open({ kind: "unspam", ids, currentFolder, ...dialogScope });
       return "dialog";
     }
     if (!SERVER_ACTIONS.has(action) && !(action in POST_ACTIONS)) {
@@ -488,11 +526,11 @@ export async function runMailAction(
     }
     if (ids.length === 0) return "failed";
     if ((action === "move" || action === "move_all") && !request.folder_path) {
-      useMailDialogStore.getState().open({ kind: "move", action, ids, currentFolder });
+      useMailDialogStore.getState().open({ kind: "move", action, ids, currentFolder, ...dialogScope });
       return "dialog";
     }
     if (action === "snooze" && !request.until) {
-      useMailDialogStore.getState().open({ kind: "snooze", ids, currentFolder });
+      useMailDialogStore.getState().open({ kind: "snooze", ids, currentFolder, ...dialogScope });
       return "dialog";
     }
 
@@ -500,7 +538,7 @@ export async function runMailAction(
     if (action in POST_ACTIONS) {
       const { data: res } = await instance.post<ApiResponse<MailEventResult | null>>(
         `${POST_ACTIONS[action]}?current_mailbox=${encodeURIComponent(currentFolder)}`,
-        { message_id: ids },
+        { message_id: ids, ...(single && { whole_thread: false }) },
       );
       body = res;
     } else {
@@ -512,6 +550,7 @@ export async function runMailAction(
         ...(request.label && { label: request.label }),
         ...(request.until && { until: request.until }),
         ...(action === "unspam" && request.allow && { allow: request.allow }),
+        ...(single && { whole_thread: false }),
       };
       const { data: res } = await API.handleMailEvents(data, currentFolder);
       body = res as ApiResponse<MailEventResult | null>;
@@ -520,7 +559,7 @@ export async function runMailAction(
       toast.error(body?.message || "That did not work");
       return "failed";
     }
-    await applyServerResult(action, ids, currentFolder, body.result, request.label);
+    await applyServerResult(action, ids, currentFolder, body.result, request.label, !single);
     const allowed = (body.result as { allowed?: unknown } | null)?.allowed;
     if (Array.isArray(allowed)) rememberAllowedSenders(allowed as string[]);
     const blocked = (body.result as { blocked?: unknown } | null)?.blocked;

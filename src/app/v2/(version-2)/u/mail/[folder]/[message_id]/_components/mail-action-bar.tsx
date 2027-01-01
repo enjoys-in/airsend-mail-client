@@ -5,6 +5,8 @@
 // entries as fit on the bar, the rest in the "more" (⋮) menu. On a phone only
 // the ⋮ menu shows. What fits is measured from the bar's own width, so a
 // narrow reading pane (column layout) shows fewer than a full-width one.
+// With a conversation open, its actions act on the whole conversation (and say
+// so); each message's own toolbar (message-toolbar) acts on that message alone.
 // ============================================================================
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -74,6 +76,32 @@ const SLOT = 34;
 
 type BarEntry = Exclude<MailMenuEntry, { type: "separator" }>;
 
+/**
+ * The names the bar's entries take when the opened mail has a conversation: these act on all of it (the server
+ * applies them to every message of the conversation, each in its own folder). Reply, print and the like stay the
+ * opened message's.
+ */
+const CONVERSATION_LABELS: Record<string, (label: string) => string> = {
+    delete: (l) => (l === "Delete forever" ? "Delete conversation forever" : "Delete conversation"),
+    archive: () => "Archive conversation",
+    unarchive: () => "Move conversation to inbox",
+    move: () => "Move conversation to",
+    report_spam: () => "Report conversation as spam",
+    unspam: () => "Conversation not spam",
+    restore: () => "Restore conversation",
+    read: (l) => (l === "Mark as unread" ? "Mark conversation as unread" : "Mark conversation as read"),
+    star: (l) => (l === "Unstar" ? "Unstar conversation" : "Star conversation"),
+    importance: (l) => (l === "Not important" ? "Conversation not important" : "Mark conversation as important"),
+    pin: (l) => (l === "Unpin" ? "Unpin conversation" : "Pin conversation"),
+    snooze: () => "Snooze conversation",
+    unsnooze: () => "Unsnooze conversation",
+    mute: (l) => (l === "Unmute" ? "Unmute conversation" : "Mute conversation"),
+};
+
+function asConversation(entries: MailMenuEntry[]): MailMenuEntry[] {
+    return entries.map((e) => (e.type !== "separator" && CONVERSATION_LABELS[e.key] ? { ...e, label: CONVERSATION_LABELS[e.key](e.label) } : e));
+}
+
 export function MailActionBar({
     mail,
     folder,
@@ -81,6 +109,7 @@ export function MailActionBar({
     canManage,
     onAction,
     extra,
+    conversation = false,
 }: {
     mail: GetAllMailsPayload;
     /** Folder on screen (canonical path) */
@@ -90,15 +119,17 @@ export function MailActionBar({
     onAction: (request: MailMenuRequest) => void;
     /** One more button, before the ⋮ menu (e.g. "Remind me if no reply" on mail in Sent); it takes a slot. */
     extra?: React.ReactNode;
+    /** The opened mail has a conversation of more than one message: the bar's actions say they act on all of it */
+    conversation?: boolean;
 }) {
     const isMobile = useIsMobile();
     const moveTargets = useMoveTargets();
     const labels = useMailLabels();
     const categoryMode = useInboxCategoryMode();
-    const entries = useMemo(
-        () => buildMailMenu({ mail, folder, moveTargets, labels, categories: categoryMode !== "off" }),
-        [mail, folder, moveTargets, labels, categoryMode]
-    );
+    const entries = useMemo(() => {
+        const all = buildMailMenu({ mail, folder, moveTargets, labels, categories: categoryMode !== "off" });
+        return conversation ? asConversation(all) : all;
+    }, [mail, folder, moveTargets, labels, categoryMode, conversation]);
 
     // The bar's width, less the ⋮ button, in button slots
     const barRef = useRef<HTMLDivElement>(null);
@@ -187,19 +218,21 @@ export function MailActionBar({
 
             {extra}
 
-            <MailDropdown mail={mail} folder={folder} hiddenKeys={onBar} onAction={run}>
+            <MailDropdown mail={mail} folder={folder} hiddenKeys={onBar} entries={entries} onAction={run}>
                 <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
                     <MoreVertical className="h-4 w-4" />
-                    <span className="sr-only">More</span>
+                    <span className="sr-only">{conversation ? "More actions for this conversation" : "More"}</span>
                 </Button>
             </MailDropdown>
 
             <AlertDialog open={confirmForever} onOpenChange={setConfirmForever}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Delete forever?</AlertDialogTitle>
+                        <AlertDialogTitle>{conversation ? "Delete conversation forever?" : "Delete forever?"}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This mail will be permanently deleted. This cannot be undone.
+                            {conversation
+                                ? "Every message of this conversation in Trash will be permanently deleted. This cannot be undone."
+                                : "This mail will be permanently deleted. This cannot be undone."}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

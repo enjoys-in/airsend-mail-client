@@ -44,4 +44,9 @@ export interface MailEventData {
     until?: string
     /** unspam: also always allow each mail's sender address, or its whole domain */
     allow?: "sender" | "domain"
+    /**
+     * Omitted or true: the whole conversation of each named mail (a list row). false: only the named mails, in the
+     * folder the request is made for (one message of the conversation view).
+     */
+    whole_thread?: boolean
 }

@@ -19,13 +19,14 @@ import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuEntry, type MailMenuRequest } from "../../_components/mail-menu-items";
 import { useInboxCategoryMode } from "@/hooks/use-inbox-category-mode";
 
-/** The opened message's "more" menu: the same entries as the list's right-click menu. */
+/** The opened message's "more" menu (the same entries as the list's right-click menu), or one message's in a conversation. */
 export function MailDropdown({
     children,
     mail,
     folder,
     onAction,
     hiddenKeys,
+    entries: given,
 }: {
     children: React.ReactNode;
     mail: GetAllMailsPayload;
@@ -34,12 +35,14 @@ export function MailDropdown({
     onAction: (request: MailMenuRequest) => void;
     /** Entries left out, as they are already on the action bar */
     hiddenKeys?: Set<string>;
+    /** The menu as the caller built it (one message's, the conversation's); else the opened mail's full menu */
+    entries?: MailMenuEntry[];
 }) {
     const moveTargets = useMoveTargets();
     const labels = useMailLabels();
     const categoryMode = useInboxCategoryMode();
     const entries = useMemo(() => {
-        const all = buildMailMenu({ mail, folder, moveTargets, labels, categories: categoryMode !== "off" });
+        const all = given ?? buildMailMenu({ mail, folder, moveTargets, labels, categories: categoryMode !== "off" });
         if (!hiddenKeys?.size) return all;
         // Without the hidden entries, a separator is kept only between two groups that still have entries
         const kept: MailMenuEntry[] = [];
@@ -52,7 +55,7 @@ export function MailDropdown({
         }
         if (kept[kept.length - 1]?.type === "separator") kept.pop();
         return kept;
-    }, [mail, folder, moveTargets, labels, categoryMode, hiddenKeys]);
+    }, [given, mail, folder, moveTargets, labels, categoryMode, hiddenKeys]);
 
     return (
         <DropdownMenu>

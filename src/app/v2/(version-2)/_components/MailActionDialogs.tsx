@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { runMailAction, senderAddress } from "@/lib/mail/mail-actions"
-import { useMailDialogStore, type MailDialog } from "@/lib/mail/mail-dialogs"
+import { useMailDialogStore, type MailDialog, type MailDialogScope } from "@/lib/mail/mail-dialogs"
+import type { GetAllMailsPayload } from "@/lib/types/mail.interface"
 import { blockedActionText, useBlockedAction } from "@/lib/mail/blocked-action"
 import { useMailStore } from "@/store/mails"
 import { canonicalMailboxPath } from "@/lib/mail/mailbox-aliases"
@@ -29,6 +30,11 @@ export function MailActionDialogs() {
     const opened = params?.message_id as string | undefined
     const done = dialog
     close()
+    // One message of a conversation: the conversation view takes it out and stays open (or goes back itself)
+    if (done && "onMoved" in done && done.onMoved) {
+      done.onMoved()
+      return
+    }
     if (done && "ids" in done && opened && done.ids.includes(opened)) {
       useMailStore.getState().setSelectedMail(null as never)
       router.push(`/v2/u/mail/${done.currentFolder}`)
@@ -53,7 +59,11 @@ function MoveDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "m
 
   const move = async (folderPath: string) => {
     setBusy(true)
-    const outcome = await runMailAction({ action: dialog.action, message_id: dialog.ids, folder_path: folderPath }, dialog.currentFolder)
+    const outcome = await runMailAction(
+      { action: dialog.action, message_id: dialog.ids, folder_path: folderPath, ...scopeOf(dialog) },
+      dialog.currentFolder,
+      { mails: dialog.mails },
+    )
     setBusy(false)
     if (outcome === "done") onDone()
   }
@@ -102,8 +112,9 @@ function SnoozeDialog({ dialog, onDone, onMoved }: { dialog: Extract<MailDialog,
     if (!valid) return
     setBusy(true)
     const outcome = await runMailAction(
-      { action: "snooze", message_id: dialog.ids, until: until.toISOString() },
+      { action: "snooze", message_id: dialog.ids, until: until.toISOString(), ...scopeOf(dialog) },
       dialog.currentFolder,
+      { mails: dialog.mails },
     )
     setBusy(false)
     if (outcome === "done") onMoved()
@@ -128,30 +139,36 @@ function SnoozeDialog({ dialog, onDone, onMoved }: { dialog: Extract<MailDialog,
   )
 }
 
-/** The sender addresses of these mails (from the list on screen or the opened mail), and their domains. */
-function useSenders(ids: string[]): { addresses: string[]; domains: string[] } {
+/** A dialog's action with its scope: one message of a conversation only, when it was opened for one. */
+function scopeOf(dialog: MailDialogScope): { whole_thread?: false } {
+  return dialog.wholeThread === false ? { whole_thread: false } : {}
+}
+
+/** The sender addresses of these mails (the rows the dialog was given, the list on screen or the opened mail), and their domains. */
+function useSenders(ids: string[], given?: GetAllMailsPayload[]): { addresses: string[]; domains: string[] } {
   const mails = useMailStore((s) => s.all_emails)
   const selected = useMailStore((s) => s.selectedMail)
   return useMemo(() => {
     const wanted = new Set(ids)
-    const rows = [...(mails ?? []), ...(selected ? [selected] : [])].filter((m) => wanted.has(m.message_id))
+    const rows = [...(given ?? []), ...(mails ?? []), ...(selected ? [selected] : [])].filter((m) => wanted.has(m.message_id))
     const addresses = [...new Set(rows.map((m) => senderAddress(getDecryptedFields(m).fromEmail)).filter(Boolean))]
     const domains = [...new Set(addresses.map((a) => a.split("@")[1]).filter(Boolean))]
     return { addresses, domains }
-  }, [ids, mails, selected])
+  }, [ids, given, mails, selected])
 }
 
 /** "Not spam": moves the mail to the inbox, and can always allow its senders or their whole domains. */
 function UnspamDialog({ dialog, onDone, onMoved }: { dialog: Extract<MailDialog, { kind: "unspam" }>; onDone: () => void; onMoved: () => void }) {
   const [busy, setBusy] = useState(false)
-  const { addresses, domains } = useSenders(dialog.ids)
+  const { addresses, domains } = useSenders(dialog.ids, dialog.mails)
   const many = dialog.ids.length > 1
 
   const unspam = async (allow?: "sender" | "domain") => {
     setBusy(true)
     const outcome = await runMailAction(
-      { action: "unspam", message_id: dialog.ids, confirmed: true, ...(allow && { allow }) },
+      { action: "unspam", message_id: dialog.ids, confirmed: true, ...(allow && { allow }), ...scopeOf(dialog) },
       dialog.currentFolder,
+      { mails: dialog.mails },
     )
     setBusy(false)
     if (outcome === "done") onMoved()
@@ -194,12 +211,12 @@ function UnspamDialog({ dialog, onDone, onMoved }: { dialog: Extract<MailDialog,
 /** Block the senders of these mails, or everyone from their domains (their mail then goes to spam or bounces, per settings). */
 function BlockDialog({ dialog, onDone }: { dialog: Extract<MailDialog, { kind: "block" }>; onDone: () => void }) {
   const [busy, setBusy] = useState(false)
-  const { addresses, domains } = useSenders(dialog.ids)
+  const { addresses, domains } = useSenders(dialog.ids, dialog.mails)
   const blockedAction = useBlockedAction()
 
   const block = async (action: "block" | "block_domain") => {
     setBusy(true)
-    const outcome = await runMailAction({ action, message_id: dialog.ids, confirmed: true }, dialog.currentFolder)
+    const outcome = await runMailAction({ action, message_id: dialog.ids, confirmed: true, ...scopeOf(dialog) }, dialog.currentFolder, { mails: dialog.mails })
     setBusy(false)
     if (outcome === "done") onDone()
   }
