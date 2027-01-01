@@ -2,6 +2,7 @@
 // Super admin: the notifications AirSend sends to webmail users and h-panel admins (apiv2 modules/system-notifications).
 //
 //   GET    /api/v1/admin/super/system-notifications?filter=all|active|scheduled|past → NoticeAdmin[]
+//   GET    /api/v1/admin/super/system-notifications/:id      → NoticeAdmin
 //   POST   /api/v1/admin/super/system-notifications          NoticeInput → NoticeAdmin
 //   PATCH  /api/v1/admin/super/system-notifications/:id      Partial<NoticeInput> → NoticeAdmin
 //   POST   /api/v1/admin/super/system-notifications/:id/end  → NoticeAdmin
@@ -11,14 +12,31 @@
 
 import { isAxiosError } from "axios";
 import { instance } from "@/lib/api/api.instance";
-import type { NoticeLevel, SystemNotice } from "@/components/system-notifications/notices";
+import type { NoticeFormat, NoticeLevel, SystemNotice } from "@/components/system-notifications/notices";
 
-export type NoticeAudience = "all" | "webmail" | "admins";
-export type NoticeStatus = "scheduled" | "active" | "ended" | "deleted";
+/** "persisted": kept, in the strip and the Notifications menu. "broadcast": a one-off browser push to every browser of
+ *  signed-in users who allowed notifications; in nobody's strip or menu, plain text only. */
+export type NoticeKind = "persisted" | "broadcast";
+/** "users": only the emails in target_emails. */
+export type NoticeAudience = "all" | "webmail" | "admins" | "users";
+/** "sent": a broadcast that went out. */
+export type NoticeStatus = "scheduled" | "active" | "ended" | "sent" | "deleted";
+
+/** What a broadcast reached: browsers targeted, pushes accepted, refused, and gone subscriptions removed. */
+export interface BroadcastResult {
+  targeted: number;
+  sent: number;
+  failed: number;
+  removed: number;
+}
 export type NoticeFilter = "all" | "active" | "scheduled" | "past";
 
 export interface NoticeAdmin extends SystemNotice {
+  kind: NoticeKind;
   audience: NoticeAudience;
+  target_emails: string[] | null;
+  sent_at: string | null;
+  delivery: BroadcastResult | null;
   scope_domain: string | null;
   scope_org_id: number | null;
   scope_org_name: string | null;
@@ -30,12 +48,16 @@ export interface NoticeAdmin extends SystemNotice {
 }
 
 export interface NoticeInput {
+  kind: NoticeKind;
   title: string;
+  /** Plain text, or HTML when format is "html" (the API sanitizes it with an allow-list when saving). */
   message: string;
+  format: NoticeFormat;
   level: NoticeLevel;
   link_url: string | null;
   link_label: string | null;
   audience: NoticeAudience;
+  target_emails: string[] | null;
   scope_domain: string | null;
   scope_org_id: number | null;
   starts_at: string | null;
@@ -44,7 +66,7 @@ export interface NoticeInput {
 }
 
 /** The limits the API enforces (SystemNotifications.pure.ts NOTICE_LIMITS). */
-export const NOTICE_LIMITS = { title: 120, message: 1000, linkLabel: 40 } as const;
+export const NOTICE_LIMITS = { title: 120, message: 1000, html: 10000, linkLabel: 40, targets: 100 } as const;
 
 const BASE = "/api/v1/admin/super/system-notifications";
 
@@ -71,6 +93,8 @@ async function call<T>(run: () => Promise<{ data: any }>, fallback: string): Pro
 export const noticesAdminApi = {
   list: (filter: NoticeFilter = "all") =>
     call<NoticeAdmin[]>(() => instance.get(BASE, { params: { filter }, cachePolicy: "no-store" }), "Could not load notifications"),
+  get: (id: string) =>
+    call<NoticeAdmin>(() => instance.get(`${BASE}/${encodeURIComponent(id)}`, { cachePolicy: "no-store" }), "Could not load the notification"),
   create: (input: NoticeInput) => call<NoticeAdmin>(() => instance.post(BASE, input), "Could not send the notification"),
   update: (id: string, input: Partial<NoticeInput>) =>
     call<NoticeAdmin>(() => instance.patch(`${BASE}/${encodeURIComponent(id)}`, input), "Could not update the notification"),

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { NoticeCard } from "./NoticeCard";
+import type { SystemNotice } from "./notices";
 import { dismissNotice, useVisibleNotices } from "./store";
 
 /**
@@ -12,7 +13,19 @@ import { dismissNotice, useVisibleNotices } from "./store";
  * to page through the rest. Nothing when there is none. The full list is in the top bar's Notifications menu.
  */
 export function SystemNoticeBanner({ className }: { className?: string }) {
-  const notices = useVisibleNotices();
+  return <NoticeStrip notices={useVisibleNotices()} onDismiss={dismissNotice} className={className} />;
+}
+
+/** The strip itself, for given notices (SystemNoticeBanner; the super admin's preview). */
+export function NoticeStrip({
+  notices,
+  onDismiss,
+  className,
+}: {
+  notices: SystemNotice[];
+  onDismiss?: (notice: SystemNotice) => void;
+  className?: string;
+}) {
   const [index, setIndex] = useState(0);
   // A notice gone (ended, dismissed): stay in range
   useEffect(() => {
@@ -37,7 +50,7 @@ export function SystemNoticeBanner({ className }: { className?: string }) {
     ) : null;
   return (
     <div className={cn("px-2 pt-2 sm:px-3", className)}>
-      <NoticeCard key={notice.id} notice={notice} onDismiss={dismissNotice} extra={pager} />
+      <NoticeCard key={notice.id} notice={notice} onDismiss={onDismiss} extra={pager} />
     </div>
   );
 }
@@ -47,12 +60,24 @@ export function SystemNoticeBanner({ className }: { className?: string }) {
  * so the menu keeps its own "No notifications" text.
  */
 export function SystemNoticeList({ className }: { className?: string }) {
-  const notices = useVisibleNotices();
+  return <NoticeItems notices={useVisibleNotices()} onDismiss={dismissNotice} className={className} />;
+}
+
+/** The Notifications menu's rows, for given notices (SystemNoticeList; the super admin's preview). */
+export function NoticeItems({
+  notices,
+  onDismiss,
+  className,
+}: {
+  notices: SystemNotice[];
+  onDismiss?: (notice: SystemNotice) => void;
+  className?: string;
+}) {
   if (!notices.length) return null;
   return (
     <div className={cn("divide-y divide-border/50", className)}>
       {notices.map((notice) => (
-        <NoticeCard key={notice.id} notice={notice} variant="item" onDismiss={dismissNotice} />
+        <NoticeCard key={notice.id} notice={notice} variant="item" onDismiss={onDismiss} />
       ))}
     </div>
   );

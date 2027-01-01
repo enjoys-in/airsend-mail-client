@@ -2,7 +2,7 @@
 
 import axios from "axios"
 import Link from "next/link"
-import { useCallback } from "react"
+import React, { useCallback } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Activity, AlertTriangle, Building2, Globe, HardDrive, Inbox, Lock, MailPlus, RefreshCw, Send, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -15,6 +15,17 @@ import { DailyChart } from "./DailyChart"
 import { ANALYTICS_RANGES, bytes, fmt, share, type AnalyticsRange, type PlatformAnalyticsData, type TopTenant } from "./types"
 
 const DEFAULT_RANGE: AnalyticsRange = "30d"
+
+/** The page title, with the range filter (when given) right-aligned on the same row as the title. */
+export function AnalyticsHeader({ actions }: { actions?: React.ReactNode }) {
+  return (
+    <PageHeader
+      title="Analytics"
+      description="Every tenant on the platform: who is using AirSend, how it is growing, and how much mail it moves."
+      actions={actions}
+    />
+  )
+}
 
 const DOMAIN_STATUSES: { key: string; label: string; tone: Tone }[] = [
   { key: "VERIFIED", label: "Verified", tone: "green" },
@@ -52,9 +63,7 @@ export function PlatformAnalytics() {
   }, [params, pathname, router])
 
   const header = (
-    <PageHeader
-      title="Analytics"
-      description="Every tenant on the platform: who is using AirSend, how it is growing, and how much mail it moves."
+    <AnalyticsHeader
       actions={
         <>
           {data && (
@@ -66,7 +75,7 @@ export function PlatformAnalytics() {
             <RefreshCw className={isRefreshing ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
           </Button>
           <Select value={range} onValueChange={setRange}>
-            <SelectTrigger className="h-9 w-40" aria-label="Time range">
+            <SelectTrigger className="h-9 w-full sm:w-40" aria-label="Time range">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

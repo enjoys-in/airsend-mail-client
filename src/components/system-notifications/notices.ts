@@ -6,6 +6,10 @@
 
 export type NoticeLevel = "info" | "success" | "warning" | "critical";
 
+/** How the message is written: plain text (shown as text, never as HTML) or HTML (sanitized by the API when saved and
+ *  again here when shown: notice-html.ts). */
+export type NoticeFormat = "text" | "html";
+
 /** "webmail": a mailbox session; "admins": an h-panel session. */
 export type NoticeSide = "webmail" | "admins";
 
@@ -13,8 +17,9 @@ export type NoticeSide = "webmail" | "admins";
 export interface SystemNotice {
   id: string;
   title: string;
-  /** Plain text (newlines kept). Never rendered as HTML. */
+  /** format "text": plain text (newlines kept), never rendered as HTML. format "html": HTML, sanitized again to show. */
   message: string;
+  format: NoticeFormat;
   level: NoticeLevel;
   link_url: string | null;
   link_label: string | null;
@@ -94,6 +99,8 @@ export function parseNotice(value: unknown): SystemNotice | null {
     id: v.id,
     title: v.title,
     message: v.message,
+    // Anything but "html" (an older API sends none) is plain text: the safe way to show it
+    format: v.format === "html" ? "html" : "text",
     level,
     link_url: str(v.link_url),
     link_label: str(v.link_label),

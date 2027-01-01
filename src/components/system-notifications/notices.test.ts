@@ -11,6 +11,7 @@ const notice = (over: Partial<SystemNotice> = {}): SystemNotice => ({
   id: `n${++seq}`,
   title: "T",
   message: "M",
+  format: "text",
   level: "info",
   link_url: null,
   link_label: null,
@@ -72,5 +73,11 @@ assert.equal(parsed.title, "<b>x</b>", "kept as text");
 assert.equal(parsed.dismissible, true);
 assert.equal(parsed.link_url, null);
 assert.equal(parseNotice({ id: "c", title: "x", message: "y", level: "critical", dismissible: true })!.dismissible, false);
+
+// the message's format: "html" only when the API says so; anything else (an older API sends none) is plain text
+assert.equal(parsed.format, "text");
+assert.equal(parseNotice({ id: "h", title: "x", message: "<p>y</p>", format: "html" })!.format, "html");
+assert.equal(parseNotice({ id: "h", title: "x", message: "<p>y</p>", format: "HTML" })!.format, "text");
+assert.equal(parseNotice({ id: "h", title: "x", message: "<p>y</p>", format: 1 })!.format, "text");
 
 console.log("notices.test: ok");

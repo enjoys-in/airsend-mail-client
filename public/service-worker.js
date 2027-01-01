@@ -1,10 +1,10 @@
-// New-mail push from the API (payload: { title, body, url, tag }). Skipped when a tab is
-// focused: the socket already shows the mail there.
+// Push from the API (payload: { title, body, url, tag, always? }). A new-mail push is skipped when a tab is
+// focused: the socket already shows the mail there. `always`: the super admin's broadcasts, shown in every case.
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      if (windows.some((w) => w.focused)) return;
+      if (!data.always && windows.some((w) => w.focused)) return;
       return self.registration.showNotification(data.title || "New mail", {
         body: data.body,
         icon: "/favicon.png",
