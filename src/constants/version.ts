@@ -6,4 +6,4 @@
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0"
 
 /** One line shown next to the version in the landing banner. */
-export const RELEASE_HIGHLIGHT = "Redesigned Files with Sharing, Mail Rules, Snooze & Undo Send, and Support Chat"
+export const RELEASE_HIGHLIGHT = "Groups for teams, public Booking Pages, and Message Priority"
