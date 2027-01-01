@@ -101,3 +101,57 @@ export const noticesAdminApi = {
   end: (id: string) => call<NoticeAdmin>(() => instance.post(`${BASE}/${encodeURIComponent(id)}/end`, {}), "Could not end the notification"),
   remove: (id: string) => call<null>(() => instance.delete(`${BASE}/${encodeURIComponent(id)}`), "Could not delete the notification"),
 };
+
+// ── Lookups for the editor's pickers (apiv2 modules/admin/SuperAdminLookup.ts, super admin only) ──────────────────────
+//   GET  /api/v1/admin/super/lookup/domains?q=&limit=        DomainOption[]
+//   GET  /api/v1/admin/super/lookup/orgs?q=&limit=           OrgOption[]
+//   GET  /api/v1/admin/super/lookup/people?q=&side=&limit=   PersonOption[] (tenants and/or mailboxes)
+//   POST /api/v1/admin/super/lookup/people/resolve {emails}  { found: PersonOption[], missing: string[] }
+
+/** A domain: its name (the value), its owner (the tenant) and its organization. */
+export interface DomainOption {
+  domain: string;
+  owner_email: string | null;
+  owner_name: string | null;
+  org_id: number | null;
+  org_name: string | null;
+}
+
+/** An organization: its id (the value) and name (the label). */
+export interface OrgOption {
+  id: number;
+  name: string;
+  owner_email: string | null;
+  domains: number;
+}
+
+/** "tenant": an h-panel admin; "mailbox": a webmail user. An admin's own mailbox is both. */
+export type PersonKind = "tenant" | "mailbox";
+
+export interface PersonOption {
+  email: string;
+  name: string | null;
+  kinds: PersonKind[];
+  domain: string | null;
+}
+
+/** Who "specific people" are searched among. */
+export type PeopleSide = "all" | "admins" | "webmail";
+
+/** The API answers mailboxes from this many characters (the big list). */
+export const MAILBOX_MIN_QUERY = 2;
+/** Results a picker asks for. */
+export const LOOKUP_RESULTS = 20;
+
+const LOOKUP = "/api/v1/admin/super/lookup";
+
+const lookup = <T>(path: string, params: Record<string, string | number>, signal?: AbortSignal) =>
+  call<T>(() => instance.get(`${LOOKUP}${path}`, { params: { limit: LOOKUP_RESULTS, ...params }, cachePolicy: "no-store", signal }), "Could not search");
+
+export const lookupApi = {
+  domains: (q: string, signal?: AbortSignal) => lookup<DomainOption[]>("/domains", { q }, signal),
+  orgs: (q: string, signal?: AbortSignal) => lookup<OrgOption[]>("/orgs", { q }, signal),
+  people: (q: string, side: PeopleSide, signal?: AbortSignal) => lookup<PersonOption[]>("/people", { q, side }, signal),
+  resolvePeople: (emails: string[]) =>
+    call<{ found: PersonOption[]; missing: string[] }>(() => instance.post(`${LOOKUP}/people/resolve`, { emails }), "Could not check the emails"),
+};

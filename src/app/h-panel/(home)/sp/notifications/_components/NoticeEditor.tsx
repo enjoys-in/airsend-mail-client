@@ -20,7 +20,8 @@ import { useToast } from "@/components/ui/use-toast"
 import { FormActions, PageHeader, PageShell, Panel, Section } from "@/components/h-panel/kit"
 import { NoticeItems, NoticeStrip } from "@/components/system-notifications/SystemNotices"
 import { safeLink, type NoticeFormat, type NoticeLevel, type SystemNotice } from "@/components/system-notifications/notices"
-import { NOTICE_LIMITS, noticesAdminApi, type NoticeAdmin, type NoticeAudience, type NoticeInput, type NoticeKind } from "../_lib/api"
+import { NOTICE_LIMITS, noticesAdminApi, type DomainOption, type NoticeAdmin, type NoticeAudience, type NoticeInput, type NoticeKind } from "../_lib/api"
+import { DomainPicker, OrgPicker, PeoplePicker, type PersonChip } from "./TargetPickers"
 
 /** The list of notifications, where the editor goes back to. */
 export const NOTICES_HREF = "/h-panel/sp/notifications"
@@ -37,10 +38,15 @@ interface FormState {
   format: NoticeFormat
   level: NoticeLevel
   audience: NoticeAudience
-  targets: string
+  /** Specific people (audience "users"): what is saved is their emails. */
+  targets: PersonChip[]
   scope: Scope
   domain: string
+  /** The chosen domain's owner and organization, for its label (not saved). */
+  domainInfo: DomainOption | null
   orgId: string
+  /** The chosen organization's name, for its label (not saved). */
+  orgName: string
   linkUrl: string
   linkLabel: string
   startsAt: string
@@ -77,11 +83,9 @@ const KINDS: Array<{ value: NoticeKind; title: string; description: string; icon
   },
 ]
 
-const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@]+\.[^\s@]+$/
-
-/** The emails typed (commas, semicolons, spaces or new lines between them), lower-cased, without repeats. */
-function parseTargets(value: string): string[] {
-  return [...new Set(value.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))]
+/** The chosen people's emails, lower-cased, without repeats. */
+function targetEmails(targets: PersonChip[]): string[] {
+  return [...new Set(targets.map((t) => t.email.trim().toLowerCase()).filter(Boolean))]
 }
 
 /** A datetime-local value (this device's time, to the minute) for an ISO time. */
@@ -107,10 +111,13 @@ function initialState(notice: NoticeAdmin | null): FormState {
     format: notice?.format ?? "text",
     level: notice?.level ?? "info",
     audience: notice?.audience ?? "all",
-    targets: (notice?.target_emails ?? []).join("\n"),
+    // What each email is (tenant, mailbox) is looked up by the picker
+    targets: (notice?.target_emails ?? []).map((email) => ({ email, name: null, kinds: null })),
     scope: notice?.scope_domain ? "domain" : notice?.scope_org_id != null ? "org" : "none",
     domain: notice?.scope_domain ?? "",
+    domainInfo: null,
     orgId: notice?.scope_org_id != null ? String(notice.scope_org_id) : "",
+    orgName: notice?.scope_org_name ?? "",
     linkUrl: notice?.link_url ?? "",
     linkLabel: notice?.link_label ?? "",
     startsAt: toLocalInput(notice?.starts_at),
@@ -137,14 +144,14 @@ function problems(f: FormState): string | null {
   if (f.linkLabel.trim().length > NOTICE_LIMITS.linkLabel) return `The link text can be at most ${NOTICE_LIMITS.linkLabel} characters.`
   if (isBroadcast(f)) return null
   if (f.audience === "users") {
-    const targets = parseTargets(f.targets)
-    if (!targets.length) return "Enter at least one email (a mailbox or an h-panel admin)."
-    const bad = targets.find((e) => !EMAIL_RE.test(e))
-    if (bad) return `${bad} is not an email address.`
+    const targets = targetEmails(f.targets)
+    if (!targets.length) return "Add at least one person (a tenant or a mailbox)."
+    const gone = f.targets.find((t) => t.kinds !== null && t.kinds.length === 0)
+    if (gone) return `${gone.email} is not on AirSend any more: remove it.`
     if (targets.length > NOTICE_LIMITS.targets) return `Name at most ${NOTICE_LIMITS.targets} people.`
   } else {
-    if (f.scope === "domain" && !f.domain.trim()) return "Enter the domain, or choose to send it to everyone in the audience."
-    if (f.scope === "org" && !/^\d+$/.test(f.orgId.trim())) return "Enter the organization's id (a number)."
+    if (f.scope === "domain" && !f.domain.trim()) return "Choose the domain, or choose to send it to everyone in the audience."
+    if (f.scope === "org" && !/^\d+$/.test(f.orgId.trim())) return "Choose the organization, or choose to send it to everyone in the audience."
   }
   const starts = fromLocalInput(f.startsAt)
   const ends = fromLocalInput(f.expiresAt)
@@ -164,7 +171,7 @@ function toInput(f: FormState): NoticeInput {
     link_url: f.linkUrl.trim() || null,
     link_label: f.linkUrl.trim() ? f.linkLabel.trim() || null : null,
     audience: broadcast ? "all" : f.audience,
-    target_emails: users ? parseTargets(f.targets) : null,
+    target_emails: users ? targetEmails(f.targets) : null,
     scope_domain: !broadcast && !users && f.scope === "domain" ? f.domain.trim().toLowerCase() : null,
     scope_org_id: !broadcast && !users && f.scope === "org" ? Number(f.orgId.trim()) : null,
     starts_at: fromLocalInput(f.startsAt),
@@ -238,7 +245,6 @@ export function NoticeEditor({ notice }: { notice: NoticeAdmin | null }) {
   const limit = messageLimit(formatOf(form))
   const users = form.audience === "users"
   const later = Boolean(form.startsAt) && Date.parse(fromLocalInput(form.startsAt) ?? "") > Date.now()
-  const targetCount = users ? parseTargets(form.targets).length : 0
 
   const preview: SystemNotice = useMemo(() => {
     const input = toInput(form)
@@ -466,14 +472,10 @@ export function NoticeEditor({ notice }: { notice: NoticeAdmin | null }) {
 
                 {users ? (
                   <div className="grid gap-1.5">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="notice-targets">Emails</Label>
-                      <span className="text-[11px] tabular-nums text-muted-foreground">{targetCount}/{NOTICE_LIMITS.targets}</span>
-                    </div>
-                    <Textarea id="notice-targets" rows={3} value={form.targets} onChange={(e) => set("targets", e.target.value)}
-                      placeholder={"anna@example.com\nadmin@example.org"} spellCheck={false} className="font-mono text-xs" />
+                    <Label htmlFor="notice-targets">People</Label>
+                    <PeoplePicker id="notice-targets" value={form.targets} onChange={(targets) => set("targets", targets)} />
                     <p className="text-[11px] text-muted-foreground">
-                      Mailboxes (in the webmail) or h-panel admins, one per line or separated by commas. Each must exist on AirSend; only they see it.
+                      Tenants (h-panel admins) see it in h-panel, mailboxes in the webmail; only they see it. Paste a list of emails to add them all.
                     </p>
                   </div>
                 ) : (
@@ -492,15 +494,17 @@ export function NoticeEditor({ notice }: { notice: NoticeAdmin | null }) {
                     {form.scope === "domain" && (
                       <div className="grid gap-1.5">
                         <Label htmlFor="notice-domain">Domain</Label>
-                        <Input id="notice-domain" value={form.domain} onChange={(e) => set("domain", e.target.value)} placeholder="example.com" />
+                        <DomainPicker id="notice-domain" value={form.domain} selected={form.domainInfo}
+                          onChange={(domain, info) => setForm((f) => ({ ...f, domain, domainInfo: info }))} />
                         <p className="text-[11px] text-muted-foreground">Its mailboxes, and the admin who owns it.</p>
                       </div>
                     )}
                     {form.scope === "org" && (
                       <div className="grid gap-1.5">
-                        <Label htmlFor="notice-org">Organization id</Label>
-                        <Input id="notice-org" inputMode="numeric" value={form.orgId} onChange={(e) => set("orgId", e.target.value)} placeholder="42" />
-                        <p className="text-[11px] text-muted-foreground">Mailboxes of its domains, and its admin (the id is on the tenant&apos;s page).</p>
+                        <Label htmlFor="notice-org">Organization</Label>
+                        <OrgPicker id="notice-org" value={form.orgId} name={form.orgName}
+                          onChange={(orgId, orgName) => setForm((f) => ({ ...f, orgId, orgName }))} />
+                        <p className="text-[11px] text-muted-foreground">Mailboxes of its domains, and its admin.</p>
                       </div>
                     )}
                   </div>
