@@ -232,6 +232,7 @@ export const MenuList = {
             enabled: true,
             superAdminOnly: true,
             items: [
+                { title: "Analytics", url: "/h-panel/sp/analytics" },
                 { title: "Tenants", url: "/h-panel/sp/tenants" },
                 { title: "IMAP Server", url: "/h-panel/sp/imap" },
                 { title: "Paid Features", url: "/h-panel/paid-features" },
