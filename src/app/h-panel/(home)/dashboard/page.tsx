@@ -1,14 +1,14 @@
 import React, { Suspense } from "react"
 import { StatCardSkeleton } from "./_components/CardSkelton"
-import DashboardView from "./_components/DashboardView"
-import { PageHeader, PageShell } from "@/components/h-panel/kit"
+import DashboardView, { DashboardHeader } from "./_components/DashboardView"
+import { PageShell } from "@/components/h-panel/kit"
 
 const page = async () => {
     return (
         <PageShell>
-            <PageHeader title="Dashboard" description="Accounts, domains and mail traffic across everything you manage, or one domain." />
-            {/* DashboardView reads the filters from the URL (useSearchParams needs a Suspense boundary) */}
-            <Suspense fallback={<StatCardSkeleton />}>
+            {/* DashboardView reads the filters from the URL (useSearchParams needs a Suspense boundary); it draws the
+                header with the filters on the title's row, so the fallback shows the same header without them */}
+            <Suspense fallback={<><DashboardHeader /><StatCardSkeleton /></>}>
                 <DashboardView />
             </Suspense>
         </PageShell>

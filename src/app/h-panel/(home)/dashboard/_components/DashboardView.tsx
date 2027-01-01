@@ -3,11 +3,23 @@
 import React, { useCallback } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PageHeader } from "@/components/h-panel/kit"
 import { useCachedApi } from "@/hooks/use-cached-api"
 import AccountStatistics from "./AccountStatistics"
 import MailStatistics from "./MailStatistics"
 import ChartsComponent from "./ChartsComponent"
 import DomainBreakdown from "./DomainBreakdown"
+
+/** The page title, with the filters (when given) on the same row as the title. */
+export function DashboardHeader({ actions }: { actions?: React.ReactNode }) {
+    return (
+        <PageHeader
+            title="Dashboard"
+            description="Accounts, domains and mail traffic across everything you manage, or one domain."
+            actions={actions}
+        />
+    )
+}
 
 /** The windows the API knows (Metrics.controller chartWindow / the mail statistics ranges). */
 export const DASHBOARD_RANGES = [
@@ -68,7 +80,7 @@ export default function DashboardView() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+            <DashboardHeader actions={<>
                 <Select value={domain ?? ALL} onValueChange={(v) => set("domain", v === ALL ? null : v)}>
                     <SelectTrigger className="h-9 w-full sm:w-60" aria-label="Domain">
                         <SelectValue placeholder="All domains" />
@@ -90,7 +102,7 @@ export default function DashboardView() {
                         ))}
                     </SelectContent>
                 </Select>
-            </div>
+            </>} />
             {/* Accounts and domains are counts of now: the domain filter applies, the range does not */}
             <AccountStatistics filter={filter} />
             <MailStatistics filter={filter} />
