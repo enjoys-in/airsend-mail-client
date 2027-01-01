@@ -34,8 +34,14 @@ import { useMailStore } from "@/store/mails";
 import { buildMailMenu, useMailLabels, useMoveTargets, type MailMenuEntry, type MailMenuRequest } from "../../_components/mail-menu-items";
 import { MailDropdown } from "./menu-dropdown";
 
-/** The buttons a message gets on its row, in this order while they fit. Only one of each pair is ever built. */
-const TOOLBAR_ORDER = ["archive", "unarchive", "delete", "move", "report_spam", "unspam", "restore", "read", "star", "importance"];
+/**
+ * The buttons a message always shows on its row, in this order while they fit: answering it, and starring or marking
+ * it important. Everything else (archive, delete, move, spam, read, labels...) is in its ⋮ menu.
+ */
+const TOOLBAR_ORDER = ["reply", "reply_all", "forward", "star", "importance"];
+
+/** The rest of a message's own actions, offered in its ⋮ menu */
+const MENU_ONLY = ["archive", "unarchive", "delete", "move", "report_spam", "unspam", "restore", "read"];
 
 /**
  * What a single message's menu offers: its toolbar's actions, and the ones that make sense for one message.
@@ -43,9 +49,7 @@ const TOOLBAR_ORDER = ["archive", "unarchive", "delete", "move", "report_spam", 
  */
 const MESSAGE_KEYS = new Set([
     ...TOOLBAR_ORDER,
-    "reply",
-    "reply_all",
-    "forward",
+    ...MENU_ONLY,
     "labels",
     "unsubscribe",
     "add_to_tasks",

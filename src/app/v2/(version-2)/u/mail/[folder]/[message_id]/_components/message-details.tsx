@@ -7,14 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { loadRawMail } from "@/lib/mail/load-raw-mail";
-import { headerAddresses, mailedByDomain, mailingList, nameAndAddress, replyToAddresses } from "@/lib/mail/header-fields";
+import { headerAddresses, mailedByDomain, mailingList, nameAndAddress, replyToAddresses, returnPathAddress } from "@/lib/mail/header-fields";
 import { cn } from "@/lib/utils";
 
-type RawFields = { mailedBy: string | null; replyTo: string[]; to: string[]; cc: string[]; list: string | null };
+type RawFields = { mailedBy: string | null; returnPath: string | null; replyTo: string[]; to: string[]; cc: string[]; list: string | null };
 
 /**
- * One message's details under its own chevron (from, reply-to, to, cc, date, subject, mailing list, mailed-by,
- * security), for each message of a conversation. The raw mail's headers load when the chevron is first opened
+ * One message's details under its own chevron (from, reply-to, to, cc, date, subject, mailing list, return-path,
+ * mailed-by, security), for each message of a conversation. The raw mail's headers load when the chevron is first opened
  * (lib/mail/load-raw-mail, cached), so a long conversation fetches nothing up front.
  */
 export function MessageDetails({
@@ -46,11 +46,11 @@ export function MessageDetails({
     loadRawMail(messageId)
       .then((mail) => {
         if (!cancelled) setRaw({
-          mailedBy: mailedByDomain(mail), replyTo: replyToAddresses(mail),
+          mailedBy: mailedByDomain(mail), returnPath: returnPathAddress(mail), replyTo: replyToAddresses(mail),
           to: headerAddresses(mail, "to"), cc: headerAddresses(mail, "cc"), list: mailingList(mail),
         });
       })
-      .catch(() => { if (!cancelled) setRaw({ mailedBy: null, replyTo: [], to: [], cc: [], list: null }); });
+      .catch(() => { if (!cancelled) setRaw({ mailedBy: null, returnPath: null, replyTo: [], to: [], cc: [], list: null }); });
     return () => { cancelled = true; };
   }, [open, raw, messageId]);
 
@@ -121,6 +121,13 @@ export function MessageDetails({
               <>
                 <div className="text-right text-muted-foreground">mailing list:</div>
                 <div className="break-all">{raw.list}</div>
+              </>
+            )}
+
+            {raw?.returnPath && (
+              <>
+                <div className="text-right text-muted-foreground">return-path:</div>
+                <div className="break-all">{raw.returnPath}</div>
               </>
             )}
 

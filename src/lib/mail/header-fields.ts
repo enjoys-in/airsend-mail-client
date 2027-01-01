@@ -35,6 +35,13 @@ export function mailedByDomain(raw: string | null | undefined): string | null {
   return domain && DOMAIN.test(domain) ? domain : null;
 }
 
+/** The Return-Path (envelope sender) address, lower case; null without the field or for the null sender "<>". */
+export function returnPathAddress(raw: string | null | undefined): string | null {
+  const value = field(raw, "return-path");
+  const address = (/<([^<>]*)>/.exec(value)?.[1] ?? value).trim().toLowerCase();
+  return address && ADDRESS.test(address) ? address : null;
+}
+
 /** The Reply-To addresses, lower case, once each; [] without the field. */
 export function replyToAddresses(raw: string | null | undefined): string[] {
   const value = field(raw, "reply-to");

@@ -249,11 +249,8 @@ export default function Conversation({
               senderName={name}
               onRemoved={onRemoved}
               onChanged={onChanged}
-              // Shown on hover or keyboard focus (and while its menu is open); always on touch screens, which can't hover
-              className={cn(
-                "pr-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-opacity [@media(hover:hover)]:group-hover/msg:opacity-100 [@media(hover:hover)]:group-focus-within/msg:opacity-100 [@media(hover:hover)]:has-[[data-state=open]]:opacity-100",
-                item.expanded ? "pt-2" : "pt-1.5",
-              )}
+              // Always shown (reply, reply all, forward, star, important, then ⋮): the same on every row, so the dates line up
+              className={cn("pr-2", item.expanded ? "pt-2" : "pt-1.5")}
             />
             </div>
             {item.expanded && (
