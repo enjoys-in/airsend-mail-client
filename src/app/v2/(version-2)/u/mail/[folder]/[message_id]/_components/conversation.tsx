@@ -13,7 +13,8 @@ import { airsendDB } from "@/db";
 import { useMailStore } from "@/store/mails";
 import type { GetAllMailsPayload } from "@/lib/types/mail.interface";
 import { conversationLayout, initiallyExpanded } from "@/lib/mail/conversation-layout";
-import { getAvatarColor } from "../../_components/DomainFavicon";
+import { DomainFavicon, getAvatarColor } from "../../_components/DomainFavicon";
+import { useSettingsStore } from "@/store/settings";
 import { VerifiedSenderTick } from "../../_components/VerifiedSenderTick";
 import { isVerifiedSender } from "@/lib/mail/mail-categories";
 import { canonicalMailboxPath, canonicalSystemPath } from "@/lib/mail/mailbox-aliases";
@@ -55,6 +56,8 @@ export default function Conversation({
   const activeSharedMailbox = useMailStore((s) => s.activeSharedMailbox);
   const mailbox = (activeSharedMailbox || airsendDB.getMailAccount() || "").toLowerCase();
   const own = useOwnAvatar();
+  // The sender's logo (BIMI, else the site's icon) when the setting is on, as in the list; else initials
+  const showFavicon = useSettingsStore((s) => s.settings?.email_privacy?.show_sender_favicon ?? false);
   const router = useRouter();
   // The folder on screen (the list this conversation was opened from)
   const screenFolder = String(useParams()?.folder ?? "");
@@ -160,9 +163,12 @@ export default function Conversation({
         const name = mine ? "me" : from.name || from.address;
         const initial = (from.name || from.address || "?").charAt(0).toUpperCase();
         const recipientList: string[] = Array.isArray(m.receipients) ? m.receipients : [];
+        // "to me" when the mail came to this mailbox; your own mail (and mail to others) names its recipients
+        const toMe = !mine && (recipientList.length === 0 || recipientList.some((r) => sender(r).address.toLowerCase() === mailbox));
+        const isSpam = canonicalSystemPath(m.folder) === "spam";
         return (
           <div key={m.message_id} ref={opened ? openedRef : undefined} className="border-b border-border/50">
-            <div className="flex items-start hover:bg-muted/30">
+            <div className="group/msg flex items-start hover:bg-muted/30">
             {/* The row opens and closes the message (a div, as it holds the details chevron, itself a button) */}
             <div
               role="button"
@@ -181,18 +187,28 @@ export default function Conversation({
                 !item.expanded && "py-2",
               )}
             >
-              <Avatar className="mt-0.5 h-8 w-8 shrink-0">
-                {/* The account's own messages: its profile picture, when it has one */}
-                {own.url && isFromAddress(m.from_email, own.email) && (
-                  <AvatarImage src={own.url} alt="You" className="object-cover" />
-                )}
-                <AvatarFallback className={cn("text-xs font-semibold", getAvatarColor(from.name || from.address))}>{initial}</AvatarFallback>
-              </Avatar>
+              {!mine && showFavicon ? (
+                <DomainFavicon
+                  email={from.address}
+                  initials={initial}
+                  colorClass={getAvatarColor(from.name || from.address)}
+                  isSpam={isSpam}
+                  className="mt-0.5 h-8 w-8 shrink-0"
+                />
+              ) : (
+                <Avatar className="mt-0.5 h-8 w-8 shrink-0">
+                  {/* The account's own messages: its profile picture, when it has one */}
+                  {own.url && isFromAddress(m.from_email, own.email) && (
+                    <AvatarImage src={own.url} alt="You" className="object-cover" />
+                  )}
+                  <AvatarFallback className={cn("text-xs font-semibold", getAvatarColor(from.name || from.address))}>{initial}</AvatarFallback>
+                </Avatar>
+              )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={cn("truncate text-sm", !m.is_read ? "font-semibold text-foreground" : "font-medium text-foreground/90")}>
                     {name}
-                    {!mine && isVerifiedSender(m.tags, canonicalSystemPath(m.folder) === "spam") && (
+                    {!mine && isVerifiedSender(m.tags, isSpam) && (
                       <VerifiedSenderTick from={m.from_email} className="ml-1 align-[-2px]" />
                     )}
                     {item.expanded && !mine && from.address !== from.name && (
@@ -203,15 +219,13 @@ export default function Conversation({
                     {when(m).calendar(null, { sameElse: "MMM D, YYYY" })}
                   </time>
                 </div>
-                {/* contain: the line never widens the pane, however long it is */}
-                {/* This message's own details under its own chevron */}
+                {/* Who it went to, then this message's own details under its own chevron ("to me ▾", "to: x@y ▾");
+                    contain: the line never widens the pane, however long it is */}
                 <div className="flex min-w-0 items-center gap-1">
-                  {item.expanded ? (
-                    <RecipientLine recipients={recipientList} prefix="to" className="min-w-0 text-xs text-muted-foreground [contain:inline-size]" />
+                  {toMe ? (
+                    <span className="shrink-0 text-xs text-muted-foreground">to me</span>
                   ) : (
-                    <p className="min-w-0 truncate text-xs text-muted-foreground [contain:inline-size]">
-                      {String(m.plain_text ?? "").replace(/\s+/g, " ").slice(0, 160)}
-                    </p>
+                    <RecipientLine recipients={recipientList} prefix="to:" className="min-w-0 text-xs text-muted-foreground [contain:inline-size]" />
                   )}
                   <MessageDetails
                     messageId={m.message_id}
@@ -230,7 +244,11 @@ export default function Conversation({
               senderName={name}
               onRemoved={onRemoved}
               onChanged={onChanged}
-              className={cn("pr-2", item.expanded ? "pt-2" : "pt-1.5")}
+              // Shown on hover or keyboard focus (and while its menu is open); always on touch screens, which can't hover
+              className={cn(
+                "pr-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-opacity [@media(hover:hover)]:group-hover/msg:opacity-100 [@media(hover:hover)]:group-focus-within/msg:opacity-100 [@media(hover:hover)]:has-[[data-state=open]]:opacity-100",
+                item.expanded ? "pt-2" : "pt-1.5",
+              )}
             />
             </div>
             {item.expanded && (

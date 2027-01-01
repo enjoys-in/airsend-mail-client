@@ -217,6 +217,28 @@ const ClientDisplay = ({
             </Fragment>
         );
 
+    // The opened mail's toolbar: on the subject's row for a conversation (each message has its own toolbar below),
+    // on the sender's row for a single mail
+    const actionBar = (
+        <MailActionBar
+            mail={selectedMail}
+            extra={
+                inSent && canSendAs ? (
+                    <FollowUpAction
+                        messageId={selectedMail.message_id}
+                        to={shownFields?.to.length ? shownFields.to : decryptedRecipients}
+                        cc={ccShown}
+                    />
+                ) : null
+            }
+            folder={folder}
+            canSendAs={canSendAs}
+            canManage={canManage}
+            conversation={inConversation}
+            onAction={(request) => void handleMenuAction(request)}
+        />
+    );
+
     return (
         <Fragment>
             <div className="flex ml-1 items-center gap-4 py-2">
@@ -235,6 +257,15 @@ const ClientDisplay = ({
                 <div className="flex flex-col gap-1 min-w-0 flex-1 overflow-hidden">
                     <div className="flex items-center gap-3 min-w-0">
                         <h2 className="text-lg font-bold truncate min-w-0">{decryptedSubject}</h2>
+                        {inConversation && (
+                            <span
+                                className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground"
+                                title={`${conversationSize} messages in this conversation`}
+                                aria-label={`${conversationSize} messages`}
+                            >
+                                {conversationSize}
+                            </span>
+                        )}
                         <MailStatusIndicators item={selectedMail as any} />
                         <PriorityMark priority={selectedMail?.priority} withLabel />
                         {(selectedMail?.has_attachments || (Array.isArray(selectedMail?.hasAttachment) && (selectedMail?.hasAttachment as any[]).length > 0)) && (
@@ -242,9 +273,14 @@ const ClientDisplay = ({
                                 <Paperclip className="w-3.5 h-3.5" />
                             </span>
                         )}
-                        <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0 ml-auto mr-2 md:mr-4">
-                            {moment(selectedMail?.timestamp).format("MMM DD, YYYY hh:mm A")}
-                        </span>
+                        {inConversation ? (
+                            // Each message shows its own date below; the conversation's actions stay here
+                            <div className="ml-auto mr-1 min-w-0 shrink md:mr-3">{actionBar}</div>
+                        ) : (
+                            <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0 ml-auto mr-2 md:mr-4">
+                                {moment(selectedMail?.timestamp).format("MMM DD, YYYY hh:mm A")}
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>
@@ -258,12 +294,10 @@ const ClientDisplay = ({
                 </div>
             )}
 
+            {/* A single mail: its sender and details on the left, its toolbar on the right. A conversation shows neither
+                here: its toolbar is on the subject's row, and each message has its sender, details and toolbar below. */}
+            {!inConversation && (
             <div className="flex flex-row justify-between items-start gap-2 md:px-4 pb-2 md:pl-1">
-                {/* In a conversation each message has its own sender, details chevron and toolbar below; this row
-                    holds the whole conversation's actions. A mail alone shows its sender and details here. */}
-                {inConversation ? (
-                    <p className="self-center pl-3 text-xs text-muted-foreground md:pl-3">{conversationSize} messages</p>
-                ) : (
                 <div className="flex min-w-0 flex-[0_1_auto] items-center text-sm md:gap-2">
                     {ownPicture ? (
                         <Avatar className="h-9 w-9">
@@ -405,25 +439,9 @@ const ClientDisplay = ({
                         </div>
                     </div>
                 </div>
-                )}
-                <MailActionBar
-                    mail={selectedMail}
-                    extra={
-                        inSent && canSendAs ? (
-                            <FollowUpAction
-                                messageId={selectedMail.message_id}
-                                to={shownFields?.to.length ? shownFields.to : decryptedRecipients}
-                                cc={ccShown}
-                            />
-                        ) : null
-                    }
-                    folder={folder}
-                    canSendAs={canSendAs}
-                    canManage={canManage}
-                    conversation={inConversation}
-                    onAction={(request) => void handleMenuAction(request)}
-                />
+                {actionBar}
             </div>
+            )}
         </Fragment>
     );
 };
