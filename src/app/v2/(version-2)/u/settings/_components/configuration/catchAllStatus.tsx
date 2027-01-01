@@ -11,9 +11,15 @@ import { catchAllApi, catchAllKey } from "@/lib/api/catch-all"
 import { Switch } from "@/components/ui/switch"
 import { useState } from "react"
 import { toast } from "sonner"
+import { useSettingsReadOnly } from "../settings-read-only"
 
-/** The domain's catch-all as this mailbox sees it. Read-only: the domain's admin sets it in the admin panel. */
+/**
+ * The domain's catch-all as this mailbox sees it. The domain's admin sets it in the admin panel; the switch shows only
+ * when the API allows the owner's own change (can_set: an organization mailbox whose admin set catch_all_allowed), so
+ * it stays usable for an organization member even though the rest of Email config is read-only for them.
+ */
 export function CatchAllStatusCard() {
+  const orgManaged = useSettingsReadOnly()
   const scope = useAppSelector((s) => s.accounts.currAccount?.email)?.trim().toLowerCase()
   const query = useCachedQuery(scope ? catchAllKey(scope) : null, catchAllApi.fetcher, { revalidateOnFocus: false })
   const status = query.data
@@ -73,7 +79,11 @@ export function CatchAllStatusCard() {
                 <Switch checked={status.is_this_mailbox} disabled={saving} onCheckedChange={(v) => void setOwn(v)} />
               </div>
             ) : (
-              <p className="text-[11px] sm:text-xs text-muted-foreground">Your domain&apos;s admin turns this on or off and picks the mailbox.</p>
+              <p className="text-[11px] sm:text-xs text-muted-foreground">
+                {orgManaged
+                  ? "Your organization admin sets the catch-all for this domain."
+                  : "Your domain's admin turns this on or off and picks the mailbox."}
+              </p>
             )}
           </>
         ) : query.error ? (

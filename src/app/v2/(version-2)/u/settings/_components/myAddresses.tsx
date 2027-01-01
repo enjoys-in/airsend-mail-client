@@ -16,7 +16,7 @@ const FREE_MAX_ALIASES = 1; // Main address + 1 alias
 
 export default function MyAddresses() {
     const { currAccount } = useAppSelector((state) => state.accounts);
-    const { isUnderOrg: configUnderOrg } = useFeatureAccess();
+    const { isUnderOrg: configUnderOrg, isGuest } = useFeatureAccess();
     const { settings, save, isSaving } = useSettingsPersist(currAccount?.email);
     const [newAlias, setNewAlias] = useState("");
 
@@ -32,9 +32,10 @@ export default function MyAddresses() {
     }, [settings?.aliases, currAccount?.email]);
 
     const limitReached = maxAliases !== null && aliases.length >= maxAliases;
-    // An organization member: their admin decides whether they add aliases themselves, and how many
+    // An organization member: their admin decides whether they add aliases themselves, and how many. A guest never
+    // does (the API refuses their aliases whatever their domain)
     const orgLimits = isUnderOrg ? planInfo?.org_limits : undefined;
-    const orgManaged = !!orgLimits && !orgLimits.aliases_allowed;
+    const orgManaged = isGuest || (!!orgLimits && !orgLimits.aliases_allowed);
     const orgLimited = !!orgLimits && orgLimits.aliases_allowed && maxAliases !== null;
 
     const handleAddAlias = async (e: React.FormEvent) => {
@@ -85,7 +86,7 @@ export default function MyAddresses() {
                 description="Manage your email addresses, sending identities, and connected aliases."
                 icon={<UserCircle className="size-5" />}
                 badge={<Badge variant="outline" className="text-xs font-normal">Identities</Badge>}
-                action={
+                action={isUnderOrg || isGuest ? undefined : (
                     <Button
                         asChild
                         variant="outline"
@@ -97,7 +98,7 @@ export default function MyAddresses() {
                             Get More Aliases
                         </Link>
                     </Button>
-                }
+                )}
             />
 
             <SettingsSection

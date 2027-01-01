@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Fingerprint, KeyRound, Loader2, ShieldCheck, Trash2 } from "lucide-react";
+import { Fingerprint, KeyRound, Loader2, Lock, ShieldCheck, Trash2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -268,8 +268,19 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                         </div>
                     )}
 
-                    {totpEnabled && !policy.mfa_enforced && (
+                    {policy.mfa_enforced && (
+                        // The API refuses turning 2FA off then (MfaService.disableTotp): said here, and the form is disabled
+                        <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+                            <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                            {totpEnabled
+                                ? `Two-factor authentication is enforced by your organization admin, so it can't be turned off (${backupRemaining} backup codes remaining).`
+                                : "Two-factor authentication is enforced by your organization admin. Set up an authenticator app to keep signing in."}
+                        </div>
+                    )}
+
+                    {totpEnabled && (
                         <form onSubmit={handleDisableTotp} className="flex flex-wrap items-end gap-3 pt-2">
+                            <fieldset disabled={policy.mfa_enforced} aria-readonly={policy.mfa_enforced} className="contents">
                             <div className="space-y-1">
                                 <Label className="text-xs">Enter current code to disable 2FA ({backupRemaining} backup codes left)</Label>
                                 <Input
@@ -280,15 +291,11 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                                     required
                                 />
                             </div>
-                            <Button type="submit" variant="destructive" disabled={busy}>Disable 2FA</Button>
+                            <Button type="submit" variant="destructive" disabled={busy || policy.mfa_enforced}>Disable 2FA</Button>
+                            </fieldset>
                         </form>
                     )}
 
-                    {totpEnabled && policy.mfa_enforced && (
-                        <p className="text-xs text-muted-foreground">
-                            Two-factor authentication cannot be disabled while enforced by your organization ({backupRemaining} backup codes remaining).
-                        </p>
-                    )}
                 </CardContent>
             </Card>
 
@@ -318,7 +325,9 @@ export default function SecuritySettings({ email: _email }: { email: string }) {
                 <CardContent className="space-y-4">
                     {!policy.passkey_enabled ? (
                         <p className="text-sm text-muted-foreground">
-                            Passkey sign-in is currently disabled.
+                            {isUnderOrg || isGuest
+                                ? "Your organization admin has turned off passkey sign-in."
+                                : "Passkey sign-in is currently disabled."}
                         </p>
                     ) : (
                         <>

@@ -78,8 +78,12 @@ export type McpConnection = {
 }
 
 export type McpInfo = {
-    /** Whether this account may use AI connectors (its organization may have turned them off; guests never may). */
-    access?: { allowed: boolean; reason: string | null } | null
+    /**
+     * Whether this account may use the servers in `scopes` (the mail server): its organization may have turned mail or
+     * MCP off, and guests never may. The API then refuses new keys and connections for those scopes; calendar keys,
+     * revoking and the activity stay available. Null when the API could not tell.
+     */
+    access?: { allowed: boolean; reason: string | null; scopes?: string[] } | null
     oauth: boolean
     servers: { scope: string; url: string }[]
     mail_permissions?: McpPermission[]

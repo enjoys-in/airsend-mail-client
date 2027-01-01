@@ -57,7 +57,9 @@ export const DisplayTabComponent = () => {
         ? "Your organization admin has turned off forwarding for this mailbox."
         : effectiveKey === "email-config" && orgLimits?.catch_all_allowed
             ? "Your organization admin manages these settings. You can still change the catch-all for your domain."
-            : "Your organization admin manages these settings. You can see them but not change them."
+            : effectiveKey === "messages-and-composing"
+                ? "Your organization admin manages these settings. Voice dictation on this device is still yours to change."
+                : "Your organization admin manages these settings. You can see them but not change them."
     const updateSettingsToStore = React.useCallback(
         async () => {
             if (!currAccount?.email) return

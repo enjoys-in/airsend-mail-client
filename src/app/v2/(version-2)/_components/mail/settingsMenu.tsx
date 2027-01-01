@@ -58,7 +58,6 @@ export const SAFE_RESTRICTED_SETTINGS_KEYS = new Set([
     "notifications",
     "signatures",
     "templates",
-    "messages-and-composing",
     // The page follows the admin's alias limits itself (org_limits.aliases_allowed / max_aliases)
     "identity-and-addresses",
 ]);
@@ -75,14 +74,16 @@ export const READ_ONLY_RESTRICTED_SETTINGS_KEYS = new Set([
     // Forwarding rules and the blocklists / auto reply / vacation are the admin's (the API refuses a member's change)
     "email-forwarding",
     "email-config",
+    // Threading, footer and system reply are email_settings, the admin's; voice dictation (per device) stays usable
+    "messages-and-composing",
 ]);
 
 /**
- * Read-only tabs with a part the admin may still let the member use, so the tab disables the rest itself
- * (SettingsReadOnlyContext) instead of the whole tab being disabled: Email config's catch-all switch
- * (org_limits.catch_all_allowed).
+ * Read-only tabs with a part the member may still use, so the tab disables the rest itself (SettingsReadOnlyContext)
+ * instead of the whole tab being disabled: Email config's catch-all switch (org_limits.catch_all_allowed), and
+ * Messages and composing's voice dictation (per device).
  */
-export const ORG_SELF_GATED_SETTINGS_KEYS = new Set(["email-config"]);
+export const ORG_SELF_GATED_SETTINGS_KEYS = new Set(["email-config", "messages-and-composing"]);
 
 /** Whether a settings tab is shown to this user read-only. */
 export function isSettingsKeyReadOnly(key: string, isRestrictedSettings: boolean): boolean {

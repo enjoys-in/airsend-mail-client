@@ -87,10 +87,22 @@ export default function AiConnectors({ email: _email }: { email: string }) {
     const cacheScope = useAppSelector((s) => s.accounts?.currAccount?.email)?.trim().toLowerCase();
     const mcpKey = useCallback((ns: string) => (cacheScope ? cacheKey(cacheScope, ns) : null), [cacheScope]);
 
-    /** Set when the account may not use AI connectors (organization switch, guest): the reason, shown instead of forms. */
-    const [blockedReason, setBlockedReason] = useState<string | null>(null);
+    /**
+     * Set when the account may not use some MCP servers (its organization turned mail or MCP off, a guest): the reason,
+     * and the scopes the API refuses new keys and connections for (the mail server). Calendar keys, revoking and the
+     * activity stay usable, as the API allows them.
+     */
+    const [blocked, setBlocked] = useState<{ reason: string; scopes: Set<string> } | null>(null);
     const applyInfo = useCallback((info: McpInfo | null | undefined) => {
-        setBlockedReason(info?.access && !info.access.allowed ? info.access.reason || "AI connectors are turned off for this account" : null);
+        const access = info?.access;
+        setBlocked(
+            access && !access.allowed
+                ? {
+                    reason: access.reason || "AI connectors are turned off for this account",
+                    scopes: new Set(access.scopes?.length ? access.scopes : ["mail"]),
+                }
+                : null,
+        );
         const listed = info?.servers ?? [];
         if (listed.length > 0) setServers(listed);
         if (info?.mail_permissions?.length) setMailPermissions(info.mail_permissions);
@@ -180,6 +192,15 @@ export default function AiConnectors({ email: _email }: { email: string }) {
         loadActivity();
     }, [loadActivity]);
 
+    const isBlocked = (s: string) => !!blocked?.scopes.has(s);
+    const scopeBlocked = isBlocked(scope);
+    // A refused scope can't be picked for a new key: move to one the API allows
+    useEffect(() => {
+        if (!blocked?.scopes.has(scope)) return;
+        const open = (["mail", "calendar"] as McpScope[]).find((s) => !blocked.scopes.has(s));
+        if (open) setScope(open);
+    }, [blocked, scope]);
+
     const serverUrl = (s: string) => servers.find((x) => x.scope === s)?.url ?? "";
     const permissionLabel = (id: string) => mailPermissions.find((p) => p.id === id)?.label ?? id;
     const describeAccess = (s: string, perms?: string[]) => {
@@ -207,7 +228,7 @@ export default function AiConnectors({ email: _email }: { email: string }) {
     };
 
     const createKey = async () => {
-        if (!name.trim()) return;
+        if (!name.trim() || isBlocked(scope)) return;
         setCreating(true);
         try {
             const res = await McpApi.createKey({
@@ -258,14 +279,17 @@ export default function AiConnectors({ email: _email }: { email: string }) {
 
     return (
         <div className="flex flex-col gap-6">
-            {blockedReason && (
-                // The API refuses keys and connections then; the page shows why and stays read-only
+            {blocked && (
+                // The API refuses new keys and connections for these scopes; the page shows why and doesn't offer them
                 <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
                     <Lock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                    {blockedReason}. Keys and connected apps don&apos;t work until it is turned back on.
+                    <span>
+                        {blocked.reason}. {[...blocked.scopes].map(scopeName).join(" and ")} keys and connected apps
+                        don&apos;t work until it is turned back on; you can still revoke them
+                        {blocked.scopes.has("calendar") ? "" : ", and calendar keys keep working"}.
+                    </span>
                 </div>
             )}
-            <fieldset disabled={!!blockedReason} aria-readonly={!!blockedReason} className="contents">
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><Bot className="h-5 w-5" /> Connect an AI app</CardTitle>
@@ -276,7 +300,10 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                 <CardContent className="flex flex-col gap-4 text-sm">
                     {servers.map((s) => (
                         <div key={s.scope} className="flex flex-col gap-2">
-                            <Label>{scopeName(s.scope)} server URL</Label>
+                            <Label className="flex items-center gap-2">
+                                {scopeName(s.scope)} server URL
+                                {isBlocked(s.scope) && <Badge variant="secondary" className="text-[10px]">turned off</Badge>}
+                            </Label>
                             <div className="flex gap-2">
                                 <Input readOnly value={s.url} className="font-mono text-xs" />
                                 <CopyButton text={s.url} what={`server-${s.scope}`} copied={copied} onCopy={copy} />
@@ -348,8 +375,8 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                             <Label htmlFor="mcp-key-scope">For</Label>
                             <select id="mcp-key-scope" className="h-9 rounded-md border bg-background px-2 text-sm"
                                 value={scope} onChange={(e) => setScope(e.target.value as McpScope)}>
-                                <option value="mail">Mail</option>
-                                <option value="calendar">Calendar</option>
+                                <option value="mail" disabled={isBlocked("mail")}>Mail{isBlocked("mail") ? " (turned off)" : ""}</option>
+                                <option value="calendar" disabled={isBlocked("calendar")}>Calendar{isBlocked("calendar") ? " (turned off)" : ""}</option>
                             </select>
                         </div>
                         <div className="flex flex-col gap-2">
@@ -359,7 +386,7 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                                 {EXPIRY_OPTIONS.map((o) => <option key={o.days} value={o.days}>{o.label}</option>)}
                             </select>
                         </div>
-                        <Button onClick={createKey} disabled={creating || !name.trim() || (scope === "mail" && permissions.size === 0)}>
+                        <Button onClick={createKey} disabled={creating || scopeBlocked || !name.trim() || (scope === "mail" && permissions.size === 0)}>
                             {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create key
                         </Button>
                     </div>
@@ -368,7 +395,7 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             {mailPermissions.map((p) => (
                                 <div key={p.id} className="flex items-start gap-2">
-                                    <Checkbox id={`mcp-perm-${p.id}`} className="mt-0.5" checked={permissions.has(p.id)}
+                                    <Checkbox id={`mcp-perm-${p.id}`} className="mt-0.5" checked={permissions.has(p.id)} disabled={scopeBlocked}
                                         onCheckedChange={(v) => togglePermission(p.id, v === true)} />
                                     <label htmlFor={`mcp-perm-${p.id}`} className="cursor-pointer text-sm leading-snug">
                                         {p.label}
@@ -445,7 +472,6 @@ export default function AiConnectors({ email: _email }: { email: string }) {
                     )}
                 </CardContent>
             </Card>
-            </fieldset>
         </div>
     );
 }
