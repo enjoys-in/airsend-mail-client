@@ -57,6 +57,11 @@ export type WebDomainStatus = "none" | "pending_dns" | "active" | "error"
 export interface WebDomainState {
     hostname: string | null
     status: WebDomainStatus
+    /**
+     * The address answers right now (active, or `error` after having worked: a DNS blip doesn't lock people out).
+     * An older API without the field: true when `active`.
+     */
+    served: boolean
     /** What the customer's CNAME must point at (custom.airsend.in). */
     cname_target: string
     dns: {
@@ -87,6 +92,7 @@ export function readWebDomainState(value: unknown): WebDomainState {
     return {
         hostname,
         status: hostname ? status : "none",
+        served: !!hostname && (typeof raw.served === "boolean" ? raw.served : status === "active"),
         cname_target: typeof raw.cname_target === "string" && raw.cname_target ? raw.cname_target : DEFAULT_CNAME_TARGET,
         dns: {
             found: typeof dns.found === "string" && dns.found ? dns.found : null,

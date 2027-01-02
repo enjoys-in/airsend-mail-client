@@ -189,7 +189,8 @@ export function AddressSection({
     const [confirmRemove, setConfirmRemove] = React.useState(false)
     const host = state.hostname
     const meta = STATUS_META[state.status]
-    const active = state.status === "active"
+    // An address that worked and then broke (status "error") keeps being served: it can still be opened
+    const served = state.served
     const checked = formatChecked(state.dns.checked_at)
 
     if (!host) {
@@ -227,7 +228,7 @@ export function AddressSection({
                         {busy === "verify" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />}
                         Check again
                     </Button>
-                    {active && (
+                    {served && (
                         <Button variant="outline" size="sm" asChild>
                             <a href={`https://${host}/v2`} target="_blank" rel="noopener noreferrer">
                                 <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
@@ -243,7 +244,9 @@ export function AddressSection({
                     <div className="flex gap-3 rounded-lg border border-red-500/30 bg-red-500/5 p-3 text-sm">
                         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                         <div className="space-y-1">
-                            <p className="font-medium text-red-700 dark:text-red-400">The DNS record isn&apos;t right yet</p>
+                            <p className="font-medium text-red-700 dark:text-red-400">
+                                {served ? "The DNS record isn't right any more" : "The DNS record isn't right yet"}
+                            </p>
                             <p className="text-xs text-muted-foreground">
                                 {state.dns.message || `${host} must be a CNAME to ${state.cname_target}.`}
                                 {state.dns.found && !state.dns.message && (
@@ -252,6 +255,7 @@ export function AddressSection({
                                         It points to <FoundTargets found={state.dns.found} /> now.
                                     </>
                                 )}
+                                {served && " Your webmail still opens there for now; fix the record so it keeps working."}
                             </p>
                         </div>
                     </div>
@@ -310,12 +314,12 @@ export function AddressSection({
                         </p>
                     </Step>
 
-                    <Step n={3} title="Open your webmail" done={active}>
+                    <Step n={3} title="Open your webmail" done={served}>
                         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             <span>
                                 HTTPS is set up automatically. The very first visit can take a few seconds while the certificate is issued.
-                                {active && (
+                                {served && (
                                     <>
                                         {" "}
                                         <a className="font-medium text-foreground underline underline-offset-4" href={`https://${host}/v2`} target="_blank" rel="noopener noreferrer">
