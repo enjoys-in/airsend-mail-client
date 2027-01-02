@@ -7,6 +7,7 @@ import { ApiResponse } from "../types";
 import { MailBoxListAPIResponse, MailLablesType } from "../types/MailBoxListResponse.interface";
 import type { ImapRemoteFolder, ImapServer, ImportJob } from "../types/mail-import";
 import { sendAsMailbox } from "../mail/send-as";
+import { readBranding, readPublicBranding, readWebDomainState, type Branding, type BrandingAssetKind, type PublicBranding, type WebDomainState } from "../branding/types";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
@@ -742,6 +743,62 @@ export class API {
     }
     static adminUpdateOrgSecurity(orgId: string, policy: { require_mfa?: boolean; passkeys_allowed?: boolean }) {
         return instance.put(adminRoutes(`/organization/${orgId}/security`), policy)
+    }
+
+    // CUSTOM WEBMAIL ADDRESS + LOGIN BRANDING (h-panel > Organization > Webmail address)
+    // Each answer is read into its full shape (bare or in the { success, result } envelope). A 404 (an API without
+    // the feature) rejects like any other error: callers check `error.response.status === 404` and hide the feature.
+    /** The organization's webmail address, its DNS check, suggestions, plan and branding. */
+    static async adminGetOrgWebDomain(orgId: string): Promise<WebDomainState> {
+        const { data } = await instance.get(adminRoutes(`/organization/${orgId}/web-domain`), { cachePolicy: 'no-store' })
+        return readWebDomainState(data)
+    }
+    /** Sets (or changes) the address. 400 { message }: invalid, not under a verified domain of this organization, or taken. */
+    static async adminSetOrgWebDomain(orgId: string, hostname: string): Promise<WebDomainState> {
+        const { data } = await instance.put(adminRoutes(`/organization/${orgId}/web-domain`), { hostname })
+        return readWebDomainState(data)
+    }
+    /** Checks the CNAME again now. */
+    static async adminVerifyOrgWebDomain(orgId: string): Promise<WebDomainState> {
+        const { data } = await instance.post(adminRoutes(`/organization/${orgId}/web-domain/verify`))
+        return readWebDomainState(data)
+    }
+    /** Removes the address (it stops working at once). 204. */
+    static adminRemoveOrgWebDomain(orgId: string) {
+        return instance.delete(adminRoutes(`/organization/${orgId}/web-domain`))
+    }
+    /** Saves the login look (only the fields given). 403 for `hide_powered_by: true` unless the plan allows it. */
+    static async adminUpdateOrgBranding(orgId: string, branding: Partial<Branding>): Promise<Branding> {
+        const { data } = await instance.put(adminRoutes(`/organization/${orgId}/branding`), branding)
+        return readBranding(data && typeof data === "object" && "result" in data ? (data as { result: unknown }).result : data)
+    }
+    /** Uploads a logo, banner or favicon (2 MB; PNG, JPEG, SVG, WebP; favicon also ICO) and answers its URL. */
+    static async adminUploadOrgBrandingAsset(orgId: string, kind: BrandingAssetKind, file: File): Promise<string> {
+        const formData = new FormData()
+        formData.append("file", file)
+        formData.append("kind", kind)
+        const { data } = await instance.post(adminRoutes(`/organization/${orgId}/branding/upload`), formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        })
+        const url = data?.url ?? data?.result?.url
+        if (typeof url !== "string" || !url) throw new Error(data?.message || "The upload answered no URL")
+        return url
+    }
+    /**
+     * The login look of a custom webmail address (no auth, no cookies), or null when the host isn't one (404) or on
+     * any error. Never call it on AirSend's own hosts (lib/branding/own-hosts.ts).
+     */
+    static async getPublicBranding(host: string): Promise<PublicBranding | null> {
+        try {
+            const { data } = await axios.get(__config.APP.BASE_URL + '/api/v1/public/branding', {
+                params: { host },
+                headers: { 'X-App-Name': 'AirSend' },
+                timeout: 5000,
+            })
+            return readPublicBranding(data)
+        } catch {
+            return null
+        }
     }
 
     // V2 USER PASSKEY & TOTP (Not h-panel)
