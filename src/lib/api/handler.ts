@@ -7,6 +7,35 @@ import { ApiResponse } from "../types";
 import { MailBoxListAPIResponse, MailLablesType } from "../types/MailBoxListResponse.interface";
 import type { ImapRemoteFolder, ImapServer, ImportJob } from "../types/mail-import";
 import { sendAsMailbox } from "../mail/send-as";
+import { clearHostSession } from "../branding/host-session";
+import { readBranding, readPublicBranding, readWebDomainState, type Branding, type BrandingAssetKind, type PublicBranding, type WebDomainState } from "../branding/types";
+import { readMailServicesState, type MailServicesState, type MtaStsMode } from "../types/mail-services";
+import {
+    unwrapResult,
+    type BimiCheck,
+    type BimiSaveInput,
+    type BimiState,
+    type CloudflareApply,
+    type CloudflarePreview,
+    type CloudflareRememberedToken,
+    type CloudflareRequest,
+    type DomainAliasesState,
+} from "../types/domain-tools";
+import { readAccessToken } from "./access-token";
+import type { DmarcReportDetail, DmarcReportList, DmarcSummary, TlsSummary } from "../types/dmarc-reports";
+import {
+    NO_SSO,
+    readSaml,
+    readSp,
+    readSsoDiscovery,
+    readSsoSettings,
+    type SsoAuditEntry,
+    type SsoSamlInput,
+    type SsoDiscovery,
+    type SsoSettings,
+    type SsoSettingsInput,
+    type SsoTestResult,
+} from "../types/sso";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
@@ -56,6 +85,24 @@ export class API {
             }
         })
     }
+    /**
+     * The signed-in user's Apple configuration profile (Mail on iPhone, iPad and Mac: IMAP/SMTP settings for their own
+     * address, no password inside). Not through `instance`: a 401 here (e.g. an expired session on a docs page) must
+     * only hide the button, not sign the visitor out and redirect. Rejects with the axios error (404: older API).
+     */
+    static async getAppleMailProfile(): Promise<Blob> {
+        const token = readAccessToken()
+        const { data } = await axios.get<Blob>(__config.APP.BASE_URL + '/api/v1/mail-apps/apple.mobileconfig', {
+            responseType: 'blob',
+            withCredentials: true,
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'AirSend',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+        })
+        return data
+    }
     static getWebPushKey() {
         return instance.get<ApiResponse<{ publicKey: string | null }>>("/api/v1/webpush/public-key")
     }
@@ -67,7 +114,12 @@ export class API {
     }
     static handleLogout() {
         void clearApiCache()
-        return instance.post('/api/v1/auth/logout')
+        // On a custom webmail address the session is this host's own cookie: the API's logout can't clear it.
+        // Dropped after the answer (the request itself still needs it); a no-op on AirSend's hosts.
+        return instance.post('/api/v1/auth/logout').then((res) => {
+            if (res.data?.success) clearHostSession()
+            return res
+        })
     }
     static handleAdminLogout() {
         void clearApiCache()
@@ -590,6 +642,122 @@ export class API {
         return instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/catch-all`), data)
     }
 
+    // MAIL SERVICES of a verified domain: MTA-STS, TLS-RPT, mail-app autoconfiguration and SRV records (DNS looked up
+    // on every read). A 404 (an API without the feature) rejects like any other error: callers check
+    // `error.response.status === 404` and hide the section. 403: not this admin's domain.
+    static async adminGetDomainMailServices(domainId: string): Promise<MailServicesState> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/mail-services`), { cachePolicy: 'no-store' })
+        return readMailServicesState(data)
+    }
+    /** 400 { message }: another value, or the domain isn't verified. */
+    static async adminSetDomainMtaStsMode(domainId: string, mode: MtaStsMode): Promise<MailServicesState> {
+        const { data } = await instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/mail-services`), { mta_sts_mode: mode })
+        return readMailServicesState(data)
+    }
+
+    // DOMAIN TOOLS (airsend-api docs/domain-tools.md): aliases, one-click DNS with Cloudflare, BIMI. Every call rejects
+    // with the axios error: 404 on a read means the API has no such tool (hide it); 403: not this admin's domain;
+    // 400 { message }: a sentence to show as is.
+
+    /** The domain's aliases, the domain it is an alias of, and the domains the "Add alias" picker offers. */
+    static async adminGetDomainAliases(domainId: string): Promise<DomainAliasesState> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/aliases`), { cachePolicy: 'no-store' })
+        return unwrapResult<DomainAliasesState>(data)
+    }
+    /** Makes `aliasDomainId` an alias of `domainId` (the primary). 400 { message } when the rules refuse it. */
+    static async adminAddDomainAlias(domainId: string, aliasDomainId: string): Promise<DomainAliasesState> {
+        const { data } = await instance.post(adminRoutes(`/domain/${encodeURIComponent(domainId)}/aliases`), { alias_domain_id: aliasDomainId })
+        return unwrapResult<DomainAliasesState>(data)
+    }
+    /** Mail to the alias stops being delivered at once. 404 { message: "That domain isn't an alias of this one." }. */
+    static async adminRemoveDomainAlias(domainId: string, aliasDomainId: string): Promise<DomainAliasesState> {
+        const { data } = await instance.delete(adminRoutes(`/domain/${encodeURIComponent(domainId)}/aliases/${encodeURIComponent(aliasDomainId)}`))
+        return unwrapResult<DomainAliasesState>(data)
+    }
+
+    /** Whether a Cloudflare token is remembered for this domain (the token itself is never returned). */
+    static async adminGetCloudflareDns(domainId: string): Promise<CloudflareRememberedToken> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare`), { cachePolicy: 'no-store' })
+        return unwrapResult<CloudflareRememberedToken>(data)
+    }
+    /** What AirSend would create or change in the domain's Cloudflare zone. Nothing is written. */
+    static async adminPreviewCloudflareDns(domainId: string, body: CloudflareRequest): Promise<CloudflarePreview> {
+        const { data } = await instance.post(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare/preview`), body)
+        return unwrapResult<CloudflarePreview>(data)
+    }
+    /** Performs the previewed actions in `action_ids` that still stand; per-record results (HTTP 200 also when some failed). */
+    static async adminApplyCloudflareDns(domainId: string, body: CloudflareRequest & { action_ids: string[] }): Promise<CloudflareApply> {
+        const { data } = await instance.post(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare/apply`), body)
+        return unwrapResult<CloudflareApply>(data)
+    }
+    /** Deletes the remembered token of this domain. */
+    static async adminForgetCloudflareDns(domainId: string): Promise<CloudflareRememberedToken> {
+        const { data } = await instance.delete(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare`))
+        return unwrapResult<CloudflareRememberedToken>(data)
+    }
+
+    /** The BIMI logo, its record and the prerequisites (DNS looked up now). */
+    static async adminGetDomainBimi(domainId: string): Promise<BimiState> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi`), { cachePolicy: 'no-store' })
+        return unwrapResult<BimiState>(data)
+    }
+    /** Checks a logo against the BIMI SVG rules (with a fixed copy when it fails). Nothing is stored. */
+    static async adminValidateDomainBimi(domainId: string, logo: File | string): Promise<BimiCheck> {
+        const url = adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi/validate`)
+        if (typeof logo === 'string') return unwrapResult<BimiCheck>((await instance.post(url, { svg: logo })).data)
+        const formData = new FormData()
+        formData.append("file", logo)
+        const { data } = await instance.post(url, formData, { headers: { "Content-Type": "multipart/form-data" } })
+        return unwrapResult<BimiCheck>(data)
+    }
+    /**
+     * Saves the logo (or, with use_normalized, its fixed copy) and/or the VMC/CMC URL. A logo that fails the rules
+     * rejects with 400 `{ message, result: BimiCheck }`.
+     */
+    static async adminSaveDomainBimi(domainId: string, input: BimiSaveInput): Promise<BimiState> {
+        const url = adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi`)
+        if (input.file) {
+            const formData = new FormData()
+            formData.append("file", input.file)
+            if (input.use_normalized) formData.append("use_normalized", "true")
+            if (input.vmc_url !== undefined) formData.append("vmc_url", input.vmc_url ?? "")
+            const { data } = await instance.put(url, formData, { headers: { "Content-Type": "multipart/form-data" } })
+            return unwrapResult<BimiState>(data)
+        }
+        const body: Record<string, unknown> = {}
+        if (input.svg !== undefined) body.svg = input.svg
+        if (input.use_normalized) body.use_normalized = true
+        if (input.vmc_url !== undefined) body.vmc_url = input.vmc_url
+        const { data } = await instance.put(url, body)
+        return unwrapResult<BimiState>(data)
+    }
+    /** Removes the logo: its URL answers 404 from now on. */
+    static async adminRemoveDomainBimi(domainId: string): Promise<BimiState> {
+        const { data } = await instance.delete(adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi`))
+        return unwrapResult<BimiState>(data)
+    }
+
+    // DMARC AND TLS REPORTS of a domain (airsend-api docs/dmarc-reports.md). No data is a 200 with zeros; a 404 on a read
+    // means the API has no such route (hide the Reports tab). 403: not this admin's domain. 400 { message }: bad range.
+    static async adminGetDmarcSummary(domainId: string, days: number): Promise<DmarcSummary> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dmarc/summary`), { params: { days }, cachePolicy: 'no-store' })
+        return unwrapResult<DmarcSummary>(data)
+    }
+    /** Newest range first. */
+    static async adminGetDmarcReports(domainId: string, query: { days: number; page?: number; limit?: number }): Promise<DmarcReportList> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dmarc/reports`), { params: query, cachePolicy: 'no-store' })
+        return unwrapResult<DmarcReportList>(data)
+    }
+    /** 400 { message } when it isn't a report of this domain (reports are kept for a limited time). */
+    static async adminGetDmarcReport(domainId: string, reportId: string): Promise<DmarcReportDetail> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dmarc/reports/${encodeURIComponent(reportId)}`), { cachePolicy: 'no-store' })
+        return unwrapResult<DmarcReportDetail>(data)
+    }
+    static async adminGetTlsReportSummary(domainId: string, days: number): Promise<TlsSummary> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/tls-reports/summary`), { params: { days }, cachePolicy: 'no-store' })
+        return unwrapResult<TlsSummary>(data)
+    }
+
     // ACCOUNT WEBHOOKS (signed HTTPS mail events, several per mailbox)
     static getWebhookEvents() { return instance.get(adminRoutes('/webhooks/events')) }
     static listWebhooks(account?: string) {
@@ -751,6 +919,94 @@ export class API {
         return instance.put(adminRoutes(`/organization/${orgId}/security`), policy)
     }
 
+    // CUSTOM WEBMAIL ADDRESS + LOGIN BRANDING (h-panel > Organization > Webmail address)
+    // Each answer is read into its full shape (bare or in the { success, result } envelope). A 404 (an API without
+    // the feature) rejects like any other error: callers check `error.response.status === 404` and hide the feature.
+    /** The organization's webmail address, its DNS check, suggestions, plan and branding. */
+    static async adminGetOrgWebDomain(orgId: string): Promise<WebDomainState> {
+        const { data } = await instance.get(adminRoutes(`/organization/${orgId}/web-domain`), { cachePolicy: 'no-store' })
+        return readWebDomainState(data)
+    }
+    /** Sets (or changes) the address. 400 { message }: invalid, not under a verified domain of this organization, or taken. */
+    static async adminSetOrgWebDomain(orgId: string, hostname: string): Promise<WebDomainState> {
+        const { data } = await instance.put(adminRoutes(`/organization/${orgId}/web-domain`), { hostname })
+        return readWebDomainState(data)
+    }
+    /** Checks the CNAME again now. */
+    static async adminVerifyOrgWebDomain(orgId: string): Promise<WebDomainState> {
+        const { data } = await instance.post(adminRoutes(`/organization/${orgId}/web-domain/verify`))
+        return readWebDomainState(data)
+    }
+    /** Removes the address (it stops working at once). 204. */
+    static adminRemoveOrgWebDomain(orgId: string) {
+        return instance.delete(adminRoutes(`/organization/${orgId}/web-domain`))
+    }
+
+    // SINGLE SIGN-ON of an organization's mailboxes (airsend-api docs/sso.md). The owner only (403 "You can't manage
+    // this organization."); not configured is a 200 with `configured: false`; a 404 means the API has no such route.
+    // 400 { message }: a sentence to show; 403 on save without the plan; 502 when the IdP can't be reached.
+    static async adminGetOrgSso(orgId: string): Promise<SsoSettings> {
+        const { data } = await instance.get(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso`), { cachePolicy: 'no-store' })
+        return readSsoSettings(data)
+    }
+    static async adminSaveOrgSso(orgId: string, input: SsoSettingsInput): Promise<SsoSettings> {
+        const { data } = await instance.put(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso`), input)
+        return readSsoSettings(data)
+    }
+    /** Password sign-in works again at once. */
+    static async adminDeleteOrgSso(orgId: string): Promise<SsoSettings> {
+        const { data } = await instance.delete(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso`))
+        return readSsoSettings(data)
+    }
+    /**
+     * `{}` tests the saved settings; `{ issuer }` an OIDC issuer before saving; `{ provider: "saml", saml }` SAML settings
+     * before saving (merged over the saved ones). 200 also when a check fails (see `ok`).
+     */
+    static async adminTestOrgSso(orgId: string, body: { issuer?: string; provider?: "oidc" | "saml"; saml?: SsoSamlInput } = {}): Promise<SsoTestResult> {
+        const { data } = await instance.post(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso/test`), body)
+        const result = unwrapResult<SsoTestResult & { saml?: unknown; sp?: unknown }>(data)
+        return { ...result, saml: readSaml(result?.saml), sp: readSp(result?.sp) }
+    }
+    /** Newest first; `before` (an entry id) pages back. */
+    static async adminGetOrgSsoAudit(orgId: string, query: { limit?: number; before?: string } = {}): Promise<SsoAuditEntry[]> {
+        const { data } = await instance.get(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso/audit`), { params: query, cachePolicy: 'no-store' })
+        const result = unwrapResult<{ entries?: SsoAuditEntry[] }>(data)
+        return Array.isArray(result?.entries) ? result.entries : []
+    }
+    /** Saves the login look (only the fields given). 403 for `hide_powered_by: true` unless the plan allows it. */
+    static async adminUpdateOrgBranding(orgId: string, branding: Partial<Branding>): Promise<Branding> {
+        const { data } = await instance.put(adminRoutes(`/organization/${orgId}/branding`), branding)
+        return readBranding(data && typeof data === "object" && "result" in data ? (data as { result: unknown }).result : data)
+    }
+    /** Uploads a logo, banner or favicon (2 MB; PNG, JPEG, SVG, WebP; favicon also ICO) and answers its URL. */
+    static async adminUploadOrgBrandingAsset(orgId: string, kind: BrandingAssetKind, file: File): Promise<string> {
+        const formData = new FormData()
+        formData.append("file", file)
+        formData.append("kind", kind)
+        const { data } = await instance.post(adminRoutes(`/organization/${orgId}/branding/upload`), formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        })
+        const url = data?.url ?? data?.result?.url
+        if (typeof url !== "string" || !url) throw new Error(data?.message || "The upload answered no URL")
+        return url
+    }
+    /**
+     * The login look of a custom webmail address (no auth, no cookies), or null when the host isn't one (404) or on
+     * any error. Never call it on AirSend's own hosts (lib/branding/own-hosts.ts).
+     */
+    static async getPublicBranding(host: string): Promise<PublicBranding | null> {
+        try {
+            const { data } = await axios.get(__config.APP.BASE_URL + '/api/v1/public/branding', {
+                params: { host },
+                headers: { 'X-App-Name': 'AirSend' },
+                timeout: 5000,
+            })
+            return readPublicBranding(data)
+        } catch {
+            return null
+        }
+    }
+
     // V2 USER PASSKEY & TOTP (Not h-panel)
     static getMfaStatus() {
         return instance.get('/api/v1/security/mfa')
@@ -823,6 +1079,38 @@ export class API {
                 'X-App-Name': 'Airsend',
             },
             withCredentials: true,
+        })
+    }
+
+    /**
+     * Sign-in page: does this address's domain (or this custom webmail host) sign in with single sign-on? Always 200 on
+     * the API; any failure here (older API, network) means "no SSO", so the password form stays as it is.
+     */
+    static async discoverSso(query: { email: string } | { host: string }): Promise<SsoDiscovery> {
+        try {
+            const { data } = await axios.get(__config.APP.BASE_URL + '/api/v1/public/sso/discover', {
+                params: query,
+                headers: { 'X-App-Name': 'AirSend' },
+                timeout: 5000,
+            })
+            return readSsoDiscovery(data)
+        } catch {
+            return NO_SSO
+        }
+    }
+    /**
+     * The one-time code from /v2/sso/callback for the normal sign-in answer (session, TOTP step or MFA setup), exactly
+     * like POST /auth/login. Credentialed (the API sets its access_token cookie for airsend.in); the browser sends this
+     * page's Origin, which must be the one the sign-in started from. Resolves with 400 / 401 bodies too.
+     */
+    static exchangeSsoCode(code: string) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/auth/sso/exchange', { code }, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+            },
+            withCredentials: true,
+            validateStatus: (status) => status < 500,
         })
     }
 

@@ -1,5 +1,6 @@
 import { EditorAttachments } from "./editor";
 import type { MailSpamInfo } from "../mail/spam-reason";
+import type { DnsDiagnosticsResult } from "./domain-tools";
 export interface BaseMailData {
     message_id: string;
     from: string;
@@ -56,6 +57,13 @@ export interface DomainVerificationResponse {
     records: DNSRecords[];
     created_at: string | Date;
     workspace_enabled?: boolean;
+    is_public?: boolean;
+    metadata?: Record<string, unknown> | null;
+    /** The organization the domain is in (null: none). */
+    org_id?: string | null;
+    org_name?: string | null;
+    /** Actionable guidance next to the records (newer APIs only). */
+    dns_diagnostics?: DnsDiagnosticsResult;
 }
 
 export type ExpectedDNSRecordType = {
@@ -112,6 +120,8 @@ interface Answer {
     status: boolean;
     /** MX, SPF, DKIM and DMARC: the check behind status. */
     check?: DnsRecordCheck;
+    /** Stable record key on newer APIs: "MX" | "SPF" | "DKIM" | "DMARC" (match by key, never by name). */
+    key?: string;
     /** Not needed for verification. */
     optional?: boolean;
     /** SRV (type 33): the fields DNS providers ask for; data is "priority weight port target". */

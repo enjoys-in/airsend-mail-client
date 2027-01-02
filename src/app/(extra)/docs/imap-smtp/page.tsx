@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Info, Send, ShieldCheck } from "lucide-react"
+import { AppleProfileForSignedIn } from "@/components/mail-apps/apple-profile"
 
 export const metadata = pageMetadata("docs/imap-smtp");
 
@@ -254,6 +255,7 @@ export default function ImapSmtpDocs() {
                 <li>Set outgoing mail server to <code className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">mail.enjoys.in</code></li>
                 <li>Apple Mail will auto-configure ports and SSL — verify port 993 (IMAP) and 587 (SMTP) with STARTTLS</li>
               </ol>
+              <AppleProfileForSignedIn />
             </CardContent>
           </Card>
 

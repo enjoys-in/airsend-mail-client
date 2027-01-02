@@ -54,6 +54,8 @@ export default async function RootLayout({
     MEET_API_URL: process.env.MEET_API_URL || "http://localhost:8085",
     MEET_URL: process.env.MEET_URL || "https://meet.airsend.in",
     TENOR_API_KEY: process.env.TENOR_API_KEY || "",
+    // Other hosts of this deployment that are AirSend's own (no custom-webmail branding there): lib/branding/own-hosts.ts
+    AIRSEND_OWN_HOSTS: process.env.AIRSEND_OWN_HOSTS || "",
   }).replace(/</g, "\\u003c")
 
   return (
