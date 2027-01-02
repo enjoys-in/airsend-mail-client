@@ -88,7 +88,9 @@ export default function WebAddressPage() {
             if (data.status === "active") toast({ title: "DNS is right", description: `${data.hostname} is ready to open.` })
             else toast({ title: data.status === "error" ? "The DNS record isn't right yet" : "Not there yet", description: data.dns.message ?? "The CNAME record wasn't found yet." })
         } catch (error: any) {
-            toast({ title: "Could not check DNS", description: errorMessage(error, "Try again."), variant: "destructive" })
+            // The API checks at most once per 10 seconds per organization
+            if (error?.response?.status === 429) toast({ title: "Checked a moment ago", description: "Try again in a few seconds." })
+            else toast({ title: "Could not check DNS", description: errorMessage(error, "Try again."), variant: "destructive" })
         } finally {
             setBusy(null)
         }

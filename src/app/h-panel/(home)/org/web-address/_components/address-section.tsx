@@ -66,6 +66,24 @@ function relativeName(host: string, suggestions: string[]): string {
     return zone ? host.slice(0, -(zone.length + 1)) : host.split(".")[0]
 }
 
+/** What the host points at: one name, or (a flattened record) a comma-separated list of addresses. */
+function FoundTargets({ found }: { found: string }) {
+    const items = found
+        .split(",")
+        .map((v) => v.trim())
+        .filter(Boolean)
+    if (items.length <= 1) return <span className="font-mono">{items[0] ?? found}</span>
+    return (
+        <span className="inline-flex flex-wrap gap-1 align-middle">
+            {items.map((v) => (
+                <span key={v} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+                    {v}
+                </span>
+            ))}
+        </span>
+    )
+}
+
 function formatChecked(iso: string | null): string | null {
     if (!iso) return null
     const d = new Date(iso)
@@ -228,10 +246,10 @@ export function AddressSection({
                             <p className="font-medium text-red-700 dark:text-red-400">The DNS record isn&apos;t right yet</p>
                             <p className="text-xs text-muted-foreground">
                                 {state.dns.message || `${host} must be a CNAME to ${state.cname_target}.`}
-                                {state.dns.found && (
+                                {state.dns.found && !state.dns.message && (
                                     <>
                                         {" "}
-                                        It points to <span className="font-mono">{state.dns.found}</span> now.
+                                        It points to <FoundTargets found={state.dns.found} /> now.
                                     </>
                                 )}
                             </p>
@@ -284,6 +302,11 @@ export function AddressSection({
                                 ? "The record is in place."
                                 : "New records usually show up within minutes, sometimes a few hours. Press Check again after you add it."}
                             {checked && <> Last checked {checked}.</>}
+                            {state.dns.found && (
+                                <span className="mt-1.5 flex flex-wrap items-center gap-1">
+                                    {state.dns.ok ? "Points to" : "Found now:"} <FoundTargets found={state.dns.found} />
+                                </span>
+                            )}
                         </p>
                     </Step>
 
