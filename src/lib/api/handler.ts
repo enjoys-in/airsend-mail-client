@@ -10,6 +10,17 @@ import { sendAsMailbox } from "../mail/send-as";
 import { clearHostSession } from "../branding/host-session";
 import { readBranding, readPublicBranding, readWebDomainState, type Branding, type BrandingAssetKind, type PublicBranding, type WebDomainState } from "../branding/types";
 import { readMailServicesState, type MailServicesState, type MtaStsMode } from "../types/mail-services";
+import {
+    unwrapResult,
+    type BimiCheck,
+    type BimiSaveInput,
+    type BimiState,
+    type CloudflareApply,
+    type CloudflarePreview,
+    type CloudflareRememberedToken,
+    type CloudflareRequest,
+    type DomainAliasesState,
+} from "../types/domain-tools";
 import { readAccessToken } from "./access-token";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
@@ -621,6 +632,88 @@ export class API {
     static async adminSetDomainMtaStsMode(domainId: string, mode: MtaStsMode): Promise<MailServicesState> {
         const { data } = await instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/mail-services`), { mta_sts_mode: mode })
         return readMailServicesState(data)
+    }
+
+    // DOMAIN TOOLS (airsend-api docs/domain-tools.md): aliases, one-click DNS with Cloudflare, BIMI. Every call rejects
+    // with the axios error: 404 on a read means the API has no such tool (hide it); 403: not this admin's domain;
+    // 400 { message }: a sentence to show as is.
+
+    /** The domain's aliases, the domain it is an alias of, and the domains the "Add alias" picker offers. */
+    static async adminGetDomainAliases(domainId: string): Promise<DomainAliasesState> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/aliases`), { cachePolicy: 'no-store' })
+        return unwrapResult<DomainAliasesState>(data)
+    }
+    /** Makes `aliasDomainId` an alias of `domainId` (the primary). 400 { message } when the rules refuse it. */
+    static async adminAddDomainAlias(domainId: string, aliasDomainId: string): Promise<DomainAliasesState> {
+        const { data } = await instance.post(adminRoutes(`/domain/${encodeURIComponent(domainId)}/aliases`), { alias_domain_id: aliasDomainId })
+        return unwrapResult<DomainAliasesState>(data)
+    }
+    /** Mail to the alias stops being delivered at once. 404 { message: "That domain isn't an alias of this one." }. */
+    static async adminRemoveDomainAlias(domainId: string, aliasDomainId: string): Promise<DomainAliasesState> {
+        const { data } = await instance.delete(adminRoutes(`/domain/${encodeURIComponent(domainId)}/aliases/${encodeURIComponent(aliasDomainId)}`))
+        return unwrapResult<DomainAliasesState>(data)
+    }
+
+    /** Whether a Cloudflare token is remembered for this domain (the token itself is never returned). */
+    static async adminGetCloudflareDns(domainId: string): Promise<CloudflareRememberedToken> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare`), { cachePolicy: 'no-store' })
+        return unwrapResult<CloudflareRememberedToken>(data)
+    }
+    /** What AirSend would create or change in the domain's Cloudflare zone. Nothing is written. */
+    static async adminPreviewCloudflareDns(domainId: string, body: CloudflareRequest): Promise<CloudflarePreview> {
+        const { data } = await instance.post(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare/preview`), body)
+        return unwrapResult<CloudflarePreview>(data)
+    }
+    /** Performs the previewed actions in `action_ids` that still stand; per-record results (HTTP 200 also when some failed). */
+    static async adminApplyCloudflareDns(domainId: string, body: CloudflareRequest & { action_ids: string[] }): Promise<CloudflareApply> {
+        const { data } = await instance.post(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare/apply`), body)
+        return unwrapResult<CloudflareApply>(data)
+    }
+    /** Deletes the remembered token of this domain. */
+    static async adminForgetCloudflareDns(domainId: string): Promise<CloudflareRememberedToken> {
+        const { data } = await instance.delete(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dns/cloudflare`))
+        return unwrapResult<CloudflareRememberedToken>(data)
+    }
+
+    /** The BIMI logo, its record and the prerequisites (DNS looked up now). */
+    static async adminGetDomainBimi(domainId: string): Promise<BimiState> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi`), { cachePolicy: 'no-store' })
+        return unwrapResult<BimiState>(data)
+    }
+    /** Checks a logo against the BIMI SVG rules (with a fixed copy when it fails). Nothing is stored. */
+    static async adminValidateDomainBimi(domainId: string, logo: File | string): Promise<BimiCheck> {
+        const url = adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi/validate`)
+        if (typeof logo === 'string') return unwrapResult<BimiCheck>((await instance.post(url, { svg: logo })).data)
+        const formData = new FormData()
+        formData.append("file", logo)
+        const { data } = await instance.post(url, formData, { headers: { "Content-Type": "multipart/form-data" } })
+        return unwrapResult<BimiCheck>(data)
+    }
+    /**
+     * Saves the logo (or, with use_normalized, its fixed copy) and/or the VMC/CMC URL. A logo that fails the rules
+     * rejects with 400 `{ message, result: BimiCheck }`.
+     */
+    static async adminSaveDomainBimi(domainId: string, input: BimiSaveInput): Promise<BimiState> {
+        const url = adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi`)
+        if (input.file) {
+            const formData = new FormData()
+            formData.append("file", input.file)
+            if (input.use_normalized) formData.append("use_normalized", "true")
+            if (input.vmc_url !== undefined) formData.append("vmc_url", input.vmc_url ?? "")
+            const { data } = await instance.put(url, formData, { headers: { "Content-Type": "multipart/form-data" } })
+            return unwrapResult<BimiState>(data)
+        }
+        const body: Record<string, unknown> = {}
+        if (input.svg !== undefined) body.svg = input.svg
+        if (input.use_normalized) body.use_normalized = true
+        if (input.vmc_url !== undefined) body.vmc_url = input.vmc_url
+        const { data } = await instance.put(url, body)
+        return unwrapResult<BimiState>(data)
+    }
+    /** Removes the logo: its URL answers 404 from now on. */
+    static async adminRemoveDomainBimi(domainId: string): Promise<BimiState> {
+        const { data } = await instance.delete(adminRoutes(`/domain/${encodeURIComponent(domainId)}/bimi`))
+        return unwrapResult<BimiState>(data)
     }
 
     // ACCOUNT WEBHOOKS (signed HTTPS mail events, several per mailbox)
