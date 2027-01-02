@@ -285,7 +285,7 @@ export default function DnsRecordsDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Value</TableCell>
-                  <TableCell className="break-all"><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@yourdomain.com; ruf=mailto:dmarc-failures@yourdomain.com</code></TableCell>
+                  <TableCell className="break-all"><code className="text-sm bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded">v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@airsend.in</code></TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -313,11 +313,11 @@ export default function DnsRecordsDocs() {
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">rua</code></TableCell>
-                  <TableCell>Aggregate report email address</TableCell>
+                  <TableCell>Where receivers send daily aggregate reports. Keep <code className="text-sm">mailto:dmarc-reports@airsend.in</code> first to see them on the domain&apos;s Reports tab in h-panel; your own addresses can follow, comma separated</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">ruf</code></TableCell>
-                  <TableCell>Forensic report email address</TableCell>
+                  <TableCell>Failure (forensic) reports. Optional; AirSend doesn&apos;t take them, because they carry message content</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium"><code className="text-sm">adkim</code></TableCell>
@@ -340,10 +340,13 @@ export default function DnsRecordsDocs() {
           <CardContent className="pt-6 space-y-3">
             <h3 className="font-semibold text-blue-800 dark:text-blue-300">What Verify Checks</h3>
             <p className="text-blue-700 dark:text-blue-400 text-sm">
-              AirSend generates a <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=quarantine</code> policy,
-              with aggregate reports to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">dmarc-reports@</code> and
-              failure reports to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">dmarc-failures@</code> your
-              domain. You can keep your own record instead: DMARC passes when <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">_dmarc</code> has
+              AirSend generates a <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=quarantine</code> policy with
+              aggregate reports to <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">dmarc-reports@airsend.in</code>:
+              the domain&apos;s Reports tab in h-panel shows who sends as your domain, how much passes, and when it is safe to move
+              from <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">none</code> to{" "}
+              <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">quarantine</code> to{" "}
+              <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">reject</code>.{" "}
+              You can keep your own record instead: DMARC passes when <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">_dmarc</code> has
               exactly one TXT record starting with <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">v=DMARC1</code> and
               its <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">p=</code> is{" "}
               <code className="bg-blue-100 dark:bg-blue-900 px-1 py-0.5 rounded">none</code>,{" "}
