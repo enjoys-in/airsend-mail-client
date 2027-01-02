@@ -9,6 +9,7 @@ import type { ImapRemoteFolder, ImapServer, ImportJob } from "../types/mail-impo
 import { sendAsMailbox } from "../mail/send-as";
 import { clearHostSession } from "../branding/host-session";
 import { readBranding, readPublicBranding, readWebDomainState, type Branding, type BrandingAssetKind, type PublicBranding, type WebDomainState } from "../branding/types";
+import { readMailServicesState, type MailServicesState, type MtaStsMode } from "../types/mail-services";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
@@ -588,6 +589,19 @@ export class API {
     /** mailbox may be left out (the stored one is kept); send_as lets it also send as the caught addresses. */
     static updateDomainCatchAll(domainId: string, data: { enabled: boolean; mailbox?: string; send_as?: boolean }) {
         return instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/catch-all`), data)
+    }
+
+    // MAIL SERVICES of a verified domain: MTA-STS, TLS-RPT, mail-app autoconfiguration and SRV records (DNS looked up
+    // on every read). A 404 (an API without the feature) rejects like any other error: callers check
+    // `error.response.status === 404` and hide the section. 403: not this admin's domain.
+    static async adminGetDomainMailServices(domainId: string): Promise<MailServicesState> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/mail-services`), { cachePolicy: 'no-store' })
+        return readMailServicesState(data)
+    }
+    /** 400 { message }: another value, or the domain isn't verified. */
+    static async adminSetDomainMtaStsMode(domainId: string, mode: MtaStsMode): Promise<MailServicesState> {
+        const { data } = await instance.put(adminRoutes(`/domain/${encodeURIComponent(domainId)}/mail-services`), { mta_sts_mode: mode })
+        return readMailServicesState(data)
     }
 
     // ACCOUNT WEBHOOKS (signed HTTPS mail events, several per mailbox)

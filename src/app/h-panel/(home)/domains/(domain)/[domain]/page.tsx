@@ -14,6 +14,8 @@ import { WorkspaceToggle } from './_components.tsx/workspace-toggle'
 import { WildcardSubdomains } from './_components.tsx/wildcard-subdomains'
 import { CatchAllCard } from './_components.tsx/catch-all'
 import { DomainTabs } from './_components.tsx/domain-tabs'
+import { MailServicesSection } from './_components.tsx/mail-services'
+import { withoutOldServiceRecords } from './_components.tsx/mail-service-records'
 import { DomainStatusPill } from '../../_components/domain-status'
 
 export default function DNSManager() {
@@ -26,6 +28,11 @@ export default function DNSManager() {
 }
 
 function DomainView({ result }: { result: DomainVerificationResponse }) {
+  // Does the API have the mail-services endpoint? null while asking. Only a 404 (older API) keeps the old optional
+  // MTA-STS / autoconfig records in the DNS table: they point at hosts nothing serves, and the section replaces them.
+  const [mailServices, setMailServices] = React.useState<boolean | null>(null)
+  const records = result?.records && mailServices !== false ? withoutOldServiceRecords(result.records, result.domain_name) : result?.records
+
   return (
     <PageShell>
       <PageHeader
@@ -57,9 +64,11 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
             actions={<Pill tone="amber">Required</Pill>}
             flush
           >
-            <RecordsTable records={result.records} />
+            <RecordsTable records={records} />
           </Section>
         )}
+
+        <MailServicesSection domainId={result.id} onSupport={setMailServices} />
 
         <Section title="Additional info" description="List this domain publicly and choose whether it is free or premium.">
           <AdditonalForm domainId={result.id} data={result} />
