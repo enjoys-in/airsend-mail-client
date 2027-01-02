@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { useWebDomainSupported } from "./web-address/_lib/use-web-domain-supported"
 
 /**
  * Org section shell: one quiet tab bar under the h-panel header (the h-panel already has its own sidebar, so no second one).
@@ -18,6 +19,8 @@ const TABS = [
     { title: "Groups", url: "/h-panel/org/groups", match: (p: string) => p.startsWith("/h-panel/org/groups") },
     { title: "Directory & apps", url: "/h-panel/org/directory", match: (p: string) => p.startsWith("/h-panel/org/directory") },
     { title: "Domains", url: "/h-panel/org/domains", match: (p: string) => p.startsWith("/h-panel/org/domains") },
+    // Shown once the API answers for it (an older API's 404 hides it): use-web-domain-supported.ts
+    { title: "Webmail address", url: "/h-panel/org/web-address", match: (p: string) => p.startsWith("/h-panel/org/web-address") },
     { title: "History", url: "/h-panel/org/domain-history", match: (p: string) => p.startsWith("/h-panel/org/domain-history") },
     { title: "Logs", url: "/h-panel/org/logs", match: (p: string) => p.startsWith("/h-panel/org/logs") },
     { title: "Danger zone", url: "/h-panel/org/danger-zone", match: (p: string) => p.startsWith("/h-panel/org/danger-zone") },
@@ -25,13 +28,15 @@ const TABS = [
 
 export default function OrgLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname() ?? ""
+    const webDomainSupported = useWebDomainSupported()
+    const tabs = TABS.filter((tab) => tab.url !== "/h-panel/org/web-address" || webDomainSupported === true || tab.match(pathname))
 
     return (
         <div className="flex min-h-full w-full flex-col bg-background">
             <div className="border-b border-border/70 bg-card/40">
                 <div className="flex w-full px-4">
                     <nav aria-label="Organization sections" className="-mb-px flex gap-1 overflow-x-auto">
-                        {TABS.map((tab) => {
+                        {tabs.map((tab) => {
                             const active = tab.match(pathname)
                             return (
                                 <Link
