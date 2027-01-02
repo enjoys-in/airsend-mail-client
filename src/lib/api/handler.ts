@@ -22,6 +22,17 @@ import {
     type DomainAliasesState,
 } from "../types/domain-tools";
 import { readAccessToken } from "./access-token";
+import type { DmarcReportDetail, DmarcReportList, DmarcSummary, TlsSummary } from "../types/dmarc-reports";
+import {
+    NO_SSO,
+    readSsoDiscovery,
+    readSsoSettings,
+    type SsoAuditEntry,
+    type SsoDiscovery,
+    type SsoSettings,
+    type SsoSettingsInput,
+    type SsoTestResult,
+} from "../types/sso";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
@@ -716,6 +727,27 @@ export class API {
         return unwrapResult<BimiState>(data)
     }
 
+    // DMARC AND TLS REPORTS of a domain (airsend-api docs/dmarc-reports.md). No data is a 200 with zeros; a 404 on a read
+    // means the API has no such route (hide the Reports tab). 403: not this admin's domain. 400 { message }: bad range.
+    static async adminGetDmarcSummary(domainId: string, days: number): Promise<DmarcSummary> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dmarc/summary`), { params: { days }, cachePolicy: 'no-store' })
+        return unwrapResult<DmarcSummary>(data)
+    }
+    /** Newest range first. */
+    static async adminGetDmarcReports(domainId: string, query: { days: number; page?: number; limit?: number }): Promise<DmarcReportList> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dmarc/reports`), { params: query, cachePolicy: 'no-store' })
+        return unwrapResult<DmarcReportList>(data)
+    }
+    /** 400 { message } when it isn't a report of this domain (reports are kept for a limited time). */
+    static async adminGetDmarcReport(domainId: string, reportId: string): Promise<DmarcReportDetail> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/dmarc/reports/${encodeURIComponent(reportId)}`), { cachePolicy: 'no-store' })
+        return unwrapResult<DmarcReportDetail>(data)
+    }
+    static async adminGetTlsReportSummary(domainId: string, days: number): Promise<TlsSummary> {
+        const { data } = await instance.get(adminRoutes(`/domain/${encodeURIComponent(domainId)}/tls-reports/summary`), { params: { days }, cachePolicy: 'no-store' })
+        return unwrapResult<TlsSummary>(data)
+    }
+
     // ACCOUNT WEBHOOKS (signed HTTPS mail events, several per mailbox)
     static getWebhookEvents() { return instance.get(adminRoutes('/webhooks/events')) }
     static listWebhooks(account?: string) {
@@ -899,6 +931,34 @@ export class API {
     static adminRemoveOrgWebDomain(orgId: string) {
         return instance.delete(adminRoutes(`/organization/${orgId}/web-domain`))
     }
+
+    // SINGLE SIGN-ON of an organization's mailboxes (airsend-api docs/sso.md). The owner only (403 "You can't manage
+    // this organization."); not configured is a 200 with `configured: false`; a 404 means the API has no such route.
+    // 400 { message }: a sentence to show; 403 on save without the plan; 502 when the IdP can't be reached.
+    static async adminGetOrgSso(orgId: string): Promise<SsoSettings> {
+        const { data } = await instance.get(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso`), { cachePolicy: 'no-store' })
+        return readSsoSettings(data)
+    }
+    static async adminSaveOrgSso(orgId: string, input: SsoSettingsInput): Promise<SsoSettings> {
+        const { data } = await instance.put(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso`), input)
+        return readSsoSettings(data)
+    }
+    /** Password sign-in works again at once. */
+    static async adminDeleteOrgSso(orgId: string): Promise<SsoSettings> {
+        const { data } = await instance.delete(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso`))
+        return readSsoSettings(data)
+    }
+    /** `{}` tests the saved settings; `{ issuer }` one before saving. 200 also when a check fails (see `ok`). */
+    static async adminTestOrgSso(orgId: string, body: { issuer?: string } = {}): Promise<SsoTestResult> {
+        const { data } = await instance.post(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso/test`), body)
+        return unwrapResult<SsoTestResult>(data)
+    }
+    /** Newest first; `before` (an entry id) pages back. */
+    static async adminGetOrgSsoAudit(orgId: string, query: { limit?: number; before?: string } = {}): Promise<SsoAuditEntry[]> {
+        const { data } = await instance.get(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso/audit`), { params: query, cachePolicy: 'no-store' })
+        const result = unwrapResult<{ entries?: SsoAuditEntry[] }>(data)
+        return Array.isArray(result?.entries) ? result.entries : []
+    }
     /** Saves the login look (only the fields given). 403 for `hide_powered_by: true` unless the plan allows it. */
     static async adminUpdateOrgBranding(orgId: string, branding: Partial<Branding>): Promise<Branding> {
         const { data } = await instance.put(adminRoutes(`/organization/${orgId}/branding`), branding)
@@ -1005,6 +1065,38 @@ export class API {
                 'X-App-Name': 'Airsend',
             },
             withCredentials: true,
+        })
+    }
+
+    /**
+     * Sign-in page: does this address's domain (or this custom webmail host) sign in with single sign-on? Always 200 on
+     * the API; any failure here (older API, network) means "no SSO", so the password form stays as it is.
+     */
+    static async discoverSso(query: { email: string } | { host: string }): Promise<SsoDiscovery> {
+        try {
+            const { data } = await axios.get(__config.APP.BASE_URL + '/api/v1/public/sso/discover', {
+                params: query,
+                headers: { 'X-App-Name': 'AirSend' },
+                timeout: 5000,
+            })
+            return readSsoDiscovery(data)
+        } catch {
+            return NO_SSO
+        }
+    }
+    /**
+     * The one-time code from /v2/sso/callback for the normal sign-in answer (session, TOTP step or MFA setup), exactly
+     * like POST /auth/login. Credentialed (the API sets its access_token cookie for airsend.in); the browser sends this
+     * page's Origin, which must be the one the sign-in started from. Resolves with 400 / 401 bodies too.
+     */
+    static exchangeSsoCode(code: string) {
+        return axios.post(__config.APP.BASE_URL + '/api/v1/auth/sso/exchange', { code }, {
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'Airsend',
+            },
+            withCredentials: true,
+            validateStatus: (status) => status < 500,
         })
     }
 
