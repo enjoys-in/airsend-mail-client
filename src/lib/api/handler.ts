@@ -7,6 +7,7 @@ import { ApiResponse } from "../types";
 import { MailBoxListAPIResponse, MailLablesType } from "../types/MailBoxListResponse.interface";
 import type { ImapRemoteFolder, ImapServer, ImportJob } from "../types/mail-import";
 import { sendAsMailbox } from "../mail/send-as";
+import { clearHostSession } from "../branding/host-session";
 import { readBranding, readPublicBranding, readWebDomainState, type Branding, type BrandingAssetKind, type PublicBranding, type WebDomainState } from "../branding/types";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
@@ -68,7 +69,12 @@ export class API {
     }
     static handleLogout() {
         void clearApiCache()
-        return instance.post('/api/v1/auth/logout')
+        // On a custom webmail address the session is this host's own cookie: the API's logout can't clear it.
+        // Dropped after the answer (the request itself still needs it); a no-op on AirSend's hosts.
+        return instance.post('/api/v1/auth/logout').then((res) => {
+            if (res.data?.success) clearHostSession()
+            return res
+        })
     }
     static handleAdminLogout() {
         void clearApiCache()

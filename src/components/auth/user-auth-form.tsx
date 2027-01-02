@@ -16,6 +16,7 @@ import { useIndexDb } from "@/hooks/useIndexDb"
 import Link from "next/link"
 import { useAppDispatch } from "@/store/hooks"
 import { setCurrAccount } from "@/store/slices/account"
+import { storeHostSession } from "@/lib/branding/host-session"
 import { setLastAccount } from "@/lib/api/last-account"
 import { markMailboxSyncDue } from "@/db/mailbox-sync"
 
@@ -60,6 +61,8 @@ export function UserAuthForm({ className, ...props }: React.ComponentPropsWithou
                 title: "Login Successfull",
                 description: "Please Wait,Redirecting...", duration: 1500
             })
+            // A custom webmail address keeps the session as its own cookie (lib/branding/host-session.ts)
+            storeHostSession(data.result?.token)
             markMailboxSyncDue(data.result?.email)
             dispatch(setCurrAccount(data.result))
             setLastAccount(data.result?.email)

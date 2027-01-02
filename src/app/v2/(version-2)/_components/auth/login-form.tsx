@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -21,7 +21,11 @@ import { setLastAccount } from "@/lib/api/last-account"
 import { markMailboxSyncDue } from "@/db/mailbox-sync"
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser"
 import { LoginBrandHeader, type LoginBrand, type LoginMode } from "@/components/branded-login/branded-login"
+import { isCustomWebmailHost, storeHostSession } from "@/lib/branding/host-session"
 
+
+/** The page's host never changes while it is open. */
+const subscribeNever = () => () => {}
 
 type LoginFormProps = React.ComponentPropsWithoutRef<"div"> & {
     /** An organization's look (custom webmail address): its logo, title and welcome text instead of AirSend's. */
@@ -54,7 +58,16 @@ export function LoginForm({ className, brand, mode, preview, ...props }: LoginFo
     // Mandatory TOTP enrollment state (org admin enforced — QR fetched server-side)
     const [mfaSetup, setMfaSetup] = useState<{ mfa_token: string; digits?: number } | null>(null)
 
+    // An organization's custom webmail address: passkeys are bound to the host they were made on (airsend.in), so they
+    // can't sign in here. Branded (or the h-panel preview of it) is known on the first render; a custom host whose look
+    // couldn't be read shows AirSend's login, and the host itself decides after mounting.
+    const onCustomHost = useSyncExternalStore(subscribeNever, isCustomWebmailHost, () => false)
+    const customHost = !!brand || !!preview || onCustomHost
+
     const finishLogin = (result: any) => {
+        // On a custom webmail address the API's airsend.in cookie never reaches this host: keep the token as its own
+        // (before navigating, so proxy.ts sees the session). Nothing happens on AirSend's hosts.
+        storeHostSession(result?.token)
         // Signed in (or an account added): its mailbox lists are fetched once, then read from this device
         markMailboxSyncDue(result?.email)
         dispatch(setCurrAccount(result))
@@ -227,7 +240,7 @@ export function LoginForm({ className, brand, mode, preview, ...props }: LoginFo
     }
 
     const handlePasskeyLogin = async () => {
-        if (isLoading || preview) return
+        if (isLoading || preview || customHost) return
         if (!browserSupportsWebAuthn()) {
             toast({
                 title: "Passkeys Unsupported",
@@ -473,16 +486,23 @@ export function LoginForm({ className, brand, mode, preview, ...props }: LoginFo
                         <Button type="submit" className="w-full rounded-none" disabled={isLoading}>
                             {isLoading ? "Logging in..." : "Login"}
                         </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="w-full rounded-none gap-2"
-                            disabled={isLoading}
-                            onClick={handlePasskeyLogin}
-                        >
-                            <Fingerprint className="h-4 w-4" />
-                            Sign in with Passkey
-                        </Button>
+                        {customHost ? (
+                            <p className="flex items-start justify-center gap-1.5 text-center text-xs text-muted-foreground">
+                                <Fingerprint className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                Use your password and authenticator code on this address.
+                            </p>
+                        ) : (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full rounded-none gap-2"
+                                disabled={isLoading}
+                                onClick={handlePasskeyLogin}
+                            >
+                                <Fingerprint className="h-4 w-4" />
+                                Sign in with Passkey
+                            </Button>
+                        )}
                     </div>
                 </div>
             </form>
