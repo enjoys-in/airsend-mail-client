@@ -44,6 +44,8 @@ export interface MailServicesState {
         served: boolean
         status: MailServiceStatus
         records: MailServiceRecord[]
+        /** The API says every MTA-STS record is right (MX included) and a policy id exists. null when an older API doesn't send it. */
+        ready_to_enforce: boolean | null
     }
     tls_rpt: {
         address: string
@@ -114,6 +116,7 @@ export function readMailServicesState(value: unknown): MailServicesState {
             served: sts.served === true,
             status: status(sts.status),
             records: records(sts.records),
+            ready_to_enforce: typeof sts.ready_to_enforce === "boolean" ? sts.ready_to_enforce : null,
         },
         tls_rpt: {
             address: str(rpt.address),

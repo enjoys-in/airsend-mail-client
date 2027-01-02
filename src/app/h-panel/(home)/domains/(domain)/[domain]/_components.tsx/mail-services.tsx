@@ -194,13 +194,15 @@ function MtaStsCard({
     const sts = data.mta_sts
     const [confirmEnforce, setConfirmEnforce] = React.useState(false)
     const notOk = sts.records.filter((r) => r.state !== "ok")
+    // The API's own verdict when it sends one; older APIs: every listed record must be ok.
+    const readyToEnforce = sts.ready_to_enforce ?? notOk.length === 0
     const mode = modeMeta(sts.mode)
     const status = SERVICE_STATUS[sts.status]
 
     const choose = (value: string) => {
         const next = value as MtaStsMode
         if (next === sts.mode) return
-        if (next === "enforce" && notOk.length > 0) {
+        if (next === "enforce" && !readyToEnforce) {
             setConfirmEnforce(true)
             return
         }
@@ -300,8 +302,12 @@ function MtaStsCard({
                         <AlertDialogDescription asChild>
                             <div className="space-y-2">
                                 <p>
-                                    {notOk.length === 1 ? "One record isn't" : `${notOk.length} records aren't`} right yet. With Enforce, senders that support MTA-STS
-                                    may refuse to deliver mail to {data.domain} until it is fixed.
+                                    {notOk.length === 0
+                                        ? "MTA-STS isn't ready yet: the policy or its TXT record isn't published."
+                                        : notOk.length === 1
+                                          ? "One record isn't right yet."
+                                          : `${notOk.length} records aren't right yet.`}{" "}
+                                    With Enforce, senders that support MTA-STS may refuse to deliver mail to {data.domain} until it is fixed.
                                 </p>
                                 <ul className="list-disc space-y-1 pl-5 text-xs">
                                     {notOk.map((r) => (
