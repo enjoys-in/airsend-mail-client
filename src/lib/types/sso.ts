@@ -6,12 +6,21 @@
 export type SsoProvider = "oidc" | "saml"
 export type SsoPreset = "okta" | "entra" | "google" | "auth0" | "keycloak" | "generic"
 
-/** SAML as the API answers it: certificates only as fingerprint + expiry (the PEM is never sent back). */
+/** A stored IdP signing certificate as the API shows it (never the PEM). */
+export interface SsoSamlCert {
+    fingerprint_sha256: string
+    subject: string | null
+    not_before: string | null
+    expires_at: string | null
+    expired: boolean
+}
+
+/** SAML as the API answers it (`config.saml`, and the tested settings of a SAML test). */
 export interface SsoSamlState {
     idp_entity_id: string | null
     idp_sso_url: string | null
     idp_metadata_url: string | null
-    idp_certs: { fingerprint: string; expires_at: string | null }[]
+    idp_certs: SsoSamlCert[]
     sign_requests: boolean
     email_attribute: string | null
 }
@@ -60,19 +69,22 @@ export interface SsoSettings {
     /** The owner's own address when it is a mailbox here (keeps its password), else null. */
     owner_break_glass: string | null
     start_url: string
-    /** SAML: AirSend's service-provider values (entity ID, ACS URL, metadata). null on an API without SAML. */
+    /** SAML: AirSend's service-provider values (entity ID, ACS URL, metadata), shown before anything is saved. null on an API without SAML. */
     sp: SsoServiceProvider | null
 }
 
+/** PUT / test `saml`: an omitted field keeps its stored value. Metadata (XML or URL) fills entity ID, SSO URL and certificates; explicit fields in the same request win. */
 export interface SsoSamlInput {
     idp_metadata_xml?: string
-    idp_metadata_url?: string
+    /** null or "": forget the stored URL. */
+    idp_metadata_url?: string | null
     idp_entity_id?: string
     idp_sso_url?: string
-    /** PEM certificates. Omitted: the saved ones are kept. */
+    /** PEM certificates (1–5), replacing the stored ones. Omitted: the stored ones are kept. */
     idp_certs?: string[]
     sign_requests?: boolean
-    email_attribute?: string
+    /** null or "": the NameID (emailAddress format) is used. */
+    email_attribute?: string | null
 }
 
 /** PUT body: every field optional, omitted = unchanged. */
@@ -94,8 +106,13 @@ export interface SsoSettingsInput {
 
 export interface SsoTestResult {
     ok: boolean
+    /** OIDC keys: issuer, discovery, endpoints, jwks, client_secret, domains, plan. SAML: entity_id, sso_url, certs, metadata, sp_key, domains, plan. */
     checks: { key: string; ok: boolean; message: string }[]
+    /** OIDC only (null for SAML). */
     metadata: { issuer?: string; authorization_endpoint?: string; token_endpoint?: string; jwks_uri?: string; keys?: number } | null
+    /** SAML: the settings that were tested. */
+    saml?: SsoSamlState | null
+    sp?: SsoServiceProvider | null
     redirect_uri: string
     tested_at: string
 }
@@ -136,7 +153,7 @@ const inEnvelope = (value: unknown): Raw => {
     return "result" in outer && outer.result && typeof outer.result === "object" ? obj(outer.result) : outer
 }
 
-function readSp(v: unknown): SsoServiceProvider | null {
+export function readSp(v: unknown): SsoServiceProvider | null {
     const sp = obj(v)
     const acs = strOrNull(sp.acs_url)
     const entity = strOrNull(sp.entity_id)
@@ -144,7 +161,7 @@ function readSp(v: unknown): SsoServiceProvider | null {
     return { entity_id: entity ?? "", acs_url: acs ?? "", metadata_url: strOrNull(sp.metadata_url) ?? "" }
 }
 
-function readSaml(v: unknown): SsoSamlState | null {
+export function readSaml(v: unknown): SsoSamlState | null {
     if (!v || typeof v !== "object") return null
     const s = obj(v)
     return {
@@ -153,7 +170,13 @@ function readSaml(v: unknown): SsoSamlState | null {
         idp_metadata_url: strOrNull(s.idp_metadata_url),
         idp_certs: (Array.isArray(s.idp_certs) ? s.idp_certs : []).map((c) => {
             const cert = obj(c)
-            return { fingerprint: strOrNull(cert.fingerprint) ?? "", expires_at: strOrNull(cert.expires_at) }
+            return {
+                fingerprint_sha256: strOrNull(cert.fingerprint_sha256) ?? strOrNull(cert.fingerprint) ?? "",
+                subject: strOrNull(cert.subject),
+                not_before: strOrNull(cert.not_before),
+                expires_at: strOrNull(cert.expires_at),
+                expired: cert.expired === true,
+            }
         }),
         sign_requests: s.sign_requests === true,
         email_attribute: strOrNull(s.email_attribute),
@@ -195,7 +218,7 @@ export function readSsoSettings(value: unknown): SsoSettings {
         }),
         owner_break_glass: strOrNull(raw.owner_break_glass),
         start_url: typeof raw.start_url === "string" ? raw.start_url : "",
-        // The SAML contract puts `sp` next to the settings; read it from the saml block too, whichever the API sends
+        // Top level and always present on an API with SAML (config.saml.sp read too, for safety)
         sp: readSp(raw.sp) ?? readSp(saml.sp),
     }
 }

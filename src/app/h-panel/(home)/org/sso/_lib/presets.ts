@@ -124,3 +124,61 @@ export const SIGN_IN_ERRORS: Record<string, string> = {
     sso_failed: "something else went wrong",
     exchange: "the sign-in code couldn't be used",
 }
+
+/** SAML apps at the providers the form knows (docs/sso.md "SAML 2.0 apps"); `preset` is a UI hint only for SAML. */
+export interface SamlPresetInfo {
+    value: Extract<SsoPreset, "okta" | "entra" | "google" | "generic">
+    label: string
+    steps: string[]
+    /** Which IdP detail to give AirSend. */
+    source: "url" | "xml" | "manual"
+}
+
+export const SAML_PRESETS: SamlPresetInfo[] = [
+    {
+        value: "okta",
+        label: "Okta",
+        steps: [
+            "Admin Console → Applications → Create App Integration → SAML 2.0.",
+            "Single sign-on URL: the ACS URL (keep “Use this for Recipient URL and Destination URL” ticked). Audience URI (SP Entity ID): the entity ID.",
+            "Name ID format EmailAddress, Application username Email. Advanced: Response and Assertion Signed, RSA-SHA256, Assertion Encryption Unencrypted.",
+            "Assign the users or groups, then copy the Metadata URL from the Sign On tab here.",
+        ],
+        source: "url",
+    },
+    {
+        value: "entra",
+        label: "Microsoft Entra ID",
+        steps: [
+            "Entra admin center → Enterprise applications → New application → Create your own application (non-gallery) → Single sign-on → SAML.",
+            "Identifier (Entity ID): the entity ID. Reply URL (ACS URL): the ACS URL (or upload AirSend's metadata file).",
+            "Unique User Identifier (Name ID): user.mail, format Email address. Token encryption off.",
+            "Assign users and groups, then copy the App Federation Metadata Url here.",
+        ],
+        source: "url",
+    },
+    {
+        value: "google",
+        label: "Google Workspace",
+        steps: [
+            "Admin console → Apps → Web and mobile apps → Add app → Add custom SAML app.",
+            "Download the IdP metadata (Google has no metadata URL) and paste it here.",
+            "ACS URL: the ACS URL. Entity ID: the entity ID. Name ID format EMAIL, Name ID Basic Information › Primary email.",
+            "Turn User access on for the organizational units or groups.",
+        ],
+        source: "xml",
+    },
+    {
+        value: "generic",
+        label: "Other (SAML 2.0)",
+        steps: [
+            "Create a SAML 2.0 app (Keycloak, Auth0, JumpCloud, OneLogin, ADFS…) with the ACS URL and entity ID above, or import AirSend's metadata.",
+            "NameID: the user's mailbox address in the EmailAddress format, or send it as an attribute and enter its name below.",
+            "Sign the response or the assertion with RSA; don't encrypt the assertion. Then give AirSend the IdP's metadata, or its entity ID, sign-in URL and certificate.",
+        ],
+        source: "url",
+    },
+]
+
+export const samlPresetInfo = (value: SsoPreset | null | undefined): SamlPresetInfo =>
+    SAML_PRESETS.find((p) => p.value === value) ?? SAML_PRESETS[SAML_PRESETS.length - 1]

@@ -33,6 +33,11 @@ function detailText(entry: SsoAuditEntry): string {
         else if (Array.isArray(d.failed) && d.failed.length) parts.push(`failed: ${d.failed.join(", ")}`)
         else if (d.ok === false) parts.push("failed")
     }
+    if (d.provider === "saml" || d.provider === "oidc") parts.push(d.provider === "saml" ? "SAML" : "OIDC")
+    if (typeof d.idp_entity_id === "string") parts.push(`IdP ${d.idp_entity_id}`)
+    if (Array.isArray(d.idp_certs)) parts.push(`${d.idp_certs.length} ${d.idp_certs.length === 1 ? "certificate" : "certificates"}`)
+    if (typeof d.sign_requests === "boolean") parts.push(d.sign_requests ? "signed requests" : "unsigned requests")
+    if (d.sp_key_created === true) parts.push("AirSend signing key created")
     if (typeof d.reason === "string") parts.push(SIGN_IN_ERRORS[d.reason] ?? d.reason)
     if (typeof d.message === "string" && d.message && typeof d.reason !== "string") parts.push(d.message)
     if (d.mfa_by_idp === true) parts.push("MFA by the identity provider")

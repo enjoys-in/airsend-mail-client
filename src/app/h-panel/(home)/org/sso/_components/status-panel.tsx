@@ -102,6 +102,23 @@ export function StatusPanel({
                             </li>
                         ))}
                     </ul>
+                    {result.saml && (
+                        <dl className="space-y-1 rounded-md bg-muted/40 p-2.5 text-[11px]">
+                            {(
+                                [
+                                    ["entity ID", result.saml.idp_entity_id],
+                                    ["sign-in URL", result.saml.idp_sso_url],
+                                    ["certificates", String(result.saml.idp_certs.length)],
+                                    ["signed requests", result.saml.sign_requests ? "yes" : "no"],
+                                ] as const
+                            ).map(([k, v]) => (
+                                <div key={k} className="grid grid-cols-[110px_minmax(0,1fr)] gap-2">
+                                    <dt className="text-muted-foreground">{k}</dt>
+                                    <dd className="break-all font-mono">{v ?? "—"}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
                     {result.metadata && (
                         <dl className="space-y-1 rounded-md bg-muted/40 p-2.5 text-[11px]">
                             {Object.entries(result.metadata)

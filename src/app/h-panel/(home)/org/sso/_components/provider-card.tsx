@@ -10,9 +10,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Pill, Section } from "../../_components/kit"
 import { cn } from "@/lib/utils"
-import type { SsoProvider, SsoSettings } from "@/lib/types/sso"
+import type { SsoProvider, SsoSamlCert, SsoSettings } from "@/lib/types/sso"
 import type { SamlSource, SsoDraft } from "../_lib/draft"
-import { PRESETS, presetInfo } from "../_lib/presets"
+import { PRESETS, presetInfo, SAML_PRESETS, samlPresetInfo } from "../_lib/presets"
 
 export function CopyButton({ value, label }: { value: string; label: string }) {
     const [copied, setCopied] = React.useState(false)
@@ -85,7 +85,9 @@ export function ProviderCard({
     onChange: Patch
     disabled?: boolean
 }) {
-    const setProvider = (provider: SsoProvider) => onChange({ provider })
+    // SAML presets are Okta, Entra ID, Google Workspace and Other: another OIDC preset becomes Other there
+    const setProvider = (provider: SsoProvider) =>
+        onChange(provider === "saml" && !SAML_PRESETS.some((p) => p.value === draft.preset) ? { provider, preset: "generic" } : { provider })
     return (
         <Section title="Identity provider" description="Register AirSend at your identity provider, then enter what it gives you here.">
             <fieldset disabled={disabled} className="space-y-5">
@@ -101,7 +103,17 @@ export function ProviderCard({
                 {draft.provider === "oidc" ? (
                     <OidcFields settings={settings} draft={draft} onChange={onChange} />
                 ) : (
-                    <SamlFields settings={settings} draft={draft} onChange={(saml) => onChange({ saml: { ...draft.saml, ...saml } })} />
+                    <SamlFields
+                        settings={settings}
+                        draft={draft}
+                        onChange={(saml) => onChange({ saml: { ...draft.saml, ...saml } })}
+                        onPreset={(preset) => {
+                            // Google has no metadata URL: its preset opens the paste box (unless something is entered already)
+                            const source = samlPresetInfo(preset).source
+                            const empty = !draft.saml.metadata_url.trim() && !draft.saml.metadata_xml.trim() && !draft.saml.entity_id.trim()
+                            onChange({ preset, saml: empty ? { ...draft.saml, source } : draft.saml })
+                        }}
+                    />
                 )}
             </fieldset>
         </Section>
@@ -229,28 +241,75 @@ const SOURCES: { value: SamlSource; label: string }[] = [
     { value: "manual", label: "Enter manually" },
 ]
 
-/** When a certificate expires: expired (red), within 30 days (amber), or the date. */
-function CertExpiry({ at }: { at: string | null }) {
+/** A stored IdP certificate: fingerprint, subject, and when it expires (expired red, within 30 days amber). */
+function CertRow({ cert }: { cert: SsoSamlCert }) {
     const [now] = React.useState(() => Date.now())
-    if (!at) return <span className="text-muted-foreground">No expiry given</span>
-    const date = new Date(at)
-    const days = Math.floor((date.getTime() - now) / 86_400_000)
-    const label = date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
-    if (days < 0) return <Pill tone="red">Expired {label}</Pill>
-    if (days <= 30) return <Pill tone="amber">Expires {label}</Pill>
-    return <span className="text-muted-foreground">Expires {label}</span>
+    const date = cert.expires_at ? new Date(cert.expires_at) : null
+    const label = date ? date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : null
+    const days = date ? Math.floor((date.getTime() - now) / 86_400_000) : null
+    return (
+        <li className="space-y-0.5 px-3 py-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 truncate" title={cert.subject ?? undefined}>
+                    {cert.subject ?? "Certificate"}
+                </span>
+                {cert.expired || (days !== null && days < 0) ? (
+                    <Pill tone="red">Expired{label ? ` ${label}` : ""}</Pill>
+                ) : days !== null && days <= 30 ? (
+                    <Pill tone="amber">Expires {label}</Pill>
+                ) : (
+                    <span className="text-muted-foreground">{label ? `Expires ${label}` : "No expiry given"}</span>
+                )}
+            </div>
+            <code className="block break-all font-mono text-[11px] text-muted-foreground">SHA-256 {cert.fingerprint_sha256}</code>
+        </li>
+    )
 }
 
-function SamlFields({ settings, draft, onChange }: { settings: SsoSettings; draft: SsoDraft; onChange: SamlPatch }) {
+function SamlFields({
+    settings,
+    draft,
+    onChange,
+    onPreset,
+}: {
+    settings: SsoSettings
+    draft: SsoDraft
+    onChange: SamlPatch
+    onPreset: (preset: SsoDraft["preset"]) => void
+}) {
     const sp = settings.sp
+    const preset = samlPresetInfo(draft.preset)
     const saved = settings.config?.provider === "saml" ? settings.config.saml : null
     const fileRef = React.useRef<HTMLInputElement>(null)
     const s = draft.saml
 
     return (
         <div className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                    <Label htmlFor="saml-preset">Provider</Label>
+                    <Select value={preset.value} onValueChange={(v) => onPreset(v as SsoDraft["preset"])}>
+                        <SelectTrigger id="saml-preset">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {SAML_PRESETS.map((p) => (
+                                <SelectItem key={p.value} value={p.value}>
+                                    {p.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+
             <div className="rounded-lg border border-border/70 p-4">
-                <p className="text-xs font-medium">At your identity provider (AirSend is the service provider)</p>
+                <p className="text-xs font-medium">At {preset.label} (AirSend is the service provider)</p>
+                <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs text-muted-foreground">
+                    {preset.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                    ))}
+                </ol>
                 {sp ? (
                     <div className="mt-3 space-y-3">
                         <CopyField label="Entity ID (audience)" value={sp.entity_id} />
@@ -264,9 +323,11 @@ function SamlFields({ settings, draft, onChange }: { settings: SsoSettings; draf
                                 </a>
                             </Button>
                         )}
-                        <p className="text-[11px] text-muted-foreground">
-                            Name ID or an attribute must carry the user&apos;s AirSend mailbox address. Sign the assertion (or the whole response).
-                        </p>
+                        <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-muted-foreground">
+                            <li>The NameID (EmailAddress format) or an attribute must carry the user&apos;s AirSend mailbox address.</li>
+                            <li>Sign the response or the assertion (RSA-SHA256). Turn assertion encryption off: encrypted assertions are refused.</li>
+                            <li>Start sign-in from AirSend: sign-in started at the identity provider (IdP-initiated, app tiles) isn&apos;t supported.</li>
+                        </ul>
                     </div>
                 ) : (
                     <p className="mt-2 text-xs text-muted-foreground">AirSend&apos;s entity ID and ACS URL appear here once this server offers SAML.</p>
@@ -303,8 +364,23 @@ function SamlFields({ settings, draft, onChange }: { settings: SsoSettings; draf
                             placeholder="https://idp.example.com/metadata.xml"
                             onChange={(e) => onChange({ metadata_url: e.target.value })}
                         />
-                        <p className="text-[11px] text-muted-foreground">AirSend reads the entity ID, sign-in URL and certificates from it.</p>
+                        <p className="text-[11px] text-muted-foreground">
+                            Fetched when you save: AirSend reads the entity ID, sign-in URL and certificates from it.
+                        </p>
                     </div>
+                )}
+
+                {saved && s.source !== "manual" && (
+                    <dl className="space-y-1 rounded-md bg-muted/40 p-2.5 text-[11px]">
+                        <div className="grid grid-cols-[90px_minmax(0,1fr)] gap-2">
+                            <dt className="text-muted-foreground">Entity ID</dt>
+                            <dd className="break-all font-mono">{saved.idp_entity_id ?? "—"}</dd>
+                        </div>
+                        <div className="grid grid-cols-[90px_minmax(0,1fr)] gap-2">
+                            <dt className="text-muted-foreground">Sign-in URL</dt>
+                            <dd className="break-all font-mono">{saved.idp_sso_url ?? "—"}</dd>
+                        </div>
+                    </dl>
                 )}
 
                 {s.source === "xml" && (
@@ -359,10 +435,7 @@ function SamlFields({ settings, draft, onChange }: { settings: SsoSettings; draf
                         {saved && saved.idp_certs.length > 0 && (
                             <ul className="divide-y divide-border/70 rounded-md border border-border/70">
                                 {saved.idp_certs.map((c) => (
-                                    <li key={c.fingerprint} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
-                                        <code className="break-all font-mono text-[11px]">{c.fingerprint}</code>
-                                        <CertExpiry at={c.expires_at} />
-                                    </li>
+                                    <CertRow key={c.fingerprint_sha256} cert={c} />
                                 ))}
                             </ul>
                         )}
@@ -400,7 +473,10 @@ function SamlFields({ settings, draft, onChange }: { settings: SsoSettings; draf
                 <div className="flex items-start justify-between gap-4 rounded-md border border-border/70 px-3 py-2.5">
                     <div className="min-w-0 space-y-0.5">
                         <Label htmlFor="saml-sign">Sign requests</Label>
-                        <p className="text-[11px] text-muted-foreground">Sign AirSend&apos;s sign-in requests (when your IdP asks for it).</p>
+                        <p className="text-[11px] text-muted-foreground">
+                            Only when your IdP insists on signed requests (its metadata says WantAuthnRequestsSigned): then give it AirSend&apos;s certificate
+                            from the metadata above.
+                        </p>
                     </div>
                     <Switch id="saml-sign" checked={s.sign_requests} onCheckedChange={(v) => onChange({ sign_requests: v })} />
                 </div>

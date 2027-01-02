@@ -25,9 +25,12 @@ import { readAccessToken } from "./access-token";
 import type { DmarcReportDetail, DmarcReportList, DmarcSummary, TlsSummary } from "../types/dmarc-reports";
 import {
     NO_SSO,
+    readSaml,
+    readSp,
     readSsoDiscovery,
     readSsoSettings,
     type SsoAuditEntry,
+    type SsoSamlInput,
     type SsoDiscovery,
     type SsoSettings,
     type SsoSettingsInput,
@@ -948,10 +951,14 @@ export class API {
         const { data } = await instance.delete(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso`))
         return readSsoSettings(data)
     }
-    /** `{}` tests the saved settings; `{ issuer }` one before saving. 200 also when a check fails (see `ok`). */
-    static async adminTestOrgSso(orgId: string, body: { issuer?: string } = {}): Promise<SsoTestResult> {
+    /**
+     * `{}` tests the saved settings; `{ issuer }` an OIDC issuer before saving; `{ provider: "saml", saml }` SAML settings
+     * before saving (merged over the saved ones). 200 also when a check fails (see `ok`).
+     */
+    static async adminTestOrgSso(orgId: string, body: { issuer?: string; provider?: "oidc" | "saml"; saml?: SsoSamlInput } = {}): Promise<SsoTestResult> {
         const { data } = await instance.post(adminRoutes(`/organization/${encodeURIComponent(orgId)}/sso/test`), body)
-        return unwrapResult<SsoTestResult>(data)
+        const result = unwrapResult<SsoTestResult & { saml?: unknown; sp?: unknown }>(data)
+        return { ...result, saml: readSaml(result?.saml), sp: readSp(result?.sp) }
     }
     /** Newest first; `before` (an entry id) pages back. */
     static async adminGetOrgSsoAudit(orgId: string, query: { limit?: number; before?: string } = {}): Promise<SsoAuditEntry[]> {

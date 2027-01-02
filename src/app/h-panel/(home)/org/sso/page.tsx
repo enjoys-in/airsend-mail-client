@@ -27,7 +27,7 @@ import { AuditLog } from "./_components/audit-log"
 import { ProviderCard } from "./_components/provider-card"
 import { StatusPanel } from "./_components/status-panel"
 import { SwitchesCard, type SsoToggle } from "./_components/switches-card"
-import { draftFrom, draftProblem, inputFrom, type SsoDraft } from "./_lib/draft"
+import { draftFrom, draftProblem, inputFrom, samlChanges, testBodyFrom, type SsoDraft } from "./_lib/draft"
 import { rememberSsoSupported } from "./_lib/use-sso-supported"
 
 type Load =
@@ -174,10 +174,8 @@ export default function SsoPage() {
         if (!settings || !draft) return
         setTesting(true)
         try {
-            // An OIDC issuer typed but not saved yet is tested as typed; otherwise the saved settings
-            const issuer = draft.provider === "oidc" ? draft.issuer.trim() : ""
-            const body = issuer && (!settings.configured || issuer !== (settings.config?.issuer ?? "")) ? { issuer } : {}
-            const result = await API.adminTestOrgSso(orgId, body)
+            // What is entered but not saved yet is tested as entered (an OIDC issuer, SAML fields); otherwise the saved settings
+            const result = await API.adminTestOrgSso(orgId, testBodyFrom(draft, settings))
             setTestResult(result)
             setAuditKey((n) => n + 1)
         } catch (error) {
@@ -203,7 +201,11 @@ export default function SsoPage() {
         }
     }
 
-    const canTest = !!settings && (settings.configured || (draft?.provider === "oidc" && /^https:\/\//i.test(draft.issuer.trim())))
+    const canTest =
+        !!settings &&
+        !!draft &&
+        (settings.configured ||
+            (draft.provider === "oidc" ? /^https:\/\//i.test(draft.issuer.trim()) : Object.keys(samlChanges(draft, null)).length > 0))
 
     return (
         <OrgPage>

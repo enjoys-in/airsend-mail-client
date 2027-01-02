@@ -1,4 +1,4 @@
-import type { SsoPreset, SsoProvider, SsoSamlInput, SsoSettings, SsoSettingsInput } from "@/lib/types/sso"
+import type { SsoPreset, SsoProvider, SsoSamlInput, SsoSamlState, SsoSettings, SsoSettingsInput } from "@/lib/types/sso"
 
 /** Where the SAML IdP's values come from: its metadata URL, pasted metadata XML, or typed in. */
 export type SamlSource = "url" | "xml" | "manual"
@@ -98,35 +98,51 @@ export function inputFrom(d: SsoDraft, s: SsoSettings): SsoSettingsInput {
         return out
     }
 
-    // SAML
-    const saved = c?.saml
-    const saml: SsoSamlInput = { sign_requests: d.saml.sign_requests }
-    let changed = first || c.provider !== "saml" || !saved
-    if (d.saml.sign_requests !== (saved?.sign_requests ?? false)) changed = true
-    const attr = d.saml.email_attribute.trim()
-    if (attr) saml.email_attribute = attr
-    if (attr !== (saved?.email_attribute ?? "")) changed = true
-    if (d.saml.source === "url") {
-        const url = d.saml.metadata_url.trim()
-        if (url) saml.idp_metadata_url = url
-        if (url !== (saved?.idp_metadata_url ?? "")) changed = true
-    } else if (d.saml.source === "xml") {
-        if (d.saml.metadata_xml.trim()) {
-            saml.idp_metadata_xml = d.saml.metadata_xml.trim()
-            changed = true
-        }
-    } else {
-        saml.idp_entity_id = d.saml.entity_id.trim()
-        saml.idp_sso_url = d.saml.sso_url.trim()
-        if (saml.idp_entity_id !== (saved?.idp_entity_id ?? "") || saml.idp_sso_url !== (saved?.idp_sso_url ?? "")) changed = true
-    }
-    const certs = parsePemCerts(d.saml.certs_pem)
-    if (certs.length) {
-        saml.idp_certs = certs
-        changed = true
-    }
-    if (changed) out.saml = saml
+    // SAML: only what the owner entered or changed (an omitted field keeps its stored value; switching provider keeps
+    // the other protocol's settings on the API, so nothing of SAML's is sent unless it was touched here)
+    if (first || d.preset !== c.preset) out.preset = d.preset
+    const saml = samlChanges(d, c?.provider === "saml" ? c.saml : null)
+    if (Object.keys(saml).length) out.saml = saml
     return out
+}
+
+/**
+ * The SAML fields that differ from the stored ones. Metadata (URL or XML) fills entity ID, SSO URL and certificates on
+ * the API; certificates are sent only when pasted (the API never returns their PEM).
+ */
+export function samlChanges(d: SsoDraft, saved: SsoSamlState | null): SsoSamlInput {
+    const s = d.saml
+    const out: SsoSamlInput = {}
+    if (s.source === "url") {
+        const url = s.metadata_url.trim()
+        if (url && url !== (saved?.idp_metadata_url ?? "")) out.idp_metadata_url = url
+    } else if (s.source === "xml") {
+        if (s.metadata_xml.trim()) out.idp_metadata_xml = s.metadata_xml.trim()
+    } else {
+        const entity = s.entity_id.trim()
+        const sso = s.sso_url.trim()
+        if (entity && entity !== (saved?.idp_entity_id ?? "")) out.idp_entity_id = entity
+        if (sso && sso !== (saved?.idp_sso_url ?? "")) out.idp_sso_url = sso
+        const certs = parsePemCerts(s.certs_pem)
+        if (certs.length) out.idp_certs = certs
+    }
+    // Left out until changed: on a first save the API turns it on itself when the IdP's metadata asks for it
+    if (s.sign_requests !== (saved?.sign_requests ?? false)) out.sign_requests = s.sign_requests
+    const attr = s.email_attribute.trim()
+    if (attr !== (saved?.email_attribute ?? "")) out.email_attribute = attr || null
+    return out
+}
+
+/** POST /sso/test body: SAML settings not saved yet are tested as entered (merged over the saved ones by the API). */
+export function testBodyFrom(d: SsoDraft, s: SsoSettings): { issuer?: string; provider?: SsoProvider; saml?: SsoSamlInput } {
+    const c = s.config
+    if (d.provider === "oidc") {
+        const issuer = d.issuer.trim()
+        return issuer && (!c || c.provider !== "oidc" || issuer !== (c.issuer ?? "")) ? { provider: "oidc", issuer } : {}
+    }
+    const saml = samlChanges(d, c?.provider === "saml" ? c.saml : null)
+    if (c?.provider === "saml" && !Object.keys(saml).length) return {}
+    return { provider: "saml", saml }
 }
 
 /** What still keeps the form from saving (shown under Save), or null. */
@@ -137,14 +153,12 @@ export function draftProblem(d: SsoDraft, s: SsoSettings): string | null {
         if (!d.client_id.trim()) return "Enter the client ID."
         return null
     }
-    const saved = s.config?.provider === "saml" ? s.config.saml : null
-    if (d.saml.source === "url" && !d.saml.metadata_url.trim() && !saved?.idp_metadata_url) return "Enter the IdP metadata URL."
+    const saml = samlChanges(d, s.config?.provider === "saml" ? s.config.saml : null)
     if (d.saml.source === "url" && d.saml.metadata_url.trim() && !/^https:\/\//i.test(d.saml.metadata_url.trim())) return "The metadata URL must start with https://."
-    if (d.saml.source === "xml" && !d.saml.metadata_xml.trim() && !saved) return "Paste the IdP metadata XML."
-    if (d.saml.source === "manual") {
-        if (!d.saml.entity_id.trim()) return "Enter the IdP entity ID."
-        if (!/^https:\/\//i.test(d.saml.sso_url.trim())) return "Enter the IdP sign-in (SSO) URL, starting with https://."
-        if (!parsePemCerts(d.saml.certs_pem).length && !saved?.idp_certs.length) return "Paste the IdP's signing certificate."
+    if (d.saml.source === "manual" && d.saml.sso_url.trim() && !/^https:\/\//i.test(d.saml.sso_url.trim())) return "The IdP sign-in (SSO) URL must start with https://."
+    // Nothing saved at all yet: the first SAML save needs the IdP (the API explains anything else)
+    if (!s.config && !saml.idp_metadata_url && !saml.idp_metadata_xml && !(saml.idp_entity_id && saml.idp_sso_url && saml.idp_certs?.length)) {
+        return "Enter your IdP's SAML metadata (URL or XML), or its entity ID, sign-in URL and signing certificate."
     }
     return null
 }
