@@ -20,9 +20,19 @@ import { resolveSafeRedirect, withToken } from "@/lib/safe-redirect"
 import { setLastAccount } from "@/lib/api/last-account"
 import { markMailboxSyncDue } from "@/db/mailbox-sync"
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser"
+import { LoginBrandHeader, type LoginBrand, type LoginMode } from "@/components/branded-login/branded-login"
 
 
-export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
+type LoginFormProps = React.ComponentPropsWithoutRef<"div"> & {
+    /** An organization's look (custom webmail address): its logo, title and welcome text instead of AirSend's. */
+    brand?: LoginBrand | null
+    /** Light / dark forced (the h-panel preview). */
+    mode?: LoginMode
+    /** The h-panel branding preview: looks the same, signs nobody in. */
+    preview?: boolean
+}
+
+export function LoginForm({ className, brand, mode, preview, ...props }: LoginFormProps) {
     const router = useRouter()
     const searchParams = useSearchParams()
     const { toast } = useToast()
@@ -96,7 +106,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (isLoading) return
+        if (isLoading || preview) return
         if (!email || !password) {
             toast({
                 title: "Error",
@@ -217,7 +227,7 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
     }
 
     const handlePasskeyLogin = async () => {
-        if (isLoading) return
+        if (isLoading || preview) return
         if (!browserSupportsWebAuthn()) {
             toast({
                 title: "Passkeys Unsupported",
@@ -414,12 +424,16 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
         <div className={cn("flex flex-col gap-6", className)} {...props}>
             <form onSubmit={handleSubmit}>
                 <div className="flex flex-col gap-6">
-                    <div className="flex flex-col items-center gap-2">
-                        <div className="group/logo flex items-center justify-center rounded-md">
-                            <AirsendLogo size="lg" />
+                    {brand ? (
+                        <LoginBrandHeader brand={brand} mode={mode} />
+                    ) : (
+                        <div className="flex flex-col items-center gap-2">
+                            <div className="group/logo flex items-center justify-center rounded-md">
+                                <AirsendLogo size="lg" />
+                            </div>
+                            <h1 className="text-xl font-bold dark:text-gray-50">Welcome</h1>
                         </div>
-                        <h1 className="text-xl font-bold dark:text-gray-50">Welcome</h1>
-                    </div>
+                    )}
                     <div className="flex flex-col gap-4">
                         <div className="grid gap-2">
                             <Label htmlFor="email">Email</Label>

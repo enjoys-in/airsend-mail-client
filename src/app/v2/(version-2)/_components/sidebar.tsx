@@ -32,6 +32,8 @@ import { SettingsMenuSidebar } from "./mail/settingsSidebar"
 import { cn } from "@/lib/utils"
 import { useFeatureAccess } from "@/hooks/use-feature-access"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useHostBranding } from "@/lib/branding/use-host-branding"
+import { safeUrl } from "@/lib/branding/types"
 
 type NavItem = {
     title: string
@@ -166,6 +168,9 @@ export function AppSidebarV2({ ...props }: React.ComponentProps<typeof Sidebar>)
         setOpenMobile(false)
     }, [pathname, setOpenMobile])
     const { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet, navReady } = useFeatureAccess()
+    // Opened on an organization's custom webmail address: its icon at the top of the rail
+    const hostBranding = useHostBranding()
+    const orgIcon = hostBranding ? safeUrl(hostBranding.branding.favicon_url) ?? safeUrl(hostBranding.branding.logo_light_url) : null
 
     /* Filter nav items based on feature flags */
     const featureFlagMap = { canAccessMail, canAccessCalendar, canAccessWorkspace, canAccessTasks, canAccessFiles, canAccessMeet } as const
@@ -200,9 +205,16 @@ export function AppSidebarV2({ ...props }: React.ComponentProps<typeof Sidebar>)
                         <SidebarMenuItem>
                             <SidebarMenuButton size="lg" asChild className="md:h-8 md:p-0">
                                 <Link href="/v2/u/mail/inbox">
-                                    <div className="flex aspect-square size-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
-                                        <FavIcon />
-                                    </div>
+                                    {orgIcon ? (
+                                        <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm">
+                                            {/* eslint-disable-next-line @next/next/no-img-element -- the organization's icon, on the API's storage */}
+                                            <img src={orgIcon} alt={hostBranding?.org.name || "Organization"} className="size-7 object-contain" />
+                                        </div>
+                                    ) : (
+                                        <div className="flex aspect-square size-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+                                            <FavIcon />
+                                        </div>
+                                    )}
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
