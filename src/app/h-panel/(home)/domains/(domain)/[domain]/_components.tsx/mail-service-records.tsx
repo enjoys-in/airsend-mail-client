@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Pill, type Tone } from "@/components/h-panel/kit"
 import type { DNSRecords } from "@/lib/types/mail.interface"
 import type { MailServiceRecord, MailServiceStatus, RecordState } from "@/lib/types/mail-services"
+import { REQUIRED_RECORD_KEYS } from "@/lib/types/domain-tools"
 
 export const RECORD_STATE: Record<RecordState, { label: string; tone: Tone }> = {
     ok: { label: "OK", tone: "green" },
@@ -110,15 +111,18 @@ export function ServiceRecordsTable({ records }: { records: MailServiceRecord[] 
 }
 
 /**
- * GET /domain/:id still lists the old optional MTA-STS / autoconfig records (STS_TXT, STS_CNAME, AUTO_CFG, AUTO_DIS),
- * which point at hosts nothing serves. The answer carries no keys, so they are recognised by name: optional records
- * named `_mta-sts.`, `mta-sts.`, `autoconfig.` or `autodiscover.` + the domain. Every other record is kept as it is.
+ * Older APIs list the old optional MTA-STS / autoconfig records (STS_TXT, STS_CNAME, AUTO_CFG, AUTO_DIS) on
+ * GET /domain/:id, which point at hosts nothing serves. A record with a `key` (newer APIs) is kept only when it is one
+ * of the required four (MX, SPF, DKIM, DMARC). Without a key they are recognised by name: optional records named
+ * `_mta-sts.`, `mta-sts.`, `autoconfig.` or `autodiscover.` + the domain. Every other record is kept as it is.
  */
 export function withoutOldServiceRecords(records: DNSRecords[], domain: string): DNSRecords[] {
     const d = domain.trim().toLowerCase().replace(/\.$/, "")
     const old = new Set(["_mta-sts", "mta-sts", "autoconfig", "autodiscover"].map((label) => `${label}.${d}`))
     const isOld = (record: DNSRecords) =>
-        record?.optional === true && old.has(String(record.name ?? "").trim().toLowerCase().replace(/\.$/, ""))
+        typeof record?.key === "string" && record.key
+            ? !(REQUIRED_RECORD_KEYS as readonly string[]).includes(record.key)
+            : record?.optional === true && old.has(String(record.name ?? "").trim().toLowerCase().replace(/\.$/, ""))
     return records
         .map((record) => (Array.isArray(record) ? (record as DNSRecords[]).filter((r) => !isOld(r)) : record) as DNSRecords)
         .filter((record) => (Array.isArray(record) ? true : !isOld(record)))
