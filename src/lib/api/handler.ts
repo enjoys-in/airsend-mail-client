@@ -10,6 +10,7 @@ import { sendAsMailbox } from "../mail/send-as";
 import { clearHostSession } from "../branding/host-session";
 import { readBranding, readPublicBranding, readWebDomainState, type Branding, type BrandingAssetKind, type PublicBranding, type WebDomainState } from "../branding/types";
 import { readMailServicesState, type MailServicesState, type MtaStsMode } from "../types/mail-services";
+import { readAccessToken } from "./access-token";
 
 const adminRoutes = (url: string) => `/api/v1/admin${url}`
 /** Passwords go to the API as typed (over TLS); this header tells it not to expect the old AES form. */
@@ -58,6 +59,24 @@ export class API {
                 'X-App-Name': 'Airsend',
             }
         })
+    }
+    /**
+     * The signed-in user's Apple configuration profile (Mail on iPhone, iPad and Mac: IMAP/SMTP settings for their own
+     * address, no password inside). Not through `instance`: a 401 here (e.g. an expired session on a docs page) must
+     * only hide the button, not sign the visitor out and redirect. Rejects with the axios error (404: older API).
+     */
+    static async getAppleMailProfile(): Promise<Blob> {
+        const token = readAccessToken()
+        const { data } = await axios.get<Blob>(__config.APP.BASE_URL + '/api/v1/mail-apps/apple.mobileconfig', {
+            responseType: 'blob',
+            withCredentials: true,
+            headers: {
+                'X-App-Version': '1.0.0',
+                'X-App-Name': 'AirSend',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+        })
+        return data
     }
     static getWebPushKey() {
         return instance.get<ApiResponse<{ publicKey: string | null }>>("/api/v1/webpush/public-key")

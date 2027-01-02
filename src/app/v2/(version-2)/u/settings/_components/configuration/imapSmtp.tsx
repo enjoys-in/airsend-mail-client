@@ -12,7 +12,8 @@ import {
     SettingToggleRow,
     SaveSettingsBar,
 } from "../shared"
-import { Server, Send, Radio, Users, FolderTree } from "lucide-react"
+import { Server, Send, Radio, Users, FolderTree, Smartphone } from "lucide-react"
+import { AppleProfileDownload, useAppleMailProfile } from "@/components/mail-apps/apple-profile"
 import { Badge } from "@/components/ui/badge"
 import { IMAP_SMTP_DEFAULTS as DEFAULTS, imapSmtpFromSettings, type ImapSmtpLocal } from "./imap-smtp-defaults"
 import { activeSharedMailbox, sharedImapAccess, sharedImapUsername } from "./shared-imap-login"
@@ -90,6 +91,8 @@ function IMAPSMTP({ email }: { email: string }) {
     const activeBox = useSyncExternalStore(noSubscription, getActiveMailbox, noMailbox)
     const activeShared = activeSharedMailbox(activeBox, sharedList)
     const imapSaved = settings?.imap_config?.enable_imap === true
+    // Apple Mail profile for this account's own address (hidden when the API doesn't offer it: 404)
+    const appleProfile = useAppleMailProfile()
     const [local, setLocal] = useState<ImapSmtpLocal>(DEFAULTS)
     const [dirty, setDirty] = useState(false)
 
@@ -185,6 +188,21 @@ function IMAPSMTP({ email }: { email: string }) {
                         </p>
                     </div>
                 </SettingsSection>
+
+                {/* Apple Mail: a configuration profile with the IMAP/SMTP settings of this account */}
+                {appleProfile.available && (
+                    <SettingsSection
+                        title="Apple Mail on iPhone, iPad and Mac"
+                        description={`Add ${email} to Apple Mail in one step: the profile holds the server settings, not your password.`}
+                        icon={<Smartphone className="size-4" />}
+                        cardClassName="divide-y-0"
+                    >
+                        <AppleProfileDownload busy={appleProfile.busy} onDownload={() => void appleProfile.download()} />
+                        {!imapSaved && (
+                            <p className="text-xs text-amber-700 dark:text-amber-400">IMAP is off for your account: turn on Enable IMAP access above first.</p>
+                        )}
+                    </SettingsSection>
+                )}
 
                 {/* Shared mailboxes: each opens in a mail app as its own IMAP account */}
                 {sharedList.length > 0 && (
