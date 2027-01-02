@@ -17,6 +17,7 @@ import { DomainTabs } from './_components.tsx/domain-tabs'
 import { MailServicesSection } from './_components.tsx/mail-services'
 import { withoutOldServiceRecords } from './_components.tsx/mail-service-records'
 import { DiagnosticsSummary } from './_components.tsx/dns-diagnostics'
+import { AliasOfBanner, DomainAliasesCard, useDomainAliases } from './_components.tsx/domain-aliases'
 import { DomainStatusPill } from '../../_components/domain-status'
 
 export default function DNSManager() {
@@ -37,6 +38,8 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
   const [mailServices, setMailServices] = React.useState<boolean | null>(null)
   const records = result?.records && mailServices !== false ? withoutOldServiceRecords(result.records, result.domain_name) : result?.records
   const diagnostics = result?.dns_diagnostics
+  const aliases = useDomainAliases(result.id)
+  const isAlias = aliases.load.kind === "ready" && !!aliases.load.data.alias_of
 
   return (
     <PageShell>
@@ -53,6 +56,8 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
       />
 
       <DomainTabs domainId={result.id} active="overview" />
+
+      <AliasOfBanner load={aliases.load} onChanged={() => void aliases.reload()} />
 
       <div className="space-y-5">
         <StatGrid>
@@ -78,6 +83,15 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
         )}
 
         <MailServicesSection domainId={result.id} onSupport={setMailServices} />
+
+        {!isAlias && (
+          <DomainAliasesCard
+            load={aliases.load}
+            onState={aliases.set}
+            onRetry={() => void aliases.reload()}
+            inOrganization={!!result.org_id}
+          />
+        )}
 
         <Section title="Additional info" description="List this domain publicly and choose whether it is free or premium.">
           <AdditonalForm key={`${result.is_public}|${JSON.stringify(result.metadata ?? null)}`} domainId={result.id} data={result} />
