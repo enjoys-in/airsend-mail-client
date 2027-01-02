@@ -29,17 +29,24 @@ const chartConfig = {
     label: "Bounced",
     color: "#f43f5e",
   },
+  spam: {
+    label: "Filed to Spam",
+    color: "#f59e0b",
+  },
 
 } satisfies ChartConfig
 
-type Series = "sent" | "received" | "bounced"
+type Series = "sent" | "received" | "bounced" | "spam"
 const SERIES: Series[] = ["sent", "received", "bounced"]
 
-export function SentReciveChart({ chartData: rawChartData, periodLabel = "this month" }: {
-  chartData: { date: string, sent: string | number, received: string | number, bounced?: string | number }[]
+export function SentReciveChart({ chartData: rawChartData, periodLabel = "this month", showSpam = false }: {
+  chartData: { date: string, sent: string | number, received: string | number, bounced?: string | number, spam?: string | number }[]
   /** The window shown, in lower case ("this month", "last 7 days"). */
   periodLabel?: string
+  /** Also a series for mail filed to Spam (the super admin's analytics, when its API counts it). */
+  showSpam?: boolean
 }) {
+  const series: Series[] = showSpam ? [...SERIES, "spam"] : SERIES
   const [activeChart, setActiveChart] =
     React.useState<keyof typeof chartConfig>("sent")
 
@@ -49,6 +56,7 @@ export function SentReciveChart({ chartData: rawChartData, periodLabel = "this m
       sent: Number(item.sent),
       received: Number(item.received),
       bounced: Number(item.bounced ?? 0),
+      spam: Number(item.spam ?? 0),
     })),
     [rawChartData]
   )
@@ -58,6 +66,7 @@ export function SentReciveChart({ chartData: rawChartData, periodLabel = "this m
       sent: chartData.reduce((acc, curr) => acc + curr.sent, 0),
       received: chartData.reduce((acc, curr) => acc + curr.received, 0),
       bounced: chartData.reduce((acc, curr) => acc + curr.bounced, 0),
+      spam: chartData.reduce((acc, curr) => acc + curr.spam, 0),
     }),
     [chartData]
   )
@@ -67,10 +76,12 @@ export function SentReciveChart({ chartData: rawChartData, periodLabel = "this m
       <div className="flex flex-col items-stretch border-b border-border/70 sm:flex-row">
         <div className="flex flex-1 flex-col justify-center gap-0.5 px-5 py-4">
           <h2 className="text-sm font-medium">Mail traffic</h2>
-          <p className="text-xs text-muted-foreground">Sent, received and bounced mail, {periodLabel}. Pick a series to chart it.</p>
+          <p className="text-xs text-muted-foreground">
+            {showSpam ? "Sent, received, bounced and filed-to-Spam" : "Sent, received and bounced"} mail, {periodLabel}. Pick a series to chart it.
+          </p>
         </div>
-        <div className="flex">
-          {SERIES.map((key) => {
+        <div className="flex flex-wrap">
+          {series.map((key) => {
             const chart = key
             return (
               <button
@@ -78,7 +89,8 @@ export function SentReciveChart({ chartData: rawChartData, periodLabel = "this m
                 type="button"
                 data-active={activeChart === chart}
                 className={cn(
-                  "flex flex-1 flex-col justify-center gap-1 border-t border-border/70 px-5 py-3 text-left transition-colors hover:bg-muted/40 sm:min-w-[140px] sm:flex-none sm:border-l sm:border-t-0",
+                  "flex flex-1 flex-col justify-center gap-1 border-t border-border/70 px-5 py-3 text-left transition-colors hover:bg-muted/40 sm:flex-none sm:border-l sm:border-t-0",
+                  showSpam ? "sm:min-w-[120px]" : "sm:min-w-[140px]",
                   "data-[active=true]:bg-muted/50"
                 )}
                 onClick={() => setActiveChart(chart)}

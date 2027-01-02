@@ -6,20 +6,22 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { EmptyState, Panel } from "@/components/h-panel/kit"
 import { cn } from "@/lib/utils"
-import { fmt, localDay, type DayRow } from "./types"
+import { fmt, localDay, longDay, type DayRow } from "./types"
 
 /** The one colour of these charts: the dashboard's "sent" indigo. One series shows at a time, named in its header. */
 const COLOR = "#6366f1"
 
-export interface DailySeries {
-  key: keyof Omit<DayRow, "date">
+/** A row per day: its date and the numbers charted. */
+type Row = { date: string }
+
+export interface DailySeries<R extends Row = DayRow> {
+  key: Exclude<Extract<keyof R, string>, "date">
   label: string
   /** The number on its button (the range's total, or a window's count). */
   value: number
 }
 
 const shortDay = (value: string) => localDay(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-const longDay = (value: string) => localDay(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 
 /** A y-axis top a little above the highest value, on a round number. */
 function niceMax(dataMax: number) {
@@ -31,37 +33,62 @@ function niceMax(dataMax: number) {
  * One number per day over the chosen range, in the dashboard's chart style (SentReciveChart): a header with the title,
  * what it counts and a button per series (its total), and the chosen series as a line (a trend) or bars (daily counts).
  */
-export function DailyChart({
+export function DailyChart<R extends Row = DayRow>({
   title,
   description,
   data,
   series,
   kind,
   emptyTitle,
+  format = fmt,
 }: {
   title: string
   description: React.ReactNode
-  data: DayRow[]
-  series: DailySeries[]
+  data: R[]
+  series: DailySeries<R>[]
   kind: "line" | "bar"
   emptyTitle: string
+  /** How a value reads (default: a count; storage passes bytes). */
+  format?: (n: number) => string
 }) {
   const [active, setActive] = React.useState(series[0].key)
   // The same numbers as a table (the chart's accessible view), newest day first
   const [asTable, setAsTable] = React.useState(false)
   const current = series.find((s) => s.key === active) ?? series[0]
   const config = { [current.key]: { label: current.label, color: COLOR } } satisfies ChartConfig
-  const empty = data.every((row) => !row[current.key])
+  const num = (row: R) => Number(row[current.key]) || 0
+  const empty = data.every((row) => !num(row))
+  const counts = format === fmt
 
   // An array, not a fragment: the chart reads its axes and tooltip from its direct children
   const axes = [
     <CartesianGrid key="grid" vertical={false} strokeDasharray="3 3" className="stroke-border/60" />,
-    <YAxis key="y" tickLine={false} axisLine={false} tickMargin={8} width={40} allowDecimals={false} domain={[0, niceMax]} />,
+    <YAxis
+      key="y"
+      tickLine={false}
+      axisLine={false}
+      tickMargin={8}
+      width={counts ? 40 : 64}
+      allowDecimals={false}
+      domain={counts ? [0, niceMax] : [0, "auto"]}
+      tickFormatter={counts ? undefined : (v: number) => format(v)}
+    />,
     <XAxis key="x" dataKey="date" tickLine={false} axisLine={false} tickMargin={8} minTickGap={32} tickFormatter={shortDay} />,
     <ChartTooltip
       key="tooltip"
       cursor={kind === "bar" ? { className: "fill-muted/50" } : true}
-      content={<ChartTooltipContent className="w-[170px]" labelFormatter={(value) => longDay(String(value))} />}
+      content={
+        <ChartTooltipContent
+          className="w-[170px]"
+          labelFormatter={(value) => longDay(String(value))}
+          formatter={counts ? undefined : (value) => (
+            <div className="flex flex-1 items-center justify-between leading-none">
+              <span className="text-muted-foreground">{current.label}</span>
+              <span className="font-mono font-medium tabular-nums text-foreground">{format(Number(value) || 0)}</span>
+            </div>
+          )}
+        />
+      }
     />,
   ]
 
@@ -87,7 +114,7 @@ export function DailyChart({
                 onClick={() => setActive(s.key)}
               >
                 <span className="text-xs text-muted-foreground">{s.label}</span>
-                <span className="text-xl font-medium leading-none tabular-nums">{fmt(s.value)}</span>
+                <span className="text-xl font-medium leading-none tabular-nums">{format(s.value)}</span>
               </button>
             ))}
           </div>
@@ -116,7 +143,7 @@ export function DailyChart({
                 {[...data].reverse().map((row) => (
                   <TableRow key={row.date}>
                     <TableCell>{longDay(row.date)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{fmt(row[current.key])}</TableCell>
+                    <TableCell className="text-right tabular-nums">{format(num(row))}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -127,12 +154,12 @@ export function DailyChart({
             {kind === "line" ? (
               <LineChart accessibilityLayer data={data} margin={{ top: 16, left: 4, right: 12, bottom: 4 }}>
                 {axes}
-                <Line dataKey={current.key} type="monotone" stroke={`var(--color-${current.key})`} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line dataKey={current.key as string} type="monotone" stroke={`var(--color-${current.key})`} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
               </LineChart>
             ) : (
               <BarChart accessibilityLayer data={data} margin={{ top: 16, left: 4, right: 12, bottom: 4 }}>
                 {axes}
-                <Bar dataKey={current.key} fill={`var(--color-${current.key})`} radius={[4, 4, 0, 0]} maxBarSize={24} />
+                <Bar dataKey={current.key as string} fill={`var(--color-${current.key})`} radius={[4, 4, 0, 0]} maxBarSize={24} />
               </BarChart>
             )}
           </ChartContainer>
