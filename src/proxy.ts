@@ -15,6 +15,15 @@ export async function proxy(request: NextRequest) {
     const isValidToken = access_token ? validateTokenExpiry(access_token) : false;
 
     const isLoginPage = pathname === '/v2';
+
+    // Single sign-on comes back here with a one-time code in the address: it must never leave in a Referer
+    // (the page also clears it from the address bar at once). Signed in or not, the page itself decides.
+    if (pathname === '/v2/sso/callback') {
+        const response = NextResponse.next();
+        response.headers.set('Referrer-Policy', 'no-referrer');
+        response.headers.set('Cache-Control', 'no-store');
+        return response;
+    }
     const isProtectedPath = pathname.startsWith('/v2/u');
 
     // Case 1: Logged in user with VALID token accessing login page — redirect to dashboard
