@@ -18,6 +18,7 @@ import { MailServicesSection } from './_components.tsx/mail-services'
 import { withoutOldServiceRecords } from './_components.tsx/mail-service-records'
 import { DiagnosticsSummary } from './_components.tsx/dns-diagnostics'
 import { AliasOfBanner, DomainAliasesCard, useDomainAliases } from './_components.tsx/domain-aliases'
+import { CloudflareDnsCard } from './_components.tsx/cloudflare-dns'
 import { DomainStatusPill } from '../../_components/domain-status'
 
 export default function DNSManager() {
@@ -40,6 +41,9 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
   const diagnostics = result?.dns_diagnostics
   const aliases = useDomainAliases(result.id)
   const isAlias = aliases.load.kind === "ready" && !!aliases.load.data.alias_of
+  // One-click DNS wrote records: the mail-services and BIMI checks look again (Verify runs in the card)
+  const [dnsTick, setDnsTick] = React.useState(0)
+  const onDnsApplied = React.useCallback(() => setDnsTick((n) => n + 1), [])
 
   return (
     <PageShell>
@@ -82,7 +86,9 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
           </Section>
         )}
 
-        <MailServicesSection domainId={result.id} onSupport={setMailServices} />
+        <CloudflareDnsCard domainId={result.id} domainName={result.domain_name} onApplied={onDnsApplied} />
+
+        <MailServicesSection domainId={result.id} onSupport={setMailServices} refreshKey={dnsTick} />
 
         {!isAlias && (
           <DomainAliasesCard

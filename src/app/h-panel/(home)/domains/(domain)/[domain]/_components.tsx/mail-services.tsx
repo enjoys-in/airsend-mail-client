@@ -60,9 +60,18 @@ const statusOf = (error: unknown) => (error as { response?: { status?: number } 
 /**
  * Mail services of one domain (GET / PUT /domain/:id/mail-services): MTA-STS with its mode, TLS reporting, and the
  * records mail apps use to set themselves up. Hidden when the API doesn't have the endpoint (404); `onSupport` tells
- * the page, which then keeps or drops the old optional records of its DNS table.
+ * the page, which then keeps or drops the old optional records of its DNS table. A new `refreshKey` checks the records
+ * again (e.g. after one-click DNS wrote them).
  */
-export function MailServicesSection({ domainId, onSupport }: { domainId: string; onSupport: (supported: boolean) => void }) {
+export function MailServicesSection({
+    domainId,
+    onSupport,
+    refreshKey,
+}: {
+    domainId: string
+    onSupport: (supported: boolean) => void
+    refreshKey?: number
+}) {
     const { toast } = useToast()
     const [load, setLoad] = React.useState<Load>({ kind: "loading" })
     const [checking, setChecking] = React.useState(false)
@@ -92,7 +101,7 @@ export function MailServicesSection({ domainId, onSupport }: { domainId: string;
 
     React.useEffect(() => {
         void fetchState()
-    }, [fetchState])
+    }, [fetchState, refreshKey])
 
     const checkAgain = async () => {
         setChecking(true)
