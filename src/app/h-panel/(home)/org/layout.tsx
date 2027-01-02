@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useWebDomainSupported } from "./web-address/_lib/use-web-domain-supported"
+import { useSsoSupported } from "./sso/_lib/use-sso-supported"
 
 /**
  * Org section shell: one quiet tab bar under the h-panel header (the h-panel already has its own sidebar, so no second one).
@@ -21,6 +22,8 @@ const TABS = [
     { title: "Domains", url: "/h-panel/org/domains", match: (p: string) => p.startsWith("/h-panel/org/domains") },
     // Shown once the API answers for it (an older API's 404 hides it): use-web-domain-supported.ts
     { title: "Webmail address", url: "/h-panel/org/web-address", match: (p: string) => p.startsWith("/h-panel/org/web-address") },
+    // Shown once the API answers for it (an older API's 404 hides it): sso/_lib/use-sso-supported.ts
+    { title: "Single sign-on", url: "/h-panel/org/sso", match: (p: string) => p.startsWith("/h-panel/org/sso") },
     { title: "History", url: "/h-panel/org/domain-history", match: (p: string) => p.startsWith("/h-panel/org/domain-history") },
     { title: "Logs", url: "/h-panel/org/logs", match: (p: string) => p.startsWith("/h-panel/org/logs") },
     { title: "Danger zone", url: "/h-panel/org/danger-zone", match: (p: string) => p.startsWith("/h-panel/org/danger-zone") },
@@ -29,7 +32,13 @@ const TABS = [
 export default function OrgLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname() ?? ""
     const webDomainSupported = useWebDomainSupported()
-    const tabs = TABS.filter((tab) => tab.url !== "/h-panel/org/web-address" || webDomainSupported === true || tab.match(pathname))
+    const ssoSupported = useSsoSupported()
+    const tabs = TABS.filter((tab) => {
+        if (tab.match(pathname)) return true
+        if (tab.url === "/h-panel/org/web-address") return webDomainSupported === true
+        if (tab.url === "/h-panel/org/sso") return ssoSupported === true
+        return true
+    })
 
     return (
         <div className="flex min-h-full w-full flex-col bg-background">
