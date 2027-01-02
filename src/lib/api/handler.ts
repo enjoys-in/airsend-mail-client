@@ -176,6 +176,13 @@ export class API {
     static superTenant(id: string) {
         return instance.get(adminRoutes(`/super/tenants/${encodeURIComponent(id)}`), { cachePolicy: 'reload' })
     }
+    // SUPER ADMIN: every mailbox with its mail over a range and its storage (/h-panel/sp/analytics), one page or all as CSV
+    static superAnalyticsMailboxes(params: Record<string, string | number | undefined>) {
+        return instance.get(adminRoutes('/super/analytics/mailboxes'), { params, cachePolicy: 'reload' })
+    }
+    static superAnalyticsMailboxesCsv(params: Record<string, string | number | undefined>) {
+        return instance.get<Blob>(adminRoutes('/super/analytics/mailboxes'), { params: { ...params, format: 'csv' }, responseType: 'blob', cachePolicy: 'no-store' })
+    }
     static superCreateTenant(body: { email: string; name?: string; plan?: string }) {
         return instance.post(adminRoutes('/super/tenants'), body)
     }
