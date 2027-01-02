@@ -5,6 +5,7 @@ import FAQ from "./FaqSection";
 import Features from "./features";
 import { Feedback } from "./feedback";
 import HeroSection2 from "./hero-section2";
+import { SupportedClientsSection } from "./supported-clients-section";
 
 export function LandingPage() {
     return (
@@ -14,6 +15,7 @@ export function LandingPage() {
             <FeaturedSection />
             <Features />
             <Feedback />
+            <SupportedClientsSection />
             <FAQ />
             <ContactUsSection />
         </div>
