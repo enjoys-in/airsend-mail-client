@@ -19,6 +19,7 @@ import { withoutOldServiceRecords } from './_components.tsx/mail-service-records
 import { DiagnosticsSummary } from './_components.tsx/dns-diagnostics'
 import { AliasOfBanner, DomainAliasesCard, useDomainAliases } from './_components.tsx/domain-aliases'
 import { CloudflareDnsCard } from './_components.tsx/cloudflare-dns'
+import { BimiCard } from './_components.tsx/bimi'
 import { DomainStatusPill } from '../../_components/domain-status'
 
 export default function DNSManager() {
@@ -98,6 +99,8 @@ function DomainView({ result }: { result: DomainVerificationResponse }) {
             inOrganization={!!result.org_id}
           />
         )}
+
+        <BimiCard domainId={result.id} refreshKey={dnsTick} />
 
         <Section title="Additional info" description="List this domain publicly and choose whether it is free or premium.">
           <AdditonalForm key={`${result.is_public}|${JSON.stringify(result.metadata ?? null)}`} domainId={result.id} data={result} />
